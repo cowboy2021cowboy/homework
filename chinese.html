@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liam's Chinese Adventure / 利亚姆的中文冒险</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    margin: 0; padding: 10px; color: #333; min-height: 100vh;
+  }
+  .container { max-width: 700px; margin: 0 auto; background: white; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+  h1 { text-align: center; color: #e74c3c; font-size: 1.7em; margin: 5px 0; line-height: 1.3; }
+  h2 { text-align: center; color: #e67e22; }
+  .zh { font-size: 0.85em; color: #777; font-weight: normal; }
+  .topbar { text-align: center; margin-bottom: 6px; }
+  .topbar a { color: #2980b9; font-weight: bold; text-decoration: none; }
+  .stars { text-align: center; font-size: 1.5em; margin: 10px 0; color: #f1c40f; }
+  .stars.bump { animation: starBump 0.5s ease; }
+  .activity { display: none; animation: fadeIn 0.4s; }
+  .activity.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .card { background: #fff9f0; border-radius: 15px; padding: 20px; margin: 15px 0; text-align: center; border: 3px dashed #f39c12; }
+  button {
+    font-family: inherit; background: #ff6b6b; color: white; border: none; border-radius: 14px;
+    padding: 12px 18px; margin: 5px; font-size: 1em; cursor: pointer; font-weight: bold;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+  button.secondary { background: #95a5a6; }
+  button.blue { background: #3498db; }
+  button.green { background: #27ae60; }
+  .chip { background: #ecf0f1; color: #333; padding: 8px 14px; font-size: 0.95em; }
+  .chip.selected { background: #ffd93d; outline: 3px solid #e67e22; }
+  .hanzi { font-family: 'Kaiti SC', 'KaiTi', 'STKaiti', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
+  .big-char { font-size: 7em; line-height: 1.1; font-weight: bold; color: #333; }
+  .pinyin { font-size: 2em; font-weight: bold; }
+  .emoji-big { font-size: 5em; line-height: 1.2; }
+  .meaning { font-size: 1.3em; margin: 4px 0; }
+  .word-line { font-size: 1.2em; margin: 10px 0; color: #555; }
+  .feedback { min-height: 1.6em; margin: 10px 0; font-size: 1.15em; font-weight: bold; }
+  .feedback.correct { color: #27ae60; animation: starBump 0.6s ease; }
+  .feedback.try-again { color: #e74c3c; animation: cardShake 0.5s ease; }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 15px 0; }
+  .choice { font-size: 3em; padding: 14px 6px; margin: 0; background: #3498db; line-height: 1.2; }
+  .choice.right { background: #27ae60; animation: cardGlow 0.8s ease-out; }
+  .choice.wrong { background: #e74c3c; animation: cardShake 0.5s ease; }
+  .nav-buttons { text-align: center; margin-top: 15px; }
+  .counter { color: #888; font-size: 0.95em; margin: 4px 0; }
+
+  /* Memory */
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .mem-card { margin: 0; padding: 0; height: 84px; background: #9b59b6; font-size: 2.2em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+  .mem-card.open { background: #fff; color: #333; border: 3px solid #9b59b6; }
+  .mem-card.done { background: #d5f5e3; color: #333; border: 3px solid #27ae60; }
+  .mem-card small { font-size: 0.32em; color: #666; }
+
+  /* Bubbles */
+  #bubbleBox { position: relative; height: 380px; border-radius: 16px; background: linear-gradient(#d6f1ff, #f2fbff); overflow: hidden; margin: 12px 0; border: 3px solid #74b9ff; }
+  .bubble {
+    position: absolute; width: 92px; height: 92px; border-radius: 50%; margin: 0; padding: 0;
+    font-size: 2.6em; color: #333; font-weight: bold;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #bfe6ff 55%, #7fc8f8);
+    border: 3px solid #ffffffaa; box-shadow: 0 6px 14px rgba(52,152,219,0.35);
+    animation: bob 3s ease-in-out infinite;
+  }
+  .bubble.pop { animation: popB 0.4s ease-out forwards; }
+  .bubble.nope { animation: cardShake 0.5s ease; background: #ffd2cf; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+  @keyframes popB { to { transform: scale(1.8); opacity: 0; } }
+
+  /* Writing */
+  #writerBox { width: 292px; height: 292px; margin: 10px auto; border: 3px solid #f39c12; border-radius: 12px; background-color: #fff;
+    background-image: linear-gradient(#f3d9ac 1px, transparent 1px), linear-gradient(90deg, #f3d9ac 1px, transparent 1px);
+    background-size: 100% 50%, 50% 100%; touch-action: none; display: flex; align-items: center; justify-content: center; }
+  #writerBox svg { touch-action: none; }
+
+  /* Rewards */
+  @keyframes starBump { 0%,100% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-4deg); } }
+  @keyframes cardShake { 0%,100% { transform: translateX(0); } 15% { transform: translateX(-12px); } 30% { transform: translateX(10px); } 45% { transform: translateX(-8px); } 60% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+  @keyframes cardGlow { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46,204,113,0.7); } 35% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(46,204,113,0); } 100% { transform: scale(1); } }
+  @keyframes popReward { 0% { transform: translate(-50%,-50%) scale(0.2); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.3); opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1); opacity: 0; } }
+  @keyframes shakeWrong { 0%,100% { transform: translate(-50%,-50%) rotate(0); } 20% { transform: translate(-55%,-50%) rotate(-6deg); } 40% { transform: translate(-45%,-50%) rotate(6deg); } 60% { transform: translate(-54%,-50%) rotate(-4deg); } 80% { transform: translate(-46%,-50%) rotate(3deg); } }
+  @keyframes confettiFly { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 220px)) rotate(var(--rot)); opacity: 0; } }
+  .glow-correct { animation: cardGlow 0.8s ease-out; }
+  .shake-card { animation: cardShake 0.55s ease; }
+  .confetti { position: fixed; top: 40%; left: 50%; width: 10px; height: 14px; z-index: 999998; pointer-events: none; animation: confettiFly 1.3s cubic-bezier(.2,.7,.4,1) forwards; }
+  .reward-burst { position: fixed; top: 40%; left: 50%; font-size: 4.5em; z-index: 999999; pointer-events: none; animation: popReward 1.6s ease-out forwards; text-shadow: 2px 2px 4px rgba(0,0,0,0.35); }
+  .big-celebrate { position: fixed; top: 25%; left: 50%; background: #fff; border: 4px solid #ffd93d; border-radius: 20px; padding: 20px 30px; font-size: 1.5em; font-weight: bold; text-align: center; z-index: 999999; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popReward 2.2s ease-out forwards; }
+  .wrong-flash { position: fixed; top: 40%; left: 50%; font-size: 2em; font-weight: bold; color: #e74c3c; background: white; padding: 18px 26px; border-radius: 20px; border: 4px solid #e74c3c; z-index: 999999; pointer-events: none; text-align: center; animation: shakeWrong 0.7s ease; }
+  footer { text-align: center; color: #888; margin-top: 25px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><a href="index.html">🇺🇸 English homework / 英语作业</a></div>
+  <h1>🐼 Liam's Chinese Adventure!<br>利亚姆的中文冒险！</h1>
+  <div class="stars" id="starsBox">⭐ <span id="starCount">0</span> Stars / 星星</div>
+
+  <!-- Menu -->
+  <div class="activity active" id="menu">
+    <div class="card">
+      <h3>📚 Choose a word group / 选择字组</h3>
+      <div id="setBar"></div>
+      <p class="counter" id="setInfo"></p>
+      <h2>Choose an activity!<br><span class="zh">选择一个活动！</span></h2>
+      <button onclick="startActivity('learn')">📖 Learn<br><span class="zh">学汉字</span></button>
+      <button onclick="startActivity('write')">✏️ Write<br><span class="zh">写汉字</span></button>
+      <button class="blue" onclick="startQuiz('listen')">👂 Listen &amp; Pick<br><span class="zh">听音选字</span></button>
+      <button class="blue" onclick="startQuiz('picture')">🖼️ Picture Match<br><span class="zh">看图选字</span></button>
+      <button class="green" onclick="startActivity('memory')">🃏 Memory Game<br><span class="zh">记忆翻牌</span></button>
+      <button class="green" onclick="startActivity('bubbles')">🫧 Bubble Pop<br><span class="zh">戳泡泡</span></button>
+    </div>
+  </div>
+
+  <!-- Learn -->
+  <div class="activity" id="learn">
+    <h2>📖 Learn Characters<br><span class="zh">学汉字</span></h2>
+    <div class="card" id="learnCard"></div>
+    <div class="nav-buttons">
+      <button class="secondary" onclick="learnMove(-1)">← Back<br><span class="zh">上一个</span></button>
+      <button onclick="learnMove(1)">Next →<br><span class="zh">下一个</span></button>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Write -->
+  <div class="activity" id="write">
+    <h2>✏️ Write Characters<br><span class="zh">写汉字</span></h2>
+    <div class="card">
+      <div id="writeInfo"></div>
+      <div id="writerBox" class="hanzi"></div>
+      <div class="feedback" id="writeFeedback"></div>
+      <div>
+        <button class="blue" onclick="setWriteMode('watch')">👀 Watch<br><span class="zh">看笔顺</span></button>
+        <button onclick="setWriteMode('trace')">✏️ Trace<br><span class="zh">描红</span></button>
+        <button class="green" onclick="setWriteMode('memory')">🧠 From memory<br><span class="zh">默写</span></button>
+      </div>
+      <button class="secondary" onclick="renderWrite()">🔄 Again / 重来</button>
+    </div>
+    <div class="nav-buttons">
+      <button class="secondary" onclick="writeMove(-1)">← Back<br><span class="zh">上一个</span></button>
+      <button onclick="writeMove(1)">Next →<br><span class="zh">下一个</span></button>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Quiz (listen / picture) -->
+  <div class="activity" id="quiz">
+    <h2 id="quizTitle"></h2>
+    <div class="card">
+      <div id="quizPrompt"></div>
+      <div class="choices" id="quizChoices"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <p class="counter" id="quizScore"></p>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Memory -->
+  <div class="activity" id="memory">
+    <h2>🃏 Memory Game<br><span class="zh">记忆翻牌</span></h2>
+    <p style="text-align:center;">Match each character with its picture!<br><span class="zh">把汉字和图画配成一对！</span></p>
+    <div class="card">
+      <div class="mem-grid hanzi" id="memGrid"></div>
+      <div class="feedback" id="memFeedback"></div>
+      <button onclick="initMemory()">🔄 New Game / 新游戏</button>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Bubbles -->
+  <div class="activity" id="bubbles">
+    <h2>🫧 Bubble Pop<br><span class="zh">戳泡泡</span></h2>
+    <div class="card">
+      <div id="bubblePrompt"></div>
+      <div id="bubbleBox" class="hanzi"></div>
+      <div class="feedback" id="bubbleFeedback"></div>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <footer>
+    加油，利亚姆！🌟<br>Keep going, Liam — you're doing amazing!
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+<script>
+// ===== DATA =====
+// [char, pinyin, tone, english, emoji, word, wordPinyin, wordEnglish]
+const SETS = [
+  { id: 'num', en: 'Numbers', zh: '数字', icon: '🔢', chars: [
+    ['一','yī',1,'one','1️⃣','一二三','yī èr sān','1, 2, 3'],
+    ['二','èr',4,'two','2️⃣','二十','èr shí','twenty'],
+    ['三','sān',1,'three','3️⃣','三个','sān gè','three of them'],
+    ['四','sì',4,'four','4️⃣','四月','sì yuè','April'],
+    ['五','wǔ',3,'five','5️⃣','五月','wǔ yuè','May'],
+    ['六','liù',4,'six','6️⃣','六月','liù yuè','June'],
+    ['七','qī',1,'seven','7️⃣','七天','qī tiān','seven days'],
+    ['八','bā',1,'eight','8️⃣','八月','bā yuè','August'],
+    ['九','jiǔ',3,'nine','9️⃣','九月','jiǔ yuè','September'],
+    ['十','shí',2,'ten','🔟','十个','shí gè','ten of them']
+  ]},
+  { id: 'nature', en: 'Nature', zh: '大自然', icon: '🌈', chars: [
+    ['日','rì',4,'sun','☀️','日出','rì chū','sunrise'],
+    ['月','yuè',4,'moon','🌙','月亮','yuè liang','the moon'],
+    ['水','shuǐ',3,'water','💧','喝水','hē shuǐ','drink water'],
+    ['火','huǒ',3,'fire','🔥','火山','huǒ shān','volcano'],
+    ['山','shān',1,'mountain','⛰️','大山','dà shān','big mountain'],
+    ['木','mù',4,'tree / wood','🌳','树木','shù mù','trees'],
+    ['土','tǔ',3,'earth / soil','🌱','泥土','ní tǔ','soil'],
+    ['雨','yǔ',3,'rain','🌧️','下雨','xià yǔ','it rains'],
+    ['云','yún',2,'cloud','☁️','白云','bái yún','white cloud'],
+    ['天','tiān',1,'sky / day','🌤️','天空','tiān kōng','the sky']
+  ]},
+  { id: 'body', en: 'People & Body', zh: '人和身体', icon: '🧒', chars: [
+    ['人','rén',2,'person','🧑','大人','dà rén','grown-up'],
+    ['口','kǒu',3,'mouth','👄','开口','kāi kǒu','open your mouth'],
+    ['手','shǒu',3,'hand','✋','小手','xiǎo shǒu','little hand'],
+    ['耳','ěr',3,'ear','👂','耳朵','ěr duo','ear'],
+    ['足','zú',2,'foot','🦶','足球','zú qiú','soccer'],
+    ['心','xīn',1,'heart','❤️','开心','kāi xīn','happy']
+  ]},
+  { id: 'size', en: 'Size & Place', zh: '大小和方向', icon: '↕️', chars: [
+    ['大','dà',4,'big','🐘','大象','dà xiàng','elephant'],
+    ['小','xiǎo',3,'small','🐜','小鸟','xiǎo niǎo','little bird'],
+    ['上','shàng',4,'up','⬆️','上山','shàng shān','climb the hill'],
+    ['下','xià',4,'down','⬇️','下山','xià shān','go down the hill'],
+    ['中','zhōng',1,'middle','🎯','中间','zhōng jiān','in the middle']
+  ]},
+  { id: 'family', en: 'Family & Hello', zh: '家人和问好', icon: '👨‍👩‍👦', chars: [
+    ['爸','bà',4,'dad','👨','爸爸','bà ba','daddy'],
+    ['妈','mā',1,'mom','👩','妈妈','mā ma','mommy'],
+    ['我','wǒ',3,'me / I','🙋','我们','wǒ men','we'],
+    ['你','nǐ',3,'you','👉','你好','nǐ hǎo','hello'],
+    ['好','hǎo',3,'good','👍','好吃','hǎo chī','tasty']
+  ]},
+  { id: 'animals', en: 'Animals', zh: '动物', icon: '🐄', chars: [
+    ['牛','niú',2,'cow','🐄','牛奶','niú nǎi','milk'],
+    ['马','mǎ',3,'horse','🐴','小马','xiǎo mǎ','pony'],
+    ['羊','yáng',2,'sheep','🐑','山羊','shān yáng','goat'],
+    ['鸟','niǎo',3,'bird','🐦','小鸟','xiǎo niǎo','little bird'],
+    ['鱼','yú',2,'fish','🐟','小鱼','xiǎo yú','little fish']
+  ]}
+];
+
+const CHARS = [];
+SETS.forEach(s => s.chars.forEach(a => CHARS.push({
+  c: a[0], p: a[1], t: a[2], en: a[3], e: a[4], w: a[5], wp: a[6], wen: a[7], set: s.id
+})));
+
+const TONE_COLORS = { 1: '#e74c3c', 2: '#e67e22', 3: '#27ae60', 4: '#2980b9' };
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pinyinHtml = c => '<span class="pinyin" style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span>';
+
+let curSet = 'all';
+function pool() { return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet); }
+
+// ===== STARS =====
+let stars = 0;
+try { stars = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; } catch (e) {}
+$('starCount').textContent = stars;
+
+// ===== SOUND =====
+let audioCtx = null;
+function getAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tone(ctx, freq, start, dur, type, vol, slideTo) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, start);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.2, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+function playRewardSound(big) {
+  const ctx = getAudio(); if (!ctx) return;
+  const t = ctx.currentTime;
+  const notes = big ? [523, 659, 784, 1046, 1318, 1568] : [523, 659, 784, 1046];
+  notes.forEach((f, i) => { tone(ctx, f, t + i * 0.09, 0.35, 'triangle', 0.22); tone(ctx, f * 2, t + i * 0.09, 0.2, 'sine', 0.06); });
+  [2093, 2637, 3136].forEach((f, i) => tone(ctx, f, t + notes.length * 0.09 + i * 0.05, 0.25, 'sine', 0.07));
+}
+function playWrongSound() {
+  const ctx = getAudio(); if (!ctx) return;
+  const t = ctx.currentTime;
+  tone(ctx, 330, t, 0.22, 'sine', 0.22, 280);
+  tone(ctx, 247, t + 0.2, 0.35, 'sine', 0.22, 190);
+}
+function playDing() {
+  const ctx = getAudio(); if (!ctx) return;
+  const t = ctx.currentTime;
+  tone(ctx, 880, t, 0.18, 'triangle', 0.2);
+  tone(ctx, 1320, t + 0.08, 0.25, 'triangle', 0.18);
+}
+
+// ===== SPEECH (Mandarin) =====
+let zhTimer = null;
+function speakZh(text, rate) {
+  if (!('speechSynthesis' in window)) return;
+  clearTimeout(zhTimer);
+  speechSynthesis.cancel();
+  zhTimer = setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = rate || 0.6;
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find(v => /zh[-_]CN|cmn/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }, 120);
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); }
+
+// ===== REWARDS =====
+function bump(el) { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function glowCard(cls) {
+  const el = document.querySelector('.activity.active .card'); if (!el) return;
+  el.classList.remove('glow-correct', 'shake-card'); void el.offsetWidth;
+  el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900);
+}
+function confetti(count) {
+  const colors = ['#ff6b6b', '#4ecdc4', '#ffd93d', '#a29bfe', '#2ecc71', '#ff9ff3'];
+  for (let i = 0; i < (count || 40); i++) {
+    const p = document.createElement('div'); p.className = 'confetti';
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 220;
+    p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    p.style.setProperty('--dy', (Math.sin(a) * d - 80) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1500);
+  }
+}
+function reward() {
+  playRewardSound(false); glowCard('glow-correct'); confetti(40);
+  const b = document.createElement('div'); b.className = 'reward-burst'; b.textContent = '⭐✨🌟🎉⭐';
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1600);
+}
+function wrongAnswer() {
+  playWrongSound(); glowCard('shake-card');
+  const f = document.createElement('div'); f.className = 'wrong-flash'; f.innerHTML = '😅 Try again!<br>再试一次！';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 900);
+}
+function bigCelebrate(msg) {
+  playRewardSound(true); confetti(90);
+  const m = document.createElement('div'); m.className = 'big-celebrate'; m.innerHTML = msg;
+  document.body.appendChild(m); setTimeout(() => m.remove(), 2200);
+}
+function addStars(n) {
+  stars += n; $('starCount').textContent = stars; bump($('starsBox'));
+  try { localStorage.setItem('zhStars', String(stars)); } catch (e) {}
+}
+
+// ===== MENU / NAV =====
+function renderSets() {
+  const bar = $('setBar'); bar.innerHTML = '';
+  const make = (id, label) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (curSet === id ? ' selected' : '');
+    b.innerHTML = label; b.onclick = () => setSet(id); bar.appendChild(b);
+  };
+  make('all', '⭐ All / 全部 (' + CHARS.length + ')');
+  SETS.forEach(s => make(s.id, s.icon + ' ' + s.en + ' <span class="zh">' + s.zh + '</span> (' + s.chars.length + ')'));
+  $('setInfo').innerHTML = pool().map(c => '<span class="hanzi" style="font-size:1.6em;">' + c.c + '</span>').join(' ');
+}
+function setSet(id) {
+  curSet = id; learnIdx = 0; writeIdx = 0;
+  try { localStorage.setItem('zhSet', id); } catch (e) {}
+  renderSets();
+}
+function showMenu() {
+  speechSynthesis && speechSynthesis.cancel();
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $('menu').classList.add('active');
+}
+function startActivity(id) {
+  getAudio();
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $(id).classList.add('active');
+  if (id === 'learn') { learnIdx = 0; renderLearn(); }
+  if (id === 'write') { writeIdx = 0; wMode = 'watch'; renderWrite(); }
+  if (id === 'memory') initMemory();
+  if (id === 'bubbles') nextBubbleRound();
+}
+
+// ===== LEARN =====
+let learnIdx = 0;
+function renderLearn() {
+  const list = pool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
+  $('learnCard').innerHTML =
+    '<div class="counter">' + (((learnIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length + '</div>' +
+    '<div class="emoji-big">' + c.e + '</div>' +
+    '<div class="big-char hanzi">' + c.c + '</div>' +
+    pinyinHtml(c) +
+    '<div class="meaning">' + c.en + '</div>' +
+    '<div class="word-line hanzi"><span style="font-size:1.5em;">' + c.w + '</span> <span style="color:#888;">' + c.wp + '</span> — ' + c.wen + '</div>' +
+    '<button onclick="speakZh(\'' + c.c + '\')">🔊 Hear it<br><span class="zh">听发音</span></button>' +
+    '<button class="blue" onclick="speakZh(\'' + c.w + '\')">🔊 Hear the word<br><span class="zh">听词语</span></button>' +
+    '<button class="green" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>';
+  setTimeout(() => speakZh(c.c), 250);
+}
+function learnMove(d) { learnIdx += d; renderLearn(); }
+function learnWrite() {
+  const list = pool(); const i = ((learnIdx % list.length) + list.length) % list.length;
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $('write').classList.add('active');
+  writeIdx = i; wMode = 'watch'; renderWrite();
+}
+
+// ===== WRITE (Hanzi Writer) =====
+let writeIdx = 0, wMode = 'watch', writer = null;
+function renderWrite() {
+  const list = pool(); const c = list[((writeIdx % list.length) + list.length) % list.length];
+  $('writeInfo').innerHTML =
+    '<div class="counter">' + (((writeIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length + '</div>' +
+    pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>';
+  const fb = $('writeFeedback'); fb.className = 'feedback';
+  fb.textContent = wMode === 'watch' ? 'Watch the strokes! / 看笔顺！' : wMode === 'trace' ? 'Trace the character with your finger! / 用手指描一描！' : 'Write it from memory! / 默写这个字！';
+  const box = $('writerBox'); box.innerHTML = '';
+  if (typeof HanziWriter === 'undefined') {
+    box.innerHTML = '<p style="padding:20px;font-size:0.9em;">Stroke practice needs internet to load.<br>笔画练习需要联网。</p>'; return;
+  }
+  writer = HanziWriter.create('writerBox', c.c, {
+    width: 280, height: 280, padding: 15,
+    showOutline: wMode !== 'memory', showCharacter: wMode === 'watch',
+    strokeColor: '#333', outlineColor: '#e6d5b8', drawingColor: '#ff6b6b', highlightColor: '#4ecdc4',
+    strokeAnimationSpeed: 1, delayBetweenStrokes: 250, showHintAfterMisses: 2,
+    onLoadCharDataError: () => { box.innerHTML = '<p style="padding:20px;font-size:0.9em;">Could not load this character.<br>无法加载这个字。</p>'; }
+  });
+  if (wMode === 'watch') {
+    setTimeout(() => { try { writer.animateCharacter(); } catch (e) {} }, 400);
+    speakZh(c.c);
+  } else {
+    writer.quiz({
+      onCorrectStroke: () => playDing(),
+      onMistake: () => { playWrongSound(); },
+      onComplete: s => {
+        const clean = s.totalMistakes === 0;
+        fb.textContent = clean ? '🌟 Perfect! No mistakes! / 完美！一个错误都没有！' : '🌟 You wrote it! / 你写出来了！';
+        fb.className = 'feedback correct';
+        reward(); addStars(clean ? 2 : 1); speakZh(c.c);
+      }
+    });
+  }
+}
+function setWriteMode(m) { wMode = m; renderWrite(); }
+function writeMove(d) { writeIdx += d; renderWrite(); }
+
+// ===== QUIZ: LISTEN & PICTURE =====
+let qMode = 'listen', qTarget = null, qLocked = false, qStreak = 0, qLast = null;
+function startQuiz(mode) {
+  getAudio(); qMode = mode; qStreak = 0;
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $('quiz').classList.add('active');
+  $('quizTitle').innerHTML = mode === 'listen' ? '👂 Listen &amp; Pick<br><span class="zh">听音选字</span>' : '🖼️ Picture Match<br><span class="zh">看图选字</span>';
+  nextQ();
+}
+function choicesFor(t, n) {
+  const others = shuffle(pool().filter(x => x.c !== t.c));
+  let ds = others.slice(0, n - 1);
+  if (ds.length < n - 1) ds = ds.concat(shuffle(CHARS.filter(x => x.c !== t.c && !ds.includes(x))).slice(0, n - 1 - ds.length));
+  return shuffle([t].concat(ds));
+}
+function nextQ() {
+  const list = pool();
+  let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === qLast);
+  qLast = t; qTarget = t; qLocked = false;
+  $('quizFeedback').textContent = ''; $('quizFeedback').className = 'feedback';
+  $('quizScore').textContent = 'Streak / 连对: ' + qStreak;
+  if (qMode === 'listen') {
+    $('quizPrompt').innerHTML = '<div class="emoji-big">👂</div><p>Listen, then tap the character!<br><span class="zh">听一听，点出这个字！</span></p>' +
+      '<button onclick="speakZh(qTarget.c)">🔊 Play again / 再听一次</button>';
+    setTimeout(() => speakZh(t.c), 300);
+  } else {
+    $('quizPrompt').innerHTML = '<div class="emoji-big">' + t.e + '</div><div class="meaning">' + t.en + '</div>' +
+      '<p>Which character is it?<br><span class="zh">哪个是这个字？</span></p>' +
+      '<button class="secondary" onclick="speakZh(qTarget.c)">🔊 Hint / 听提示</button>';
+  }
+  const box = $('quizChoices'); box.innerHTML = '';
+  choicesFor(t, 4).forEach(c => {
+    const b = document.createElement('button'); b.className = 'choice hanzi'; b.textContent = c.c;
+    b.onclick = () => answerQ(b, c); box.appendChild(b);
+  });
+}
+function answerQ(btn, c) {
+  if (qLocked) return;
+  const fb = $('quizFeedback');
+  if (c.c === qTarget.c) {
+    qLocked = true; qStreak++;
+    btn.classList.add('right');
+    fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
+    fb.className = 'feedback correct';
+    reward(); addStars(1);
+    setTimeout(() => speakZh(c.w), 500);
+    setTimeout(nextQ, 2200);
+  } else {
+    qStreak = 0; btn.classList.add('wrong');
+    fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
+    $('quizScore').textContent = 'Streak / 连对: 0';
+    wrongAnswer();
+  }
+}
+
+// ===== MEMORY =====
+let memCards = [], memOpen = [], memLock = false, memDone = 0;
+function initMemory() {
+  const picked = shuffle(pool()).slice(0, Math.min(6, pool().length));
+  memCards = [];
+  picked.forEach(c => {
+    memCards.push({ key: c.c, html: c.c });
+    memCards.push({ key: c.c, html: c.e + '<small>' + c.en + '</small>' });
+  });
+  memCards = shuffle(memCards); memOpen = []; memLock = false; memDone = 0;
+  $('memFeedback').textContent = ''; $('memFeedback').className = 'feedback';
+  const grid = $('memGrid'); grid.innerHTML = '';
+  memCards.forEach((card, i) => {
+    const b = document.createElement('button'); b.className = 'mem-card'; b.textContent = '❓';
+    b.onclick = () => flipMem(i, b); card.el = b; grid.appendChild(b);
+  });
+}
+function flipMem(i, b) {
+  if (memLock || b.classList.contains('open') || b.classList.contains('done')) return;
+  b.classList.add('open'); b.innerHTML = memCards[i].html; memOpen.push(i);
+  const isChar = memCards[i].html === memCards[i].key;
+  if (isChar) speakZh(memCards[i].key);
+  if (memOpen.length === 2) {
+    const [a, c] = memOpen; memLock = true;
+    if (memCards[a].key === memCards[c].key && memCards[a].html !== memCards[c].html) {
+      setTimeout(() => {
+        [a, c].forEach(k => { memCards[k].el.classList.remove('open'); memCards[k].el.classList.add('done'); });
+        memOpen = []; memLock = false; memDone++; playDing();
+        if (memDone === memCards.length / 2) {
+          $('memFeedback').textContent = '🎉 You matched them all! / 全部配对成功！'; $('memFeedback').className = 'feedback correct';
+          bigCelebrate('🎉 You did it! 太棒了！🌟'); addStars(3);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        [a, c].forEach(k => { memCards[k].el.classList.remove('open'); memCards[k].el.textContent = '❓'; });
+        memOpen = []; memLock = false;
+      }, 900);
+    }
+  }
+}
+
+// ===== BUBBLE POP =====
+let bTarget = null, bLast = null, bMiss = 0;
+function nextBubbleRound() {
+  const list = pool();
+  let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === bLast);
+  bLast = t; bTarget = t; bMiss = 0;
+  $('bubbleFeedback').textContent = ''; $('bubbleFeedback').className = 'feedback';
+  $('bubblePrompt').innerHTML = '<p>Pop the bubble you hear!<br><span class="zh">戳出你听到的泡泡！</span></p>' +
+    '<button onclick="speakZh(bTarget.c)">🔊 Play again / 再听一次</button>';
+  setTimeout(() => speakZh(t.c), 300);
+  const box = $('bubbleBox'); box.innerHTML = '';
+  const items = choicesFor(t, 6);
+  const cols = 3, rows = 2;
+  const cw = (box.clientWidth || 300) / cols, ch = 380 / rows;
+  items.forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'bubble'; b.textContent = c.c;
+    const col = i % cols, row = Math.floor(i / cols);
+    b.style.left = Math.max(0, col * cw + (cw - 92) / 2 + (Math.random() * 16 - 8)) + 'px';
+    b.style.top = (row * ch + (ch - 92) / 2 + (Math.random() * 30 - 15)) + 'px';
+    b.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+    b.style.animationDelay = (-Math.random() * 3) + 's';
+    b.onclick = () => popBubble(b, c);
+    box.appendChild(b);
+  });
+}
+function popBubble(b, c) {
+  if (b.classList.contains('pop')) return;
+  const fb = $('bubbleFeedback');
+  if (c.c === bTarget.c) {
+    document.querySelectorAll('.bubble').forEach(x => { if (x !== b) x.disabled = true; });
+    b.classList.add('pop');
+    fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
+    fb.className = 'feedback correct';
+    reward(); addStars(1);
+    setTimeout(() => speakZh(c.w), 500);
+    setTimeout(nextBubbleRound, 2200);
+  } else {
+    bMiss++;
+    b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+    fb.textContent = bMiss >= 2 ? 'Hint: ' + bTarget.p + ' (' + bTarget.en + ') / 提示：' + bTarget.p : 'Not that one! / 不是这个！';
+    fb.className = 'feedback try-again';
+    wrongAnswer();
+  }
+}
+
+// ===== START =====
+try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s))) curSet = s; } catch (e) {}
+renderSets();
+</script>
+</body>
+</html>
