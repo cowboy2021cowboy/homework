@@ -146,6 +146,15 @@
   .tone-path { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: aTone 1.4s ease-out forwards; }
   @keyframes aTone { to { stroke-dashoffset: 0; } }
   .tone-label { font-size: 0.85em; color: #555; text-align: left; max-width: 190px; }
+  /* Match Up */
+  .match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-item { margin: 0; font-size: 2.6em; line-height: 1.1; padding: 10px 6px; min-height: 92px; background: #fff; color: #333;
+    border: 3px solid #f39c12; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .match-item small { font-size: 0.34em; color: #666; font-weight: normal; margin-top: 2px; }
+  .match-item.sel { outline: 4px solid #ffd93d; background: #fff6cc; }
+  .match-item.nope { animation: cardShake 0.5s ease; border-color: #e74c3c; }
+  .match-item.done { pointer-events: none; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -166,6 +175,7 @@
       <button onclick="startActivity('write')">✏️ Write<br><span class="zh">写汉字</span></button>
       <button class="blue" onclick="startQuiz('listen')">👂 Listen &amp; Pick<br><span class="zh">听音选字</span></button>
       <button class="blue" onclick="startQuiz('picture')">🖼️ Picture Match<br><span class="zh">看图选字</span></button>
+      <button class="green" onclick="startActivity('match')">🎯 Match Up<br><span class="zh">图字连连看</span></button>
       <button class="green" onclick="startActivity('memory')">🃏 Memory Game<br><span class="zh">记忆翻牌</span></button>
       <button class="green" onclick="startActivity('bubbles')">🫧 Bubble Pop<br><span class="zh">戳泡泡</span></button>
     </div>
@@ -211,6 +221,22 @@
       <div class="choices" id="quizChoices"></div>
       <div class="feedback" id="quizFeedback"></div>
       <p class="counter" id="quizScore"></p>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Match Up -->
+  <div class="activity" id="match">
+    <h2>🎯 Match Up<br><span class="zh">图字连连看</span></h2>
+    <p style="text-align:center;">Tap a picture, then tap the character that matches it — like 🌙 and 月!<br><span class="zh">先点图画，再点配对的汉字，比如 🌙 和 月！</span></p>
+    <div class="card">
+      <div class="match-cols">
+        <div class="match-col" id="matchLeft"></div>
+        <div class="match-col hanzi" id="matchRight"></div>
+      </div>
+      <div class="feedback" id="matchFeedback"></div>
+      <p class="counter" id="matchCount"></p>
+      <button onclick="initMatch()">🔄 New round<br><span class="zh">新一轮</span></button>
     </div>
     <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
@@ -450,6 +476,7 @@ function startActivity(id) {
   if (id === 'learn') { learnIdx = 0; renderLearn(); }
   if (id === 'write') { writeIdx = 0; wMode = 'watch'; renderWrite(); }
   if (id === 'memory') initMemory();
+  if (id === 'match') initMatch();
   if (id === 'bubbles') nextBubbleRound();
 }
 
@@ -720,6 +747,64 @@ function answerQ(btn, c) {
     qStreak = 0; btn.classList.add('wrong');
     fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
     $('quizScore').textContent = 'Streak / 连对: 0';
+    wrongAnswer();
+  }
+}
+
+// ===== MATCH UP (picture <-> character) =====
+const MATCH_COLORS = [['#d5f5e3', '#27ae60'], ['#d6eaf8', '#2980b9'], ['#fdebd0', '#e67e22'], ['#e8daef', '#8e44ad'], ['#fadbd8', '#e74c3c'], ['#fcf3cf', '#b7950b']];
+let mSel = null, mMatched = 0, mTotal = 0, mMiss = 0;
+function initMatch() {
+  const picks = shuffle(pool()).slice(0, Math.min(5, pool().length));
+  mTotal = picks.length; mMatched = 0; mSel = null; mMiss = 0;
+  const left = $('matchLeft'), right = $('matchRight');
+  left.innerHTML = ''; right.innerHTML = '';
+  shuffle(picks).forEach(c => {
+    const b = document.createElement('button'); b.className = 'match-item';
+    b.dataset.c = c.c; b.dataset.side = 'L';
+    b.innerHTML = c.e + '<small>' + c.en + '</small>';
+    b.onclick = () => matchTap(b); left.appendChild(b);
+  });
+  shuffle(picks).forEach(c => {
+    const b = document.createElement('button'); b.className = 'match-item hanzi';
+    b.dataset.c = c.c; b.dataset.side = 'R'; b.textContent = c.c;
+    b.onclick = () => matchTap(b); right.appendChild(b);
+  });
+  const fb = $('matchFeedback'); fb.textContent = ''; fb.className = 'feedback';
+  $('matchCount').textContent = 'Matched / 已配对: 0 / ' + mTotal;
+}
+function matchTap(b) {
+  if (b.classList.contains('done')) return;
+  const fb = $('matchFeedback');
+  if (!mSel || mSel.dataset.side === b.dataset.side) {       // pick (or switch) first item
+    if (mSel) mSel.classList.remove('sel');
+    mSel = b; b.classList.add('sel');
+    if (b.dataset.side === 'R') speakZh(b.dataset.c);
+    return;
+  }
+  const a = mSel;
+  if (a.dataset.c === b.dataset.c) {                          // match!
+    const col = MATCH_COLORS[mMatched % MATCH_COLORS.length];
+    [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('done'); x.style.background = col[0]; x.style.borderColor = col[1]; });
+    mSel = null; mMatched++; mMiss = 0; playDing();
+    const c = CHARS.find(x => x.c === a.dataset.c);
+    fb.innerHTML = '✅ ' + c.e + ' = ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
+    fb.className = 'feedback correct';
+    speakZh(c.c);
+    $('matchCount').textContent = 'Matched / 已配对: ' + mMatched + ' / ' + mTotal;
+    if (mMatched === mTotal) {
+      setTimeout(() => {
+        fb.textContent = '🎉 All matched! / 全部配对成功！'; fb.className = 'feedback correct';
+        bigCelebrate('🎉 You matched them all! 太棒了！🌟'); addStars(2);
+      }, 700);
+    }
+  } else {                                                    // not a match
+    mMiss++;
+    a.classList.remove('sel'); mSel = null;
+    [a, b].forEach(x => { x.classList.remove('nope'); void x.offsetWidth; x.classList.add('nope'); setTimeout(() => x.classList.remove('nope'), 600); });
+    const target = CHARS.find(x => x.c === (a.dataset.side === 'L' ? a.dataset.c : b.dataset.c));
+    fb.textContent = mMiss >= 2 ? 'Hint: the sound is "' + target.p + '" / 提示：读音是 “' + target.p + '”' : 'Not a match — try again! / 不是一对，再试一次！';
+    fb.className = 'feedback try-again';
     wrongAnswer();
   }
 }
