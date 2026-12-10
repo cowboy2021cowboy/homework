@@ -439,7 +439,7 @@ function setSet(id) {
   renderSets();
 }
 function showMenu() {
-  speechSynthesis && speechSynthesis.cancel();
+  if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('menu').classList.add('active');
 }
@@ -550,6 +550,42 @@ function playStory() {
   setTimeout(() => speakZh(c.w), 1700);
 }
 
+
+// ===== VIDEOS =====
+// Built-in videos for everyone: add  '日': 'https://www.youtube.com/watch?v=XXXXXXXXXXX'  here.
+const VIDEOS = {
+};
+function ytId(u) {
+  const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function getSavedVideos() { try { return JSON.parse(localStorage.getItem('zhVideos') || '{}'); } catch (e) { return {}; } }
+function setSavedVideos(v) { try { localStorage.setItem('zhVideos', JSON.stringify(v)); } catch (e) {} }
+function curChar() { const list = pool(); return list[((learnIdx % list.length) + list.length) % list.length]; }
+function videoFor(c) { return ytId(getSavedVideos()[c.c]) || ytId(VIDEOS[c.c]); }
+function openVideoSearch(kind) {
+  const c = curChar();
+  const q = kind === 'zh' ? c.c + ' 汉字 笔顺 儿童 动画' : 'learn Chinese character ' + c.c + ' ' + c.p + ' for kids';
+  window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener');
+}
+function playMyVideo() {
+  const id = videoFor(curChar()); const h = $('videoHolder'); if (!id || !h) return;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  h.innerHTML = '<div style="position:relative;padding-top:56.25%;margin:10px 0;"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0" ' +
+    'style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:12px;" ' +
+    'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div>';
+}
+function saveMyVideo() {
+  const c = curChar(); const inp = $('videoUrl'); const msg = $('videoMsg');
+  const id = ytId(inp.value);
+  if (!id) { msg.textContent = 'That does not look like a YouTube link. / 这不是 YouTube 链接。'; msg.style.color = '#e74c3c'; return; }
+  const v = getSavedVideos(); v[c.c] = inp.value.trim(); setSavedVideos(v);
+  renderLearn(); setTimeout(playMyVideo, 50);
+}
+function clearMyVideo() {
+  const c = curChar(); const v = getSavedVideos(); delete v[c.c]; setSavedVideos(v); renderLearn();
+}
+
 // ===== LEARN =====
 let learnIdx = 0;
 function renderLearn() {
@@ -568,7 +604,21 @@ function renderLearn() {
     '<button onclick="speakZh(\'' + c.c + '\')">🔊 Hear it<br><span class="zh">听发音</span></button>' +
     '<button class="blue" onclick="speakZh(\'' + c.w + '\')">🔊 Hear the word<br><span class="zh">听词语</span></button>' +
     '<button class="green" onclick="playStory()">▶️ Replay animation<br><span class="zh">再看一遍动画</span></button>' +
-    '<button class="secondary" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>';
+    '<button class="secondary" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>' +
+    '<div style="margin-top:12px;border-top:2px dashed #f5cba7;padding-top:10px;">' +
+      '<div style="font-weight:bold;margin-bottom:4px;">🎬 Videos / 视频</div>' +
+      (videoFor(c) ? '<button class="green" onclick="playMyVideo()">▶️ Play saved video<br><span class="zh">播放保存的视频</span></button>' : '') +
+      '<button class="blue" onclick="openVideoSearch(\'en\')">🔎 YouTube: explain it<br><span class="zh">YouTube 讲解</span></button>' +
+      '<button class="blue" onclick="openVideoSearch(\'zh\')">🔎 YouTube: 中文动画<br><span class="zh">中文儿童动画</span></button>' +
+      '<div id="videoHolder"></div>' +
+      '<details style="margin-top:8px;text-align:left;"><summary style="cursor:pointer;font-weight:bold;">➕ Parent: save a video for ' + c.c + '<span class="zh"> 家长：为“' + c.c + '”保存视频</span></summary>' +
+        '<p style="font-size:0.9em;margin:6px 0;">Paste a YouTube link. It is saved on this device and plays right here.<br><span class="zh">粘贴 YouTube 链接，保存在本设备，可直接在这里播放。</span></p>' +
+        '<input type="text" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" style="width:100%;padding:10px;font-size:1em;border:2px solid #f39c12;border-radius:10px;">' +
+        '<button class="green" onclick="saveMyVideo()">💾 Save / 保存</button>' +
+        (getSavedVideos()[c.c] ? '<button class="secondary" onclick="clearMyVideo()">🗑️ Remove / 删除</button>' : '') +
+        '<div id="videoMsg" style="font-size:0.9em;"></div>' +
+      '</details>' +
+    '</div>';
   scheduleCountDings(c);
   setTimeout(() => speakZh(c.c), 250);
 }
