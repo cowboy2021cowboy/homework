@@ -155,6 +155,12 @@
   .match-item.sel { outline: 4px solid #ffd93d; background: #fff6cc; }
   .match-item.nope { animation: cardShake 0.5s ease; border-color: #e74c3c; }
   .match-item.done { pointer-events: none; }
+  /* Action games */
+  #gameCanvas { width: 100%; max-width: 420px; height: auto; display: block; margin: 8px auto; border-radius: 14px; border: 3px solid #f39c12; touch-action: none; background: #87ceeb; }
+  .pad-row { display: flex; justify-content: space-between; align-items: center; max-width: 420px; margin: 6px auto; }
+  .pad-btn { width: 84px; height: 84px; font-size: 2em; border-radius: 50%; margin: 4px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .pad-btn.big { width: 104px; height: 104px; font-size: 1.1em; line-height: 1.15; background: #27ae60; }
+  .pad-btn.down { transform: scale(0.92); filter: brightness(0.88); }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -176,6 +182,8 @@
       <button class="blue" onclick="startQuiz('listen')">👂 Listen &amp; Pick<br><span class="zh">听音选字</span></button>
       <button class="blue" onclick="startQuiz('picture')">🖼️ Picture Match<br><span class="zh">看图选字</span></button>
       <button class="green" onclick="startActivity('match')">🎯 Match Up<br><span class="zh">图字连连看</span></button>
+      <button class="green" onclick="startGame('jump')">🐼 Jump Quest<br><span class="zh">跳跳冒险</span></button>
+      <button class="green" onclick="startGame('shoot')">🚀 Star Shooter<br><span class="zh">星际射击</span></button>
       <button class="green" onclick="startActivity('memory')">🃏 Memory Game<br><span class="zh">记忆翻牌</span></button>
       <button class="green" onclick="startActivity('bubbles')">🫧 Bubble Pop<br><span class="zh">戳泡泡</span></button>
     </div>
@@ -237,6 +245,20 @@
       <div class="feedback" id="matchFeedback"></div>
       <p class="counter" id="matchCount"></p>
       <button onclick="initMatch()">🔄 New round<br><span class="zh">新一轮</span></button>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Action games -->
+  <div class="activity" id="game">
+    <h2 id="gameTitle"></h2>
+    <div class="card" style="padding:12px;">
+      <div id="gameHud"></div>
+      <canvas id="gameCanvas" width="720" height="960"></canvas>
+      <div class="pad-row" id="gamePad"></div>
+      <div class="feedback" id="gameFeedback"></div>
+      <div id="gamePicker"></div>
+      <div id="gameEnd"></div>
     </div>
     <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
@@ -465,11 +487,13 @@ function setSet(id) {
   renderSets();
 }
 function showMenu() {
+  stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('menu').classList.add('active');
 }
 function startActivity(id) {
+  stopGame();
   getAudio();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $(id).classList.add('active');
@@ -699,6 +723,7 @@ function writeMove(d) { writeIdx += d; renderWrite(); }
 // ===== QUIZ: LISTEN & PICTURE =====
 let qMode = 'listen', qTarget = null, qLocked = false, qStreak = 0, qLast = null;
 function startQuiz(mode) {
+  stopGame();
   getAudio(); qMode = mode; qStreak = 0;
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('quiz').classList.add('active');
@@ -808,6 +833,228 @@ function matchTap(b) {
     wrongAnswer();
   }
 }
+
+// ===== ACTION GAMES (Jump Quest + Star Shooter) =====
+const GW = 360, GH = 480, GROUND = 430;
+const PLAYERS = ['🐼', '🐱', '🐸', '🦊', '🐰', '🐯'];
+const BALLOON_COLORS = ['#ff6b6b', '#4ecdc4', '#e6a800', '#a29bfe', '#ff6fb5', '#3498db'];
+const HANZI_FONT = '"Kaiti SC","KaiTi","STKaiti","Noto Sans SC","Microsoft YaHei",sans-serif';
+let G = null, gameRaf = 0, gameLast = 0, gameAcc = 0;
+let playerEmoji = '🐼';
+try { const pe = localStorage.getItem('zhPlayer'); if (pe && PLAYERS.indexOf(pe) >= 0) playerEmoji = pe; } catch (e) {}
+const gkeys = { l: false, r: false, a: false };
+const gstars = []; for (let i = 0; i < 32; i++) gstars.push({ x: Math.random() * GW, y: Math.random() * GH, r: Math.random() * 1.4 + 0.5 });
+
+function stopGame() {
+  if (gameRaf) cancelAnimationFrame(gameRaf);
+  gameRaf = 0; if (G) G.running = false;
+  gkeys.l = gkeys.r = gkeys.a = false;
+}
+function startGame(mode) {
+  getAudio(); stopGame();
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $('game').classList.add('active');
+  G = { mode, round: 0, total: 8, score: 0, locked: false, done: false, running: true, cool: 0, t: 0, last: null, target: null,
+        px: GW / 2 - 20, py: GROUND - 40, vx: 0, vy: 0, onGround: true, dir: 1,
+        blocks: [], balloons: [], bullets: [], ship: { x: GW / 2 }, fireCd: 0 };
+  $('gameTitle').innerHTML = mode === 'jump' ? '🐼 Jump Quest<br><span class="zh">跳跳冒险</span>' : '🚀 Star Shooter<br><span class="zh">星际射击</span>';
+  $('gameFeedback').textContent = ''; $('gameFeedback').className = 'feedback'; $('gameEnd').innerHTML = '';
+  buildPad(); renderPicker();
+  nextRound();
+  gameLast = performance.now(); gameAcc = 0;
+  gameRaf = requestAnimationFrame(gameLoop);
+}
+function buildPad() {
+  const pad = $('gamePad'); pad.innerHTML = '';
+  const mk = (label, key, cls) => {
+    const b = document.createElement('button'); b.className = 'pad-btn ' + (cls || ''); b.innerHTML = label;
+    const on = e => { e.preventDefault(); gkeys[key] = true; b.classList.add('down'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+    const off = () => { gkeys[key] = false; b.classList.remove('down'); };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    return b;
+  };
+  const moves = document.createElement('div');
+  moves.appendChild(mk('◀', 'l', 'blue')); moves.appendChild(mk('▶', 'r', 'blue'));
+  pad.appendChild(moves);
+  pad.appendChild(mk(G.mode === 'jump' ? '⬆<br>JUMP' : '🔥<br>FIRE', 'a', 'big'));
+}
+function renderPicker() {
+  const box = $('gamePicker'); box.innerHTML = '';
+  if (!G || G.mode !== 'jump') return;
+  box.innerHTML = '<div class="counter">Pick your hero / 选择你的小英雄</div>';
+  PLAYERS.forEach(e => {
+    const b = document.createElement('button'); b.className = 'chip' + (e === playerEmoji ? ' selected' : '');
+    b.style.fontSize = '1.5em'; b.style.padding = '4px 10px'; b.textContent = e;
+    b.onclick = () => { playerEmoji = e; try { localStorage.setItem('zhPlayer', e); } catch (_) {} renderPicker(); };
+    box.appendChild(b);
+  });
+}
+function renderHud() {
+  const t = G.target;
+  $('gameHud').innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">' +
+    '<span style="font-size:2.6em;line-height:1">' + t.e + '</span>' +
+    '<span class="meaning">' + (G.mode === 'jump' ? 'Bump the block for' : 'Shoot the character for') + ' <b>' + t.en + '</b>' +
+    '<br><span class="zh">' + (G.mode === 'jump' ? '顶一顶对应的方块' : '射中对应的汉字') + '</span></span>' +
+    '<button onclick="gameSpeak()" style="margin:0;padding:8px 12px;">🔊</button></div>' +
+    '<div class="counter">Round / 回合 ' + G.round + ' / ' + G.total + ' · ⭐ ' + G.score + '</div>';
+}
+function gameSpeak() { if (G && G.target) speakZh(G.target.c); }
+function nextRound() {
+  if (!G) return;
+  if (G.round >= G.total) { endGame(); return; }
+  G.round++; G.locked = false; G.cool = 0;
+  const list = pool(); let t;
+  do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === G.last);
+  G.last = t; G.target = t;
+  const opts = choicesFor(t, 4);
+  if (G.mode === 'jump') {
+    G.blocks = opts.map((c, i) => ({ x: 45 + i * 90 - 33, y: 290, w: 66, h: 58, c: c, state: '', shake: 0 }));
+    G.px = GW / 2 - 20; G.py = GROUND - 40; G.vx = 0; G.vy = 0; G.onGround = true;
+  } else {
+    G.balloons = opts.map((c, i) => ({ x: 60 + i * 80, y: i % 2 ? 215 : 135, vx: (0.6 + Math.random() * 0.5) * (Math.random() < 0.5 ? -1 : 1),
+      c: c, state: '', wob: 0, col: BALLOON_COLORS[i % BALLOON_COLORS.length], phase: Math.random() * 6 }));
+    G.bullets = [];
+  }
+  renderHud();
+  setTimeout(() => { if (G && G.running && G.target === t) speakZh(t.c); }, 300);
+}
+function gameJudge(c) {
+  const fb = $('gameFeedback');
+  if (c.c === G.target.c) {
+    G.locked = true; G.score++;
+    fb.innerHTML = '✅ ' + c.e + ' = ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
+    fb.className = 'feedback correct';
+    playRewardSound(false); confetti(30); addStars(1); speakZh(c.c); renderHud();
+    setTimeout(() => { if (G && G.running && !G.done) nextRound(); }, 1500);
+    return true;
+  }
+  playWrongSound(); G.cool = 40;
+  fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
+  return false;
+}
+function endGame() {
+  G.done = true; G.locked = true;
+  const fb = $('gameFeedback');
+  fb.textContent = '🎉 You finished all ' + G.total + '! / 你完成了全部 ' + G.total + ' 关！'; fb.className = 'feedback correct';
+  bigCelebrate('🎉 Great game! 太棒了！🌟'); addStars(3);
+  $('gameEnd').innerHTML = '<button onclick="startGame(\'' + G.mode + '\')">🔄 Play again<br><span class="zh">再玩一次</span></button>';
+}
+function jumpBlip() { const c = getAudio(); if (c) tone(c, 350, c.currentTime, 0.14, 'square', 0.05, 700); }
+function shootBlip() { const c = getAudio(); if (c) tone(c, 900, c.currentTime, 0.08, 'square', 0.04, 400); }
+
+function gameStep() {
+  if (!G) return;
+  G.t++; if (G.cool > 0) G.cool--;
+  const dx = (gkeys.r ? 1 : 0) - (gkeys.l ? 1 : 0);
+  if (G.mode === 'jump') {
+    if (dx) G.dir = dx;
+    G.px = Math.max(0, Math.min(GW - 40, G.px + dx * 3.4));
+    if (gkeys.a && G.onGround && !G.done) { G.vy = -12.5; G.onGround = false; jumpBlip(); }
+    G.vy += 0.65; G.py += G.vy;
+    if (G.py >= GROUND - 40) { G.py = GROUND - 40; G.vy = 0; G.onGround = true; }
+    G.blocks.forEach(b => { if (b.shake > 0) b.shake--; });
+    if (G.vy < 0) {
+      for (const b of G.blocks) {
+        if (b.state === 'ok') continue;
+        if (G.px + 8 < b.x + b.w && G.px + 32 > b.x && G.py < b.y + b.h && G.py + 40 > b.y) {
+          G.py = b.y + b.h; G.vy = 1.5;
+          if (!G.locked && G.cool === 0) { if (gameJudge(b.c)) b.state = 'ok'; else b.shake = 14; }
+          break;
+        }
+      }
+    }
+  } else {
+    G.ship.x = Math.max(24, Math.min(GW - 24, G.ship.x + dx * 4.2));
+    if (G.fireCd > 0) G.fireCd--;
+    if (gkeys.a && G.fireCd === 0 && !G.done) { G.bullets.push({ x: G.ship.x, y: GH - 70 }); G.fireCd = 16; shootBlip(); }
+    G.balloons.forEach(b => {
+      if (b.state === 'ok') return;
+      b.x += b.vx;
+      if (b.x < 40 || b.x > GW - 40) { b.vx *= -1; b.x = Math.max(40, Math.min(GW - 40, b.x)); }
+      if (b.wob > 0) b.wob--;
+    });
+    G.bullets.forEach(bl => { bl.y -= 7; });
+    G.bullets = G.bullets.filter(bl => {
+      if (bl.y < -10) return false;
+      for (const b of G.balloons) {
+        if (b.state === 'ok') continue;
+        const by = b.y + Math.sin((G.t + b.phase * 10) / 30) * 8;
+        if (Math.hypot(bl.x - b.x, bl.y - by) < 38) {
+          if (!G.locked && G.cool === 0) { if (gameJudge(b.c)) b.state = 'ok'; else b.wob = 18; }
+          return false;
+        }
+      }
+      return true;
+    });
+  }
+}
+function gameLoop(now) {
+  if (!G || !G.running) return;
+  gameAcc += Math.min(100, now - gameLast); gameLast = now;
+  while (gameAcc >= 16.67) { gameStep(); gameAcc -= 16.67; }
+  gameDraw();
+  gameRaf = requestAnimationFrame(gameLoop);
+}
+function gameDraw() {
+  const cv = $('gameCanvas'); const ctx = cv.getContext('2d'); if (!ctx) return;
+  ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 1;
+  if (G.mode === 'jump') drawJump(ctx); else drawShoot(ctx);
+}
+function drawJump(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, '#87ceeb'); g.addColorStop(1, '#e8f8ff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, GW, GH);
+  ctx.font = '44px sans-serif'; ctx.fillText('☁️', 70, 50); ctx.fillText('☁️', 270, 110); ctx.fillText('☁️', 175, 190);
+  ctx.fillStyle = '#6ab04c'; ctx.fillRect(0, GROUND, GW, GH - GROUND);
+  ctx.fillStyle = '#4a8a35'; ctx.fillRect(0, GROUND, GW, 6);
+  ctx.font = '13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('◀ ▶ run    ⬆ jump  ·  左右跑    跳', GW / 2, 458);
+  G.blocks.forEach(b => {
+    const ox = b.shake > 0 ? Math.sin(b.shake * 1.6) * 4 : 0, x = b.x + ox;
+    ctx.fillStyle = '#9a6a2f'; ctx.fillRect(x, b.y, b.w, b.h);
+    ctx.fillStyle = b.state === 'ok' ? '#fff3a0' : '#fff3d6'; ctx.fillRect(x + 5, b.y + 5, b.w - 10, b.h - 10);
+    ctx.fillStyle = '#333'; ctx.font = '36px ' + HANZI_FONT; ctx.fillText(b.c.c, x + b.w / 2, b.y + b.h / 2 + 2);
+    if (b.state === 'ok') { ctx.font = '24px sans-serif'; ctx.fillText('⭐', x + b.w - 8, b.y - 4); }
+  });
+  const lift = Math.max(0, Math.min(1, (GROUND - 40 - G.py) / 160));
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(G.px + 20, GROUND + 3, 16 - 6 * lift, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#000'; // opaque, or emoji turn see-through
+  ctx.save(); ctx.translate(G.px + 20, G.py + 22); if (G.dir < 0) ctx.scale(-1, 1);
+  ctx.font = '38px sans-serif'; ctx.fillText(playerEmoji, 0, 0); ctx.restore();
+}
+function drawShoot(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, '#1b2a49'); g.addColorStop(1, '#3a4f7a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, GW, GH);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  gstars.forEach(st => { ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill(); });
+  G.balloons.forEach(b => {
+    const by = b.y + Math.sin((G.t + b.phase * 10) / 30) * 8, bx = b.x + (b.wob > 0 ? Math.sin(b.wob * 1.4) * 5 : 0);
+    if (b.state === 'ok') { ctx.fillStyle = '#000'; ctx.font = '52px sans-serif'; ctx.fillText('💥', bx, by); return; }
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by + 36); ctx.lineTo(bx, by + 62); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = b.col; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(bx, by, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#333'; ctx.font = '38px ' + HANZI_FONT; ctx.fillText(b.c.c, bx, by + 2);
+  });
+  ctx.fillStyle = '#000'; ctx.font = '20px sans-serif'; G.bullets.forEach(bl => ctx.fillText('⭐', bl.x, bl.y));
+  ctx.save(); ctx.translate(G.ship.x, GH - 42); ctx.rotate(-Math.PI / 4); ctx.font = '46px sans-serif'; ctx.fillText('🚀', 0, 0); ctx.restore();
+  ctx.font = '13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('◀ ▶ move    🔥 fire  ·  左右移动    发射', GW / 2, GH - 10);
+}
+window.addEventListener('keydown', e => {
+  if (!G || !G.running || !$('game').classList.contains('active')) return;
+  const k = e.key; let used = true;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') gkeys.l = true;
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') gkeys.r = true;
+  else if (k === 'ArrowUp' || k === ' ' || k === 'w' || k === 'W') gkeys.a = true;
+  else used = false;
+  if (used) e.preventDefault();
+});
+window.addEventListener('keyup', e => {
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') gkeys.l = false;
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') gkeys.r = false;
+  else if (k === 'ArrowUp' || k === ' ' || k === 'w' || k === 'W') gkeys.a = false;
+});
 
 // ===== MEMORY =====
 let memCards = [], memOpen = [], memLock = false, memDone = 0;
