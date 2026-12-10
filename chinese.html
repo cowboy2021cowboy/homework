@@ -820,10 +820,16 @@ function answerQ(btn, c) {
     setTimeout(() => speakZh(c.w), 500);
     setTimeout(nextQ, counted ? 2200 : 2800);
   } else {
-    qStreak = 0; btn.classList.add('wrong');
-    fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
-    pqMiss();
+    // One try per round: a wrong pick ends the round, shows the answer, and the character comes back later
+    qLocked = true; qStreak = 0; btn.classList.add('wrong');
+    [].forEach.call($('quizChoices').children, x => { if (x.textContent === qTarget.c) x.classList.add('right'); });
+    pqMiss(); pqDone();
+    fb.innerHTML = '❌ It was <span class="hanzi">' + qTarget.c + '</span> <span style="color:' + (TONE_COLORS[qTarget.t] || '#555') + '">' + qTarget.p + '</span> — ' + qTarget.en + PQ_AGAIN_MSG;
+    fb.className = 'feedback try-again';
+    $('quizScore').innerHTML = pqProgress();
     wrongAnswer();
+    setTimeout(() => speakZh(qTarget.c), 400);
+    setTimeout(nextQ, 3500);
   }
 }
 
