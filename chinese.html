@@ -501,7 +501,7 @@ function startActivity(id) {
   if (id === 'write') { writeIdx = 0; wMode = 'watch'; renderWrite(); }
   if (id === 'memory') initMemory();
   if (id === 'match') initMatch();
-  if (id === 'bubbles') nextBubbleRound();
+  if (id === 'bubbles') { pqStart(); nextBubbleRound(); }
 }
 
 
@@ -721,10 +721,52 @@ function setWriteMode(m) { wMode = m; renderWrite(); }
 function writeMove(d) { writeIdx += d; renderWrite(); }
 
 // ===== QUIZ: LISTEN & PICTURE =====
+// ===== PRACTICE QUEUE: every character twice; missed ones come back until done =====
+const PRACTICE_TIMES = 2, PRACTICE_ALL_LIMIT = 10;
+let PQ = null;
+function pqStart() {
+  let list = pool();
+  if (list.length > PRACTICE_ALL_LIMIT) list = shuffle(list).slice(0, PRACTICE_ALL_LIMIT);   // "All" = 10 random characters
+  const q = [];
+  for (let k = 0; k < PRACTICE_TIMES; k++) q.push.apply(q, shuffle(list));
+  PQ = { queue: q, total: list.length * PRACTICE_TIMES, done: 0, cur: null, missed: false, again: [], last: null };
+}
+function pqNext() {
+  if (!PQ || !PQ.queue.length) { if (PQ) PQ.cur = null; return null; }
+  let i = PQ.queue.findIndex(c => c !== PQ.last); if (i < 0) i = 0;
+  const c = PQ.queue.splice(i, 1)[0];
+  PQ.cur = c; PQ.last = c; PQ.missed = false;
+  return c;
+}
+function pqMiss() { if (PQ && PQ.cur) PQ.missed = true; }
+// Call when the round is answered correctly. Returns true if it counted, false if it must be repeated.
+function pqDone() {
+  if (!PQ || !PQ.cur) return true;
+  const c = PQ.cur; PQ.cur = null;
+  if (PQ.missed) {                                    // had a mistake: put it back a few turns later
+    PQ.queue.splice(Math.min(2, PQ.queue.length), 0, c);
+    if (PQ.again.indexOf(c.c) < 0) PQ.again.push(c.c);
+    return false;
+  }
+  PQ.done++; PQ.again = PQ.again.filter(x => x !== c.c);
+  return true;
+}
+function pqProgress() {
+  if (!PQ) return '';
+  return '📈 Done / 完成 ' + PQ.done + ' / ' + PQ.total +
+    (PQ.again.length ? ' · 🔁 Again / 再练: <span class="hanzi" style="font-size:1.3em;">' + PQ.again.join(' ') + '</span>' : '');
+}
+const PQ_AGAIN_MSG = ' <br>🔁 We will practice this one again! / 这个字我们再练一次！';
+function pqEndHtml(restart) {
+  return '<div class="emoji-big">🏆</div><h3>All done! / 全部完成！</h3>' +
+    '<p>You practiced every character twice!<br><span class="zh">每个字都练了两遍！</span></p>' +
+    '<button onclick="' + restart + '">🔄 Practice again<br><span class="zh">再练一次</span></button>';
+}
+
 let qMode = 'listen', qTarget = null, qLocked = false, qStreak = 0, qLast = null;
 function startQuiz(mode) {
   stopGame();
-  getAudio(); qMode = mode; qStreak = 0;
+  getAudio(); qMode = mode; qStreak = 0; pqStart();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('quiz').classList.add('active');
   $('quizTitle').innerHTML = mode === 'listen' ? '👂 Listen &amp; Pick<br><span class="zh">听音选字</span>' : '🖼️ Picture Match<br><span class="zh">看图选字</span>';
@@ -737,11 +779,11 @@ function choicesFor(t, n) {
   return shuffle([t].concat(ds));
 }
 function nextQ() {
-  const list = pool();
-  let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === qLast);
-  qLast = t; qTarget = t; qLocked = false;
+  const t = pqNext();
+  if (!t) { finishQuiz(); return; }
+  qTarget = t; qLocked = false;
   $('quizFeedback').textContent = ''; $('quizFeedback').className = 'feedback';
-  $('quizScore').textContent = 'Streak / 连对: ' + qStreak;
+  $('quizScore').innerHTML = pqProgress();
   if (qMode === 'listen') {
     $('quizPrompt').innerHTML = '<div class="emoji-big">👂</div><p>Listen, then tap the character!<br><span class="zh">听一听，点出这个字！</span></p>' +
       '<button onclick="speakZh(qTarget.c)">🔊 Play again / 再听一次</button>';
@@ -757,6 +799,12 @@ function nextQ() {
     b.onclick = () => answerQ(b, c); box.appendChild(b);
   });
 }
+function finishQuiz() {
+  $('quizChoices').innerHTML = ''; $('quizFeedback').textContent = '';
+  $('quizPrompt').innerHTML = pqEndHtml('startQuiz(qMode)');
+  $('quizScore').innerHTML = pqProgress();
+  bigCelebrate('🏆 You finished! 太棒了！🌟'); addStars(3);
+}
 function answerQ(btn, c) {
   if (qLocked) return;
   const fb = $('quizFeedback');
@@ -765,13 +813,16 @@ function answerQ(btn, c) {
     btn.classList.add('right');
     fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
     fb.className = 'feedback correct';
+    const counted = pqDone();
+    if (!counted) fb.innerHTML += PQ_AGAIN_MSG;
+    $('quizScore').innerHTML = pqProgress();
     reward(); addStars(1);
     setTimeout(() => speakZh(c.w), 500);
-    setTimeout(nextQ, 2200);
+    setTimeout(nextQ, counted ? 2200 : 2800);
   } else {
     qStreak = 0; btn.classList.add('wrong');
     fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
-    $('quizScore').textContent = 'Streak / 连对: 0';
+    pqMiss();
     wrongAnswer();
   }
 }
@@ -859,7 +910,7 @@ function startGame(mode) {
         blocks: [], balloons: [], bullets: [], ship: { x: GW / 2 }, fireCd: 0 };
   $('gameTitle').innerHTML = mode === 'jump' ? '🐼 Jump Quest<br><span class="zh">跳跳冒险</span>' : '🚀 Star Shooter<br><span class="zh">星际射击</span>';
   $('gameFeedback').textContent = ''; $('gameFeedback').className = 'feedback'; $('gameEnd').innerHTML = '';
-  buildPad(); renderPicker();
+  buildPad(); renderPicker(); pqStart();
   nextRound();
   gameLast = performance.now(); gameAcc = 0;
   gameRaf = requestAnimationFrame(gameLoop);
@@ -899,16 +950,14 @@ function renderHud() {
     '<span class="meaning">' + (G.mode === 'jump' ? 'Bump the block for' : 'Shoot the character for') + ' <b>' + t.en + '</b>' +
     '<br><span class="zh">' + (G.mode === 'jump' ? '顶一顶对应的方块' : '射中对应的汉字') + '</span></span>' +
     '<button onclick="gameSpeak()" style="margin:0;padding:8px 12px;">🔊</button></div>' +
-    '<div class="counter">Round / 回合 ' + G.round + ' / ' + G.total + ' · ⭐ ' + G.score + '</div>';
+    '<div class="counter">' + pqProgress() + ' · ⭐ ' + G.score + '</div>';
 }
 function gameSpeak() { if (G && G.target) speakZh(G.target.c); }
 function nextRound() {
   if (!G) return;
-  if (G.round >= G.total) { endGame(); return; }
-  G.round++; G.locked = false; G.cool = 0;
-  const list = pool(); let t;
-  do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === G.last);
-  G.last = t; G.target = t;
+  const t = pqNext();
+  if (!t) { endGame(); return; }
+  G.round++; G.locked = false; G.cool = 0; G.last = t; G.target = t;
   const opts = choicesFor(t, 4);
   if (G.mode === 'jump') {
     G.blocks = opts.map((c, i) => ({ x: 45 + i * 90 - 33, y: 290, w: 66, h: 58, c: c, state: '', shake: 0 }));
@@ -925,20 +974,22 @@ function gameJudge(c) {
   const fb = $('gameFeedback');
   if (c.c === G.target.c) {
     G.locked = true; G.score++;
+    const counted = pqDone();
     fb.innerHTML = '✅ ' + c.e + ' = ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
+    if (!counted) fb.innerHTML += PQ_AGAIN_MSG;
     fb.className = 'feedback correct';
     playRewardSound(false); confetti(30); addStars(1); speakZh(c.c); renderHud();
-    setTimeout(() => { if (G && G.running && !G.done) nextRound(); }, 1500);
+    setTimeout(() => { if (G && G.running && !G.done) nextRound(); }, counted ? 1500 : 2300);
     return true;
   }
-  playWrongSound(); G.cool = 40;
+  pqMiss(); playWrongSound(); G.cool = 40;
   fb.textContent = 'Not that one — try again! / 不是这个，再试一次！'; fb.className = 'feedback try-again';
   return false;
 }
 function endGame() {
   G.done = true; G.locked = true;
   const fb = $('gameFeedback');
-  fb.textContent = '🎉 You finished all ' + G.total + '! / 你完成了全部 ' + G.total + ' 关！'; fb.className = 'feedback correct';
+  fb.textContent = '🏆 All done! Every character twice! / 全部完成！每个字练了两遍！'; fb.className = 'feedback correct';
   bigCelebrate('🎉 Great game! 太棒了！🌟'); addStars(3);
   $('gameEnd').innerHTML = '<button onclick="startGame(\'' + G.mode + '\')">🔄 Play again<br><span class="zh">再玩一次</span></button>';
 }
@@ -1101,12 +1152,12 @@ function flipMem(i, b) {
 // ===== BUBBLE POP =====
 let bTarget = null, bLast = null, bMiss = 0;
 function nextBubbleRound() {
-  const list = pool();
-  let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === bLast);
-  bLast = t; bTarget = t; bMiss = 0;
+  const t = pqNext();
+  if (!t) { finishBubbles(); return; }
+  bTarget = t; bMiss = 0;
   $('bubbleFeedback').textContent = ''; $('bubbleFeedback').className = 'feedback';
   $('bubblePrompt').innerHTML = '<p>Pop the bubble you hear!<br><span class="zh">戳出你听到的泡泡！</span></p>' +
-    '<button onclick="speakZh(bTarget.c)">🔊 Play again / 再听一次</button>';
+    '<button onclick="speakZh(bTarget.c)">🔊 Play again / 再听一次</button><div class="counter" id="bubbleProgress">' + pqProgress() + '</div>';
   setTimeout(() => speakZh(t.c), 300);
   const box = $('bubbleBox'); box.innerHTML = '';
   const items = choicesFor(t, 6);
@@ -1123,6 +1174,11 @@ function nextBubbleRound() {
     box.appendChild(b);
   });
 }
+function finishBubbles() {
+  $('bubbleBox').innerHTML = ''; $('bubbleFeedback').textContent = '';
+  $('bubblePrompt').innerHTML = pqEndHtml("startActivity('bubbles')") + '<div class="counter">' + pqProgress() + '</div>';
+  bigCelebrate('🏆 You finished! 太棒了！🌟'); addStars(3);
+}
 function popBubble(b, c) {
   if (b.classList.contains('pop')) return;
   const fb = $('bubbleFeedback');
@@ -1131,11 +1187,14 @@ function popBubble(b, c) {
     b.classList.add('pop');
     fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
     fb.className = 'feedback correct';
+    const counted = pqDone();
+    if (!counted) fb.innerHTML += PQ_AGAIN_MSG;
+    const bp = $('bubbleProgress'); if (bp) bp.innerHTML = pqProgress();
     reward(); addStars(1);
     setTimeout(() => speakZh(c.w), 500);
-    setTimeout(nextBubbleRound, 2200);
+    setTimeout(nextBubbleRound, counted ? 2200 : 2800);
   } else {
-    bMiss++;
+    bMiss++; pqMiss();
     b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
     fb.textContent = bMiss >= 2 ? 'Hint: ' + bTarget.p + ' (' + bTarget.en + ') / 提示：' + bTarget.p : 'Not that one! / 不是这个！';
     fb.className = 'feedback try-again';
