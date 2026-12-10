@@ -98,48 +98,49 @@
   .stage.night { background: linear-gradient(#1b2a49, #3a4f7a); }
   .stage .sp { display: inline-block; font-size: 5em; line-height: 1; transform-origin: 50% 90%; }
   .stage .sm { font-size: 2.6em; }
-  .a-rise   { animation: aRise 2.4s ease-out infinite; }
-  .a-glow   { animation: aGlow 1.8s ease-in-out infinite; }
-  .a-flicker{ animation: aFlicker 0.7s ease-in-out infinite; }
-  .a-grow   { animation: aGrow 2.2s ease-out infinite; }
-  .a-sway   { animation: aSway 1.2s ease-in-out infinite alternate; }
-  .a-mouth  { animation: aMouth 0.7s ease-in-out infinite alternate; }
-  .a-wave   { animation: aWave 0.6s ease-in-out infinite alternate; }
-  .a-beat   { animation: aBeat 1.1s ease-in-out infinite; }
-  .a-bounce { animation: aBounce 0.6s ease-in-out infinite; }
-  .a-hop    { animation: aBounce 0.9s ease-in-out infinite; }
-  .a-drift  { animation: aDrift 3.2s ease-in-out infinite alternate; }
-  .a-run    { animation: aDrift 2s ease-in-out infinite alternate; }
-  .a-flap   { animation: aFlap 0.35s ease-in-out infinite alternate; }
-  .a-bob    { animation: aBob 1s ease-in-out infinite alternate; }
-  .a-up     { animation: aUp 1.6s ease-in-out infinite; }
-  .a-down   { animation: aDown 1.6s ease-in-out infinite; }
-  .a-big    { animation: aBig 1.8s ease-in-out infinite alternate; }
-  .a-small  { animation: aSmall 1.8s ease-in-out infinite alternate; }
-  .a-point  { animation: aPoint 0.8s ease-in-out infinite alternate; }
-  .a-fall   { animation: aFall 1.5s linear infinite; }
-  .a-pop    { animation: aPop 0.45s ease-out both; }
+  /* Gentle motion: slow, small, and it stops after a few seconds (Replay restarts it) */
+  .a-rise   { animation: aRise 2.8s ease-out both; }
+  .a-glow   { animation: aGlow 3s ease-in-out 2; }
+  .a-flicker{ animation: aFlicker 1.4s ease-in-out 3; }
+  .a-grow   { animation: aGrow 2.6s ease-out both; }
+  .a-sway   { animation: aSway 2.6s ease-in-out 2 alternate; }
+  .a-mouth  { animation: aMouth 1.4s ease-in-out 2 alternate; }
+  .a-wave   { animation: aWave 1.4s ease-in-out 3 alternate; }
+  .a-beat   { animation: aBeat 1.8s ease-in-out 3; }
+  .a-bounce { animation: aSoft 1.4s ease-out both; }
+  .a-hop    { animation: aSoft 1.4s ease-out both; }
+  .a-drift  { animation: aDrift 5s ease-in-out 2 alternate; }
+  .a-run    { animation: aDrift 4s ease-in-out 2 alternate; }
+  .a-flap   { animation: aFlap 1s ease-in-out 5 alternate; }
+  .a-bob    { animation: aBob 2.4s ease-in-out 2 alternate; }
+  .a-up     { animation: aUp 2.6s ease-in-out both; }
+  .a-down   { animation: aDown 2.6s ease-in-out both; }
+  .a-big    { animation: aBig 2.6s ease-in-out both; }
+  .a-small  { animation: aSmall 2.6s ease-in-out both; }
+  .a-point  { animation: aPoint 1.2s ease-in-out 4 alternate; }
+  .a-fall   { animation: aFall 2.6s linear 3; }
+  .a-pop    { animation: aSoft 0.6s ease-out both; }
   .rain-cloud { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 3.6em; line-height: 1; z-index: 2; }
   .drops { display: flex; gap: 14px; margin-top: 52px; }
-  @keyframes aRise { 0% { transform: translateY(95px) scale(.6); opacity: .2; } 60%,100% { transform: translateY(0) scale(1.1); opacity: 1; } }
-  @keyframes aGlow { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px #f9e79f); } 50% { transform: scale(1.15); filter: drop-shadow(0 0 22px #f7dc6f); } }
-  @keyframes aFlicker { 0%,100% { transform: scale(1) rotate(-3deg); } 25% { transform: scale(1.12) rotate(3deg); } 50% { transform: scale(.95) rotate(-2deg); } 75% { transform: scale(1.1) rotate(2deg); } }
-  @keyframes aGrow { 0% { transform: scale(.15); } 70%,100% { transform: scale(1); } }
-  @keyframes aSway { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
-  @keyframes aMouth { from { transform: scale(1, 1); } to { transform: scale(.9, 1.35); } }
-  @keyframes aWave { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-  @keyframes aBeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
-  @keyframes aBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-34px); } }
-  @keyframes aDrift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
-  @keyframes aFlap { from { transform: translateY(-14px) rotate(-8deg); } to { transform: translateY(14px) rotate(8deg); } }
-  @keyframes aBob { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
-  @keyframes aUp { 0% { transform: translateY(45px); opacity: .3; } 70%,100% { transform: translateY(-40px); opacity: 1; } }
-  @keyframes aDown { 0% { transform: translateY(-45px); opacity: .3; } 70%,100% { transform: translateY(40px); opacity: 1; } }
-  @keyframes aBig { from { transform: scale(.55); } to { transform: scale(1.5); } }
-  @keyframes aSmall { from { transform: scale(1.5); } to { transform: scale(.4); } }
-  @keyframes aPoint { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
-  @keyframes aFall { 0% { transform: translateY(-80px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(85px); opacity: 0; } }
-  @keyframes aPop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes aRise { 0% { transform: translateY(70px); opacity: .2; } 100% { transform: translateY(0); opacity: 1; } }
+  @keyframes aGlow { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px #f9e79f); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 16px #f7dc6f); } }
+  @keyframes aFlicker { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.04) rotate(1.5deg); } }
+  @keyframes aGrow { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes aSway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  @keyframes aMouth { from { transform: scale(1, 1); } to { transform: scale(.96, 1.15); } }
+  @keyframes aWave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes aBeat { 0%,100% { transform: scale(1); } 40% { transform: scale(1.08); } }
+  @keyframes aSoft { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes aDrift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+  @keyframes aFlap { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+  @keyframes aBob { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+  @keyframes aUp { 0% { transform: translateY(24px); opacity: .4; } 100% { transform: translateY(-22px); opacity: 1; } }
+  @keyframes aDown { 0% { transform: translateY(-24px); opacity: .4; } 100% { transform: translateY(22px); opacity: 1; } }
+  @keyframes aBig { from { transform: scale(.75); } to { transform: scale(1.25); } }
+  @keyframes aSmall { from { transform: scale(1.25); } to { transform: scale(.65); } }
+  @keyframes aPoint { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+  @keyframes aFall { 0% { transform: translateY(-70px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(80px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .stage .sp, .stage .sp .sp, .tone-path { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0; } }
   .story { background: #fffbe6; border-radius: 12px; padding: 8px 12px; margin: 10px 0; font-size: 1em; color: #7d6608; }
   .tonebox { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0; }
   .tone-path { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: aTone 1.4s ease-out forwards; }
