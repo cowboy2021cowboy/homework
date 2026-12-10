@@ -90,6 +90,61 @@
   .reward-burst { position: fixed; top: 40%; left: 50%; font-size: 4.5em; z-index: 999999; pointer-events: none; animation: popReward 1.6s ease-out forwards; text-shadow: 2px 2px 4px rgba(0,0,0,0.35); }
   .big-celebrate { position: fixed; top: 25%; left: 50%; background: #fff; border: 4px solid #ffd93d; border-radius: 20px; padding: 20px 30px; font-size: 1.5em; font-weight: bold; text-align: center; z-index: 999999; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popReward 2.2s ease-out forwards; }
   .wrong-flash { position: fixed; top: 40%; left: 50%; font-size: 2em; font-weight: bold; color: #e74c3c; background: white; padding: 18px 26px; border-radius: 20px; border: 4px solid #e74c3c; z-index: 999999; pointer-events: none; text-align: center; animation: shakeWrong 0.7s ease; }
+
+  /* Character animations */
+  .stage { height: 170px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+    background: linear-gradient(#e8f6ff, #ffffff); border-radius: 14px; margin: 8px 0; border: 2px solid #aed6f1; }
+  .stage .sp .sp { font-size: 1em; }
+  .stage.night { background: linear-gradient(#1b2a49, #3a4f7a); }
+  .stage .sp { display: inline-block; font-size: 5em; line-height: 1; transform-origin: 50% 90%; }
+  .stage .sm { font-size: 2.6em; }
+  .a-rise   { animation: aRise 2.4s ease-out infinite; }
+  .a-glow   { animation: aGlow 1.8s ease-in-out infinite; }
+  .a-flicker{ animation: aFlicker 0.7s ease-in-out infinite; }
+  .a-grow   { animation: aGrow 2.2s ease-out infinite; }
+  .a-sway   { animation: aSway 1.2s ease-in-out infinite alternate; }
+  .a-mouth  { animation: aMouth 0.7s ease-in-out infinite alternate; }
+  .a-wave   { animation: aWave 0.6s ease-in-out infinite alternate; }
+  .a-beat   { animation: aBeat 1.1s ease-in-out infinite; }
+  .a-bounce { animation: aBounce 0.6s ease-in-out infinite; }
+  .a-hop    { animation: aBounce 0.9s ease-in-out infinite; }
+  .a-drift  { animation: aDrift 3.2s ease-in-out infinite alternate; }
+  .a-run    { animation: aDrift 2s ease-in-out infinite alternate; }
+  .a-flap   { animation: aFlap 0.35s ease-in-out infinite alternate; }
+  .a-bob    { animation: aBob 1s ease-in-out infinite alternate; }
+  .a-up     { animation: aUp 1.6s ease-in-out infinite; }
+  .a-down   { animation: aDown 1.6s ease-in-out infinite; }
+  .a-big    { animation: aBig 1.8s ease-in-out infinite alternate; }
+  .a-small  { animation: aSmall 1.8s ease-in-out infinite alternate; }
+  .a-point  { animation: aPoint 0.8s ease-in-out infinite alternate; }
+  .a-fall   { animation: aFall 1.5s linear infinite; }
+  .a-pop    { animation: aPop 0.45s ease-out both; }
+  .rain-cloud { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 3.6em; line-height: 1; z-index: 2; }
+  .drops { display: flex; gap: 14px; margin-top: 52px; }
+  @keyframes aRise { 0% { transform: translateY(95px) scale(.6); opacity: .2; } 60%,100% { transform: translateY(0) scale(1.1); opacity: 1; } }
+  @keyframes aGlow { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px #f9e79f); } 50% { transform: scale(1.15); filter: drop-shadow(0 0 22px #f7dc6f); } }
+  @keyframes aFlicker { 0%,100% { transform: scale(1) rotate(-3deg); } 25% { transform: scale(1.12) rotate(3deg); } 50% { transform: scale(.95) rotate(-2deg); } 75% { transform: scale(1.1) rotate(2deg); } }
+  @keyframes aGrow { 0% { transform: scale(.15); } 70%,100% { transform: scale(1); } }
+  @keyframes aSway { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  @keyframes aMouth { from { transform: scale(1, 1); } to { transform: scale(.9, 1.35); } }
+  @keyframes aWave { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+  @keyframes aBeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+  @keyframes aBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-34px); } }
+  @keyframes aDrift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
+  @keyframes aFlap { from { transform: translateY(-14px) rotate(-8deg); } to { transform: translateY(14px) rotate(8deg); } }
+  @keyframes aBob { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+  @keyframes aUp { 0% { transform: translateY(45px); opacity: .3; } 70%,100% { transform: translateY(-40px); opacity: 1; } }
+  @keyframes aDown { 0% { transform: translateY(-45px); opacity: .3; } 70%,100% { transform: translateY(40px); opacity: 1; } }
+  @keyframes aBig { from { transform: scale(.55); } to { transform: scale(1.5); } }
+  @keyframes aSmall { from { transform: scale(1.5); } to { transform: scale(.4); } }
+  @keyframes aPoint { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+  @keyframes aFall { 0% { transform: translateY(-80px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(85px); opacity: 0; } }
+  @keyframes aPop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .story { background: #fffbe6; border-radius: 12px; padding: 8px 12px; margin: 10px 0; font-size: 1em; color: #7d6608; }
+  .tonebox { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .tone-path { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: aTone 1.4s ease-out forwards; }
+  @keyframes aTone { to { stroke-dashoffset: 0; } }
+  .tone-label { font-size: 0.85em; color: #555; text-align: left; max-width: 190px; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -397,20 +452,123 @@ function startActivity(id) {
   if (id === 'bubbles') nextBubbleRound();
 }
 
+
+// ===== CHARACTER ANIMATIONS & STORIES =====
+// t = animation type(s) (joined with + to nest), e = emoji override
+const ANIMS = {
+  '一': { t: 'count', n: 1 }, '二': { t: 'count', n: 2 }, '三': { t: 'count', n: 3 }, '四': { t: 'count', n: 4 }, '五': { t: 'count', n: 5 },
+  '六': { t: 'count', n: 6 }, '七': { t: 'count', n: 7 }, '八': { t: 'count', n: 8 }, '九': { t: 'count', n: 9 }, '十': { t: 'count', n: 10 },
+  '日': { t: 'a-rise' }, '月': { t: 'a-glow', night: 1 }, '水': { t: 'fall', e: '💧' }, '火': { t: 'a-flicker' }, '山': { t: 'a-grow' },
+  '木': { t: 'a-grow' }, '土': { t: 'a-grow' }, '雨': { t: 'rain' }, '云': { t: 'a-drift' }, '天': { t: 'a-drift' },
+  '人': { t: 'a-drift+a-sway' }, '口': { t: 'a-mouth' }, '手': { t: 'a-wave' }, '耳': { t: 'a-sway' }, '足': { t: 'a-wave' }, '心': { t: 'a-beat' },
+  '大': { t: 'a-big' }, '小': { t: 'a-small' }, '上': { t: 'a-up' }, '下': { t: 'a-down' }, '中': { t: 'a-beat' },
+  '爸': { t: 'a-bounce' }, '妈': { t: 'a-bounce' }, '我': { t: 'a-bounce' }, '你': { t: 'a-point' }, '好': { t: 'a-bounce' },
+  '牛': { t: 'a-sway' }, '马': { t: 'a-run+a-bounce' }, '羊': { t: 'a-hop' }, '鸟': { t: 'a-run+a-flap' }, '鱼': { t: 'a-drift+a-bob' }
+};
+const STORIES = {
+  '一': ['One line means one!', '一条横线，就是一！'],
+  '二': ['Two lines mean two!', '两条横线，就是二！'],
+  '三': ['Three lines mean three!', '三条横线，就是三！'],
+  '日': ['The sun is round and bright — 日 looks like a window of sunshine.', '太阳又圆又亮，日字像一扇阳光的窗。'],
+  '月': ['The moon is a thin crescent — 月 looks like a curved moon.', '月亮弯弯的，月字像一弯月牙。'],
+  '水': ['Water flows like a stream with splashes on both sides.', '水在流动，两边还溅起水花。'],
+  '火': ['Fire has flames shooting up with sparks on the sides.', '火苗向上冒，两边还有火星。'],
+  '山': ['Three peaks in a row — that is a mountain!', '三座山峰排排站，就是山！'],
+  '木': ['A tree has a trunk, branches and roots.', '树有树干、树枝和树根。'],
+  '土': ['A little plant grows up from the soil.', '小苗从泥土里长出来。'],
+  '雨': ['Rain falls from a cloud — see the drops inside 雨?', '雨从云里落下来，雨字里面有雨点。'],
+  '云': ['Clouds float slowly across the sky.', '云在天空慢慢飘。'],
+  '天': ['天 is the sky above a person: 大 with a line on top.', '天是人头顶上的天空：大字上面加一横。'],
+  '人': ['A person walks on two legs — 人 looks like legs walking.', '人用两条腿走路，人字像两条腿。'],
+  '口': ['口 is an open mouth — it looks like a box!', '口是张开的嘴巴，像一个方框！'],
+  '手': ['A hand has fingers sticking out. Wave hello!', '手有手指伸出来。挥挥手打招呼！'],
+  '耳': ['Ears help us listen. Can you hear that?', '耳朵帮我们听声音。你听到了吗？'],
+  '足': ['Feet walk and kick — 足球 means soccer!', '脚会走路也会踢球，足球就是 soccer！'],
+  '心': ['The heart goes thump-thump! It also means feelings.', '心扑通扑通地跳，也代表心情。'],
+  '大': ['A person stretches their arms wide — so BIG!', '一个人把手臂张得开开的，好大！'],
+  '小': ['Tiny little bits — 小 means small.', '小小的点点，就是小。'],
+  '上': ['Something sits above the line: 上 means up.', '东西在横线上面：上就是向上。'],
+  '下': ['Something hangs below the line: 下 means down.', '东西在横线下面：下就是向下。'],
+  '中': ['A line goes right through the middle of the box.', '一竖穿过方框正中间。'],
+  '爸': ['We say it twice: 爸爸 bà ba — Daddy!', '要说两遍：爸爸 bà ba！'],
+  '妈': ['We say it twice: 妈妈 mā ma — Mommy! (女 means woman.)', '要说两遍：妈妈 mā ma！（女字旁表示女性。）'],
+  '我': ['我 means me — point to yourself!', '我就是自己——指一指自己！'],
+  '你': ['你 means you — point to a friend!', '你就是对方——指一指朋友！'],
+  '好': ['女 (woman) + 子 (child) = 好. A mom with her child is good!', '女 加 子 就是 好。妈妈和孩子在一起，真好！'],
+  '牛': ['牛 looks like a cow\'s head with two horns.', '牛字像牛头，有两只角。'],
+  '马': ['A horse gallops fast!', '马儿跑得快！'],
+  '羊': ['羊 looks like a sheep\'s head with curly horns.', '羊字像羊头，角弯弯的。'],
+  '鸟': ['A bird flaps its wings and flies.', '小鸟拍拍翅膀飞起来。'],
+  '鱼': ['A fish swims with its head, body and tail.', '鱼有头、有身体、有尾巴，游来游去。']
+};
+const TONES = {
+  1: { d: 'M10,14 L110,14', en: '1st tone: high and flat, like singing "ah"', zh: '第一声：高高平平' },
+  2: { d: 'M10,62 L110,14', en: '2nd tone: rising, like asking "what?"', zh: '第二声：向上升' },
+  3: { d: 'M10,28 Q38,80 62,66 Q92,54 110,16', en: '3rd tone: dips down, then up', zh: '第三声：先降后升' },
+  4: { d: 'M10,10 L110,68', en: '4th tone: short and falling, like "no!"', zh: '第四声：从高往下降' }
+};
+let countTimers = [];
+function toneHtml(c) {
+  const t = TONES[c.t]; if (!t) return '';
+  return '<div class="tonebox"><svg viewBox="0 0 120 80" width="110" height="74" style="background:#fff;border-radius:10px;border:2px solid #eee;">' +
+    '<line x1="8" y1="40" x2="112" y2="40" stroke="#eee" stroke-width="2"/>' +
+    '<path class="tone-path" pathLength="1" d="' + t.d + '" stroke="' + TONE_COLORS[c.t] + '"/></svg>' +
+    '<div class="tone-label">' + t.en + '<br><span class="zh">' + t.zh + '</span></div></div>';
+}
+function stageHtml(c) {
+  const a = ANIMS[c.c] || { t: 'a-bounce' };
+  let inner = '', cls = 'stage' + (a.night ? ' night' : ''), extra = '';
+  if (a.t === 'count') {
+    for (let i = 0; i < a.n; i++) inner += '<span class="sp a-pop" style="font-size:' + (a.n > 6 ? '2.3em' : '3.2em') + ';animation-delay:' + (i * 0.35) + 's">🍎</span>';
+    extra = ' style="flex-wrap:wrap;gap:4px;padding:6px;align-content:center;"';
+  } else if (a.t === 'fall') {
+    for (let i = 0; i < 4; i++) inner += '<span class="sp sm a-fall" style="animation-delay:' + (i * 0.37) + 's">' + (a.e || c.e) + '</span>';
+    extra = ' style="gap:18px;"';
+  } else if (a.t === 'rain') {
+    inner = '<span class="rain-cloud">☁️</span><div class="drops">';
+    for (let i = 0; i < 4; i++) inner += '<span class="sp sm a-fall" style="animation-delay:' + (i * 0.37) + 's">💧</span>';
+    inner += '</div>';
+  } else {
+    inner = a.e || c.e;
+    a.t.split('+').reverse().forEach(k => { inner = '<span class="sp ' + k + '">' + inner + '</span>'; });
+  }
+  return '<div class="' + cls + '"' + extra + '>' + inner + '</div>';
+}
+function scheduleCountDings(c) {
+  countTimers.forEach(clearTimeout); countTimers = [];
+  const a = ANIMS[c.c]; if (!a || a.t !== 'count') return;
+  for (let i = 0; i < a.n; i++) countTimers.push(setTimeout(playDing, 100 + i * 350));
+}
+function playStory() {
+  const list = pool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
+  const h = $('stageHolder'); if (!h) return;
+  h.innerHTML = stageHtml(c);
+  const th = $('toneHolder'); if (th) th.innerHTML = toneHtml(c);
+  scheduleCountDings(c);
+  speakZh(c.c);
+  setTimeout(() => speakZh(c.w), 1700);
+}
+
 // ===== LEARN =====
 let learnIdx = 0;
 function renderLearn() {
   const list = pool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
+  const st = STORIES[c.c];
+  let story = st ? st : ['Say it: ' + c.p + ' means ' + c.en + '.', c.p + ' 的意思是 ' + c.en + '。'];
+  if (ANIMS[c.c] && ANIMS[c.c].t === 'count' && !st) story = ['Count the apples — there are ' + ANIMS[c.c].n + '!', '数一数苹果——一共有 ' + ANIMS[c.c].n + ' 个！'];
   $('learnCard').innerHTML =
     '<div class="counter">' + (((learnIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length + '</div>' +
-    '<div class="emoji-big">' + c.e + '</div>' +
+    '<div id="stageHolder">' + stageHtml(c) + '</div>' +
     '<div class="big-char hanzi">' + c.c + '</div>' +
-    pinyinHtml(c) +
-    '<div class="meaning">' + c.en + '</div>' +
+    pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>' +
+    '<div id="toneHolder">' + toneHtml(c) + '</div>' +
+    '<div class="story">💡 ' + story[0] + '<br><span class="zh">' + story[1] + '</span></div>' +
     '<div class="word-line hanzi"><span style="font-size:1.5em;">' + c.w + '</span> <span style="color:#888;">' + c.wp + '</span> — ' + c.wen + '</div>' +
     '<button onclick="speakZh(\'' + c.c + '\')">🔊 Hear it<br><span class="zh">听发音</span></button>' +
     '<button class="blue" onclick="speakZh(\'' + c.w + '\')">🔊 Hear the word<br><span class="zh">听词语</span></button>' +
-    '<button class="green" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>';
+    '<button class="green" onclick="playStory()">▶️ Replay animation<br><span class="zh">再看一遍动画</span></button>' +
+    '<button class="secondary" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>';
+  scheduleCountDings(c);
   setTimeout(() => speakZh(c.c), 250);
 }
 function learnMove(d) { learnIdx += d; renderLearn(); }
