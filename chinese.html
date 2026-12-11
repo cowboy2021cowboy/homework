@@ -175,6 +175,9 @@
     <div class="card">
       <h3>📚 Choose a word group / 选择字组</h3>
       <div id="setBar"></div>
+      <h3 style="margin-bottom:4px;">🔢 Practice group / 练习分组</h3>
+      <div id="sizeBar"></div>
+      <div id="groupBar"></div>
       <p class="counter" id="setInfo"></p>
       <h2>Choose an activity!<br><span class="zh">选择一个活动！</span></h2>
       <button onclick="startActivity('learn')">📖 Learn<br><span class="zh">学汉字</span></button>
@@ -340,14 +343,50 @@ const SETS = [
     ['妈','mā',1,'mom','👩','妈妈','mā ma','mommy'],
     ['我','wǒ',3,'me / I','🙋','我们','wǒ men','we'],
     ['你','nǐ',3,'you','👉','你好','nǐ hǎo','hello'],
-    ['好','hǎo',3,'good','👍','好吃','hǎo chī','tasty']
+    ['好','hǎo',3,'good','👍','好吃','hǎo chī','tasty'],
+    ['爷','yé',2,'grandpa','👴','爷爷','yé ye','grandpa'],
+    ['奶','nǎi',3,'grandma','👵','奶奶','nǎi nai','grandma'],
+    ['哥','gē',1,'big brother','👦','哥哥','gē ge','big brother'],
+    ['姐','jiě',3,'big sister','👧','姐姐','jiě jie','big sister']
   ]},
   { id: 'animals', en: 'Animals', zh: '动物', icon: '🐄', chars: [
     ['牛','niú',2,'cow','🐄','牛奶','niú nǎi','milk'],
     ['马','mǎ',3,'horse','🐴','小马','xiǎo mǎ','pony'],
     ['羊','yáng',2,'sheep','🐑','山羊','shān yáng','goat'],
     ['鸟','niǎo',3,'bird','🐦','小鸟','xiǎo niǎo','little bird'],
-    ['鱼','yú',2,'fish','🐟','小鱼','xiǎo yú','little fish']
+    ['鱼','yú',2,'fish','🐟','小鱼','xiǎo yú','little fish'],
+    ['鸡','jī',1,'chicken','🐔','小鸡','xiǎo jī','chick'],
+    ['狗','gǒu',3,'dog','🐶','小狗','xiǎo gǒu','puppy'],
+    ['猫','māo',1,'cat','🐱','小猫','xiǎo māo','kitten'],
+    ['虫','chóng',2,'bug','🐛','小虫','xiǎo chóng','little bug']
+  ]},
+  { id: 'colors', en: 'Colors', zh: '颜色', icon: '🎨', chars: [
+    ['红','hóng',2,'red','🔴','红色','hóng sè','red color'],
+    ['黄','huáng',2,'yellow','🟡','黄色','huáng sè','yellow color'],
+    ['白','bái',2,'white','⚪','白云','bái yún','white cloud'],
+    ['黑','hēi',1,'black','⚫','黑色','hēi sè','black color']
+  ]},
+  { id: 'nature2', en: 'More Nature', zh: '更多自然', icon: '🌸', chars: [
+    ['花','huā',1,'flower','🌸','花朵','huā duǒ','flower'],
+    ['草','cǎo',3,'grass','🌿','小草','xiǎo cǎo','little grass'],
+    ['风','fēng',1,'wind','🌬️','大风','dà fēng','strong wind'],
+    ['石','shí',2,'stone','🪨','石头','shí tou','stone'],
+    ['田','tián',2,'field','🌾','田野','tián yě','fields'],
+    ['星','xīng',1,'star','⭐','星星','xīng xing','stars']
+  ]},
+  { id: 'things', en: 'Things', zh: '东西', icon: '🏠', chars: [
+    ['门','mén',2,'door','🚪','大门','dà mén','gate'],
+    ['车','chē',1,'car','🚗','汽车','qì chē','car'],
+    ['书','shū',1,'book','📖','看书','kàn shū','read a book'],
+    ['瓜','guā',1,'melon','🍉','西瓜','xī guā','watermelon'],
+    ['米','mǐ',3,'rice','🍚','大米','dà mǐ','rice'],
+    ['衣','yī',1,'clothes','👕','衣服','yī fu','clothes'],
+    ['果','guǒ',3,'fruit','🍎','水果','shuǐ guǒ','fruit'],
+    ['茶','chá',2,'tea','🍵','喝茶','hē chá','drink tea'],
+    ['灯','dēng',1,'lamp','💡','开灯','kāi dēng','turn on the light'],
+    ['伞','sǎn',3,'umbrella','☂️','雨伞','yǔ sǎn','umbrella'],
+    ['球','qiú',2,'ball','⚽','足球','zú qiú','soccer ball'],
+    ['牙','yá',2,'tooth','🦷','牙齿','yá chǐ','teeth']
   ]}
 ];
 
@@ -362,7 +401,32 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pinyinHtml = c => '<span class="pinyin" style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span>';
 
 let curSet = 'all';
-function pool() { return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet); }
+// Characters of the chosen word set, split into small groups (5 or 10) so practice never gets too long.
+let groupSize = 5, curGroup = 0, doneGroups = [];
+try { const g = parseInt(localStorage.getItem('zhGroupSize'), 10); if (g === 5 || g === 10) groupSize = g; } catch (e) {}
+function setChars() { return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet); }
+function groupsOf(list, size) {
+  const n = list.length;
+  if (n <= size + 1) return [list.slice()];
+  const k = Math.ceil(n / size), base = Math.floor(n / k), extra = n % k, out = [];
+  let i = 0;
+  for (let g = 0; g < k; g++) { const len = base + (g < extra ? 1 : 0); out.push(list.slice(i, i + len)); i += len; }
+  return out;
+}
+function groups() { return groupsOf(setChars(), groupSize); }
+function pool() { const gs = groups(); if (curGroup >= gs.length) curGroup = gs.length - 1; if (curGroup < 0) curGroup = 0; return gs[curGroup]; }
+function progKey() { return curSet + '_' + groupSize; }
+function loadGroupState() {
+  curGroup = 0; doneGroups = [];
+  try { const v = JSON.parse(localStorage.getItem('zhProg') || '{}')[progKey()]; if (v) { curGroup = v.cur || 0; doneGroups = v.done || []; } } catch (e) {}
+  const n = groups().length; if (curGroup >= n) curGroup = n - 1; doneGroups = doneGroups.filter(i => i < n);
+}
+function saveGroupState() {
+  try { const all = JSON.parse(localStorage.getItem('zhProg') || '{}'); all[progKey()] = { cur: curGroup, done: doneGroups }; localStorage.setItem('zhProg', JSON.stringify(all)); } catch (e) {}
+}
+function setGroup(i) { curGroup = i; learnIdx = 0; writeIdx = 0; saveGroupState(); renderSets(); }
+function setGroupSize(n) { groupSize = n; try { localStorage.setItem('zhGroupSize', String(n)); } catch (e) {} loadGroupState(); learnIdx = 0; writeIdx = 0; renderSets(); }
+function advanceGroup() { if (curGroup < groups().length - 1) curGroup++; learnIdx = 0; writeIdx = 0; saveGroupState(); renderSets(); }
 
 // ===== STARS =====
 let stars = 0;
@@ -479,12 +543,23 @@ function renderSets() {
   };
   make('all', '⭐ All / 全部 (' + CHARS.length + ')');
   SETS.forEach(s => make(s.id, s.icon + ' ' + s.en + ' <span class="zh">' + s.zh + '</span> (' + s.chars.length + ')'));
-  $('setInfo').innerHTML = pool().map(c => '<span class="hanzi" style="font-size:1.6em;">' + c.c + '</span>').join(' ');
+  const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
+  [5, 10].forEach(n => {
+    const b = document.createElement('button'); b.className = 'chip' + (groupSize === n ? ' selected' : '');
+    b.innerHTML = n + ' per group <span class="zh">每组' + n + '个</span>'; b.onclick = () => setGroupSize(n); sizeBar.appendChild(b);
+  });
+  const gs = groups(), gbar = $('groupBar'); gbar.innerHTML = '';
+  gs.forEach((g, i) => {
+    const b = document.createElement('button'); b.className = 'chip' + (curGroup === i ? ' selected' : '');
+    b.innerHTML = (doneGroups.indexOf(i) >= 0 ? '✅ ' : '') + 'Group ' + (i + 1) + ' <span class="zh">第' + (i + 1) + '组</span>'; b.onclick = () => setGroup(i); gbar.appendChild(b);
+  });
+  $('setInfo').innerHTML = 'Group ' + (curGroup + 1) + ' of ' + gs.length + ' · ' + pool().length + ' characters<br>' +
+    pool().map(c => '<span class="hanzi" style="font-size:1.6em;">' + c.c + '</span>').join(' ');
 }
 function setSet(id) {
   curSet = id; learnIdx = 0; writeIdx = 0;
   try { localStorage.setItem('zhSet', id); } catch (e) {}
-  renderSets();
+  loadGroupState(); renderSets();
 }
 function showMenu() {
   stopGame();
@@ -501,7 +576,7 @@ function startActivity(id) {
   if (id === 'write') { writeIdx = 0; wMode = 'watch'; renderWrite(); }
   if (id === 'memory') initMemory();
   if (id === 'match') initMatch();
-  if (id === 'bubbles') { pqStart(); nextBubbleRound(); }
+  if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
 }
 
 
@@ -515,6 +590,9 @@ const ANIMS = {
   '人': { t: 'a-drift+a-sway' }, '口': { t: 'a-mouth' }, '手': { t: 'a-wave' }, '耳': { t: 'a-sway' }, '足': { t: 'a-wave' }, '心': { t: 'a-beat' },
   '大': { t: 'a-big' }, '小': { t: 'a-small' }, '上': { t: 'a-up' }, '下': { t: 'a-down' }, '中': { t: 'a-beat' },
   '爸': { t: 'a-bounce' }, '妈': { t: 'a-bounce' }, '我': { t: 'a-bounce' }, '你': { t: 'a-point' }, '好': { t: 'a-bounce' },
+  '红': { t: 'a-glow' }, '黄': { t: 'a-glow' }, '白': { t: 'a-glow' }, '黑': { t: 'a-glow' }, '爷': { t: 'a-sway' }, '奶': { t: 'a-sway' },
+  '花': { t: 'a-grow' }, '草': { t: 'a-grow' }, '风': { t: 'a-drift' }, '田': { t: 'a-grow' }, '星': { t: 'a-glow', night: 1 },
+  '车': { t: 'a-run' }, '衣': { t: 'a-sway' }, '灯': { t: 'a-glow' }, '伞': { t: 'a-sway' }, '球': { t: 'a-drift' }, '狗': { t: 'a-sway' }, '猫': { t: 'a-sway' }, '虫': { t: 'a-drift' },
   '牛': { t: 'a-sway' }, '马': { t: 'a-run+a-bounce' }, '羊': { t: 'a-hop' }, '鸟': { t: 'a-run+a-flap' }, '鱼': { t: 'a-drift+a-bob' }
 };
 const STORIES = {
@@ -551,7 +629,37 @@ const STORIES = {
   '马': ['A horse gallops fast!', '马儿跑得快！'],
   '羊': ['羊 looks like a sheep\'s head with curly horns.', '羊字像羊头，角弯弯的。'],
   '鸟': ['A bird flaps its wings and flies.', '小鸟拍拍翅膀飞起来。'],
-  '鱼': ['A fish swims with its head, body and tail.', '鱼有头、有身体、有尾巴，游来游去。']
+  '鱼': ['A fish swims with its head, body and tail.', '鱼有头、有身体、有尾巴，游来游去。'],
+  '红': ['Red like an apple or a fire truck.', '红色像苹果和消防车。'],
+  '黄': ['Yellow like the sun and bananas.', '黄色像太阳和香蕉。'],
+  '白': ['White like snow and clouds.', '白色像雪和白云。'],
+  '黑': ['Black like the dark night sky.', '黑色像黑黑的夜晚。'],
+  '爷': ['We say it twice: 爷爷 yé ye — Grandpa!', '要说两遍：爷爷 yé ye！'],
+  '奶': ['We say it twice: 奶奶 nǎi nai — Grandma! (奶 also means milk.)', '要说两遍：奶奶 nǎi nai！（奶也是牛奶的奶。）'],
+  '哥': ['We say it twice: 哥哥 gē ge — big brother!', '要说两遍：哥哥 gē ge！'],
+  '姐': ['We say it twice: 姐姐 jiě jie — big sister! (女 means girl.)', '要说两遍：姐姐 jiě jie！（女字旁表示女孩。）'],
+  '花': ['Flowers bloom in the grass — 艹 on top means plants.', '花开在草地上，草字头表示植物。'],
+  '草': ['Grass is a plant, so it has 艹 on top too.', '草是植物，所以上面也有草字头。'],
+  '风': ['The wind blows — whoosh!', '风呼呼地吹。'],
+  '石': ['A stone is hard and heavy.', '石头又硬又重。'],
+  '田': ['A farm field divided into squares — 田 looks like fields!', '田字像分成方块的农田！'],
+  '星': ['Stars twinkle in the night sky.', '星星在夜空里一闪一闪。'],
+  '门': ['A door with two panels — 门 looks like a gate.', '两扇门，门字像一扇大门。'],
+  '车': ['A car rolls along on wheels.', '车子靠轮子跑。'],
+  '书': ['We open a book to read stories.', '打开书，读故事。'],
+  '瓜': ['Melons grow on a vine — 瓜 looks like a hanging melon.', '瓜挂在藤上，瓜字像一个挂着的瓜。'],
+  '米': ['Rice grains scattered in every direction.', '米字像向四面散开的米粒。'],
+  '衣': ['We wear clothes — 衣服 yī fu.', '我们穿衣服。'],
+  '果': ['Fruit grows on a tree — 果 has 木 (tree) inside.', '果子长在树上，果字里有木。'],
+  '茶': ['Hot tea 🍵 — the 艹 on top is a tea plant.', '茶是用茶叶泡的，上面有草字头。'],
+  '灯': ['A lamp gives us light.', '灯能发光。'],
+  '伞': ['An umbrella keeps us dry in the rain.', '伞能挡雨。'],
+  '球': ['We kick or throw a ball — 足球 zú qiú!', '我们踢球、扔球。'],
+  '牙': ['Brush your teeth every day!', '每天要刷牙！'],
+  '鸡': ['A chicken clucks and lays eggs.', '小鸡叽叽叫，母鸡会下蛋。'],
+  '狗': ['A dog says woof and wags its tail.', '小狗汪汪叫，摇尾巴。'],
+  '猫': ['A cat says meow!', '小猫喵喵叫！'],
+  '虫': ['A little bug crawls along.', '小虫子爬呀爬。']
 };
 const TONES = {
   1: { d: 'M10,14 L110,14', en: '1st tone: high and flat, like singing "ah"', zh: '第一声：高高平平' },
@@ -722,11 +830,11 @@ function writeMove(d) { writeIdx += d; renderWrite(); }
 
 // ===== QUIZ: LISTEN & PICTURE =====
 // ===== PRACTICE QUEUE: every character twice; missed ones come back until done =====
-const PRACTICE_TIMES = 2, PRACTICE_ALL_LIMIT = 10;
-let PQ = null;
-function pqStart() {
-  let list = pool();
-  if (list.length > PRACTICE_ALL_LIMIT) list = shuffle(list).slice(0, PRACTICE_ALL_LIMIT);   // "All" = 10 random characters
+const PRACTICE_TIMES = 2;
+let PQ = null, PQ_KIND = 'quiz';
+function pqStart(kind) {
+  PQ_KIND = kind || PQ_KIND;
+  const list = pool();                                   // just the current group
   const q = [];
   for (let k = 0; k < PRACTICE_TIMES; k++) q.push.apply(q, shuffle(list));
   PQ = { queue: q, total: list.length * PRACTICE_TIMES, done: 0, cur: null, missed: false, again: [], last: null };
@@ -753,20 +861,36 @@ function pqDone() {
 }
 function pqProgress() {
   if (!PQ) return '';
-  return '📈 Done / 完成 ' + PQ.done + ' / ' + PQ.total +
+  return '🔢 Group ' + (curGroup + 1) + '/' + groups().length + ' · 📈 Done / 完成 ' + PQ.done + ' / ' + PQ.total +
     (PQ.again.length ? ' · 🔁 Again / 再练: <span class="hanzi" style="font-size:1.3em;">' + PQ.again.join(' ') + '</span>' : '');
 }
 const PQ_AGAIN_MSG = ' <br>🔁 We will practice this one again! / 这个字我们再练一次！';
-function pqEndHtml(restart) {
-  return '<div class="emoji-big">🏆</div><h3>All done! / 全部完成！</h3>' +
-    '<p>You practiced every character twice!<br><span class="zh">每个字都练了两遍！</span></p>' +
-    '<button onclick="' + restart + '">🔄 Practice again<br><span class="zh">再练一次</span></button>';
+// A group is finished: remember it, and offer next group / repeat / stop
+function pqComplete() {
+  if (doneGroups.indexOf(curGroup) < 0) doneGroups.push(curGroup);
+  saveGroupState(); renderSets();
+}
+function pqEndHtml() {
+  const n = groups().length, last = curGroup >= n - 1;
+  let h = '<div class="emoji-big">🏆</div><h3>Group ' + (curGroup + 1) + ' complete! / 第 ' + (curGroup + 1) + ' 组完成！</h3>' +
+    '<p>You practiced every character twice!<br><span class="zh">每个字都练了两遍！</span></p>';
+  if (last) h += '<p>🎓 That was the last group here!<br><span class="zh">这是最后一组啦！</span></p>';
+  else h += '<button class="green" onclick="pqRestart(true)">➡️ Next group (' + (curGroup + 2) + ' of ' + n + ')<br><span class="zh">下一组</span></button>';
+  h += '<button onclick="pqRestart(false)">🔄 Practice this group again<br><span class="zh">再练这一组</span></button>' +
+       '<button class="secondary" onclick="showMenu()">⏸ Stop for today<br><span class="zh">今天先到这里</span></button>';
+  return h;
+}
+function pqRestart(next) {
+  if (next) advanceGroup();
+  if (PQ_KIND === 'quiz') startQuiz(qMode);
+  else if (PQ_KIND === 'bubbles') startActivity('bubbles');
+  else startGame(PQ_KIND);
 }
 
 let qMode = 'listen', qTarget = null, qLocked = false, qStreak = 0, qLast = null;
 function startQuiz(mode) {
   stopGame();
-  getAudio(); qMode = mode; qStreak = 0; pqStart();
+  getAudio(); qMode = mode; qStreak = 0; pqStart('quiz');
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('quiz').classList.add('active');
   $('quizTitle').innerHTML = mode === 'listen' ? '👂 Listen &amp; Pick<br><span class="zh">听音选字</span>' : '🖼️ Picture Match<br><span class="zh">看图选字</span>';
@@ -801,7 +925,8 @@ function nextQ() {
 }
 function finishQuiz() {
   $('quizChoices').innerHTML = ''; $('quizFeedback').textContent = '';
-  $('quizPrompt').innerHTML = pqEndHtml('startQuiz(qMode)');
+  pqComplete();
+  $('quizPrompt').innerHTML = pqEndHtml();
   $('quizScore').innerHTML = pqProgress();
   bigCelebrate('🏆 You finished! 太棒了！🌟'); addStars(3);
 }
@@ -916,7 +1041,7 @@ function startGame(mode) {
         blocks: [], balloons: [], bullets: [], ship: { x: GW / 2 }, fireCd: 0 };
   $('gameTitle').innerHTML = mode === 'jump' ? '🐼 Jump Quest<br><span class="zh">跳跳冒险</span>' : '🚀 Star Shooter<br><span class="zh">星际射击</span>';
   $('gameFeedback').textContent = ''; $('gameFeedback').className = 'feedback'; $('gameEnd').innerHTML = '';
-  buildPad(); renderPicker(); pqStart();
+  buildPad(); renderPicker(); pqStart(mode);
   nextRound();
   gameLast = performance.now(); gameAcc = 0;
   gameRaf = requestAnimationFrame(gameLoop);
@@ -995,9 +1120,10 @@ function gameJudge(c) {
 function endGame() {
   G.done = true; G.locked = true;
   const fb = $('gameFeedback');
-  fb.textContent = '🏆 All done! Every character twice! / 全部完成！每个字练了两遍！'; fb.className = 'feedback correct';
+  fb.textContent = '🏆 Group ' + (curGroup + 1) + ' complete! / 第 ' + (curGroup + 1) + ' 组完成！'; fb.className = 'feedback correct';
   bigCelebrate('🎉 Great game! 太棒了！🌟'); addStars(3);
-  $('gameEnd').innerHTML = '<button onclick="startGame(\'' + G.mode + '\')">🔄 Play again<br><span class="zh">再玩一次</span></button>';
+  pqComplete();
+  $('gameEnd').innerHTML = pqEndHtml();
 }
 function jumpBlip() { const c = getAudio(); if (c) tone(c, 350, c.currentTime, 0.14, 'square', 0.05, 700); }
 function shootBlip() { const c = getAudio(); if (c) tone(c, 900, c.currentTime, 0.08, 'square', 0.04, 400); }
@@ -1182,7 +1308,8 @@ function nextBubbleRound() {
 }
 function finishBubbles() {
   $('bubbleBox').innerHTML = ''; $('bubbleFeedback').textContent = '';
-  $('bubblePrompt').innerHTML = pqEndHtml("startActivity('bubbles')") + '<div class="counter">' + pqProgress() + '</div>';
+  pqComplete();
+  $('bubblePrompt').innerHTML = pqEndHtml() + '<div class="counter">' + pqProgress() + '</div>';
   bigCelebrate('🏆 You finished! 太棒了！🌟'); addStars(3);
 }
 function popBubble(b, c) {
@@ -1210,6 +1337,7 @@ function popBubble(b, c) {
 
 // ===== START =====
 try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s))) curSet = s; } catch (e) {}
+loadGroupState();
 renderSets();
 </script>
 </body>
