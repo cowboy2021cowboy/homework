@@ -161,6 +161,31 @@
   .pad-btn { width: 84px; height: 84px; font-size: 2em; border-radius: 50%; margin: 4px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .pad-btn.big { width: 104px; height: 104px; font-size: 1.1em; line-height: 1.15; background: #27ae60; }
   .pad-btn.down { transform: scale(0.92); filter: brightness(0.88); }
+  /* Story Time */
+  .sstage { position: relative; width: 100%; max-width: 440px; aspect-ratio: 4 / 3; margin: 0 auto 10px; border-radius: 16px; overflow: hidden; container-type: inline-size; border: 3px solid #f39c12; user-select: none; -webkit-user-select: none; }
+  .sobj { position: absolute; transform: translate(-50%, -50%); line-height: 1; padding: 4px; border-radius: 50%; cursor: pointer; white-space: nowrap; transition: background .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; font-size: 48px; font-size: calc(var(--s) * 1cqw); }
+  .sobj.sel { background: rgba(255,255,255,.55); box-shadow: 0 0 0 4px #ffd93d; }
+  .sobj.hint { animation: sHint 1.6s ease-in-out 3; }
+  .sobj.good { background: rgba(255,255,255,.6); box-shadow: 0 0 0 5px #2ecc71; }
+  .sobj.bad { box-shadow: 0 0 0 4px #e74c3c; }
+  @keyframes sHint { 0%,100% { box-shadow: 0 0 0 0 rgba(255,217,61,0); } 50% { box-shadow: 0 0 0 8px rgba(255,217,61,.9); } }
+  .clause { margin: 8px 0; padding: 8px 6px; border-radius: 12px; background: #fff; border: 2px solid #f6e3c0; text-align: center; }
+  .clause .en { font-size: .9em; color: #666; font-style: italic; margin-top: 2px; }
+  .tk { display: inline-block; text-align: center; margin: 2px 3px; padding: 2px 4px; border-radius: 8px; cursor: pointer; vertical-align: top; transition: background .25s; }
+  .tk .hz { font-size: 1.9em; line-height: 1.15; }
+  .tk .py { display: block; font-size: .72em; color: #888; }
+  .tk.pic .hz { text-decoration: underline dotted #bbb; }
+  .tk.on { background: #fff3b0; }
+  .tk.target { background: #ffd93d; box-shadow: 0 0 0 3px #e67e22; }
+  .tk.punc { cursor: default; margin: 2px 0; }
+  .wordcard { background: #fffdf5; border: 2px solid #f6e3c0; border-radius: 14px; padding: 10px; margin: 8px 0; }
+  .wordcard .big { font-size: 2.6em; line-height: 1.1; }
+  .chrow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+  .chbox { background: #fff; border: 2px solid #eee; border-radius: 10px; padding: 4px 10px; text-align: center; }
+  .chbox .hz { font-size: 1.8em; line-height: 1.1; display: block; }
+  .chbox small { color: #666; }
+  .knownstrip { text-align: center; margin: 4px 0 8px; color: #777; font-size: .9em; }
+  @media (prefers-reduced-motion: reduce) { .sobj, .tk { transition: none; } .sobj.hint { animation: none; box-shadow: 0 0 0 6px #ffd93d; } }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -189,6 +214,10 @@
       <button class="green" onclick="startGame('shoot')">🚀 Star Shooter<br><span class="zh">星际射击</span></button>
       <button class="green" onclick="startActivity('memory')">🃏 Memory Game<br><span class="zh">记忆翻牌</span></button>
       <button class="green" onclick="startActivity('bubbles')">🫧 Bubble Pop<br><span class="zh">戳泡泡</span></button>
+    </div>
+    <h3 style="margin:18px 0 4px;">🌟 Advanced / 进阶</h3>
+    <div class="btn-row" style="text-align:center;">
+      <button class="blue" onclick="startActivity('story')">📚 Story Time<br><span class="zh">看图讲故事</span></button>
     </div>
   </div>
 
@@ -285,6 +314,26 @@
       <div id="bubblePrompt"></div>
       <div id="bubbleBox" class="hanzi"></div>
       <div class="feedback" id="bubbleFeedback"></div>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Story Time -->
+  <div class="activity" id="story">
+    <h2>📚 Story Time<br><span class="zh">看图讲故事</span></h2>
+    <div id="storyScenes" style="text-align:center;"></div>
+    <div class="card">
+      <div id="storyStage" class="sstage"></div>
+      <div id="storyKnown" class="knownstrip"></div>
+      <div style="text-align:center;">
+        <button class="chip" id="sbExplore" onclick="setStoryMode('explore')">🔍 Explore <span class="zh">探索</span></button>
+        <button class="chip" id="sbFind" onclick="setStoryMode('find')">🎯 Find it <span class="zh">找一找</span></button>
+        <button class="chip" onclick="readStory()">🔊 Read story <span class="zh">读故事</span></button>
+      </div>
+      <div id="storyPrompt"></div>
+      <div class="feedback" id="storyFeedback"></div>
+      <h3 style="margin:6px 0 0;">The story / 故事</h3>
+      <div id="storyText"></div>
     </div>
     <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
@@ -533,6 +582,255 @@ function addStars(n) {
   try { localStorage.setItem('zhStars', String(stars)); } catch (e) {}
 }
 
+// ===== STORY TIME: pictures that tell a story =====
+// Each scene: objects you can tap (emoji pictures) + clauses (the story). A token with o:'id' is linked to that picture.
+const T = (z, p, o, en) => ({ z, p, o, en });
+const PUNC = z => ({ z });
+const SCENES = [
+  { id: 'meadow', icon: '🐄', en: 'Meadow', zh: '草地', bg: 'linear-gradient(#bfe9ff 0 56%, #9bd96b 56% 100%)',
+    objs: [
+      { id: 'sun', e: '☀️', x: 82, y: 17, s: 17, z: '太阳', p: 'tài yáng', en: 'sun', note: 'The picture-character 日 means sun!' },
+      { id: 'cloud', e: '☁️', x: 32, y: 16, s: 19, z: '白云', p: 'bái yún', en: 'white cloud' },
+      { id: 'cows', e: '🐄🐄', x: 38, y: 68, s: 16, z: '牛', p: 'niú', en: 'cow' },
+      { id: 'grass', e: '🌿🌿', x: 74, y: 76, s: 13, z: '草', p: 'cǎo', en: 'grass' },
+      { id: 'flower', e: '🌸', x: 60, y: 90, s: 11, z: '小花', p: 'xiǎo huā', en: 'little flower' }
+    ],
+    clauses: [
+      { en: 'There is a sun and a white cloud in the sky.', t: [T('天上', 'tiān shang', 0, 'in the sky'), T('有', 'yǒu', 0, 'there is'), T('太阳', 'tài yáng', 'sun'), PUNC('，'), T('有', 'yǒu', 0, 'there is'), T('白云', 'bái yún', 'cloud'), PUNC('。')] },
+      { en: 'Two cows are eating grass.', t: [T('两头', 'liǎng tóu', 0, 'two (animals)'), T('牛', 'niú', 'cows'), T('在', 'zài', 0, 'are (doing)'), T('吃', 'chī', 0, 'eat'), T('草', 'cǎo', 'grass'), PUNC('。')] },
+      { en: 'There is a little flower on the grass.', t: [T('草地上', 'cǎo dì shang', 0, 'on the grass'), T('有', 'yǒu', 0, 'there is'), T('小花', 'xiǎo huā', 'flower'), PUNC('。')] }
+    ] },
+  { id: 'pond', icon: '🐟', en: 'Pond', zh: '池塘', bg: 'linear-gradient(#cdeeff 0 38%, #5fb8f0 38% 100%)',
+    objs: [
+      { id: 'sun', e: '☀️', x: 85, y: 15, s: 15, z: '太阳', p: 'tài yáng', en: 'sun', note: 'The picture-character 日 means sun!' },
+      { id: 'tree', e: '🌳', x: 17, y: 30, s: 22, z: '树', p: 'shù', en: 'tree', note: '树 has 木 inside — 木 means tree or wood!' },
+      { id: 'bird', e: '🐦', x: 46, y: 18, s: 12, z: '鸟', p: 'niǎo', en: 'bird' },
+      { id: 'water', e: '💧', x: 78, y: 62, s: 11, z: '水', p: 'shuǐ', en: 'water' },
+      { id: 'fish', e: '🐟🐟', x: 42, y: 74, s: 14, z: '小鱼', p: 'xiǎo yú', en: 'little fish' }
+    ],
+    clauses: [
+      { en: 'There is a bird in the tree.', t: [T('树上', 'shù shang', 'tree', 'in the tree'), T('有', 'yǒu', 0, 'there is'), T('一只', 'yì zhī', 0, 'one (animal)'), T('鸟', 'niǎo', 'bird'), PUNC('。')] },
+      { en: 'There are little fish in the water.', t: [T('水', 'shuǐ', 'water'), T('里', 'lǐ', 0, 'inside'), T('有', 'yǒu', 0, 'there are'), T('小鱼', 'xiǎo yú', 'fish'), PUNC('。')] },
+      { en: 'The sun is in the sky.', t: [T('太阳', 'tài yáng', 'sun'), T('在', 'zài', 0, 'is at'), T('天上', 'tiān shang', 0, 'in the sky'), PUNC('。')] }
+    ] },
+  { id: 'rain', icon: '☔', en: 'Rainy Day', zh: '下雨天', bg: 'linear-gradient(#b4c2d1 0 58%, #86b08f 58% 100%)',
+    objs: [
+      { id: 'cloud', e: '☁️', x: 32, y: 15, s: 21, z: '黑云', p: 'hēi yún', en: 'dark cloud' },
+      { id: 'rain', e: '💧💧💧', x: 36, y: 38, s: 9, z: '雨', p: 'yǔ', en: 'rain' },
+      { id: 'umb', e: '☂️', x: 62, y: 52, s: 15, z: '伞', p: 'sǎn', en: 'umbrella' },
+      { id: 'me', e: '🧒', x: 62, y: 76, s: 16, z: '我', p: 'wǒ', en: 'me' }
+    ],
+    clauses: [
+      { en: 'There is a dark cloud in the sky, and it is raining.', t: [T('天上', 'tiān shang', 0, 'in the sky'), T('有', 'yǒu', 0, 'there is'), T('黑云', 'hēi yún', 'cloud'), PUNC('，'), T('下', 'xià', 0, 'fall / down'), T('雨', 'yǔ', 'rain'), T('了', 'le', 0, '(now)'), PUNC('。')] },
+      { en: 'I have an umbrella.', t: [T('我', 'wǒ', 'me'), T('有', 'yǒu', 0, 'have'), T('一把', 'yì bǎ', 0, 'one (handle-thing)'), T('伞', 'sǎn', 'umb'), PUNC('。')] }
+    ] },
+  { id: 'night', icon: '🌙', en: 'Night', zh: '夜晚', bg: 'linear-gradient(#1c2a5a 0 62%, #2f4a3a 62% 100%)',
+    objs: [
+      { id: 'moon', e: '🌙', x: 80, y: 17, s: 15, z: '月亮', p: 'yuè liang', en: 'moon', note: 'The picture-character 月 means moon!' },
+      { id: 'stars', e: '⭐⭐⭐', x: 30, y: 20, s: 9, z: '星', p: 'xīng', en: 'star' },
+      { id: 'lamp', e: '💡', x: 64, y: 46, s: 11, z: '灯', p: 'dēng', en: 'lamp' },
+      { id: 'cat', e: '🐱', x: 64, y: 76, s: 16, z: '小猫', p: 'xiǎo māo', en: 'kitten' }
+    ],
+    clauses: [
+      { en: 'There is a moon and three stars in the sky.', t: [T('天上', 'tiān shang', 0, 'in the sky'), T('有', 'yǒu', 0, 'there is'), T('月亮', 'yuè liang', 'moon'), PUNC('，'), T('有', 'yǒu', 0, 'there are'), T('三颗', 'sān kē', 0, 'three (round things)'), T('星', 'xīng', 'stars'), PUNC('。')] },
+      { en: 'There is a kitten under the lamp.', t: [T('灯', 'dēng', 'lamp'), T('下', 'xià', 0, 'under'), T('有', 'yǒu', 0, 'there is'), T('小猫', 'xiǎo māo', 'cat'), PUNC('。')] }
+    ] },
+  { id: 'family', icon: '👨‍👩‍👧', en: 'My Family', zh: '我的家', bg: 'linear-gradient(#ffe9c7 0 100%)',
+    objs: [
+      { id: 'ye', e: '👴', x: 16, y: 30, s: 15, z: '爷爷', p: 'yé ye', en: 'grandpa' },
+      { id: 'nai', e: '👵', x: 38, y: 30, s: 15, z: '奶奶', p: 'nǎi nai', en: 'grandma' },
+      { id: 'ba', e: '👨', x: 62, y: 30, s: 15, z: '爸爸', p: 'bà ba', en: 'dad' },
+      { id: 'ma', e: '👩', x: 84, y: 30, s: 15, z: '妈妈', p: 'mā ma', en: 'mom' },
+      { id: 'ge', e: '👦', x: 16, y: 72, s: 15, z: '哥哥', p: 'gē ge', en: 'big brother' },
+      { id: 'jie', e: '👧', x: 38, y: 72, s: 15, z: '姐姐', p: 'jiě jie', en: 'big sister' },
+      { id: 'me', e: '🧒', x: 62, y: 72, s: 15, z: '我', p: 'wǒ', en: 'me' },
+      { id: 'dog', e: '🐶', x: 84, y: 72, s: 14, z: '小狗', p: 'xiǎo gǒu', en: 'puppy' }
+    ],
+    clauses: [
+      { en: 'My family has dad and mom.', t: [T('我', 'wǒ', 'me'), T('家', 'jiā', 0, 'home / family'), T('有', 'yǒu', 0, 'has'), T('爸爸', 'bà ba', 'ba'), PUNC('、'), T('妈妈', 'mā ma', 'ma'), PUNC('。')] },
+      { en: 'There are also grandpa and grandma.', t: [T('还', 'hái', 0, 'also'), T('有', 'yǒu', 0, 'there are'), T('爷爷', 'yé ye', 'ye'), PUNC('、'), T('奶奶', 'nǎi nai', 'nai'), PUNC('。')] },
+      { en: 'Big brother, big sister and me.', t: [T('哥哥', 'gē ge', 'ge'), PUNC('、'), T('姐姐', 'jiě jie', 'jie'), T('和', 'hé', 0, 'and'), T('我', 'wǒ', 'me'), PUNC('。')] },
+      { en: 'My family has a puppy.', t: [T('我', 'wǒ', 'me'), T('家', 'jiā', 0, 'home / family'), T('有', 'yǒu', 0, 'has'), T('小狗', 'xiǎo gǒu', 'dog'), PUNC('。')] }
+    ] },
+  { id: 'farm', icon: '🐑', en: 'Farm', zh: '农场', bg: 'linear-gradient(#cfeeff 0 48%, #a9dc72 48% 100%)',
+    objs: [
+      { id: 'sun', e: '☀️', x: 84, y: 14, s: 15, z: '太阳', p: 'tài yáng', en: 'sun', note: 'The picture-character 日 means sun!' },
+      { id: 'sheep', e: '🐑', x: 44, y: 60, s: 15, z: '羊', p: 'yáng', en: 'sheep' },
+      { id: 'horse', e: '🐴', x: 72, y: 60, s: 16, z: '马', p: 'mǎ', en: 'horse' },
+      { id: 'chick', e: '🐔', x: 18, y: 66, s: 13, z: '小鸡', p: 'xiǎo jī', en: 'chick' },
+      { id: 'field', e: '🌾🌾', x: 40, y: 88, s: 12, z: '田', p: 'tián', en: 'field' }
+    ],
+    clauses: [
+      { en: 'There is a chick in the field.', t: [T('田', 'tián', 'field'), T('里', 'lǐ', 0, 'inside'), T('有', 'yǒu', 0, 'there is'), T('小鸡', 'xiǎo jī', 'chick'), PUNC('。')] },
+      { en: 'The sheep and the horse are on the grass.', t: [T('羊', 'yáng', 'sheep'), T('和', 'hé', 0, 'and'), T('马', 'mǎ', 'horse'), T('在', 'zài', 0, 'are at'), T('草地上', 'cǎo dì shang', 0, 'on the grass'), PUNC('。')] },
+      { en: 'The sun is in the sky.', t: [T('太阳', 'tài yáng', 'sun'), T('在', 'zài', 0, 'is at'), T('天上', 'tiān shang', 0, 'in the sky'), PUNC('。')] }
+    ] },
+  { id: 'room', icon: '🚪', en: 'My Room', zh: '我的房间', bg: 'linear-gradient(#fff3d6 0 68%, #e0b98a 68% 100%)',
+    objs: [
+      { id: 'door', e: '🚪', x: 14, y: 44, s: 21, z: '门', p: 'mén', en: 'door' },
+      { id: 'lamp', e: '💡', x: 46, y: 15, s: 11, z: '灯', p: 'dēng', en: 'lamp' },
+      { id: 'clothes', e: '👕', x: 80, y: 40, s: 14, z: '衣服', p: 'yī fu', en: 'clothes' },
+      { id: 'book', e: '📖', x: 34, y: 80, s: 12, z: '书', p: 'shū', en: 'book' },
+      { id: 'ball', e: '⚽', x: 56, y: 82, s: 12, z: '球', p: 'qiú', en: 'ball' },
+      { id: 'fruit', e: '🍎', x: 76, y: 80, s: 11, z: '水果', p: 'shuǐ guǒ', en: 'fruit' }
+    ],
+    clauses: [
+      { en: 'The door is open and the lamp is on.', t: [T('门', 'mén', 'door'), T('开了', 'kāi le', 0, 'is open'), PUNC('，'), T('灯', 'dēng', 'lamp'), T('亮了', 'liàng le', 0, 'is bright'), PUNC('。')] },
+      { en: 'I have a book and a ball.', t: [T('我', 'wǒ', 0, 'I'), T('有', 'yǒu', 0, 'have'), T('书', 'shū', 'book'), PUNC('，'), T('有', 'yǒu', 0, 'have'), T('球', 'qiú', 'ball'), PUNC('。')] },
+      { en: 'There is fruit on the floor.', t: [T('地上', 'dì shang', 0, 'on the floor'), T('有', 'yǒu', 0, 'there is'), T('水果', 'shuǐ guǒ', 'fruit'), PUNC('。')] },
+      { en: 'My clothes are white.', t: [T('我的', 'wǒ de', 0, 'my'), T('衣服', 'yī fu', 'clothes'), T('是', 'shì', 0, 'are'), T('白色的', 'bái sè de', 0, 'white'), PUNC('。')] }
+    ] },
+  { id: 'mountain', icon: '⛰️', en: 'Mountain', zh: '大山', bg: 'linear-gradient(#bfe9ff 0 60%, #9bd96b 60% 100%)',
+    objs: [
+      { id: 'mtn', e: '⛰️', x: 46, y: 44, s: 30, z: '山', p: 'shān', en: 'mountain' },
+      { id: 'cloud', e: '☁️', x: 78, y: 18, s: 18, z: '白云', p: 'bái yún', en: 'white cloud' },
+      { id: 'tree', e: '🌳', x: 17, y: 62, s: 17, z: '树', p: 'shù', en: 'tree', note: '树 has 木 inside — 木 means tree or wood!' },
+      { id: 'sheep', e: '🐑', x: 70, y: 82, s: 14, z: '羊', p: 'yáng', en: 'sheep' }
+    ],
+    clauses: [
+      { en: 'There is a white cloud on the mountain.', t: [T('山', 'shān', 'mtn'), T('上', 'shàng', 0, 'on top'), T('有', 'yǒu', 0, 'there is'), T('白云', 'bái yún', 'cloud'), PUNC('。')] },
+      { en: 'There are trees on the mountain.', t: [T('山', 'shān', 'mtn'), T('上', 'shàng', 0, 'on top'), T('有', 'yǒu', 0, 'there are'), T('树', 'shù', 'tree'), PUNC('。')] },
+      { en: 'There are sheep below the mountain.', t: [T('山', 'shān', 'mtn'), T('下', 'xià', 0, 'below'), T('有', 'yǒu', 0, 'there are'), T('羊', 'yáng', 'sheep'), PUNC('。')] }
+    ] }
+];
+
+let sScene = 0, sMode = 'explore', sSel = null, sRounds = [], sRound = 0, sMiss = 0, sLocked = false, sDone = {};
+try { sDone = JSON.parse(localStorage.getItem('zhStory') || '{}'); } catch (e) {}
+const CH = {}; CHARS.forEach(c => CH[c.c] = c);
+function hzHtml(z) {
+  return z.split('').map(ch => '<span class="hz hanzi" style="color:' + (CH[ch] ? TONE_COLORS[CH[ch].t] : '#555') + '">' + ch + '</span>').join('');
+}
+function curScene() { return SCENES[sScene]; }
+function objById(id) { return curScene().objs.find(o => o.id === id); }
+function renderStoryChips() {
+  const box = $('storyScenes'); box.innerHTML = '';
+  SCENES.forEach((sc, i) => {
+    const b = document.createElement('button'); b.className = 'chip' + (i === sScene ? ' selected' : '');
+    b.innerHTML = (sDone[sc.id] ? '✅ ' : '') + sc.icon + ' ' + sc.en + ' <span class="zh">' + sc.zh + '</span>';
+    b.onclick = () => openScene(i); box.appendChild(b);
+  });
+}
+function openScene(i) {
+  sScene = i; sSel = null; sLocked = false;
+  const sc = curScene(), st = $('storyStage');
+  st.style.background = sc.bg; st.innerHTML = '';
+  sc.objs.forEach(o => {
+    const d = document.createElement('div'); d.className = 'sobj'; d.id = 'so_' + o.id;
+    d.style.left = o.x + '%'; d.style.top = o.y + '%'; d.style.setProperty('--s', o.s);
+    d.textContent = o.e; d.onclick = () => tapObj(o.id); st.appendChild(d);
+  });
+  const known = []; sc.clauses.forEach(c => c.t.forEach(t => t.z.split('').forEach(ch => { if (CH[ch] && known.indexOf(ch) < 0) known.push(ch); })));
+  $('storyKnown').innerHTML = '⭐ Characters you know here / 你认识的字：<br>' + known.map(ch => '<span class="hanzi" style="font-size:1.5em;color:' + TONE_COLORS[CH[ch].t] + '">' + ch + '</span>').join(' ');
+  renderStoryText(); renderStoryChips();
+  setStoryMode(sMode, true);
+}
+function clauseHtml(ci, targetTi) {
+  const c = curScene().clauses[ci];
+  let h = '<div class="clause"><div>', open = false;
+  c.t.forEach((t, ti) => {
+    if (!t.p) { h += '<span class="tk punc"><span class="hz hanzi">' + t.z + '</span></span>'; if (open) { h += '</span>'; open = false; } return; }
+    if (open) h += '</span>';
+    h += '<span style="white-space:nowrap">'; open = true;
+    h += '<span class="tk' + (t.o ? ' pic' : '') + (ti === targetTi ? ' target' : '') + '" data-c="' + ci + '" data-t="' + ti + '" onclick="tapToken(' + ci + ',' + ti + ')">' + hzHtml(t.z) + '<span class="py">' + t.p + '</span></span>';
+  });
+  if (open) h += '</span>';
+  return h + '</div><div class="en">' + c.en + '</div><button class="chip" style="margin-top:4px;" onclick="speakClause(' + ci + ')">🔊</button></div>';
+}
+function renderStoryText() {
+  $('storyText').innerHTML = curScene().clauses.map((c, i) => clauseHtml(i, -1)).join('');
+}
+function clauseText(ci) { return curScene().clauses[ci].t.map(t => t.z).join(''); }
+function speakClause(ci) { speakZh(clauseText(ci), 0.55); }
+function readStory() { speakZh(curScene().clauses.map((c, i) => clauseText(i)).join(''), 0.55); }
+function setStoryMode(m, keep) {
+  sMode = m; sSel = null; sLocked = false;
+  $('sbExplore').classList.toggle('selected', m === 'explore'); $('sbFind').classList.toggle('selected', m === 'find');
+  document.querySelectorAll('.sobj').forEach(e => e.classList.remove('sel', 'hint', 'good', 'bad'));
+  document.querySelectorAll('.tk.on').forEach(e => e.classList.remove('on'));
+  $('storyFeedback').innerHTML = '';
+  if (m === 'explore') {
+    $('storyPrompt').innerHTML = '<p>👆 Tap a picture or a word to learn it!<br><span class="zh">点一点图画或词语，学一学！</span></p>';
+  } else { startFind(); }
+}
+function showWordCard(z, p, en, e, note) {
+  let h = '<div class="wordcard">';
+  if (e) h += '<div style="font-size:2.2em;line-height:1.1">' + e + '</div>';
+  h += '<div class="big">' + hzHtml(z) + '</div><div>' + p + ' — <b>' + en + '</b></div>';
+  if (note) h += '<div style="margin-top:4px;color:#8e44ad;">💡 ' + note + '</div>';
+  h += '<div class="chrow">' + z.split('').map(ch => {
+    const c = CH[ch];
+    return c ? '<div class="chbox"><span class="hz hanzi" style="color:' + TONE_COLORS[c.t] + '">' + ch + '</span><small>' + c.p + '<br>' + c.en + '</small></div>'
+             : '<div class="chbox"><span class="hz hanzi" style="color:#555">' + ch + '</span><small>new / 新字</small></div>';
+  }).join('') + '</div></div>';
+  $('storyPrompt').innerHTML = h;
+}
+function selectObj(id) {
+  document.querySelectorAll('.sobj').forEach(e => e.classList.remove('sel'));
+  document.querySelectorAll('.tk.on').forEach(e => e.classList.remove('on'));
+  if (!id) return;
+  $('so_' + id).classList.add('sel');
+  curScene().clauses.forEach((c, ci) => c.t.forEach((t, ti) => { if (t.o === id) { const el = document.querySelector('.tk[data-c="' + ci + '"][data-t="' + ti + '"]'); if (el) el.classList.add('on'); } }));
+}
+function tapObj(id) {
+  if (sMode === 'find') return findTap(id);
+  const o = objById(id); sSel = id; selectObj(id);
+  showWordCard(o.z, o.p, o.en, o.e, o.note); speakZh(o.z);
+  $('storyFeedback').innerHTML = 'Yes! ' + o.e + ' is <span class="hanzi">' + o.z + '</span> ' + o.p + ' — ' + o.en + '! 🌟';
+}
+function tapToken(ci, ti) {
+  const t = curScene().clauses[ci].t[ti];
+  if (sMode === 'find') { speakZh(t.z); return; }
+  if (t.o) { tapObj(t.o); return; }
+  selectObj(null);
+  showWordCard(t.z, t.p, t.en || '', '', '');
+  speakZh(t.z);
+  $('storyFeedback').innerHTML = '📖 <span class="hanzi">' + t.z + '</span> ' + t.p + ' — ' + (t.en || '');
+}
+
+// ----- Find it: hear/read a sentence, tap the picture of the highlighted word -----
+function startFind() {
+  const sc = curScene(), seen = {}, list = [];
+  sc.clauses.forEach((c, ci) => c.t.forEach((t, ti) => { if (t.o && !seen[t.o]) { seen[t.o] = 1; list.push({ ci, ti, o: t.o }); } }));
+  sRounds = shuffle(list).slice(0, 6); sRound = 0; findNext();
+}
+function findNext() {
+  sLocked = false; sMiss = 0;
+  document.querySelectorAll('.sobj').forEach(e => e.classList.remove('sel', 'hint', 'good', 'bad'));
+  if (sRound >= sRounds.length) return findDone();
+  const r = sRounds[sRound], t = curScene().clauses[r.ci].t[r.ti], o = objById(r.o);
+  $('storyPrompt').innerHTML = '<p><b>Round ' + (sRound + 1) + ' / ' + sRounds.length + '</b> — 👆 Tap the picture for the highlighted word!<br><span class="zh">点一点高亮词语对应的图画！</span></p>' +
+    clauseHtml(r.ci, r.ti) + '<button onclick="speakZh(\'' + t.z + '\')">🔊 Hear the word / 听词语</button>';
+  $('storyFeedback').innerHTML = '';
+  speakZh(clauseText(r.ci), 0.55);
+}
+function findTap(id) {
+  if (sLocked || sRound >= sRounds.length) return;
+  const r = sRounds[sRound], t = curScene().clauses[r.ci].t[r.ti], el = $('so_' + id), o = objById(id);
+  if (id === r.o) {
+    sLocked = true; el.classList.add('good'); reward(); addStars(1);
+    $('storyFeedback').innerHTML = '🎉 Yes! <span class="hanzi">' + t.z + '</span> ' + t.p + ' = ' + o.en + ' ' + o.e;
+    speakZh(t.z);
+    sRound++; setTimeout(findNext, 2600);
+  } else {
+    sMiss++; el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 900);
+    wrongAnswer(); speakZh(o.z);
+    $('storyFeedback').innerHTML = '❌ That is ' + o.e + ' <span class="hanzi">' + o.z + '</span> (' + o.en + '). Find <span class="hanzi">' + t.z + '</span>!';
+    if (sMiss >= 2) $('so_' + r.o).classList.add('hint');
+  }
+}
+function findDone() {
+  const sc = curScene(); sDone[sc.id] = 1;
+  try { localStorage.setItem('zhStory', JSON.stringify(sDone)); } catch (e) {}
+  renderStoryChips(); bigCelebrate('🏆 Story complete!<br>故事完成！');
+  const nxt = sScene < SCENES.length - 1;
+  $('storyPrompt').innerHTML = '<div class="emoji-big">🏆</div><h3>You finished “' + sc.en + '”! / 完成啦！</h3>' +
+    (nxt ? '<button class="green" onclick="openScene(' + (sScene + 1) + ');setStoryMode(\'find\')">➡️ Next picture <span class="zh">下一幅</span></button>' : '<p>🎓 That was the last picture!<br><span class="zh">这是最后一幅！</span></p>') +
+    '<button onclick="setStoryMode(\'find\')">🔄 Play again <span class="zh">再玩一次</span></button>' +
+    '<button class="secondary" onclick="setStoryMode(\'explore\')">🔍 Explore this picture <span class="zh">再看看</span></button>' +
+    '<button class="secondary" onclick="showMenu()">⏸ Stop for today <span class="zh">今天先到这里</span></button>';
+  $('storyFeedback').innerHTML = '';
+}
+
 // ===== MENU / NAV =====
 function renderSets() {
   const bar = $('setBar'); bar.innerHTML = '';
@@ -577,6 +875,7 @@ function startActivity(id) {
   if (id === 'memory') initMemory();
   if (id === 'match') initMatch();
   if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
+  if (id === 'story') openScene(sScene);
 }
 
 
