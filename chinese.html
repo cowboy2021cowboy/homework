@@ -186,6 +186,12 @@
   .chbox small { color: #666; }
   .knownstrip { text-align: center; margin: 4px 0 8px; color: #777; font-size: .9em; }
   @media (prefers-reduced-motion: reduce) { .sobj, .tk { transition: none; } .sobj.hint { animation: none; box-shadow: 0 0 0 6px #ffd93d; } }
+  .readtext { margin: 6px 0; line-height: 1.2; }
+  .readtext .tk .hz { font-size: 2.4em; }
+  .readtext .tk .py { font-size: .85em; }
+  .readtext.nopy .py { display: none; }
+  .storycard { display: block; width: 100%; max-width: 360px; margin: 8px auto; text-align: left; }
+  .storycard .zh { color: #fff; opacity: .9; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -218,6 +224,7 @@
     <h3 style="margin:18px 0 4px;">🌟 Advanced / 进阶</h3>
     <div class="btn-row" style="text-align:center;">
       <button class="blue" onclick="startActivity('story')">📚 Story Time<br><span class="zh">看图讲故事</span></button>
+      <button class="blue" onclick="startActivity('reader')">📖 Reading Stories<br><span class="zh">读故事书</span></button>
     </div>
     <details style="margin-top:18px;text-align:center;" ontoggle="renderVoiceSettings()">
       <summary style="cursor:pointer;font-weight:bold;">🔊 Voice settings / 声音设置</summary>
@@ -347,6 +354,32 @@
       <div id="storyText"></div>
     </div>
     <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
+  <!-- Reading stories -->
+  <div class="activity" id="reader">
+    <h2>📖 Reading Stories<br><span class="zh">读故事书</span></h2>
+    <div id="readList" style="text-align:center;"></div>
+    <div class="card" id="readBook" style="display:none">
+      <div id="readTitle" style="font-weight:bold;margin-bottom:6px;"></div>
+      <div id="readStage" class="sstage"></div>
+      <div id="readText" class="readtext"></div>
+      <div id="readEn" class="counter" style="min-height:1.4em;"></div>
+      <div>
+        <button class="chip" onclick="readPageAloud()">🔊 Read to me <span class="zh">读给我听</span></button>
+        <button class="chip" id="rbPy" onclick="toggleReadPinyin()">🔤 Pinyin: on</button>
+        <button class="chip" id="rbEn" onclick="toggleReadEn()">🇺🇸 English</button>
+      </div>
+      <div id="readCard"></div>
+      <div id="readEnd"></div>
+      <div class="counter" id="readCount"></div>
+      <div id="readNav">
+        <button class="secondary" onclick="readMove(-1)">← Back<br><span class="zh">上一页</span></button>
+        <button onclick="readMove(1)">Next →<br><span class="zh">下一页</span></button>
+      </div>
+    </div>
+    <div class="nav-buttons"><button class="secondary" id="readListBtn" style="display:none" onclick="renderReadList()">📚 All stories / 故事列表</button>
+      <button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
 
   <footer>
@@ -787,11 +820,12 @@ function renderStoryText() {
 function openLearnChar(ch) {
   const c = CH[ch]; if (!c) return;
   soloChar = c; learnIdx = 0; writeIdx = 0;
+  learnBack = $('reader').classList.contains('active') ? 'reader' : 'story';
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('learn').classList.add('active'); renderLearn(); window.scrollTo(0, 0);
 }
-function backToStory() { soloChar = null; startActivity('story'); }
+function backToStory() { soloChar = null; startActivity(learnBack); }
 function clauseText(ci) { return curScene().clauses[ci].t.map(t => t.z).join(''); }
 function speakClause(ci) { speakZh(clauseText(ci), 0.55); }
 function readStory() { speakZh(curScene().clauses.map((c, i) => clauseText(i)).join(''), 0.55); }
@@ -805,7 +839,7 @@ function setStoryMode(m, keep) {
     $('storyPrompt').innerHTML = '<p>👆 Tap a picture or a word to learn it!<br><span class="zh">点一点图画或词语，学一学！</span></p>';
   } else { startFind(); }
 }
-function showWordCard(z, p, en, e, note) {
+function showWordCard(z, p, en, e, note, target) {
   let h = '<div class="wordcard">';
   if (e) h += '<div style="font-size:2.2em;line-height:1.1">' + e + '</div>';
   h += '<div class="big">' + hzHtml(z) + '</div><div>' + p + ' — <b>' + en + '</b></div>';
@@ -815,7 +849,7 @@ function showWordCard(z, p, en, e, note) {
     return c ? '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[c.t] + '">' + ch + '</span><small>' + c.p + '<br>' + c.en + '</small><br><small style="color:#e67e22;font-weight:bold;">📖 Learn / 学</small></div>'
              : '<div class="chbox"><span class="hz hanzi" style="color:#555">' + ch + '</span><small>new / 新字</small></div>';
   }).join('') + '</div></div>';
-  $('storyPrompt').innerHTML = h;
+  $(target || 'storyPrompt').innerHTML = h;
 }
 function selectObj(id) {
   document.querySelectorAll('.sobj').forEach(e => e.classList.remove('sel'));
@@ -884,6 +918,160 @@ function findDone() {
   $('storyFeedback').innerHTML = '';
 }
 
+// ===== READING STORIES =====
+// token 'hanzi|pinyin|english' ; punctuation is just the mark. o = 'emoji@x,y,size;...'
+const RBG = {
+  day: 'linear-gradient(#bfe9ff 0 56%, #9bd96b 56% 100%)', pond: 'linear-gradient(#cdeeff 0 38%, #5fb8f0 38% 100%)',
+  rain: 'linear-gradient(#b4c2d1 0 58%, #86b08f 58% 100%)', night: 'linear-gradient(#1c2a5a 0 62%, #2f4a3a 62% 100%)',
+  warm: 'linear-gradient(#ffe9c7 0 100%)', room: 'linear-gradient(#fff3d6 0 68%, #e0b98a 68% 100%)', farm: 'linear-gradient(#cfeeff 0 48%, #a9dc72 48% 100%)'
+};
+const STORYBOOKS = [
+  { id: 'count', icon: '🔢', en: 'Count!', zh: '数一数', pages: [
+    { bg: 'day', o: '🐦@50,55,28', t: ['一只|yì zhī|one (animal)', '鸟|niǎo|bird', '。'], en: 'One bird.' },
+    { bg: 'pond', o: '🐟🐟@50,68,24', t: ['两条|liǎng tiáo|two (long things)', '鱼|yú|fish', '。'], en: 'Two fish.' },
+    { bg: 'day', o: '🐔🐔🐔@50,62,20', t: ['三只|sān zhī|three (animals)', '小鸡|xiǎo jī|chicks', '。'], en: 'Three chicks.' },
+    { bg: 'day', o: '🐶🐶🐶🐶@50,62,16', t: ['四只|sì zhī|four (animals)', '小狗|xiǎo gǒu|puppies', '。'], en: 'Four puppies.' },
+    { bg: 'day', o: '🐱🐱🐱🐱🐱@50,62,13', t: ['五只|wǔ zhī|five (animals)', '小猫|xiǎo māo|kittens', '。'], en: 'Five kittens.' },
+    { bg: 'night', o: '⭐⭐⭐⭐⭐@50,30,13;⭐⭐⭐⭐⭐@50,60,13', t: ['六|liù|six', '、', '七|qī|seven', '、', '八|bā|eight', '、', '九|jiǔ|nine', '、', '十|shí|ten', '！'], en: 'Six, seven, eight, nine, ten!' },
+    { bg: 'day', o: '🖐️@50,55,30', t: ['一|yī|one', '、', '二|èr|two', '、', '三|sān|three', '、', '四|sì|four', '、', '五|wǔ|five', '，', '我会数|wǒ huì shǔ|I can count', '！'], en: 'One, two, three, four, five — I can count!' }
+  ] },
+  { id: 'sky', icon: '☀️', en: 'Sun and Moon', zh: '太阳和月亮', pages: [
+    { bg: 'day', o: '☀️@50,35,34', t: ['日|rì|sun', '出|chū|come out', '了|le|(now)', '！'], en: 'The sun comes up!' },
+    { bg: 'day', o: '☀️@78,18,18;☁️@30,22,22', t: ['天上|tiān shang|in the sky', '有|yǒu|there is', '太阳|tài yáng|sun', '，', '有|yǒu|there is', '白云|bái yún|white cloud', '。'], en: 'There is a sun and a white cloud in the sky.' },
+    { bg: 'day', o: '🌬️@30,40,24;☁️@70,30,24', t: ['风|fēng|wind', '来了|lái le|comes', '，', '云|yún|cloud', '来了|lái le|comes', '。'], en: 'The wind comes. The cloud comes.' },
+    { bg: 'rain', o: '☁️@50,16,28;🌧️@30,46,14;💧@70,70,14', t: ['下|xià|fall', '雨|yǔ|rain', '了|le|(now)', '，', '雨水|yǔ shuǐ|rain water', '来了|lái le|comes', '。'], en: 'It rains. Rain water comes down.' },
+    { bg: 'night', o: '🌙@72,24,24;⭐⭐⭐@28,26,11', t: ['天|tiān|sky', '黑|hēi|dark', '了|le|(now)', '。', '月亮|yuè liang|moon', '来了|lái le|comes', '，', '星星|xīng xing|stars', '来了|lái le|come', '。'], en: 'It is dark. The moon comes, the stars come.' },
+    { bg: 'night', o: '🌙@35,40,30;⭐@72,30,10;⭐@80,52,9', t: ['月亮|yuè liang|moon', '大|dà|big', '，', '星星|xīng xing|stars', '小|xiǎo|small', '。'], en: 'The moon is big. The stars are small.' }
+  ] },
+  { id: 'family', icon: '👨‍👩‍👧', en: 'My Family', zh: '我的家', pages: [
+    { bg: 'warm', o: '👴👵👨👩🧒@50,55,13', t: ['我|wǒ|my', '家|jiā|home / family', '有|yǒu|has', '五|wǔ|five', '口|kǒu|(for family members)', '人|rén|people', '。'], en: 'My family has five people.' },
+    { bg: 'warm', o: '👨👩@30,55,20;👴👵@72,55,20', t: ['爸爸|bà ba|dad', '、', '妈妈|mā ma|mom', '，', '爷爷|yé ye|grandpa', '、', '奶奶|nǎi nai|grandma', '。'], en: 'Dad, mom, grandpa, grandma.' },
+    { bg: 'warm', o: '👦@24,55,20;👧@50,55,20;🧒@76,55,20', t: ['哥哥|gē ge|big brother', '、', '姐姐|jiě jie|big sister', '，', '还有|hái yǒu|and also', '我|wǒ|me', '。'], en: 'Big brother, big sister, and me.' },
+    { bg: 'warm', o: '👨@28,55,22;👩@72,55,22;💬@50,22,12', t: ['你好|nǐ hǎo|hello', '，', '爸爸|bà ba|dad', '！', '你好|nǐ hǎo|hello', '，', '妈妈|mā ma|mom', '！'], en: 'Hello, dad! Hello, mom!' },
+    { bg: 'warm', o: '🙌@35,55,24;❤️@70,55,20', t: ['我|wǒ|I', '有|yǒu|have', '两只|liǎng zhī|two', '手|shǒu|hands', '，', '有|yǒu|have', '一颗|yì kē|one (round thing)', '心|xīn|heart', '。'], en: 'I have two hands and one heart.' },
+    { bg: 'warm', o: '🏠@35,55,24;❤️@70,55,20', t: ['我|wǒ|I', '爱|ài|love', '我|wǒ|my', '家|jiā|family', '，', '我|wǒ|my', '家|jiā|family', '好|hǎo|is good', '！'], en: 'I love my family. My family is great!' }
+  ] },
+  { id: 'body', icon: '🧒', en: 'My Body', zh: '我的身体', pages: [
+    { bg: 'warm', o: '🧒@50,55,32', t: ['我|wǒ|I', '是|shì|am', '一个|yí gè|a', '小|xiǎo|little', '人|rén|person', '。'], en: 'I am a little person.' },
+    { bg: 'warm', o: '👂👂@50,55,24', t: ['我|wǒ|I', '有|yǒu|have', '两只|liǎng zhī|two', '耳朵|ěr duo|ears', '。'], en: 'I have two ears.' },
+    { bg: 'warm', o: '👄@36,55,22;💬@72,45,18', t: ['我|wǒ|I', '有|yǒu|have', '一张|yì zhāng|one', '口|kǒu|mouth', '，', '我|wǒ|I', '说|shuō|say', '你好|nǐ hǎo|hello', '！'], en: 'I have a mouth. I say hello!' },
+    { bg: 'warm', o: '👏@50,55,30', t: ['我|wǒ|I', '有|yǒu|have', '两只|liǎng zhī|two', '手|shǒu|hands', '，', '我|wǒ|I', '拍拍|pāi pai|clap', '手|shǒu|hands', '。'], en: 'I have two hands. I clap my hands.' },
+    { bg: 'warm', o: '🦶@30,60,28;✋@72,55,12', t: ['我的|wǒ de|my', '足|zú|feet', '大|dà|are big', '，', '我的|wǒ de|my', '手|shǒu|hands', '小|xiǎo|are small', '。'], en: 'My feet are big. My hands are small.' },
+    { bg: 'warm', o: '🧒@50,50,30;❤️@50,52,9', t: ['我的|wǒ de|my', '心|xīn|heart', '在|zài|is in', '中间|zhōng jiān|the middle', '。'], en: 'My heart is in the middle.' }
+  ] },
+  { id: 'colors', icon: '🎨', en: 'Colors', zh: '颜色', pages: [
+    { bg: 'day', o: '🌺@30,58,22;🍎@72,58,20', t: ['红|hóng|red', '花|huā|flower', '，', '红|hóng|red', '果|guǒ|fruit', '。'], en: 'Red flower, red fruit.' },
+    { bg: 'night', o: '⭐@28,45,20;☀️@72,45,22', t: ['黄|huáng|yellow', '星星|xīng xing|star', '，', '黄|huáng|yellow', '太阳|tài yáng|sun', '。'], en: 'Yellow star, yellow sun.' },
+    { bg: 'day', o: '☁️@30,35,24;👕@72,58,20', t: ['白云|bái yún|white cloud', '，', '白|bái|white', '衣服|yī fu|clothes', '。'], en: 'White cloud, white clothes.' },
+    { bg: 'warm', o: '🐈‍⬛@30,58,24;☂️@72,55,22', t: ['黑|hēi|black', '猫|māo|cat', '，', '黑|hēi|black', '伞|sǎn|umbrella', '。'], en: 'Black cat, black umbrella.' },
+    { bg: 'warm', o: '🎨@50,55,32', t: ['红|hóng|red', '、', '黄|huáng|yellow', '、', '白|bái|white', '、', '黑|hēi|black', '，', '真好看|zhēn hǎo kàn|so pretty', '！'], en: 'Red, yellow, white, black — so pretty!' }
+  ] },
+  { id: 'farm', icon: '🐄', en: 'On the Farm', zh: '农场', pages: [
+    { bg: 'farm', o: '🐄@22,62,18;🐑@50,62,16;🐴@78,62,18', t: ['田|tián|field', '里|lǐ|in', '有|yǒu|there are', '牛|niú|cows', '，', '有|yǒu|there are', '羊|yáng|sheep', '，', '有|yǒu|there are', '马|mǎ|horses', '。'], en: 'In the field there are cows, sheep and horses.' },
+    { bg: 'farm', o: '🐄@20,62,16;🐑@45,62,14;🐴@72,62,16;🌿@50,86,12', t: ['牛|niú|cow', '吃|chī|eats', '草|cǎo|grass', '，', '羊|yáng|sheep', '吃|chī|eats', '草|cǎo|grass', '，', '马|mǎ|horse', '吃|chī|eats', '草|cǎo|grass', '。'], en: 'Cows eat grass, sheep eat grass, horses eat grass.' },
+    { bg: 'farm', o: '🐔@30,66,20;🐶@70,66,20', t: ['小鸡|xiǎo jī|chick', '在|zài|is on', '草地上|cǎo dì shang|the grass', '，', '小狗|xiǎo gǒu|puppy', '也|yě|also', '在|zài|is on', '草地上|cǎo dì shang|the grass', '。'], en: 'The chick is on the grass. The puppy is, too.' },
+    { bg: 'farm', o: '🐛@30,80,14;🐔@68,62,22', t: ['草|cǎo|grass', '里|lǐ|in', '有|yǒu|there is', '小虫|xiǎo chóng|a little bug', '，', '小鸡|xiǎo jī|chick', '吃|chī|eats', '小虫|xiǎo chóng|the bug', '。'], en: 'There is a little bug in the grass. The chick eats the bug.' },
+    { bg: 'day', o: '🪨@40,68,24;🐦@42,48,14', t: ['石头|shí tou|stone', '上|shàng|on', '有|yǒu|there is', '一只|yì zhī|one', '鸟|niǎo|bird', '。'], en: 'There is a bird on the stone.' },
+    { bg: 'farm', o: '🌾@32,70,22;🍚@72,62,20', t: ['田|tián|field', '中|zhōng|in', '有|yǒu|there is', '米|mǐ|rice', '，', '大米|dà mǐ|rice', '白白的|bái bái de|is white', '。'], en: 'There is rice in the field. The rice is white.' }
+  ] },
+  { id: 'rainy', icon: '☔', en: 'Rainy Day', zh: '下雨天', pages: [
+    { bg: 'rain', o: '☁️@50,24,34', t: ['天上|tiān shang|in the sky', '有|yǒu|there is', '黑云|hēi yún|a dark cloud', '。'], en: 'There is a dark cloud in the sky.' },
+    { bg: 'rain', o: '🌬️@30,38,22;🌧️@70,45,22', t: ['风来了|fēng lái le|the wind comes', '，', '下雨了|xià yǔ le|it rains', '！'], en: 'The wind comes. It rains!' },
+    { bg: 'rain', o: '🧒@36,64,26;☂️@64,52,22', t: ['我|wǒ|I', '有|yǒu|have', '一把|yì bǎ|one', '红|hóng|red', '伞|sǎn|umbrella', '。'], en: 'I have a red umbrella.' },
+    { bg: 'room', o: '🚪@30,50,28;🚗@72,66,24', t: ['门|mén|door', '开了|kāi le|opens', '，', '车|chē|car', '来了|lái le|comes', '。'], en: 'The door opens. The car comes.' },
+    { bg: 'rain', o: '🚗@36,62,26;👨@74,58,20', t: ['我|wǒ|I', '上|shàng|get in', '车|chē|car', '，', '车上|chē shang|in the car', '有|yǒu|there is', '爸爸|bà ba|dad', '。'], en: 'I get in the car. Dad is in the car.' },
+    { bg: 'day', o: '☀️@72,22,22;🌈@36,40,30', t: ['雨|yǔ|rain', '停了|tíng le|stops', '，', '太阳|tài yáng|sun', '来了|lái le|comes', '。'], en: 'The rain stops. The sun comes out.' }
+  ] },
+  { id: 'room', icon: '🏠', en: 'My Room', zh: '我的房间', pages: [
+    { bg: 'room', o: '🚪@28,48,30;🧒@72,62,22', t: ['门|mén|door', '开了|kāi le|opens', '，', '我|wǒ|I', '回家了|huí jiā le|come home', '。'], en: 'The door opens. I come home.' },
+    { bg: 'room', o: '💡@30,20,16;📖@64,66,22', t: ['灯|dēng|lamp', '亮了|liàng le|is on', '，', '我|wǒ|I', '看|kàn|read', '书|shū|book', '。'], en: 'The lamp is on. I read a book.' },
+    { bg: 'room', o: '🍵@30,60,20;🍎@70,60,20', t: ['我|wǒ|I', '喝|hē|drink', '茶|chá|tea', '，', '我|wǒ|I', '吃|chī|eat', '水果|shuǐ guǒ|fruit', '。'], en: 'I drink tea. I eat fruit.' },
+    { bg: 'room', o: '🍉@50,58,32', t: ['我|wǒ|I', '有|yǒu|have', '一个|yí gè|a', '大|dà|big', '西瓜|xī guā|watermelon', '，', '瓜|guā|melon', '好吃|hǎo chī|is yummy', '！'], en: 'I have a big watermelon. It is yummy!' },
+    { bg: 'room', o: '🦷@50,55,30', t: ['我|wǒ|I', '刷牙|shuā yá|brush my teeth', '，', '牙|yá|teeth', '白白的|bái bái de|are white', '。'], en: 'I brush my teeth. My teeth are white.' },
+    { bg: 'room', o: '⚽@36,60,26;⚽@72,64,12', t: ['大|dà|big', '球|qiú|ball', '，', '小|xiǎo|small', '球|qiú|ball', '，', '我|wǒ|I', '有|yǒu|have', '球|qiú|balls', '。'], en: 'Big ball, small ball. I have balls.' }
+  ] },
+  { id: 'camp', icon: '🔥', en: 'Camp Night', zh: '夜晚露营', pages: [
+    { bg: 'day', o: '⛰️@50,40,32;🌳@16,66,18;🌾@84,76,14', t: ['山上|shān shang|on the mountain', '有|yǒu|there are', '木|mù|trees', '，', '山下|shān xià|below the mountain', '有|yǒu|there is', '田|tián|field', '。'], en: 'There are trees on the mountain. There is a field below.' },
+    { bg: 'day', o: '🌱@30,74,18;🌸@62,72,16;🌿@82,78,14', t: ['土|tǔ|soil', '里|lǐ|in', '有|yǒu|there are', '花|huā|flowers', '，', '有|yǒu|there is', '草|cǎo|grass', '。'], en: 'In the soil there are flowers and grass.' },
+    { bg: 'night', o: '🔥@50,62,28', t: ['天|tiān|sky', '黑了|hēi le|gets dark', '，', '我们|wǒ men|we', '有|yǒu|have', '火|huǒ|fire', '。'], en: 'It gets dark. We have a fire.' },
+    { bg: 'night', o: '🔥@32,60,26;💧@74,60,16', t: ['火|huǒ|fire', '很大|hěn dà|is big', '，', '水来了|shuǐ lái le|water comes', '，', '火|huǒ|fire', '小了|xiǎo le|gets small', '。'], en: 'The fire is big. Water comes. The fire gets small.' },
+    { bg: 'night', o: '🌙@72,24,24;⭐⭐⭐@28,26,11', t: ['月亮|yuè liang|moon', '来了|lái le|comes', '，', '星星|xīng xing|stars', '来了|lái le|come', '。'], en: 'The moon comes. The stars come.' },
+    { bg: 'night', o: '😴@50,60,28;💤@72,34,12', t: ['晚安|wǎn ān|good night', '，', '爸爸|bà ba|dad', '，', '晚安|wǎn ān|good night', '，', '妈妈|mā ma|mom', '！'], en: 'Good night, dad. Good night, mom!' }
+  ] }
+];
+
+let rBook = null, rPage = 0, rPinyin = true, rEn = false, rDone = {}, learnBack = 'story';
+try { rDone = JSON.parse(localStorage.getItem('zhRead') || '{}'); } catch (e) {}
+function renderReadList() {
+  rBook = null; soloChar = null;
+  $('readBook').style.display = 'none'; $('readListBtn').style.display = 'none';
+  const box = $('readList'); box.innerHTML = '<p>Pick a story to read!<br><span class="zh">选一本故事书！</span></p>';
+  STORYBOOKS.forEach((b, i) => {
+    const btn = document.createElement('button'); btn.className = 'storycard' + (i % 2 ? ' green' : ' blue');
+    btn.innerHTML = (rDone[b.id] ? '✅ ' : '') + b.icon + ' <b>' + b.en + '</b> <span class="zh">' + b.zh + '</span><br><span class="zh">' + b.pages.length + ' pages / 页</span>';
+    btn.onclick = () => openBook(i); box.appendChild(btn);
+  });
+}
+function openBook(i) { rBook = i; rPage = 0; $('readList').innerHTML = ''; $('readBook').style.display = ''; $('readListBtn').style.display = ''; renderReadPage(true); }
+function renderReadStage(bg, o) {
+  const st = $('readStage'); st.style.background = RBG[bg]; st.innerHTML = '';
+  o.split(';').forEach(part => {
+    const m = part.match(/^(.+)@(\d+),(\d+),(\d+)$/); if (!m) return;
+    const d = document.createElement('div'); d.className = 'sobj'; d.style.pointerEvents = 'none';
+    d.style.left = m[2] + '%'; d.style.top = m[3] + '%'; d.style.setProperty('--s', m[4]); d.textContent = m[1]; st.appendChild(d);
+  });
+}
+function readTokens(pg) { return pg.t.map(x => { const a = x.split('|'); return { z: a[0], p: a[1], en: a[2] }; }); }
+function readPageText(pg) { return readTokens(pg).map(t => t.z).join(''); }
+function renderReadPage(speak) {
+  const b = STORYBOOKS[rBook], n = b.pages.length;
+  $('readTitle').innerHTML = b.icon + ' ' + b.en + ' <span class="zh">' + b.zh + '</span>';
+  $('readCard').innerHTML = ''; $('readEnd').innerHTML = '';
+  $('readText').classList.toggle('nopy', !rPinyin);
+  $('rbPy').textContent = '🔤 Pinyin: ' + (rPinyin ? 'on' : 'off');
+  if (rPage >= n) return renderReadEnd();
+  const pg = b.pages[rPage];
+  renderReadStage(pg.bg, pg.o);
+  let h = '', open = false;
+  readTokens(pg).forEach((t, ti) => {
+    if (!t.p) { h += '<span class="tk punc"><span class="hz hanzi">' + t.z + '</span></span>'; if (open) { h += '</span>'; open = false; } return; }
+    if (open) h += '</span>';
+    h += '<span style="white-space:nowrap"><span class="tk" onclick="tapReadToken(' + ti + ')">' + hzHtml(t.z) + '<span class="py">' + t.p + '</span></span>'; open = true;
+  });
+  if (open) h += '</span>';
+  $('readText').innerHTML = h;
+  $('readEn').textContent = rEn ? pg.en : '';
+  $('readCount').textContent = 'Page ' + (rPage + 1) + ' / ' + n;
+  $('readNav').style.display = '';
+  if (speak) speakZh(readPageText(pg));
+}
+function readMove(d) {
+  const n = STORYBOOKS[rBook].pages.length;
+  rPage = Math.max(0, Math.min(n, rPage + d)); renderReadPage(true);
+}
+function readPageAloud() { if (rBook === null) return; const pg = STORYBOOKS[rBook].pages[rPage]; if (pg) speakZh(readPageText(pg)); }
+function toggleReadPinyin() { rPinyin = !rPinyin; $('readText').classList.toggle('nopy', !rPinyin); $('rbPy').textContent = '🔤 Pinyin: ' + (rPinyin ? 'on' : 'off'); }
+function toggleReadEn() { rEn = !rEn; const pg = STORYBOOKS[rBook].pages[rPage]; $('readEn').textContent = (rEn && pg) ? pg.en : ''; }
+function tapReadToken(ti) {
+  const t = readTokens(STORYBOOKS[rBook].pages[rPage])[ti];
+  speakZh(t.z); showWordCard(t.z, t.p, t.en || '', '', '', 'readCard');
+}
+function renderReadEnd() {
+  const b = STORYBOOKS[rBook], first = !rDone[b.id];
+  renderReadStage('day', '🎉@28,45,26;🌟@72,45,26;📖@50,72,22');
+  $('readText').innerHTML = '<div class="hanzi" style="font-size:2.4em;">完 🎉</div>'; $('readEn').textContent = 'The End! / 故事讲完啦！';
+  $('readCount').textContent = ''; $('readNav').style.display = 'none';
+  const known = []; b.pages.forEach(pg => readTokens(pg).forEach(t => t.z.split('').forEach(ch => { if (CH[ch] && known.indexOf(ch) < 0) known.push(ch); })));
+  const nxt = rBook < STORYBOOKS.length - 1;
+  $('readEnd').innerHTML = '<p><b>⭐ Characters in this story / 这本书里的字</b><br><span style="font-size:.85em;color:#888;">Tap one to study it / 点一个字去学习</span></p>' +
+    '<div class="chrow">' + known.map(ch => '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[CH[ch].t] + '">' + ch + '</span><small>' + CH[ch].p + '</small></div>').join('') + '</div>' +
+    '<button onclick="openBook(' + rBook + ')">🔄 Read again <span class="zh">再读一遍</span></button>' +
+    (nxt ? '<button class="green" onclick="openBook(' + (rBook + 1) + ')">➡️ Next story <span class="zh">下一本</span></button>' : '') +
+    '';
+  if (first) { rDone[b.id] = 1; try { localStorage.setItem('zhRead', JSON.stringify(rDone)); } catch (e) {} addStars(3); bigCelebrate('📖 You read a whole story!<br>你读完了一本书！'); }
+  speakZh('完');
+}
+
 // ===== MENU / NAV =====
 function renderSets() {
   const bar = $('setBar'); bar.innerHTML = '';
@@ -913,14 +1101,14 @@ function setSet(id) {
   loadGroupState(); renderSets();
 }
 function showMenu() {
-  soloChar = null;
+  soloChar = null; rBook = null;
   stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('menu').classList.add('active');
 }
 function startActivity(id) {
-  if (id !== 'story') soloChar = null;
+  if (id !== 'story' && id !== 'reader') soloChar = null;
   stopGame();
   getAudio();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
@@ -931,6 +1119,7 @@ function startActivity(id) {
   if (id === 'match') initMatch();
   if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
   if (id === 'story') openScene(sScene);
+  if (id === 'reader') { if (rBook === null) renderReadList(); else renderReadPage(false); }
 }
 
 
