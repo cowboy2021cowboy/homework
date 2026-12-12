@@ -1117,19 +1117,40 @@ const REXTRA = {
 };
 STORYBOOKS.forEach(b => b.pages.forEach((pg, i) => { const x = REXTRA[b.id + ':' + i]; if (x) pg.x = x; }));
 
+// Levels: 1 = very short pages, mostly taught characters; 3 = longer sentences with more new words
+const READ_LEVELS = { count: 1, colors: 1, family: 2, sky: 2, rainy: 2, body: 3, farm: 3, room: 3, camp: 3 };
+STORYBOOKS.forEach(b => b.lv = READ_LEVELS[b.id] || 2);
+const LEVEL_INFO = {
+  1: { st: '⭐', en: 'Starter', zh: '入门', hint: 'Very short pages / 很短的句子' },
+  2: { st: '⭐⭐', en: 'Explorer', zh: '进阶', hint: 'A bit longer / 句子长一点' },
+  3: { st: '⭐⭐⭐', en: 'Reader', zh: '挑战', hint: 'Longer pages, more new words / 更长，生字更多' }
+};
+let readLevel = 0;   // 0 = all levels
+try { readLevel = parseInt(localStorage.getItem('zhReadLevel'), 10) || 0; } catch (e) {}
+function readFiltered() { return STORYBOOKS.map((b, i) => i).filter(i => !readLevel || STORYBOOKS[i].lv === readLevel); }
+function setReadLevel(n) { readLevel = n; try { localStorage.setItem('zhReadLevel', String(n)); } catch (e) {} renderReadList(); }
 let rBook = null, rPage = 0, rPinyin = true, rEn = false, rDone = {}, learnBack = 'story';
 try { rDone = JSON.parse(localStorage.getItem('zhRead') || '{}'); } catch (e) {}
 function renderReadList() {
   rBook = null; soloChar = null;
   $('readBook').style.display = 'none'; $('readListBtn').style.display = 'none';
-  const box = $('readList'); box.innerHTML = '<p>Pick a story to read!<br><span class="zh">选一本故事书！</span></p>';
-  STORYBOOKS.forEach((b, i) => {
-    const btn = document.createElement('button'); btn.className = 'storycard' + (i % 2 ? ' green' : ' blue');
-    btn.innerHTML = (rDone[b.id] ? '✅ ' : '') + b.icon + ' <b>' + b.en + '</b> <span class="zh">' + b.zh + '</span><br><span class="zh">' + b.pages.length + ' pages / 页</span>';
+  const box = $('readList'); box.innerHTML = '<p>Pick a level and a story!<br><span class="zh">选一个难度，再选一本故事书！</span></p>';
+  const bar = document.createElement('div');
+  [0, 1, 2, 3].forEach(n => {
+    const b = document.createElement('button'); b.className = 'chip' + (readLevel === n ? ' selected' : '');
+    const cnt = n ? STORYBOOKS.filter(x => x.lv === n).length : STORYBOOKS.length;
+    b.innerHTML = n ? LEVEL_INFO[n].st + ' ' + LEVEL_INFO[n].en + ' <span class="zh">' + LEVEL_INFO[n].zh + '</span> (' + cnt + ')' : '📚 All / 全部 (' + cnt + ')';
+    b.onclick = () => setReadLevel(n); bar.appendChild(b);
+  });
+  box.appendChild(bar);
+  if (readLevel) { const h = document.createElement('p'); h.className = 'counter'; h.textContent = LEVEL_INFO[readLevel].hint; box.appendChild(h); }
+  readFiltered().sort((x, y) => STORYBOOKS[x].lv - STORYBOOKS[y].lv).forEach((i, k) => {
+    const b = STORYBOOKS[i], btn = document.createElement('button'); btn.className = 'storycard' + (k % 2 ? ' green' : ' blue');
+    btn.innerHTML = (rDone[b.id] ? '✅ ' : '') + b.icon + ' <b>' + b.en + '</b> <span class="zh">' + b.zh + '</span><br><span class="zh">' + LEVEL_INFO[b.lv].st + ' ' + LEVEL_INFO[b.lv].en + ' · ' + b.pages.length + ' pages / 页</span>';
     btn.onclick = () => openBook(i); box.appendChild(btn);
   });
 }
-function openBook(i) { rBook = i; rPage = 0; $('readList').innerHTML = ''; $('readBook').style.display = ''; $('readListBtn').style.display = ''; renderReadPage(true); }
+function openBook(i) { rBook = i; rPage = 0; rPinyin = STORYBOOKS[i].lv < 3; $('readList').innerHTML = ''; $('readBook').style.display = ''; $('readListBtn').style.display = ''; renderReadPage(true); }
 function putObjs(st, o, opts) {
   let k = 0;
   o.split(';').forEach(part => {
@@ -1149,7 +1170,7 @@ function readTokens(pg) { return pg.t.map(x => { const a = x.split('|'); return 
 function readPageText(pg) { return readTokens(pg).map(t => t.z).join(''); }
 function renderReadPage(speak) {
   const b = STORYBOOKS[rBook], n = b.pages.length;
-  $('readTitle').innerHTML = b.icon + ' ' + b.en + ' <span class="zh">' + b.zh + '</span>';
+  $('readTitle').innerHTML = b.icon + ' ' + b.en + ' <span class="zh">' + b.zh + '</span> · ' + LEVEL_INFO[b.lv].st;
   $('readCard').innerHTML = ''; $('readEnd').innerHTML = '';
   $('readText').classList.toggle('nopy', !rPinyin);
   $('rbPy').textContent = '🔤 Pinyin: ' + (rPinyin ? 'on' : 'off');
@@ -1186,11 +1207,12 @@ function renderReadEnd() {
   $('readText').innerHTML = '<div class="hanzi" style="font-size:2.4em;">完 🎉</div>'; $('readEn').textContent = 'The End! / 故事讲完啦！';
   $('readCount').textContent = ''; $('readNav').style.display = 'none';
   const known = []; b.pages.forEach(pg => readTokens(pg).forEach(t => t.z.split('').forEach(ch => { if (CH[ch] && known.indexOf(ch) < 0) known.push(ch); })));
-  const nxt = rBook < STORYBOOKS.length - 1;
+  const fl = readFiltered().sort((x, y) => STORYBOOKS[x].lv - STORYBOOKS[y].lv), pos = fl.indexOf(rBook);
+  const nextIdx = pos >= 0 && pos < fl.length - 1 ? fl[pos + 1] : (pos < 0 ? fl[0] : -1), nxt = nextIdx >= 0;
   $('readEnd').innerHTML = '<p><b>⭐ Characters in this story / 这本书里的字</b><br><span style="font-size:.85em;color:#888;">Tap one to study it / 点一个字去学习</span></p>' +
     '<div class="chrow">' + known.map(ch => '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[CH[ch].t] + '">' + ch + '</span><small>' + CH[ch].p + '</small></div>').join('') + '</div>' +
     '<button onclick="openBook(' + rBook + ')">🔄 Read again <span class="zh">再读一遍</span></button>' +
-    (nxt ? '<button class="green" onclick="openBook(' + (rBook + 1) + ')">➡️ Next story <span class="zh">下一本</span></button>' : '') +
+    (nxt ? '<button class="green" onclick="openBook(' + nextIdx + ')">➡️ Next story <span class="zh">下一本</span></button>' : '') +
     '';
   if (first) { rDone[b.id] = 1; try { localStorage.setItem('zhRead', JSON.stringify(rDone)); } catch (e) {} addStars(3); bigCelebrate('📖 You read a whole story!<br>你读完了一本书！'); }
   speakZh('完');
