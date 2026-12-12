@@ -234,7 +234,8 @@
   <div class="activity" id="learn">
     <h2>📖 Learn Characters<br><span class="zh">学汉字</span></h2>
     <div class="card" id="learnCard"></div>
-    <div class="nav-buttons">
+    <div class="nav-buttons" id="learnStoryNav" style="display:none"><button class="green" onclick="backToStory()">⬅️ Back to the story<br><span class="zh">回到故事</span></button></div>
+    <div class="nav-buttons" id="learnNav">
       <button class="secondary" onclick="learnMove(-1)">← Back<br><span class="zh">上一个</span></button>
       <button onclick="learnMove(1)">Next →<br><span class="zh">下一个</span></button>
     </div>
@@ -255,7 +256,8 @@
       </div>
       <button class="secondary" onclick="renderWrite()">🔄 Again / 重来</button>
     </div>
-    <div class="nav-buttons">
+    <div class="nav-buttons" id="writeStoryNav" style="display:none"><button class="green" onclick="backToStory()">⬅️ Back to the story<br><span class="zh">回到故事</span></button></div>
+    <div class="nav-buttons" id="writeNav">
       <button class="secondary" onclick="writeMove(-1)">← Back<br><span class="zh">上一个</span></button>
       <button onclick="writeMove(1)">Next →<br><span class="zh">下一个</span></button>
     </div>
@@ -472,6 +474,8 @@ function groupsOf(list, size) {
   return out;
 }
 function groups() { return groupsOf(setChars(), groupSize); }
+let soloChar = null;   // set when a single character is opened from Story Time
+function lpool() { return soloChar ? [soloChar] : pool(); }
 function pool() { const gs = groups(); if (curGroup >= gs.length) curGroup = gs.length - 1; if (curGroup < 0) curGroup = 0; return gs[curGroup]; }
 function progKey() { return curSet + '_' + groupSize; }
 function loadGroupState() {
@@ -780,6 +784,14 @@ function clauseHtml(ci, targetTi) {
 function renderStoryText() {
   $('storyText').innerHTML = curScene().clauses.map((c, i) => clauseHtml(i, -1)).join('');
 }
+function openLearnChar(ch) {
+  const c = CH[ch]; if (!c) return;
+  soloChar = c; learnIdx = 0; writeIdx = 0;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
+  $('learn').classList.add('active'); renderLearn(); window.scrollTo(0, 0);
+}
+function backToStory() { soloChar = null; startActivity('story'); }
 function clauseText(ci) { return curScene().clauses[ci].t.map(t => t.z).join(''); }
 function speakClause(ci) { speakZh(clauseText(ci), 0.55); }
 function readStory() { speakZh(curScene().clauses.map((c, i) => clauseText(i)).join(''), 0.55); }
@@ -798,9 +810,9 @@ function showWordCard(z, p, en, e, note) {
   if (e) h += '<div style="font-size:2.2em;line-height:1.1">' + e + '</div>';
   h += '<div class="big">' + hzHtml(z) + '</div><div>' + p + ' — <b>' + en + '</b></div>';
   if (note) h += '<div style="margin-top:4px;color:#8e44ad;">💡 ' + note + '</div>';
-  h += '<div class="chrow">' + z.split('').map(ch => {
+  h += '<div style="margin-top:6px;font-size:.85em;color:#888;">👇 Tap a character to study it / 点一个字去学习</div><div class="chrow">' + z.split('').map(ch => {
     const c = CH[ch];
-    return c ? '<div class="chbox"><span class="hz hanzi" style="color:' + TONE_COLORS[c.t] + '">' + ch + '</span><small>' + c.p + '<br>' + c.en + '</small></div>'
+    return c ? '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[c.t] + '">' + ch + '</span><small>' + c.p + '<br>' + c.en + '</small><br><small style="color:#e67e22;font-weight:bold;">📖 Learn / 学</small></div>'
              : '<div class="chbox"><span class="hz hanzi" style="color:#555">' + ch + '</span><small>new / 新字</small></div>';
   }).join('') + '</div></div>';
   $('storyPrompt').innerHTML = h;
@@ -901,12 +913,14 @@ function setSet(id) {
   loadGroupState(); renderSets();
 }
 function showMenu() {
+  soloChar = null;
   stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('menu').classList.add('active');
 }
 function startActivity(id) {
+  if (id !== 'story') soloChar = null;
   stopGame();
   getAudio();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
@@ -1040,7 +1054,7 @@ function scheduleCountDings(c) {
   for (let i = 0; i < a.n; i++) countTimers.push(setTimeout(playDing, 100 + i * 350));
 }
 function playStory() {
-  const list = pool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
+  const list = lpool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
   const h = $('stageHolder'); if (!h) return;
   h.innerHTML = stageHtml(c);
   const th = $('toneHolder'); if (th) th.innerHTML = toneHtml(c);
@@ -1060,7 +1074,7 @@ function ytId(u) {
 }
 function getSavedVideos() { try { return JSON.parse(localStorage.getItem('zhVideos') || '{}'); } catch (e) { return {}; } }
 function setSavedVideos(v) { try { localStorage.setItem('zhVideos', JSON.stringify(v)); } catch (e) {} }
-function curChar() { const list = pool(); return list[((learnIdx % list.length) + list.length) % list.length]; }
+function curChar() { const list = lpool(); return list[((learnIdx % list.length) + list.length) % list.length]; }
 function videoFor(c) { return ytId(getSavedVideos()[c.c]) || ytId(VIDEOS[c.c]); }
 function openVideoSearch(kind) {
   const c = curChar();
@@ -1087,13 +1101,19 @@ function clearMyVideo() {
 
 // ===== LEARN =====
 let learnIdx = 0;
+function syncSoloNav() {
+  const on = !!soloChar;
+  $('learnNav').style.display = on ? 'none' : ''; $('learnStoryNav').style.display = on ? '' : 'none';
+  $('writeNav').style.display = on ? 'none' : ''; $('writeStoryNav').style.display = on ? '' : 'none';
+}
 function renderLearn() {
-  const list = pool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
+  syncSoloNav();
+  const list = lpool(); const c = list[((learnIdx % list.length) + list.length) % list.length];
   const st = STORIES[c.c];
   let story = st ? st : ['Say it: ' + c.p + ' means ' + c.en + '.', c.p + ' 的意思是 ' + c.en + '。'];
   if (ANIMS[c.c] && ANIMS[c.c].t === 'count' && !st) story = ['Count the apples — there are ' + ANIMS[c.c].n + '!', '数一数苹果——一共有 ' + ANIMS[c.c].n + ' 个！'];
   $('learnCard').innerHTML =
-    '<div class="counter">' + (((learnIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length + '</div>' +
+    '<div class="counter">' + (soloChar ? '📚 From the story / 来自故事' : (((learnIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length) + '</div>' +
     '<div id="stageHolder">' + stageHtml(c) + '</div>' +
     '<div class="big-char hanzi">' + c.c + '</div>' +
     pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>' +
@@ -1123,7 +1143,7 @@ function renderLearn() {
 }
 function learnMove(d) { learnIdx += d; renderLearn(); }
 function learnWrite() {
-  const list = pool(); const i = ((learnIdx % list.length) + list.length) % list.length;
+  const list = lpool(); const i = ((learnIdx % list.length) + list.length) % list.length;
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('write').classList.add('active');
   writeIdx = i; wMode = 'watch'; renderWrite();
@@ -1132,7 +1152,8 @@ function learnWrite() {
 // ===== WRITE (Hanzi Writer) =====
 let writeIdx = 0, wMode = 'watch', writer = null;
 function renderWrite() {
-  const list = pool(); const c = list[((writeIdx % list.length) + list.length) % list.length];
+  syncSoloNav();
+  const list = lpool(); const c = list[((writeIdx % list.length) + list.length) % list.length];
   $('writeInfo').innerHTML =
     '<div class="counter">' + (((writeIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length + '</div>' +
     pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>';
