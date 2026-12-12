@@ -219,6 +219,15 @@
     <div class="btn-row" style="text-align:center;">
       <button class="blue" onclick="startActivity('story')">📚 Story Time<br><span class="zh">看图讲故事</span></button>
     </div>
+    <details style="margin-top:18px;text-align:center;" ontoggle="renderVoiceSettings()">
+      <summary style="cursor:pointer;font-weight:bold;">🔊 Voice settings / 声音设置</summary>
+      <p style="font-size:.9em;color:#666;">Pick the most natural-sounding voice on this device.<br>选一个听起来最自然的声音。</p>
+      <select id="voiceSel" onchange="setVoice(this.value)" style="font-size:1em;padding:6px;max-width:100%;"></select><br><br>
+      <select id="speedSel" onchange="setSpeed(this.value)" style="font-size:1em;padding:6px;">
+        <option value="0.8">Slower 慢一点</option><option value="1">Normal 正常</option><option value="1.15">Faster 快一点</option>
+      </select>
+      <button onclick="testVoice()">▶️ Test / 试听</button>
+    </details>
   </div>
 
   <!-- Learn -->
@@ -526,21 +535,53 @@ function playDing() {
 
 // ===== SPEECH (Mandarin) =====
 let zhTimer = null;
-function speakZh(text, rate) {
+let zhVoiceName = '', zhSpeed = 1;
+try { zhVoiceName = localStorage.getItem('zhVoice') || ''; zhSpeed = parseFloat(localStorage.getItem('zhSpeed')) || 1; } catch (e) {}
+function zhVoices() { return ('speechSynthesis' in window) ? speechSynthesis.getVoices().filter(v => /^zh|cmn/i.test(v.lang) || /chinese|mandarin|普通话|中文/i.test(v.name)) : []; }
+// Rank voices: natural / neural / enhanced voices sound far more fluent than the basic ones
+function voiceScore(v) {
+  let sc = 0; const n = v.name + ' ' + v.lang;
+  if (/zh[-_]CN|cmn[-_]Hans|CN/i.test(v.lang)) sc += 20;
+  if (/zh[-_](TW|HK)/i.test(v.lang)) sc -= 10;
+  if (/natural|neural|online|premium|enhanced|高品质|增强/i.test(n)) sc += 40;
+  if (/xiaoxiao|xiaoyi|yunxi|yunyang|yunjian|tingting|ting-ting|lili|google/i.test(n)) sc += 15;
+  if (/compact|espeak/i.test(n)) sc -= 20;
+  return sc;
+}
+function bestZhVoice() {
+  const vs = zhVoices(); if (!vs.length) return null;
+  const chosen = vs.find(v => v.name === zhVoiceName); if (chosen) return chosen;
+  return vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
+}
+function speakZh(text, rateIgnored) {
   if (!('speechSynthesis' in window)) return;
   clearTimeout(zhTimer);
   speechSynthesis.cancel();
   zhTimer = setTimeout(() => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = rate || 0.6;
-    const voices = speechSynthesis.getVoices();
-    const v = voices.find(v => /zh[-_]CN|cmn/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
-    if (v) u.voice = v;
-    speechSynthesis.speak(u);
+    const v = bestZhVoice();
+    const long = text.replace(/[，。、！？,.!? ]/g, '').length > 2;
+    const rate = (long ? 0.88 : 0.78) * zhSpeed;
+    // speak sentences phrase by phrase so the pauses and tone sound natural
+    const parts = long ? text.split(/(?<=[，。！？、,.!?])/).filter(x => x.trim()) : [text];
+    parts.forEach(part => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1.05;
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    });
   }, 120);
 }
-if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); }
+function renderVoiceSettings() {
+  const sel = $('voiceSel'); if (!sel) return;
+  const vs = zhVoices(), best = bestZhVoice();
+  sel.innerHTML = vs.length ? vs.map(v => '<option value="' + v.name.replace(/"/g, '&quot;') + '"' + (best && v.name === best.name ? ' selected' : '') + '>' + v.name + ' (' + v.lang + ')</option>').join('')
+                            : '<option>No Chinese voice found on this device</option>';
+  $('speedSel').value = String(zhSpeed);
+}
+function setVoice(name) { zhVoiceName = name; try { localStorage.setItem('zhVoice', name); } catch (e) {} testVoice(); }
+function setSpeed(x) { zhSpeed = parseFloat(x) || 1; try { localStorage.setItem('zhSpeed', String(zhSpeed)); } catch (e) {} testVoice(); }
+function testVoice() { speakZh('两头牛在吃草，太阳在天上。'); }
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = renderVoiceSettings; speechSynthesis.getVoices(); }
 
 // ===== REWARDS =====
 function bump(el) { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
