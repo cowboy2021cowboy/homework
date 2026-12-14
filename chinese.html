@@ -193,6 +193,7 @@
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tiles button { margin: 0; min-height: 96px; font-size: 1.05em; }
   .tiles button .big { display: block; font-size: 2em; line-height: 1.2; }
+  button.green .zh, button.blue .zh { color: #fff; opacity: .92; }
   .tiles button .zh, #menuSub button .zh { color: #fff; opacity: .92; }
   .tiles button.wide { grid-column: 1 / -1; min-height: 70px; }
   #menuSub button { display: block; width: 100%; max-width: 380px; margin: 8px auto; }
@@ -397,9 +398,13 @@
       <button class="chip" onclick="openChannel('lf')">▶️ Little Fox Chinese</button>
       <button class="chip" onclick="openChannel('gk')">▶️ Galaxy Kids Chinese</button>
     </div>
+    <div id="vNote" class="feedback" style="display:none;"></div>
     <div id="vList"></div>
     <div style="text-align:center;"><button class="green" id="vAddBtn" onclick="vShowForm()">➕ Add a video <span class="zh">添加视频</span></button></div>
     <div class="card" id="vForm" style="display:none;text-align:left;">
+      <p><b>Study plan / 学习计划</b><br><span style="font-size:.85em;color:#666;">A plan can hold many videos — their characters are combined, with no repeats. 一个计划可以放很多视频，生字会合并、不重复。</span></p>
+      <select id="vPlanSel" onchange="vPlanChanged()" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;"></select>
+      <div id="vPlanNameBox"><input id="vPlanName" placeholder="Plan name, e.g. Family week (optional)" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;margin-top:6px;"></div>
       <p><b>1. Video name / 视频名称</b></p>
       <input id="vTitle" placeholder="e.g. Little Fox – My Family" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;">
       <p><b>2. YouTube link (optional) / 链接</b></p>
@@ -1562,6 +1567,13 @@ function numToMark(py) {   // "ma3" -> "mǎ"
 function mkChar(r) { return { c: r.c, p: r.p, t: toneOfPinyin(r.p), en: r.en, e: r.e || '🔤', w: r.c, wp: r.p, wen: r.en, set: 'video' }; }
 let VSETS = [];
 try { VSETS = JSON.parse(localStorage.getItem('zhVSets') || '[]'); } catch (e) {}
+// A plan can hold several videos; plan.chars is the combined, de-duplicated list
+function planUnion(plan) {
+  const seen = {}, out = [];
+  plan.videos.forEach(v => v.chars.forEach(r => { if (!seen[r.c]) { seen[r.c] = 1; out.push(r); } }));
+  return out;
+}
+VSETS.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: !!(pl.steps && pl.steps.watched) }]; });
 function saveVSets() { try { localStorage.setItem('zhVSets', JSON.stringify(VSETS)); } catch (e) {} }
 function getV(id) { return VSETS.find(v => v.id === id); }
 function vChars(v) { return v.chars.map(r => CH[r.c] || mkChar(r)); }
@@ -1573,14 +1585,15 @@ function openChannel(which) {
   window.open(url, '_blank', 'noopener');
 }
 function vSteps(v) {
-  const n = vChars(v).length, key = 'v:' + v.id + '_' + groupSize;
+  const key = 'v:' + v.id + '_' + groupSize, nGroups = groupsOf(vChars(v), groupSize).length;
   let allDone = false;
-  try { const p = JSON.parse(localStorage.getItem('zhProg') || '{}')[key]; allDone = !!p && (p.done || []).length >= groupsOf(vChars(v), groupSize).length; } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem('zhProg') || '{}')[key]; allDone = !!p && (p.done || []).length >= nGroups; } catch (e) {}
+  const w = v.videos.filter(x => x.watched).length;
   return [
-    { k: 'watched', t: '1️⃣ Watch the video', z: '看视频', done: !!v.steps.watched, manual: true },
+    { k: 'watched', t: '1️⃣ Watch the videos (' + w + '/' + v.videos.length + ')', z: '看视频', done: w === v.videos.length, manual: false },
     { k: 'learn', t: '2️⃣ Learn each character', z: '学一学', done: !!v.steps.learn, manual: true, btn: ['📖 Learn', "vGo('" + v.id + "','learn')"] },
     { k: 'write', t: '3️⃣ Write them', z: '写一写', done: !!v.steps.write, manual: true, btn: ['✏️ Write', "vGo('" + v.id + "','write')"] },
-    { k: 'practice', t: '4️⃣ Practice every group (' + groupsOf(vChars(v), groupSize).length + ')', z: '练习', done: allDone, manual: false, btn: ['🎯 Practice', "vGo('" + v.id + "','menu')"] },
+    { k: 'practice', t: '4️⃣ Practice every group (' + nGroups + ')', z: '练习', done: allDone, manual: false, btn: ['🎯 Practice', "vGo('" + v.id + "','menu')"] },
     { k: 'again', t: '5️⃣ Watch again — spot the characters!', z: '再看一遍', done: !!v.steps.again, manual: true }
   ];
 }
@@ -1589,29 +1602,58 @@ function vGo(id, where) {
   if (where === 'menu') { menuSub = 'practice'; showMenu(); } else startActivity(where);
 }
 function vToggle(id, k) { const v = getV(id); v.steps[k] = !v.steps[k]; saveVSets(); renderVList(); }
+function vToggleVideo(pid, vid) { const pl = getV(pid), vd = pl.videos.find(x => x.id === vid); vd.watched = !vd.watched; saveVSets(); renderVList(); }
+function vResetProgress(id) {
+  try { const all = JSON.parse(localStorage.getItem('zhProg') || '{}'); delete all['v:' + id + '_5']; delete all['v:' + id + '_10']; localStorage.setItem('zhProg', JSON.stringify(all)); } catch (e) {}
+}
+function vRebuild(pl) {   // recompute combined characters after adding / removing a video
+  pl.chars = planUnion(pl); vResetProgress(pl.id);
+  if (curSet === 'v:' + pl.id) { loadGroupState(); }
+  renderSets();
+}
+function vDeleteVideo(pid, vid) {
+  const pl = getV(pid);
+  if (pl.videos.length < 2) { alert('A plan needs at least one video. Delete the whole plan instead. / 计划至少要有一个视频。'); return; }
+  if (!confirm('Remove this video from the plan? / 从计划中移除这个视频？')) return;
+  pl.videos = pl.videos.filter(x => x.id !== vid); vRebuild(pl); saveVSets(); renderVList();
+}
 function vDelete(id) {
-  if (!confirm('Delete this video plan? / 删除这个视频计划？')) return;
-  VSETS = VSETS.filter(v => v.id !== id); saveVSets();
+  if (!confirm('Delete this whole study plan? / 删除整个学习计划？')) return;
+  VSETS = VSETS.filter(v => v.id !== id); saveVSets(); vResetProgress(id);
   if (curSet === 'v:' + id) setSet('all'); else renderSets();
   renderVList();
 }
 function renderVList() {
   const box = $('vList');
-  if (!VSETS.length) { box.innerHTML = '<p class="counter">No videos yet. Tap “Add a video” below!<br><span class="zh">还没有视频，点下面的“添加视频”！</span></p>'; return; }
+  if (!VSETS.length) { box.innerHTML = '<p class="counter">No study plans yet. Tap “Add a video” below!<br><span class="zh">还没有学习计划，点下面的“添加视频”！</span></p>'; return; }
   box.innerHTML = VSETS.map(v => {
     const cs = vChars(v), steps = vSteps(v), done = steps.filter(s => s.done).length;
-    return '<div class="card" style="margin-bottom:12px;"><div style="font-weight:bold;">🎬 ' + escapeHtml(v.title) + (v.url ? ' <button class="chip" onclick="window.open(\'' + escapeHtml(v.url).replace(/'/g, '') + '\',\'_blank\',\'noopener\')">▶️ Watch</button>' : '') + '</div>' +
+    return '<div class="card" style="margin-bottom:12px;"><div style="font-weight:bold;font-size:1.1em;">📋 ' + escapeHtml(v.title) + '</div>' +
       '<div style="margin:6px 0;">' + cs.map(c => '<span class="hanzi" style="font-size:1.7em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</div>' +
-      '<div class="counter">' + cs.length + ' characters · ' + done + '/5 steps</div>' +
+      '<div class="counter">' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ' · ' + cs.length + ' characters · ' + done + '/5 steps</div>' +
+      '<div style="margin:8px 0;">' + v.videos.map(x => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0;text-align:left;">' +
+        '<button class="chip' + (x.watched ? ' selected' : '') + '" style="min-width:2.4em;" title="Watched?" onclick="vToggleVideo(\'' + v.id + '\',\'' + x.id + '\')">' + (x.watched ? '✅' : '⬜') + '</button>' +
+        '<span style="flex:1;">🎬 ' + escapeHtml(x.title) + ' <small style="color:#888;">(' + x.chars.length + ')</small></span>' +
+        (x.url ? '<button class="chip" onclick="window.open(\'' + escapeHtml(x.url).replace(/'/g, '') + '\',\'_blank\',\'noopener\')">▶️</button>' : '') +
+        (v.videos.length > 1 ? '<button class="chip" onclick="vDeleteVideo(\'' + v.id + '\',\'' + x.id + '\')">✖</button>' : '') + '</div>').join('') +
+        '<button class="green" onclick="vShowForm(\'' + v.id + '\')">➕ Add another video to this plan <span class="zh">再加一个视频</span></button></div>' +
       steps.map(s => '<div style="display:flex;align-items:center;gap:6px;margin:5px 0;text-align:left;">' +
         '<button class="chip' + (s.done ? ' selected' : '') + '" style="min-width:2.4em;"' + (s.manual ? ' onclick="vToggle(\'' + v.id + '\',\'' + s.k + '\')"' : ' disabled') + '>' + (s.done ? '✅' : '⬜') + '</button>' +
         '<span style="flex:1;">' + s.t + ' <span class="zh">' + s.z + '</span></span>' +
         (s.btn ? '<button class="chip" onclick="' + s.btn[1] + '">' + s.btn[0] + '</button>' : '') + '</div>').join('') +
-      '<div style="text-align:right;"><button class="chip" onclick="vDelete(\'' + v.id + '\')">🗑️ Delete</button></div></div>';
+      '<div style="text-align:right;"><button class="chip" onclick="vDelete(\'' + v.id + '\')">🗑️ Delete plan</button></div></div>';
   }).join('');
 }
 function escapeHtml(x) { return String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
-function vShowForm() { $('vForm').style.display = ''; $('vAddBtn').style.display = 'none'; $('vFound').innerHTML = ''; vFoundList = []; }
+function vPlanChanged() { $('vPlanNameBox').style.display = $('vPlanSel').value ? 'none' : ''; }
+function vShowForm(planId) {
+  const sel = $('vPlanSel');
+  sel.innerHTML = '<option value="">➕ A new study plan / 新计划</option>' + VSETS.map(v => '<option value="' + v.id + '">📋 ' + escapeHtml(v.title) + ' (' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ')</option>').join('');
+  sel.value = planId || (VSETS.length ? VSETS[VSETS.length - 1].id : '');
+  vPlanChanged();
+  $('vForm').style.display = ''; $('vAddBtn').style.display = 'none'; $('vFound').innerHTML = ''; vFoundList = [];
+  $('vForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function vHideForm() { $('vForm').style.display = 'none'; $('vAddBtn').style.display = ''; }
 function vFind() {
   const text = $('vText').value, counts = {}, order = [];
@@ -1627,16 +1669,17 @@ function vRenderFound() {
   const known = vFoundList.filter(f => f.info), unk = vFoundList.filter(f => !f.info);
   let h = '<p><b>Found ' + vFoundList.length + ' different characters / 找到 ' + vFoundList.length + ' 个不同的字</b><br><span style="font-size:.85em;color:#888;">Tap to select or unselect · the small number = how many times it appears / 数字是出现次数</span></p>';
   h += '<div style="margin:6px 0;">Start with: <button class="chip" onclick="vTop(10)">Top 10</button> <button class="chip" onclick="vTop(20)">Top 20</button> <button class="chip" onclick="vTop(0)">All</button></div>';
-  h += '<div class="chrow">' + known.map(f => '<div class="chbox" style="cursor:pointer;' + (vSel[f.c] ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.55;') + '" onclick="vToggleChar(\'' + f.c + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[toneOfPinyin(f.info.p)] + '">' + f.c + '</span><small>' + f.info.p + ' · ' + f.info.en + '<br>×' + f.n + (f.info.builtin ? ' ⭐' : '') + '</small></div>').join('') + '</div>';
+  h += '<div class="chrow">' + known.map(f => '<div class="chbox" style="cursor:pointer;' + (vSel[f.c] ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.55;') + '" onclick="vToggleChar(\'' + f.c + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[toneOfPinyin(f.info.p)] + '">' + f.c + '</span><small>' + f.info.p + ' · ' + f.info.en + '<br>×' + f.n + (f.info.builtin ? ' ⭐' : '') + (vInPlan(f.c) ? ' ✔ in plan' : '') + '</small></div>').join('') + '</div>';
   if (unk.length) {
     h += '<p style="margin-top:10px;"><b>Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">Type the pinyin (like <i>mǎ</i> or <i>ma3</i>) and the English meaning to include it, or leave it empty to skip.</span></p>';
     h += unk.map(f => '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.8em;width:1.4em;">' + f.c + '</span>' +
       '<input placeholder="pinyin" style="width:6em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',0,this.value)">' +
       '<input placeholder="English" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',1,this.value)"><small>×' + f.n + '</small></div>').join('');
   }
-  h += '<div style="margin-top:10px;"><button class="green" onclick="vSave()">✅ Make my study plan / 生成学习计划</button> <button class="secondary" onclick="vHideForm()">Cancel</button></div>';
+  h += '<div style="margin-top:10px;"><button class="green" onclick="vSave()">✅ Add to my study plan / 加入学习计划</button> <button class="secondary" onclick="vHideForm()">Cancel</button></div>';
   $('vFound').innerHTML = h;
 }
+function vInPlan(ch) { const pl = getV($('vPlanSel').value); return !!pl && pl.chars.some(r => r.c === ch); }
 function vToggleChar(ch) { vSel[ch] = !vSel[ch]; vRenderFound(); }
 function vManualSet(ch, i, val) { (vManual[ch] = vManual[ch] || ['', ''])[i] = val; }
 function vSave() {
@@ -1646,11 +1689,19 @@ function vSave() {
     else { const m = vManual[f.c]; if (m && m[0].trim()) chars.push({ c: f.c, p: numToMark(m[0]), en: (m[1] || '').trim() || '?', e: '' }); }
   });
   if (!chars.length) { alert('Please select at least one character. / 请至少选一个字。'); return; }
-  const title = $('vTitle').value.trim() || 'My video', url = $('vUrl').value.trim();
-  const id = 'v' + Date.now().toString(36);
-  VSETS.push({ id, title, url: /^https?:\/\//i.test(url) ? url : '', chars, steps: {} }); saveVSets();
-  $('vTitle').value = ''; $('vUrl').value = ''; $('vText').value = '';
-  vHideForm(); setSet('v:' + id); renderVList(); window.scrollTo(0, 0);
+  const vtitle = $('vTitle').value.trim() || 'Video', url = $('vUrl').value.trim();
+  const video = { id: 'x' + Date.now().toString(36), title: vtitle, url: /^https?:\/\//i.test(url) ? url : '', chars, watched: false };
+  let pl = getV($('vPlanSel').value), added = 0;
+  if (pl) { const before = pl.chars.length; pl.videos.push(video); vRebuild(pl); added = pl.chars.length - before; }
+  else {
+    pl = { id: 'v' + Date.now().toString(36), title: $('vPlanName').value.trim() || vtitle, videos: [video], steps: {} };
+    pl.chars = planUnion(pl); VSETS.push(pl);
+  }
+  saveVSets();
+  $('vTitle').value = ''; $('vUrl').value = ''; $('vText').value = ''; $('vPlanName').value = '';
+  vHideForm(); setSet('v:' + pl.id); renderVList(); window.scrollTo(0, 0);
+  const note = $('vNote'); note.style.display = '';
+  note.innerHTML = '✅ Added “' + escapeHtml(vtitle) + '” to “' + escapeHtml(pl.title) + '”. The plan now has ' + pl.chars.length + ' characters' + (added ? ' (' + added + ' new)' : '') + '.';
 }
 
 // ===== MENU / NAV =====
@@ -1730,7 +1781,7 @@ function startActivity(id) {
   if (id === 'match') initMatch();
   if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
   if (id === 'story') openScene(sScene);
-  if (id === 'vplan') { renderVList(); vHideForm(); }
+  if (id === 'vplan') { renderVList(); vHideForm(); $('vNote').style.display = 'none'; }
   if (id === 'reader') { if (rBook === null) renderReadList(); else renderReadPage(false); }
 }
 
