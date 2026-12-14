@@ -392,19 +392,23 @@
   <!-- Video study plan -->
   <div class="activity" id="vplan">
     <h2>🎬 Video Study Plan<br><span class="zh">视频学习计划</span></h2>
-    <div class="card">
-      <p><b>Study only the characters from the video!</b><br><span class="zh">只学视频里出现的字！</span></p>
-      <p style="font-size:.95em;">1️⃣ Watch a video &nbsp; 2️⃣ Add its characters here &nbsp; 3️⃣ Learn, write &amp; practice them &nbsp; 4️⃣ Watch again</p>
-      <button class="chip" onclick="openChannel('lf')">▶️ Little Fox Chinese</button>
-      <button class="chip" onclick="openChannel('gk')">▶️ Galaxy Kids Chinese</button>
+    <div class="card" style="padding:10px;">
+      <div style="text-align:center;">
+        <button class="green" id="vAddBtn" onclick="vShowForm()">➕ Add a video <span class="zh">添加视频</span></button>
+        <button class="chip" onclick="openChannel('lf')">▶️ Little Fox</button>
+        <button class="chip" onclick="openChannel('gk')">▶️ Galaxy Kids</button>
+      </div>
+      <details style="margin-top:6px;font-size:.92em;"><summary style="cursor:pointer;text-align:center;">How it works / 怎么用</summary>
+        <p>Study only the characters from the videos! <span class="zh">只学视频里出现的字！</span><br>1️⃣ Watch a video · 2️⃣ Add its characters here · 3️⃣ Learn, write &amp; practice them · 4️⃣ Watch again<br>Group videos into plans by topic (Family, Animals, Food…). 按主题把视频放进计划。</p>
+      </details>
     </div>
     <div id="vNote" class="feedback" style="display:none;"></div>
-    <div id="vList"></div>
-    <div style="text-align:center;"><button class="green" id="vAddBtn" onclick="vShowForm()">➕ Add a video <span class="zh">添加视频</span></button></div>
     <div class="card" id="vForm" style="display:none;text-align:left;">
       <p><b>Study plan / 学习计划</b><br><span style="font-size:.85em;color:#666;">A plan can hold many videos — their characters are combined, with no repeats. 一个计划可以放很多视频，生字会合并、不重复。</span></p>
       <select id="vPlanSel" onchange="vPlanChanged()" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;"></select>
-      <div id="vPlanNameBox"><input id="vPlanName" placeholder="Plan name, e.g. Family week (optional)" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;margin-top:6px;"></div>
+      <div id="vPlanNameBox"><input id="vPlanName" placeholder="Plan name, e.g. Family week (optional)" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;margin-top:6px;">
+        <input id="vTopic" list="vTopicList" placeholder="Topic, e.g. Family, Animals, Food… 主题" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;margin-top:6px;">
+        <datalist id="vTopicList"><option value="Family"><option value="Animals"><option value="Food"><option value="Colors"><option value="Numbers"><option value="Body"><option value="Nature"><option value="School"><option value="Daily life"><option value="Songs"><option value="Stories"></datalist></div>
       <p><b>1. Video name / 视频名称</b></p>
       <input id="vTitle" placeholder="e.g. Little Fox – My Family" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;">
       <p><b>2. YouTube link (optional) / 链接</b></p>
@@ -415,6 +419,18 @@
       <div style="text-align:center;margin-top:8px;"><button onclick="vFind()">🔍 Find the characters <span class="zh">找出汉字</span></button></div>
       <div id="vFound"></div>
     </div>
+    <div id="vTools" class="card" style="padding:10px;">
+      <input id="vSearch" type="search" placeholder="🔍 Search plans, videos, characters… 搜索" oninput="vQuery=this.value;vOpen=null;renderVList()" style="width:100%;font-size:1em;padding:9px;box-sizing:border-box;border-radius:10px;border:2px solid #ddd;">
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+        <select id="vTopicSel" onchange="vTopic=this.value;vOpen=null;renderVList()" style="flex:1;min-width:30%;padding:7px;border-radius:8px;border:2px solid #ddd;"></select>
+        <select id="vStatusSel" onchange="vStatus=this.value;vOpen=null;renderVList()" style="flex:1;min-width:30%;padding:7px;border-radius:8px;border:2px solid #ddd;">
+          <option value="">All status</option><option value="open">⏳ Not finished</option><option value="done">✅ Finished</option></select>
+        <select id="vSortSel" onchange="vSort=this.value;renderVList()" style="flex:1;min-width:30%;padding:7px;border-radius:8px;border:2px solid #ddd;">
+          <option value="recent">🕒 Recent</option><option value="az">🔤 A–Z</option><option value="progress">📈 Least done</option></select>
+      </div>
+      <div class="counter" id="vCount" style="margin-top:6px;"></div>
+    </div>
+    <div id="vList"></div>
     <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
 
@@ -1598,11 +1614,12 @@ function vSteps(v) {
   ];
 }
 function vGo(id, where) {
+  const pl = getV(id); if (pl) { vTouch(pl); saveVSets(); }
   setSet('v:' + id);
   if (where === 'menu') { menuSub = 'practice'; showMenu(); } else startActivity(where);
 }
-function vToggle(id, k) { const v = getV(id); v.steps[k] = !v.steps[k]; saveVSets(); renderVList(); }
-function vToggleVideo(pid, vid) { const pl = getV(pid), vd = pl.videos.find(x => x.id === vid); vd.watched = !vd.watched; saveVSets(); renderVList(); }
+function vToggle(id, k) { const v = getV(id); v.steps[k] = !v.steps[k]; vTouch(v); saveVSets(); renderVList(); }
+function vToggleVideo(pid, vid) { const pl = getV(pid), vd = pl.videos.find(x => x.id === vid); vd.watched = !vd.watched; vTouch(pl); saveVSets(); renderVList(); }
 function vResetProgress(id) {
   try { const all = JSON.parse(localStorage.getItem('zhProg') || '{}'); delete all['v:' + id + '_5']; delete all['v:' + id + '_10']; localStorage.setItem('zhProg', JSON.stringify(all)); } catch (e) {}
 }
@@ -1623,25 +1640,62 @@ function vDelete(id) {
   if (curSet === 'v:' + id) setSet('all'); else renderSets();
   renderVList();
 }
+let vQuery = '', vTopic = '', vStatus = '', vSort = 'recent', vOpen = null, vEditing = null;
+function vTouch(pl) { pl.updated = Date.now(); }
+function planDoneCount(pl) { return vSteps(pl).filter(x => x.done).length; }
+function planMatches(pl, q) {
+  if (!q) return true;
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // ignore tone marks: shou finds shǒu
+  const hay = norm(pl.title + ' ' + (pl.topic || '') + ' ' + pl.videos.map(x => x.title).join(' ') + ' ' + pl.chars.map(c => c.c + ' ' + c.p + ' ' + c.en).join(' '));
+  return norm(q).split(/\s+/).filter(Boolean).every(w => hay.indexOf(w) >= 0);
+}
+function vOpenPlan(id) { vOpen = vOpen === id ? null : id; vEditing = null; renderVList(); }
+function vEditPlan(id) { vEditing = vEditing === id ? null : id; renderVList(); }
+function vSaveEdit(id) {
+  const pl = getV(id), t = $('vEditTitle').value.trim(); if (t) pl.title = t;
+  pl.topic = $('vEditTopic').value.trim(); vTouch(pl); saveVSets(); vEditing = null; renderSets(); renderVList();
+}
 function renderVList() {
   const box = $('vList');
-  if (!VSETS.length) { box.innerHTML = '<p class="counter">No study plans yet. Tap “Add a video” below!<br><span class="zh">还没有学习计划，点下面的“添加视频”！</span></p>'; return; }
-  box.innerHTML = VSETS.map(v => {
-    const cs = vChars(v), steps = vSteps(v), done = steps.filter(s => s.done).length;
-    return '<div class="card" style="margin-bottom:12px;"><div style="font-weight:bold;font-size:1.1em;">📋 ' + escapeHtml(v.title) + '</div>' +
-      '<div style="margin:6px 0;">' + cs.map(c => '<span class="hanzi" style="font-size:1.7em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</div>' +
-      '<div class="counter">' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ' · ' + cs.length + ' characters · ' + done + '/5 steps</div>' +
-      '<div style="margin:8px 0;">' + v.videos.map(x => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0;text-align:left;">' +
-        '<button class="chip' + (x.watched ? ' selected' : '') + '" style="min-width:2.4em;" title="Watched?" onclick="vToggleVideo(\'' + v.id + '\',\'' + x.id + '\')">' + (x.watched ? '✅' : '⬜') + '</button>' +
-        '<span style="flex:1;">🎬 ' + escapeHtml(x.title) + ' <small style="color:#888;">(' + x.chars.length + ')</small></span>' +
-        (x.url ? '<button class="chip" onclick="window.open(\'' + escapeHtml(x.url).replace(/'/g, '') + '\',\'_blank\',\'noopener\')">▶️</button>' : '') +
-        (v.videos.length > 1 ? '<button class="chip" onclick="vDeleteVideo(\'' + v.id + '\',\'' + x.id + '\')">✖</button>' : '') + '</div>').join('') +
-        '<button class="green" onclick="vShowForm(\'' + v.id + '\')">➕ Add another video to this plan <span class="zh">再加一个视频</span></button></div>' +
-      steps.map(s => '<div style="display:flex;align-items:center;gap:6px;margin:5px 0;text-align:left;">' +
-        '<button class="chip' + (s.done ? ' selected' : '') + '" style="min-width:2.4em;"' + (s.manual ? ' onclick="vToggle(\'' + v.id + '\',\'' + s.k + '\')"' : ' disabled') + '>' + (s.done ? '✅' : '⬜') + '</button>' +
-        '<span style="flex:1;">' + s.t + ' <span class="zh">' + s.z + '</span></span>' +
-        (s.btn ? '<button class="chip" onclick="' + s.btn[1] + '">' + s.btn[0] + '</button>' : '') + '</div>').join('') +
-      '<div style="text-align:right;"><button class="chip" onclick="vDelete(\'' + v.id + '\')">🗑️ Delete plan</button></div></div>';
+  // topic filter options
+  const topics = Array.from(new Set(VSETS.map(v => v.topic).filter(Boolean))).sort();
+  if (vTopic && vTopic !== '__none' && topics.indexOf(vTopic) < 0) vTopic = '';
+  $('vTopicSel').innerHTML = '<option value="">🏷️ All topics 全部主题</option>' + topics.map(t => '<option value="' + escapeHtml(t) + '"' + (vTopic === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
+  $('vStatusSel').value = vStatus; $('vSortSel').value = vSort;
+  if (!VSETS.length) { $('vCount').textContent = ''; box.innerHTML = '<p class="counter">No study plans yet. Tap “Add a video” above!<br><span class="zh">还没有学习计划，点上面的“添加视频”！</span></p>'; return; }
+  let list = VSETS.filter(pl => planMatches(pl, vQuery.trim()) && (!vTopic || pl.topic === vTopic) &&
+    (!vStatus || (vStatus === 'done' ? planDoneCount(pl) === 5 : planDoneCount(pl) < 5)));
+  if (vSort === 'az') list.sort((x, y) => x.title.localeCompare(y.title));
+  else if (vSort === 'progress') list.sort((x, y) => planDoneCount(x) - planDoneCount(y) || (y.updated || 0) - (x.updated || 0));
+  else list.sort((x, y) => (y.updated || 0) - (x.updated || 0));
+  $('vCount').textContent = list.length + ' of ' + VSETS.length + ' plans / 个计划';
+  if (!list.length) { box.innerHTML = '<p class="counter">Nothing found. Try a different search. / 没有找到。</p>'; return; }
+  box.innerHTML = list.map(v => {
+    const cs = vChars(v), steps = vSteps(v), done = steps.filter(s => s.done).length, open = vOpen === v.id;
+    let h = '<div class="card" style="margin-bottom:8px;padding:10px;' + (open ? 'border-color:#f39c12;' : '') + '">' +
+      '<div style="cursor:pointer;" onclick="vOpenPlan(\'' + v.id + '\')">' +
+      '<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;font-weight:bold;text-align:left;">' + (done === 5 ? '✅' : '📋') + ' ' + escapeHtml(v.title) +
+      (v.topic ? ' <span style="background:#ffeaa7;border-radius:10px;padding:1px 8px;font-size:.8em;font-weight:normal;">' + escapeHtml(v.topic) + '</span>' : '') + '</div>' +
+      '<span style="font-size:1.2em;">' + (open ? '▾' : '▸') + '</span></div>' +
+      '<div class="counter" style="text-align:left;margin:2px 0;">' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ' · ' + cs.length + ' chars · ' + done + '/5 ' +
+      '<span style="display:inline-block;width:60px;height:8px;background:#eee;border-radius:5px;vertical-align:middle;"><span style="display:block;height:8px;width:' + (done * 20) + '%;background:#2ecc71;border-radius:5px;"></span></span></div>' +
+      (open ? '' : '<div style="text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">' + cs.slice(0, 14).map(c => '<span class="hanzi" style="font-size:1.3em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join('') + '</div>') + '</div>';
+    if (open) {
+      h += '<div style="margin:6px 0;">' + cs.map(c => '<span class="hanzi" style="font-size:1.7em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</div>' +
+        '<div style="margin:8px 0;">' + v.videos.map(x => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0;text-align:left;">' +
+          '<button class="chip' + (x.watched ? ' selected' : '') + '" style="min-width:2.4em;" title="Watched?" onclick="vToggleVideo(\'' + v.id + '\',\'' + x.id + '\')">' + (x.watched ? '✅' : '⬜') + '</button>' +
+          '<span style="flex:1;">🎬 ' + escapeHtml(x.title) + ' <small style="color:#888;">(' + x.chars.length + ')</small></span>' +
+          (x.url ? '<button class="chip" onclick="window.open(\'' + escapeHtml(x.url).replace(/'/g, '') + '\',\'_blank\',\'noopener\')">▶️</button>' : '') +
+          (v.videos.length > 1 ? '<button class="chip" onclick="vDeleteVideo(\'' + v.id + '\',\'' + x.id + '\')">✖</button>' : '') + '</div>').join('') +
+          '<button class="green" onclick="vShowForm(\'' + v.id + '\')">➕ Add another video <span class="zh">再加一个视频</span></button></div>' +
+        steps.map(s => '<div style="display:flex;align-items:center;gap:6px;margin:5px 0;text-align:left;">' +
+          '<button class="chip' + (s.done ? ' selected' : '') + '" style="min-width:2.4em;"' + (s.manual ? ' onclick="vToggle(\'' + v.id + '\',\'' + s.k + '\')"' : ' disabled') + '>' + (s.done ? '✅' : '⬜') + '</button>' +
+          '<span style="flex:1;">' + s.t + ' <span class="zh">' + s.z + '</span></span>' +
+          (s.btn ? '<button class="chip" onclick="' + s.btn[1] + '">' + s.btn[0] + '</button>' : '') + '</div>').join('');
+      if (vEditing === v.id) h += '<div style="text-align:left;margin-top:6px;"><input id="vEditTitle" value="' + escapeHtml(v.title) + '" style="width:100%;font-size:1em;padding:7px;box-sizing:border-box;"><input id="vEditTopic" list="vTopicList" value="' + escapeHtml(v.topic || '') + '" placeholder="Topic 主题" style="width:100%;font-size:1em;padding:7px;box-sizing:border-box;margin-top:5px;"><button class="green" onclick="vSaveEdit(\'' + v.id + '\')">💾 Save</button></div>';
+      h += '<div style="text-align:right;"><button class="chip" onclick="vEditPlan(\'' + v.id + '\')">✏️ Rename / topic</button> <button class="chip" onclick="vDelete(\'' + v.id + '\')">🗑️ Delete plan</button></div>';
+    }
+    return h + '</div>';
   }).join('');
 }
 function escapeHtml(x) { return String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
@@ -1694,12 +1748,12 @@ function vSave() {
   let pl = getV($('vPlanSel').value), added = 0;
   if (pl) { const before = pl.chars.length; pl.videos.push(video); vRebuild(pl); added = pl.chars.length - before; }
   else {
-    pl = { id: 'v' + Date.now().toString(36), title: $('vPlanName').value.trim() || vtitle, videos: [video], steps: {} };
+    pl = { id: 'v' + Date.now().toString(36), title: $('vPlanName').value.trim() || vtitle, topic: $('vTopic').value.trim(), videos: [video], steps: {} };
     pl.chars = planUnion(pl); VSETS.push(pl);
   }
-  saveVSets();
-  $('vTitle').value = ''; $('vUrl').value = ''; $('vText').value = ''; $('vPlanName').value = '';
-  vHideForm(); setSet('v:' + pl.id); renderVList(); window.scrollTo(0, 0);
+  vTouch(pl); saveVSets();
+  $('vTitle').value = ''; $('vUrl').value = ''; $('vText').value = ''; $('vPlanName').value = ''; $('vTopic').value = '';
+  vOpen = pl.id; vHideForm(); setSet('v:' + pl.id); renderVList(); window.scrollTo(0, 0);
   const note = $('vNote'); note.style.display = '';
   note.innerHTML = '✅ Added “' + escapeHtml(vtitle) + '” to “' + escapeHtml(pl.title) + '”. The plan now has ' + pl.chars.length + ' characters' + (added ? ' (' + added + ' new)' : '') + '.';
 }
@@ -1707,13 +1761,14 @@ function vSave() {
 // ===== MENU / NAV =====
 function setLabel(id) {
   if (id === 'all') return '⭐ All / 全部 (' + CHARS.length + ')';
-  if (id.indexOf('v:') === 0) { const v = getV(id.slice(2)); return v ? '🎬 ' + v.title + ' (' + v.chars.length + ')' : id; }
+  if (id.indexOf('v:') === 0) { const v = getV(id.slice(2)); return v ? '🎬 ' + v.title + (v.topic ? ' · ' + v.topic : '') + ' (' + v.chars.length + ')' : id; }
   const x = SETS.find(q => q.id === id); return x ? x.icon + ' ' + x.en + ' ' + x.zh + ' (' + x.chars.length + ')' : id;
 }
 function renderSets() {
   const sel = $('setSel'); sel.innerHTML = '';
-  const ids = ['all'].concat(SETS.map(x => x.id), VSETS.map(v => 'v:' + v.id));
-  ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = setLabel(id); if (id === curSet) o.selected = true; sel.appendChild(o); });
+  const addOpts = (parent, ids) => ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = setLabel(id); if (id === curSet) o.selected = true; parent.appendChild(o); });
+  addOpts(sel, ['all'].concat(SETS.map(x => x.id)));
+  if (VSETS.length) { const og = document.createElement('optgroup'); og.label = '🎬 Video plans / 视频计划'; addOpts(og, VSETS.slice().sort((x, y) => (y.updated || 0) - (x.updated || 0)).map(v => 'v:' + v.id)); sel.appendChild(og); }
   const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
   [5, 10].forEach(n => {
     const b = document.createElement('button'); b.className = 'chip' + (groupSize === n ? ' selected' : '');
