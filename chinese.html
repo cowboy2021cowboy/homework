@@ -228,6 +228,7 @@
     <div class="btn-row" style="text-align:center;">
       <button class="blue" onclick="startActivity('story')">📚 Story Time<br><span class="zh">看图讲故事</span></button>
       <button class="blue" onclick="startActivity('reader')">📖 Reading Stories<br><span class="zh">读故事书</span></button>
+      <button class="blue" onclick="startActivity('vplan')">🎬 Video Study Plan<br><span class="zh">视频学习计划</span></button>
     </div>
     <details style="margin-top:18px;text-align:center;" ontoggle="renderVoiceSettings()">
       <summary style="cursor:pointer;font-weight:bold;">🔊 Voice settings / 声音设置</summary>
@@ -385,6 +386,31 @@
       <button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
   </div>
 
+  <!-- Video study plan -->
+  <div class="activity" id="vplan">
+    <h2>🎬 Video Study Plan<br><span class="zh">视频学习计划</span></h2>
+    <div class="card">
+      <p><b>Study only the characters from the video!</b><br><span class="zh">只学视频里出现的字！</span></p>
+      <p style="font-size:.95em;">1️⃣ Watch a video &nbsp; 2️⃣ Add its characters here &nbsp; 3️⃣ Learn, write &amp; practice them &nbsp; 4️⃣ Watch again</p>
+      <button class="chip" onclick="openChannel('lf')">▶️ Little Fox Chinese</button>
+      <button class="chip" onclick="openChannel('gk')">▶️ Galaxy Kids Chinese</button>
+    </div>
+    <div id="vList"></div>
+    <div style="text-align:center;"><button class="green" id="vAddBtn" onclick="vShowForm()">➕ Add a video <span class="zh">添加视频</span></button></div>
+    <div class="card" id="vForm" style="display:none;text-align:left;">
+      <p><b>1. Video name / 视频名称</b></p>
+      <input id="vTitle" placeholder="e.g. Little Fox – My Family" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;">
+      <p><b>2. YouTube link (optional) / 链接</b></p>
+      <input id="vUrl" placeholder="https://www.youtube.com/watch?v=…" style="width:100%;font-size:1em;padding:8px;box-sizing:border-box;">
+      <p><b>3. Paste the Chinese from the video / 粘贴视频里的中文</b><br>
+        <span style="font-size:.85em;color:#666;">On YouTube: tap <i>…more → Show transcript</i>, copy the text, and paste it here. Or just type the characters you saw. 在 YouTube 点“显示转写文稿”，复制后粘贴；也可以直接输入看到的字。</span></p>
+      <textarea id="vText" rows="6" placeholder="我有一个家。爸爸、妈妈……" style="width:100%;font-size:1.1em;padding:8px;box-sizing:border-box;"></textarea>
+      <div style="text-align:center;margin-top:8px;"><button onclick="vFind()">🔍 Find the characters <span class="zh">找出汉字</span></button></div>
+      <div id="vFound"></div>
+    </div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">Menu / 菜单</button></div>
+  </div>
+
   <footer>
     加油，利亚姆！🌟<br>Keep going, Liam — you're doing amazing!
   </footer>
@@ -500,7 +526,10 @@ let curSet = 'all';
 // Characters of the chosen word set, split into small groups (5 or 10) so practice never gets too long.
 let groupSize = 5, curGroup = 0, doneGroups = [];
 try { const g = parseInt(localStorage.getItem('zhGroupSize'), 10); if (g === 5 || g === 10) groupSize = g; } catch (e) {}
-function setChars() { return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet); }
+function setChars() {
+  if (curSet.indexOf('v:') === 0) { const v = getV(curSet.slice(2)); if (v && v.chars.length) return vChars(v); curSet = 'all'; }
+  return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet);
+}
 function groupsOf(list, size) {
   const n = list.length;
   if (n <= size + 1) return [list.slice()];
@@ -1218,6 +1247,409 @@ function renderReadEnd() {
   speakZh('完');
 }
 
+// ===== Extra dictionary: common characters from children's videos (simplified) — char|pinyin|meaning|picture =====
+const EXT_TXT = `
+他|tā|he|👦
+她|tā|she|👧
+它|tā|it|🐾
+们|men|(plural) we / they / you all|👨‍👩‍👧
+的|de|of / 's|
+是|shì|is / am / are|
+不|bù|not / no|🙅
+没|méi|not have / no|🚫
+有|yǒu|have|
+在|zài|at / is (doing)|📍
+了|le|(done / now)|
+吗|ma|(question word)|❓
+呢|ne|(and you?)|
+吧|ba|(let's / okay)|
+和|hé|and|🤝
+也|yě|also|
+都|dōu|all / both|
+很|hěn|very|
+太|tài|too / very|
+真|zhēn|really|
+还|hái|still / also|
+再|zài|again|🔁
+就|jiù|then / just|
+会|huì|can / will|
+能|néng|can / able to|
+要|yào|want / need|
+想|xiǎng|think / want|💭
+这|zhè|this|👇
+那|nà|that|👉
+哪|nǎ|which|
+谁|shéi|who|🙋
+什|shén|(what)|
+么|me|(what)|
+几|jǐ|how many|🔢
+多|duō|many|
+少|shǎo|few|
+个|gè|(measure word)|
+只|zhī|(for animals)|
+条|tiáo|(for long things)|
+块|kuài|piece|
+本|běn|(for books)|📘
+杯|bēi|cup|🥛
+来|lái|come|
+去|qù|go|
+走|zǒu|walk|🚶
+跑|pǎo|run|🏃
+跳|tiào|jump|🤸
+飞|fēi|fly|🕊️
+坐|zuò|sit|🪑
+站|zhàn|stand|🧍
+睡|shuì|sleep|😴
+玩|wán|play|🎮
+吃|chī|eat|🍽️
+喝|hē|drink|🥤
+看|kàn|look / watch|👀
+听|tīng|listen|👂
+说|shuō|say / speak|💬
+读|dú|read|📖
+写|xiě|write|✍️
+画|huà|draw / picture|🖌️
+唱|chàng|sing|🎤
+笑|xiào|laugh / smile|😄
+哭|kū|cry|😭
+爱|ài|love|❤️
+开|kāi|open|
+关|guān|close|
+给|gěi|give|🎁
+拿|ná|take / hold|
+找|zhǎo|look for|🔍
+买|mǎi|buy|🛒
+做|zuò|do / make|
+用|yòng|use|
+洗|xǐ|wash|🧼
+穿|chuān|wear|
+住|zhù|live (at)|
+叫|jiào|be called / shout|
+问|wèn|ask|🙋
+学|xué|study|🎓
+教|jiāo|teach|
+认|rèn|recognize|
+知|zhī|know|
+道|dào|way / road|
+对|duì|right / correct|✅
+谢|xiè|thank|🙏
+请|qǐng|please|
+见|jiàn|see / meet|👋
+回|huí|return|↩️
+出|chū|go out|
+进|jìn|enter|
+到|dào|arrive|
+过|guò|pass / cross|
+起|qǐ|get up|
+爬|pá|climb|🧗
+抱|bào|hug|🤗
+拍|pāi|clap / pat|👏
+打|dǎ|hit / play|
+踢|tī|kick|⚽
+扔|rēng|throw|
+推|tuī|push|
+拉|lā|pull|
+送|sòng|send / give|
+带|dài|bring|
+帮|bāng|help|🤝
+等|děng|wait|⏳
+让|ràng|let|
+把|bǎ|(takes an object)|
+从|cóng|from|
+向|xiàng|toward|
+跟|gēn|with / follow|
+为|wèi|for|
+因|yīn|because|
+可|kě|can / may|
+以|yǐ|(by / with)|
+又|yòu|again|
+先|xiān|first|
+完|wán|finish|
+老|lǎo|old|🧓
+师|shī|teacher|👩‍🏫
+同|tóng|same|
+朋|péng|friend (朋友)|🧑‍🤝‍🧑
+友|yǒu|friend|🧑‍🤝‍🧑
+家|jiā|home / family|🏠
+校|xiào|school|🏫
+园|yuán|garden / park|🌳
+城|chéng|city|🏙️
+国|guó|country|🌏
+北|běi|north|⬆️
+京|jīng|capital|🏯
+东|dōng|east|
+西|xī|west|
+南|nán|south|
+前|qián|front / before|
+后|hòu|back / after|
+里|lǐ|inside|
+外|wài|outside|
+左|zuǒ|left|⬅️
+右|yòu|right|➡️
+边|biān|side|
+头|tóu|head|🧑
+眼|yǎn|eye|👁️
+目|mù|eye|👁️
+鼻|bí|nose|👃
+脸|liǎn|face|🙂
+脚|jiǎo|foot|🦶
+身|shēn|body|🧍
+肚|dù|belly|
+腿|tuǐ|leg|🦵
+饭|fàn|rice / meal|🍚
+面|miàn|noodles / face|🍜
+包|bāo|bun / bag|🥟
+肉|ròu|meat|🥩
+蛋|dàn|egg|🥚
+菜|cài|vegetable / dish|🥬
+糖|táng|candy / sugar|🍬
+苹|píng|apple (苹果)|🍎
+香|xiāng|fragrant|
+蕉|jiāo|banana (香蕉)|🍌
+梨|lí|pear|🍐
+桃|táo|peach|🍑
+饼|bǐng|cake / pancake|🥞
+汤|tāng|soup|🍲
+鸭|yā|duck|🦆
+猪|zhū|pig|🐷
+兔|tù|rabbit|🐰
+熊|xióng|bear|🐻
+猴|hóu|monkey|🐵
+象|xiàng|elephant|🐘
+龙|lóng|dragon|🐉
+虎|hǔ|tiger|🐯
+鹅|é|goose|🪿
+蛇|shé|snake|🐍
+狮|shī|lion|🦁
+雪|xuě|snow|❄️
+雷|léi|thunder|⛈️
+电|diàn|electricity|⚡
+海|hǎi|sea|🌊
+河|hé|river|🏞️
+树|shù|tree|🌳
+林|lín|forest|🌲
+叶|yè|leaf|🍃
+今|jīn|today / now|📅
+明|míng|bright / tomorrow|💡
+昨|zuó|yesterday|
+年|nián|year|🎆
+时|shí|time|⏰
+早|zǎo|early / morning|🌅
+晚|wǎn|evening / late|🌆
+夜|yè|night|🌙
+春|chūn|spring|🌸
+夏|xià|summer|🏖️
+秋|qiū|autumn|🍂
+冬|dōng|winter|⛄
+热|rè|hot|🥵
+冷|lěng|cold|🥶
+高|gāo|tall / high|🦒
+矮|ǎi|short (height)|
+长|cháng|long|📏
+短|duǎn|short (length)|
+新|xīn|new|✨
+旧|jiù|old (things)|
+快|kuài|fast / happy|🐇
+慢|màn|slow|🐌
+美|měi|beautiful|🌺
+漂|piāo|(漂亮 pretty)|
+亮|liàng|bright|
+乐|lè|happy|😊
+兴|xìng|(高兴 happy)|😃
+生|shēng|born / raw|🎂
+气|qì|air / anger|😠
+力|lì|strength|💪
+蓝|lán|blue|🔵
+绿|lǜ|green|🟢
+紫|zǐ|purple|🟣
+粉|fěn|pink|🩷
+灰|huī|gray|
+帽|mào|hat|🧢
+鞋|xié|shoe|👟
+裤|kù|pants|👖
+裙|qún|skirt|👗
+桌|zhuō|table|
+椅|yǐ|chair|🪑
+床|chuáng|bed|🛏️
+笔|bǐ|pen|🖊️
+纸|zhǐ|paper|📄
+刀|dāo|knife|🔪
+碗|wǎn|bowl|🥣
+勺|sháo|spoon|🥄
+机|jī|machine (飞机 plane)|✈️
+船|chuán|boat|⛵
+路|lù|road|🛣️
+桥|qiáo|bridge|🌉
+房|fáng|house / room|🏡
+窗|chuāng|window|🪟
+钟|zhōng|clock|🕒
+钱|qián|money|💰
+具|jù|tool (玩具 toy)|🧸
+歌|gē|song|🎵
+音|yīn|sound|🔊
+百|bǎi|hundred|💯
+千|qiān|thousand|
+零|líng|zero|0️⃣
+半|bàn|half|
+两|liǎng|two|
+次|cì|time (occasion)|
+些|xiē|some|
+王|wáng|king|👑
+名|míng|name|📛
+字|zì|character / word|🔤
+文|wén|writing|
+喜|xǐ|like|😍
+欢|huān|joyful (喜欢 like)|
+公|gōng|public / male|
+呀|ya|(softening word)|
+啊|a|(ah!)|
+哇|wā|wow|😮
+哦|ò|oh|
+嗯|ǹ|mm / yes|
+哈|hā|ha!|😆
+您|nín|you (polite)|
+弟|dì|younger brother|👶
+妹|mèi|younger sister|👧
+宝|bǎo|treasure / baby|👶
+孩|hái|child|🧒
+子|zi|child / (noun ending)|🧒
+男|nán|male / boy|👦
+女|nǚ|female / girl|👧
+儿|ér|child / (ending)|
+叔|shū|uncle|👨
+姨|yí|aunt|👩
+故|gù|(故事 story)|📚
+事|shì|matter / thing|
+饿|è|hungry|
+渴|kě|thirsty|
+累|lèi|tired|😩
+病|bìng|sick|🤒
+疼|téng|hurt / pain|
+难|nán|hard|
+容|róng|(容易 easy)|
+易|yì|easy|
+对|duì|correct|
+错|cuò|wrong|❌
+最|zuì|most|
+更|gèng|even more|
+别|bié|don't|
+每|měi|every|
+天|tiān|day / sky|
+下|xià|down|
+`;
+
+// ===== VIDEO STUDY PLAN: study only the characters from a video =====
+const EXT = {};
+EXT_TXT.trim().split('\n').forEach(l => { const a = l.split('|'); if (a.length >= 3 && !EXT[a[0]]) EXT[a[0]] = { c: a[0], p: a[1], en: a[2], e: a[3] || '' }; });
+TONE_COLORS[5] = '#7f8c8d';
+function toneOfPinyin(py) {
+  const m = { 'āēīōūǖ': 1, 'áéíóúǘ': 2, 'ǎěǐǒǔǚ': 3, 'àèìòùǜ': 4 };
+  for (const ch of py) for (const k in m) if (k.indexOf(ch) >= 0) return m[k];
+  return 5;
+}
+function numToMark(py) {   // "ma3" -> "mǎ"
+  const m = py.trim().toLowerCase().replace(/v/g, 'ü').match(/^([a-zü]+)([1-5])$/); if (!m) return py.trim();
+  const t = +m[2]; if (t === 5) return m[1];
+  const tab = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+  let s = m[1], idx = s.search(/[ae]/); if (idx < 0) idx = s.indexOf('ou') >= 0 ? s.indexOf('ou') : -1;
+  if (idx < 0) { for (let i = s.length - 1; i >= 0; i--) if (tab[s[i]]) { idx = i; break; } }
+  if (idx < 0) return s;
+  return s.slice(0, idx) + tab[s[idx]][t - 1] + s.slice(idx + 1);
+}
+function mkChar(r) { return { c: r.c, p: r.p, t: toneOfPinyin(r.p), en: r.en, e: r.e || '🔤', w: r.c, wp: r.p, wen: r.en, set: 'video' }; }
+let VSETS = [];
+try { VSETS = JSON.parse(localStorage.getItem('zhVSets') || '[]'); } catch (e) {}
+function saveVSets() { try { localStorage.setItem('zhVSets', JSON.stringify(VSETS)); } catch (e) {} }
+function getV(id) { return VSETS.find(v => v.id === id); }
+function vChars(v) { return v.chars.map(r => CH[r.c] || mkChar(r)); }
+function vInfo(c) { return CH[c] ? { c, p: CH[c].p, en: CH[c].en, e: CH[c].e, builtin: true } : (EXT[c] ? Object.assign({ builtin: false }, EXT[c]) : null); }
+
+let vFoundList = [], vSel = {}, vManual = {};
+function openChannel(which) {
+  const url = which === 'lf' ? 'https://www.youtube.com/@LittleFoxChinese' : 'https://www.youtube.com/results?search_query=Galaxy+Kids+Chinese';
+  window.open(url, '_blank', 'noopener');
+}
+function vSteps(v) {
+  const n = vChars(v).length, key = 'v:' + v.id + '_' + groupSize;
+  let allDone = false;
+  try { const p = JSON.parse(localStorage.getItem('zhProg') || '{}')[key]; allDone = !!p && (p.done || []).length >= groupsOf(vChars(v), groupSize).length; } catch (e) {}
+  return [
+    { k: 'watched', t: '1️⃣ Watch the video', z: '看视频', done: !!v.steps.watched, manual: true },
+    { k: 'learn', t: '2️⃣ Learn each character', z: '学一学', done: !!v.steps.learn, manual: true, btn: ['📖 Learn', "vGo('" + v.id + "','learn')"] },
+    { k: 'write', t: '3️⃣ Write them', z: '写一写', done: !!v.steps.write, manual: true, btn: ['✏️ Write', "vGo('" + v.id + "','write')"] },
+    { k: 'practice', t: '4️⃣ Practice every group (' + groupsOf(vChars(v), groupSize).length + ')', z: '练习', done: allDone, manual: false, btn: ['🎯 Practice', "vGo('" + v.id + "','menu')"] },
+    { k: 'again', t: '5️⃣ Watch again — spot the characters!', z: '再看一遍', done: !!v.steps.again, manual: true }
+  ];
+}
+function vGo(id, where) {
+  setSet('v:' + id);
+  if (where === 'menu') showMenu(); else startActivity(where);
+}
+function vToggle(id, k) { const v = getV(id); v.steps[k] = !v.steps[k]; saveVSets(); renderVList(); }
+function vDelete(id) {
+  if (!confirm('Delete this video plan? / 删除这个视频计划？')) return;
+  VSETS = VSETS.filter(v => v.id !== id); saveVSets();
+  if (curSet === 'v:' + id) setSet('all'); else renderSets();
+  renderVList();
+}
+function renderVList() {
+  const box = $('vList');
+  if (!VSETS.length) { box.innerHTML = '<p class="counter">No videos yet. Tap “Add a video” below!<br><span class="zh">还没有视频，点下面的“添加视频”！</span></p>'; return; }
+  box.innerHTML = VSETS.map(v => {
+    const cs = vChars(v), steps = vSteps(v), done = steps.filter(s => s.done).length;
+    return '<div class="card" style="margin-bottom:12px;"><div style="font-weight:bold;">🎬 ' + escapeHtml(v.title) + (v.url ? ' <button class="chip" onclick="window.open(\'' + escapeHtml(v.url).replace(/'/g, '') + '\',\'_blank\',\'noopener\')">▶️ Watch</button>' : '') + '</div>' +
+      '<div style="margin:6px 0;">' + cs.map(c => '<span class="hanzi" style="font-size:1.7em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</div>' +
+      '<div class="counter">' + cs.length + ' characters · ' + done + '/5 steps</div>' +
+      steps.map(s => '<div style="display:flex;align-items:center;gap:6px;margin:5px 0;text-align:left;">' +
+        '<button class="chip' + (s.done ? ' selected' : '') + '" style="min-width:2.4em;"' + (s.manual ? ' onclick="vToggle(\'' + v.id + '\',\'' + s.k + '\')"' : ' disabled') + '>' + (s.done ? '✅' : '⬜') + '</button>' +
+        '<span style="flex:1;">' + s.t + ' <span class="zh">' + s.z + '</span></span>' +
+        (s.btn ? '<button class="chip" onclick="' + s.btn[1] + '">' + s.btn[0] + '</button>' : '') + '</div>').join('') +
+      '<div style="text-align:right;"><button class="chip" onclick="vDelete(\'' + v.id + '\')">🗑️ Delete</button></div></div>';
+  }).join('');
+}
+function escapeHtml(x) { return String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+function vShowForm() { $('vForm').style.display = ''; $('vAddBtn').style.display = 'none'; $('vFound').innerHTML = ''; vFoundList = []; }
+function vHideForm() { $('vForm').style.display = 'none'; $('vAddBtn').style.display = ''; }
+function vFind() {
+  const text = $('vText').value, counts = {}, order = [];
+  (text.match(/[一-鿿]/g) || []).forEach(ch => { if (!(ch in counts)) { counts[ch] = 0; order.push(ch); } counts[ch]++; });
+  if (!order.length) { $('vFound').innerHTML = '<p style="color:#c0392b;">No Chinese characters found. Paste the subtitles or type the characters. / 没有找到汉字。</p>'; return; }
+  vFoundList = order.sort((a, b) => counts[b] - counts[a] || order.indexOf(a) - order.indexOf(b)).map(ch => ({ c: ch, n: counts[ch], info: vInfo(ch) }));
+  vSel = {}; vManual = {};
+  vFoundList.forEach(f => { if (f.info) vSel[f.c] = true; });
+  vRenderFound();
+}
+function vTop(n) { let k = 0; vSel = {}; vFoundList.forEach(f => { if (f.info && (n === 0 || k < n)) { vSel[f.c] = true; k++; } }); vRenderFound(); }
+function vRenderFound() {
+  const known = vFoundList.filter(f => f.info), unk = vFoundList.filter(f => !f.info);
+  let h = '<p><b>Found ' + vFoundList.length + ' different characters / 找到 ' + vFoundList.length + ' 个不同的字</b><br><span style="font-size:.85em;color:#888;">Tap to select or unselect · the small number = how many times it appears / 数字是出现次数</span></p>';
+  h += '<div style="margin:6px 0;">Start with: <button class="chip" onclick="vTop(10)">Top 10</button> <button class="chip" onclick="vTop(20)">Top 20</button> <button class="chip" onclick="vTop(0)">All</button></div>';
+  h += '<div class="chrow">' + known.map(f => '<div class="chbox" style="cursor:pointer;' + (vSel[f.c] ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.55;') + '" onclick="vToggleChar(\'' + f.c + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[toneOfPinyin(f.info.p)] + '">' + f.c + '</span><small>' + f.info.p + ' · ' + f.info.en + '<br>×' + f.n + (f.info.builtin ? ' ⭐' : '') + '</small></div>').join('') + '</div>';
+  if (unk.length) {
+    h += '<p style="margin-top:10px;"><b>Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">Type the pinyin (like <i>mǎ</i> or <i>ma3</i>) and the English meaning to include it, or leave it empty to skip.</span></p>';
+    h += unk.map(f => '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.8em;width:1.4em;">' + f.c + '</span>' +
+      '<input placeholder="pinyin" style="width:6em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',0,this.value)">' +
+      '<input placeholder="English" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',1,this.value)"><small>×' + f.n + '</small></div>').join('');
+  }
+  h += '<div style="margin-top:10px;"><button class="green" onclick="vSave()">✅ Make my study plan / 生成学习计划</button> <button class="secondary" onclick="vHideForm()">Cancel</button></div>';
+  $('vFound').innerHTML = h;
+}
+function vToggleChar(ch) { vSel[ch] = !vSel[ch]; vRenderFound(); }
+function vManualSet(ch, i, val) { (vManual[ch] = vManual[ch] || ['', ''])[i] = val; }
+function vSave() {
+  const chars = [];
+  vFoundList.forEach(f => {
+    if (f.info) { if (vSel[f.c]) chars.push({ c: f.c, p: f.info.p, en: f.info.en, e: f.info.e }); }
+    else { const m = vManual[f.c]; if (m && m[0].trim()) chars.push({ c: f.c, p: numToMark(m[0]), en: (m[1] || '').trim() || '?', e: '' }); }
+  });
+  if (!chars.length) { alert('Please select at least one character. / 请至少选一个字。'); return; }
+  const title = $('vTitle').value.trim() || 'My video', url = $('vUrl').value.trim();
+  const id = 'v' + Date.now().toString(36);
+  VSETS.push({ id, title, url: /^https?:\/\//i.test(url) ? url : '', chars, steps: {} }); saveVSets();
+  $('vTitle').value = ''; $('vUrl').value = ''; $('vText').value = '';
+  vHideForm(); setSet('v:' + id); renderVList(); window.scrollTo(0, 0);
+}
+
 // ===== MENU / NAV =====
 function renderSets() {
   const bar = $('setBar'); bar.innerHTML = '';
@@ -1228,6 +1660,7 @@ function renderSets() {
   };
   make('all', '⭐ All / 全部 (' + CHARS.length + ')');
   SETS.forEach(s => make(s.id, s.icon + ' ' + s.en + ' <span class="zh">' + s.zh + '</span> (' + s.chars.length + ')'));
+  VSETS.forEach(v => make('v:' + v.id, '🎬 ' + escapeHtml(v.title) + ' (' + v.chars.length + ')'));
   const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
   [5, 10].forEach(n => {
     const b = document.createElement('button'); b.className = 'chip' + (groupSize === n ? ' selected' : '');
@@ -1265,6 +1698,7 @@ function startActivity(id) {
   if (id === 'match') initMatch();
   if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
   if (id === 'story') openScene(sScene);
+  if (id === 'vplan') { renderVList(); vHideForm(); }
   if (id === 'reader') { if (rBook === null) renderReadList(); else renderReadPage(false); }
 }
 
@@ -2032,7 +2466,7 @@ function popBubble(b, c) {
 }
 
 // ===== START =====
-try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s))) curSet = s; } catch (e) {}
+try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s) || (s.indexOf('v:') === 0 && getV(s.slice(2))))) curSet = s; } catch (e) {}
 loadGroupState();
 renderSets();
 </script>
