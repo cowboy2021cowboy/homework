@@ -186,6 +186,16 @@
   .chbox small { color: #666; }
   .knownstrip { text-align: center; margin: 4px 0 8px; color: #777; font-size: .9em; }
   @media (prefers-reduced-motion: reduce) { .sobj, .tk { transition: none; } .sobj.hint { animation: none; box-shadow: 0 0 0 6px #ffd93d; } }
+  .picker { background: #fffdf5; border: 2px solid #f6e3c0; border-radius: 14px; padding: 8px 10px; margin-bottom: 12px; }
+  .picker summary { cursor: pointer; font-weight: bold; list-style: none; text-align: center; }
+  .picker summary::-webkit-details-marker { display: none; }
+  .picker select { width: 100%; max-width: 360px; font-size: 1.05em; padding: 8px; margin: 6px 0; border-radius: 10px; border: 2px solid #ddd; background: #fff; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tiles button { margin: 0; min-height: 96px; font-size: 1.05em; }
+  .tiles button .big { display: block; font-size: 2em; line-height: 1.2; }
+  .tiles button .zh, #menuSub button .zh { color: #fff; opacity: .92; }
+  .tiles button.wide { grid-column: 1 / -1; min-height: 70px; }
+  #menuSub button { display: block; width: 100%; max-width: 380px; margin: 8px auto; }
   .sobj.enter { animation: sPop .6s ease-out both; animation-delay: var(--d, 0s); }
   @keyframes sPop { from { opacity: 0; transform: translate(-50%, -50%) scale(.88); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
   @media (prefers-reduced-motion: reduce) { .sobj.enter { animation: none; } }
@@ -207,28 +217,20 @@
   <!-- Menu -->
   <div class="activity active" id="menu">
     <div class="card">
-      <h3>📚 Choose a word group / 选择字组</h3>
-      <div id="setBar"></div>
-      <h3 style="margin-bottom:4px;">🔢 Practice group / 练习分组</h3>
-      <div id="sizeBar"></div>
-      <div id="groupBar"></div>
-      <p class="counter" id="setInfo"></p>
-      <h2>Choose an activity!<br><span class="zh">选择一个活动！</span></h2>
-      <button onclick="startActivity('learn')">📖 Learn<br><span class="zh">学汉字</span></button>
-      <button onclick="startActivity('write')">✏️ Write<br><span class="zh">写汉字</span></button>
-      <button class="blue" onclick="startQuiz('listen')">👂 Listen &amp; Pick<br><span class="zh">听音选字</span></button>
-      <button class="blue" onclick="startQuiz('picture')">🖼️ Picture Match<br><span class="zh">看图选字</span></button>
-      <button class="green" onclick="startActivity('match')">🎯 Match Up<br><span class="zh">图字连连看</span></button>
-      <button class="green" onclick="startGame('jump')">🐼 Jump Quest<br><span class="zh">跳跳冒险</span></button>
-      <button class="green" onclick="startGame('shoot')">🚀 Star Shooter<br><span class="zh">星际射击</span></button>
-      <button class="green" onclick="startActivity('memory')">🃏 Memory Game<br><span class="zh">记忆翻牌</span></button>
-      <button class="green" onclick="startActivity('bubbles')">🫧 Bubble Pop<br><span class="zh">戳泡泡</span></button>
-    </div>
-    <h3 style="margin:18px 0 4px;">🌟 Advanced / 进阶</h3>
-    <div class="btn-row" style="text-align:center;">
-      <button class="blue" onclick="startActivity('story')">📚 Story Time<br><span class="zh">看图讲故事</span></button>
-      <button class="blue" onclick="startActivity('reader')">📖 Reading Stories<br><span class="zh">读故事书</span></button>
-      <button class="blue" onclick="startActivity('vplan')">🎬 Video Study Plan<br><span class="zh">视频学习计划</span></button>
+      <details id="studyPicker" class="picker">
+        <summary id="studySummary"></summary>
+        <div style="margin-top:10px;">
+          <label for="setSel"><b>📚 Word group / 字组</b></label><br>
+          <select id="setSel" onchange="setSet(this.value)"></select>
+          <p style="margin:10px 0 4px;"><b>🔢 Practice group / 练习分组</b></p>
+          <div id="sizeBar"></div>
+          <select id="groupSel" onchange="setGroup(+this.value)"></select>
+          <p class="counter" id="setInfo"></p>
+          <button class="secondary" onclick="document.getElementById('studyPicker').open=false">✔️ Done / 好了</button>
+        </div>
+      </details>
+      <div id="menuTop"></div>
+      <div id="menuSub" style="display:none;"></div>
     </div>
     <details style="margin-top:18px;text-align:center;" ontoggle="renderVoiceSettings()">
       <summary style="cursor:pointer;font-weight:bold;">🔊 Voice settings / 声音设置</summary>
@@ -1583,7 +1585,7 @@ function vSteps(v) {
 }
 function vGo(id, where) {
   setSet('v:' + id);
-  if (where === 'menu') showMenu(); else startActivity(where);
+  if (where === 'menu') { menuSub = 'practice'; showMenu(); } else startActivity(where);
 }
 function vToggle(id, k) { const v = getV(id); v.steps[k] = !v.steps[k]; saveVSets(); renderVList(); }
 function vDelete(id) {
@@ -1651,29 +1653,58 @@ function vSave() {
 }
 
 // ===== MENU / NAV =====
+function setLabel(id) {
+  if (id === 'all') return '⭐ All / 全部 (' + CHARS.length + ')';
+  if (id.indexOf('v:') === 0) { const v = getV(id.slice(2)); return v ? '🎬 ' + v.title + ' (' + v.chars.length + ')' : id; }
+  const x = SETS.find(q => q.id === id); return x ? x.icon + ' ' + x.en + ' ' + x.zh + ' (' + x.chars.length + ')' : id;
+}
 function renderSets() {
-  const bar = $('setBar'); bar.innerHTML = '';
-  const make = (id, label) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (curSet === id ? ' selected' : '');
-    b.innerHTML = label; b.onclick = () => setSet(id); bar.appendChild(b);
-  };
-  make('all', '⭐ All / 全部 (' + CHARS.length + ')');
-  SETS.forEach(s => make(s.id, s.icon + ' ' + s.en + ' <span class="zh">' + s.zh + '</span> (' + s.chars.length + ')'));
-  VSETS.forEach(v => make('v:' + v.id, '🎬 ' + escapeHtml(v.title) + ' (' + v.chars.length + ')'));
+  const sel = $('setSel'); sel.innerHTML = '';
+  const ids = ['all'].concat(SETS.map(x => x.id), VSETS.map(v => 'v:' + v.id));
+  ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = setLabel(id); if (id === curSet) o.selected = true; sel.appendChild(o); });
   const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
   [5, 10].forEach(n => {
     const b = document.createElement('button'); b.className = 'chip' + (groupSize === n ? ' selected' : '');
     b.innerHTML = n + ' per group <span class="zh">每组' + n + '个</span>'; b.onclick = () => setGroupSize(n); sizeBar.appendChild(b);
   });
-  const gs = groups(), gbar = $('groupBar'); gbar.innerHTML = '';
-  gs.forEach((g, i) => {
-    const b = document.createElement('button'); b.className = 'chip' + (curGroup === i ? ' selected' : '');
-    b.innerHTML = (doneGroups.indexOf(i) >= 0 ? '✅ ' : '') + 'Group ' + (i + 1) + ' <span class="zh">第' + (i + 1) + '组</span>'; b.onclick = () => setGroup(i); gbar.appendChild(b);
-  });
-  $('setInfo').innerHTML = 'Group ' + (curGroup + 1) + ' of ' + gs.length + ' · ' + pool().length + ' characters<br>' +
-    pool().map(c => '<span class="hanzi" style="font-size:1.6em;">' + c.c + '</span>').join(' ');
+  const gs = groups(), gsel = $('groupSel'); gsel.innerHTML = '';
+  gs.forEach((g, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (doneGroups.indexOf(i) >= 0 ? '✅ ' : '') + 'Group ' + (i + 1) + ' / 第' + (i + 1) + '组 (' + g.length + ')'; if (i === curGroup) o.selected = true; gsel.appendChild(o); });
+  const chars = pool();
+  $('setInfo').innerHTML = 'Group ' + (curGroup + 1) + ' of ' + gs.length + ' · ' + chars.length + ' characters<br>' + chars.map(c => '<span class="hanzi" style="font-size:1.6em;">' + c.c + '</span>').join(' ');
+  $('studySummary').innerHTML = '📚 ' + escapeHtml(setLabel(curSet)) + ' · Group ' + (curGroup + 1) + '/' + gs.length +
+    '<br><span style="font-weight:normal;">' + chars.map(c => '<span class="hanzi" style="font-size:1.5em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</span>' +
+    '<br><span style="font-size:.85em;color:#e67e22;">▾ Change / 更换</span>';
 }
+// ----- Home menu: a few big tiles, each opens a short list -----
+const MENU_TILES = [
+  { id: 'learn', icon: '📖', en: 'Learn & Write', zh: '学与写', cls: '', items: [
+    ['📖 Learn', '学汉字', '', "startActivity('learn')"], ['✏️ Write', '写汉字', '', "startActivity('write')"]] },
+  { id: 'practice', icon: '🎯', en: 'Practice', zh: '练习', cls: 'blue', items: [
+    ['👂 Listen & Pick', '听音选字', 'blue', "startQuiz('listen')"], ['🖼️ Picture Match', '看图选字', 'blue', "startQuiz('picture')"],
+    ['🎯 Match Up', '图字连连看', 'blue', "startActivity('match')"], ['🫧 Bubble Pop', '戳泡泡', 'blue', "startActivity('bubbles')"]] },
+  { id: 'games', icon: '🎮', en: 'Games', zh: '游戏', cls: 'green', items: [
+    ['🐼 Jump Quest', '跳跳冒险', 'green', "startGame('jump')"], ['🚀 Star Shooter', '星际射击', 'green', "startGame('shoot')"],
+    ['🃏 Memory Game', '记忆翻牌', 'green', "startActivity('memory')"]] },
+  { id: 'stories', icon: '📚', en: 'Stories', zh: '故事', cls: 'blue', items: [
+    ['📚 Story Time', '看图讲故事', 'blue', "startActivity('story')"], ['📖 Reading Stories', '读故事书', 'blue', "startActivity('reader')"]] }
+];
+let menuSub = null;
+function renderMenu() {
+  const top = $('menuTop'), sub = $('menuSub');
+  if (!menuSub) {
+    sub.style.display = 'none'; top.style.display = '';
+    top.innerHTML = '<h2 style="margin-top:4px;">Choose an activity!<br><span class="zh">选择一个活动！</span></h2><div class="tiles">' +
+      MENU_TILES.map(t => '<button class="' + t.cls + '" onclick="openSub(\'' + t.id + '\')"><span class="big">' + t.icon + '</span>' + t.en + '<br><span class="zh">' + t.zh + '</span></button>').join('') +
+      '<button class="wide secondary" style="background:#8e44ad;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button></div>';
+    return;
+  }
+  const t = MENU_TILES.find(x => x.id === menuSub);
+  top.style.display = 'none'; sub.style.display = '';
+  sub.innerHTML = '<h2 style="margin-top:4px;">' + t.icon + ' ' + t.en + '<br><span class="zh">' + t.zh + '</span></h2>' +
+    t.items.map(i => '<button class="' + i[2] + '" onclick="' + i[3] + '">' + i[0] + '<br><span class="zh">' + i[1] + '</span></button>').join('') +
+    '<button class="secondary" onclick="openSub(null)">← Back / 返回</button>';
+}
+function openSub(id) { menuSub = id; renderMenu(); window.scrollTo(0, 0); }
 function setSet(id) {
   curSet = id; learnIdx = 0; writeIdx = 0;
   try { localStorage.setItem('zhSet', id); } catch (e) {}
@@ -1684,7 +1715,7 @@ function showMenu() {
   stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
-  $('menu').classList.add('active');
+  $('menu').classList.add('active'); renderMenu();
 }
 function startActivity(id) {
   if (id !== 'story' && id !== 'reader') soloChar = null;
@@ -2469,6 +2500,7 @@ function popBubble(b, c) {
 try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s) || (s.indexOf('v:') === 0 && getV(s.slice(2))))) curSet = s; } catch (e) {}
 loadGroupState();
 renderSets();
+renderMenu();
 </script>
 </body>
 </html>
