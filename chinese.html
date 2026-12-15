@@ -234,8 +234,9 @@
       <div id="menuSub" style="display:none;"></div>
     </div>
     <details style="margin-top:14px;text-align:center;">
-      <summary style="cursor:pointer;font-weight:bold;">💾 Backup &amp; move to another device / 备份与换设备</summary>
-      <p style="font-size:.9em;color:#666;text-align:left;">Plans and progress are saved <b>only on this device and browser</b>. To use them on another device: tap “Copy backup”, send the text to yourself (email, Notes, messages), then open this site on the other device and paste it under “Restore”.<br>学习计划和进度只保存在当前设备的浏览器里。复制备份，发给自己，再在另一台设备上粘贴恢复。</p>
+      <summary style="cursor:pointer;font-weight:bold;">☁️ Sync &amp; backup / 同步与备份 <span id="syncBadge" style="font-weight:normal;font-size:.85em;"></span></summary>
+      <div id="syncBox" style="background:#eef7ff;border:2px solid #cfe6ff;border-radius:12px;padding:10px;margin:8px 0;text-align:left;"></div>
+      <p style="font-size:.9em;color:#666;text-align:left;margin-bottom:2px;"><b>Manual backup</b> (if you prefer) / 手动备份</p>
       <button class="blue" onclick="backupCopy()">📋 Copy backup / 复制备份</button>
       <button class="blue" onclick="backupDownload()">⬇️ Download file / 下载文件</button>
       <textarea id="backupBox" rows="4" placeholder="Paste a backup here to restore / 在这里粘贴备份" style="width:100%;font-size:.9em;padding:8px;box-sizing:border-box;margin-top:8px;"></textarea>
@@ -1634,7 +1635,7 @@ function vResetProgress(id) {
   try { const all = JSON.parse(localStorage.getItem('zhProg') || '{}'); delete all['v:' + id + '_5']; delete all['v:' + id + '_10']; localStorage.setItem('zhProg', JSON.stringify(all)); } catch (e) {}
 }
 function vRebuild(pl) {   // recompute combined characters after adding / removing a video
-  pl.chars = planUnion(pl); vResetProgress(pl.id);
+  pl.chars = planUnion(pl); vTouch(pl); vResetProgress(pl.id);
   if (curSet === 'v:' + pl.id) { loadGroupState(); }
   renderSets();
 }
@@ -1647,6 +1648,7 @@ function vDeleteVideo(pid, vid) {
 function vDelete(id) {
   if (!confirm('Delete this whole study plan? / 删除整个学习计划？')) return;
   VSETS = VSETS.filter(v => v.id !== id); saveVSets(); vResetProgress(id);
+  { const t = lsGet('zhDeleted') || {}; t[id] = Date.now(); lsPut('zhDeleted', t); }
   if (curSet === 'v:' + id) setSet('all'); else renderSets();
   renderVList();
 }
@@ -1769,7 +1771,7 @@ function vSave() {
 }
 
 // ===== BACKUP / RESTORE (progress lives in this browser only) =====
-const BACKUP_KEYS = ['zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
+const BACKUP_KEYS = ['zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
 function backupMake() {
   const data = {};
   BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
@@ -1787,30 +1789,104 @@ function backupDownload() {
   a.download = 'liam-chinese-backup.txt'; document.body.appendChild(a); a.click(); a.remove(); backupMsg('⬇️ File saved. Open it on the other device with “Load file”. / 已下载。');
 }
 function backupFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => backupRestore(String(r.result)); r.readAsText(f); inp.value = ''; }
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function lsPut(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+// Merge another device's data into this one (nothing is lost; the newest copy of a plan wins)
+function mergeIncoming(d) {
+  const inc = k => { try { return JSON.parse(d[k]); } catch (e) { return null; } };
+  let added = 0;
+  const plans = inc('zhVSets'), tomb = Object.assign({}, lsGet('zhDeleted') || {}, {});
+  const itomb = inc('zhDeleted'); if (itomb) Object.keys(itomb).forEach(id => { tomb[id] = Math.max(tomb[id] || 0, itomb[id]); });
+  let list = (lsGet('zhVSets') || []);
+  if (Array.isArray(plans)) plans.forEach(pl => {
+    if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }];
+    const i = list.findIndex(x => x.id === pl.id);
+    if (i < 0) { list.push(pl); added++; } else if ((pl.updated || 0) > (list[i].updated || 0)) list[i] = pl;
+  });
+  list = list.filter(pl => !(tomb[pl.id] && tomb[pl.id] > (pl.updated || 0)));
+  lsPut('zhVSets', list); lsPut('zhDeleted', tomb);
+  const prog = inc('zhProg'), mineP = lsGet('zhProg') || {};
+  if (prog) { Object.keys(prog).forEach(k => { const a = (mineP[k] && mineP[k].done) || [], b = prog[k].done || []; mineP[k] = { cur: (mineP[k] ? mineP[k].cur : prog[k].cur) || 0, done: Array.from(new Set(a.concat(b))) }; }); lsPut('zhProg', mineP); }
+  ['zhStory', 'zhRead'].forEach(k => { const o = inc(k); if (o) lsPut(k, Object.assign({}, lsGet(k) || {}, o)); });
+  const st = parseInt(d.zhStars, 10) || 0, mine = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; if (st > mine) lsPut('zhStars', String(st));
+  ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) lsPut(k, d[k]); });
+  return { added, plans: Array.isArray(plans) ? plans.length : 0 };
+}
+// Re-read saved data into the running page (no reload, so a child mid-game isn't interrupted)
+function applyLocalState() {
+  VSETS = lsGet('zhVSets') || []; VSETS.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; });
+  stars = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; $('starCount').textContent = stars;
+  sDone = lsGet('zhStory') || {}; rDone = lsGet('zhRead') || {};
+  if (curSet.indexOf('v:') === 0 && !getV(curSet.slice(2))) curSet = 'all';
+  loadGroupState(); renderSets(); renderMenu(); renderStoryChips();
+  if ($('vplan').classList.contains('active')) renderVList();
+}
 function backupRestore(text) {
   let obj;
   try { obj = JSON.parse(decodeURIComponent(escape(atob(text.trim().replace(/^LIAMZH1:/, ''))))); } catch (e) { backupMsg('❌ That does not look like a backup. / 这不是有效的备份。', true); return; }
-  const d = obj && obj.data; if (!d) { backupMsg('❌ That does not look like a backup. / 这不是有效的备份。', true); return; }
-  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  const put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
-  const inc = k => { try { return JSON.parse(d[k]); } catch (e) { return null; } };
-  let added = 0;
-  // video plans: merge by id, keep the most recently changed copy
-  const plans = inc('zhVSets');
-  if (Array.isArray(plans)) {
-    plans.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; const mine = VSETS.findIndex(x => x.id === pl.id);
-      if (mine < 0) { VSETS.push(pl); added++; } else if ((pl.updated || 0) > (VSETS[mine].updated || 0)) VSETS[mine] = pl; });
-    saveVSets();
-  }
-  // practice progress: union of finished groups
-  const prog = inc('zhProg'), mineP = get('zhProg') || {};
-  if (prog) { Object.keys(prog).forEach(k => { const a = (mineP[k] && mineP[k].done) || [], b = prog[k].done || []; mineP[k] = { cur: (prog[k].cur || 0), done: Array.from(new Set(a.concat(b))) }; }); put('zhProg', mineP); }
-  ['zhStory', 'zhRead'].forEach(k => { const o = inc(k); if (o) put(k, Object.assign({}, get(k) || {}, o)); });
-  const st = parseInt(d.zhStars, 10); if (st > stars) { stars = st; put('zhStars', String(stars)); }
-  ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) put(k, d[k]); });
-  backupMsg('✅ Restored! ' + (plans ? plans.length + ' study plan(s) found, ' + added + ' new. ' : '') + 'Reloading… / 已恢复，正在刷新…');
-  setTimeout(() => location.reload(), 1200);
+  if (!obj || !obj.data) { backupMsg('❌ That does not look like a backup. / 这不是有效的备份。', true); return; }
+  const r = mergeIncoming(obj.data); applyLocalState();
+  backupMsg('✅ Restored! ' + r.plans + ' study plan(s) found, ' + r.added + ' new. / 已恢复。'); scheduleSync();
 }
+
+// ===== AUTOMATIC SYNC (family code) =====
+const SYNC_BASE = 'https://ep-royal-lab-awzbm0sa.apirest.c-12.us-east-1.aws.neon.tech/neondb/rest/v1/rpc/';
+let syncCode = '', syncBusy = false, syncTimer = null, syncLast = 0, syncStatus = '';
+try { syncCode = localStorage.getItem('zhSyncCode') || ''; } catch (e) {}
+function syncNormalize(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function syncPretty(c) { return c.replace(/(.{4})/g, '$1-').replace(/-$/, ''); }
+function syncNewCode() {
+  const alpha = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => alpha[b % alpha.length]).join('');
+}
+async function syncRpc(fn, body) {
+  const r = await fetch(SYNC_BASE + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Profile': 'sync' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function syncPayload() { const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }); return data; }
+async function syncNow(manual) {
+  if (!syncCode || syncBusy) return; syncBusy = true; syncSet('⏳ Syncing… / 同步中…');
+  try {
+    const remote = await syncRpc('pull', { p_code: syncCode });
+    if (remote && remote.data) { const before = JSON.stringify(syncPayload()); mergeIncoming(remote.data); if (JSON.stringify(syncPayload()) !== before) applyLocalState(); }
+    await syncRpc('push', { p_code: syncCode, p_data: syncPayload() });
+    syncLast = Date.now(); syncSet('✅ Synced / 已同步 ' + new Date(syncLast).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) { syncSet('⚠️ Could not sync (' + (e.message || 'offline') + '). Will try again. / 暂时无法同步', true); }
+  syncBusy = false;
+}
+function scheduleSync() { if (!syncCode) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), 2500); }
+function syncSet(t, bad) { syncStatus = t; const b = $('syncBadge'); if (b) b.textContent = syncCode ? (bad ? '⚠️' : (t.indexOf('✅') === 0 ? '✅' : '⏳')) : ''; const m = $('syncMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#c0392b' : ''; } }
+function renderSyncBox() {
+  const box = $('syncBox'); if (!box) return;
+  if (!syncCode) {
+    box.innerHTML = '<b>☁️ Automatic sync / 自动同步</b><p style="font-size:.9em;margin:4px 0;">Keep plans and progress the same on all your devices. 让所有设备的计划和进度保持一致。</p>' +
+      '<button class="green" onclick="syncStart()">✨ Start sync on this device<br><span class="zh">在这台设备上开启</span></button>' +
+      '<p style="font-size:.9em;margin:8px 0 4px;">Already have a family code from another device? 已有家庭码？</p>' +
+      '<input id="syncInput" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:1em;padding:8px;letter-spacing:1px;">' +
+      '<button class="blue" onclick="syncConnect()">🔗 Connect / 连接</button><div id="syncMsg" class="counter"></div>';
+  } else {
+    box.innerHTML = '<b>☁️ Sync is ON / 同步已开启</b><p style="font-size:.9em;margin:4px 0;">Your family code — type it on your other devices (keep it private): 家庭码：</p>' +
+      '<div class="hanzi" style="font-family:monospace;font-size:1.15em;letter-spacing:1px;background:#fff;border-radius:8px;padding:8px;text-align:center;word-break:break-all;">' + syncPretty(syncCode) + '</div>' +
+      '<button class="chip" onclick="syncCopyCode()">📋 Copy code</button> <button class="chip" onclick="syncNow(true)">🔄 Sync now</button> <button class="chip" onclick="syncOff()">⏹ Turn off</button>' +
+      '<div id="syncMsg" class="counter">' + escapeHtml(syncStatus) + '</div>';
+  }
+}
+function syncStart() { syncCode = syncNewCode(); lsPut('zhSyncCode', syncCode); renderSyncBox(); syncNow(true); }
+function syncConnect() {
+  const c = syncNormalize($('syncInput').value);
+  if (c.length < 20) { $('syncMsg').textContent = '❌ That code is too short. Check it and try again. / 家庭码不对。'; $('syncMsg').style.color = '#c0392b'; return; }
+  syncCode = c; lsPut('zhSyncCode', c); renderSyncBox(); syncNow(true);
+}
+function syncCopyCode() { const t = syncPretty(syncCode); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => syncSet('✅ Code copied / 已复制'), () => syncSet('Select and copy the code above.')); }
+function syncOff() { if (!confirm('Turn off sync on this device? Your data stays here. / 关闭同步？数据会保留在本机。')) return; syncCode = ''; try { localStorage.removeItem('zhSyncCode'); } catch (e) {} syncStatus = ''; syncSet(''); renderSyncBox(); }
+// save changes automatically; pull when the app is opened or comes back to the foreground
+(function () {
+  const orig = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (!syncBusy && BACKUP_KEYS.indexOf(k) >= 0 && k !== 'zhSyncCode') scheduleSync(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && syncCode && Date.now() - syncLast > 20000) syncNow(false); });
+  window.addEventListener('online', () => syncNow(false));
+})();
 
 // ===== MENU / NAV =====
 function setLabel(id) {
@@ -2662,6 +2738,8 @@ try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.som
 loadGroupState();
 renderSets();
 renderMenu();
+renderSyncBox(); syncSet('');
+if (syncCode) syncNow(false);
 </script>
 </body>
 </html>
