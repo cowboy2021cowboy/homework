@@ -1830,7 +1830,10 @@ function backupRestore(text) {
 }
 
 // ===== AUTOMATIC SYNC (family code) =====
-const SYNC_BASE = 'https://ep-royal-lab-awzbm0sa.apirest.c-12.us-east-1.aws.neon.tech/neondb/rest/v1/rpc/';
+const SYNC_HOST = 'ep-royal-lab-awzbm0sa-pooler.c-12.us-east-1.aws.neon.tech';
+const SYNC_URL = 'https://' + SYNC_HOST + '/sql';
+// This login can ONLY run the two sync functions (it cannot read or list any table); your family code is the key.
+const SYNC_CONN = 'postgresql://syncclient:5BC6yazywtMyjverRNPTjJVIVR6jqXno@' + SYNC_HOST + '/neondb?sslmode=require';
 let syncCode = '', syncBusy = false, syncTimer = null, syncLast = 0, syncStatus = '';
 try { syncCode = localStorage.getItem('zhSyncCode') || ''; } catch (e) {}
 function syncNormalize(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
@@ -1840,9 +1843,13 @@ function syncNewCode() {
   return Array.from(bytes, b => alpha[b % alpha.length]).join('');
 }
 async function syncRpc(fn, body) {
-  const r = await fetch(SYNC_BASE + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Profile': 'sync' }, body: JSON.stringify(body) });
+  const q = fn === 'pull' ? { query: 'select sync.pull($1) as r', params: [body.p_code] }
+                          : { query: 'select sync.push($1, $2::jsonb) as r', params: [body.p_code, JSON.stringify(body.p_data)] };
+  const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': SYNC_CONN }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+  const j = await r.json(); let v = j && j.rows && j.rows[0] ? j.rows[0].r : null;
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} }
+  return v;
 }
 function syncPayload() { const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }); return data; }
 async function syncNow(manual) {
