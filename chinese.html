@@ -233,6 +233,16 @@
       <div id="menuTop"></div>
       <div id="menuSub" style="display:none;"></div>
     </div>
+    <details style="margin-top:14px;text-align:center;">
+      <summary style="cursor:pointer;font-weight:bold;">💾 Backup &amp; move to another device / 备份与换设备</summary>
+      <p style="font-size:.9em;color:#666;text-align:left;">Plans and progress are saved <b>only on this device and browser</b>. To use them on another device: tap “Copy backup”, send the text to yourself (email, Notes, messages), then open this site on the other device and paste it under “Restore”.<br>学习计划和进度只保存在当前设备的浏览器里。复制备份，发给自己，再在另一台设备上粘贴恢复。</p>
+      <button class="blue" onclick="backupCopy()">📋 Copy backup / 复制备份</button>
+      <button class="blue" onclick="backupDownload()">⬇️ Download file / 下载文件</button>
+      <textarea id="backupBox" rows="4" placeholder="Paste a backup here to restore / 在这里粘贴备份" style="width:100%;font-size:.9em;padding:8px;box-sizing:border-box;margin-top:8px;"></textarea>
+      <button class="green" onclick="backupRestore($('backupBox').value)">⬆️ Restore from text / 恢复</button>
+      <label class="chip" style="display:inline-block;cursor:pointer;">📂 Load file / 选择文件<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="backupFile(this)"></label>
+      <div class="feedback" id="backupMsg"></div>
+    </details>
     <details style="margin-top:18px;text-align:center;" ontoggle="renderVoiceSettings()">
       <summary style="cursor:pointer;font-weight:bold;">🔊 Voice settings / 声音设置</summary>
       <p style="font-size:.9em;color:#666;">Pick the most natural-sounding voice on this device.<br>选一个听起来最自然的声音。</p>
@@ -1756,6 +1766,50 @@ function vSave() {
   vOpen = pl.id; vHideForm(); setSet('v:' + pl.id); renderVList(); window.scrollTo(0, 0);
   const note = $('vNote'); note.style.display = '';
   note.innerHTML = '✅ Added “' + escapeHtml(vtitle) + '” to “' + escapeHtml(pl.title) + '”. The plan now has ' + pl.chars.length + ' characters' + (added ? ' (' + added + ' new)' : '') + '.';
+}
+
+// ===== BACKUP / RESTORE (progress lives in this browser only) =====
+const BACKUP_KEYS = ['zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
+function backupMake() {
+  const data = {};
+  BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
+  return 'LIAMZH1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ at: Date.now(), data }))));
+}
+function backupMsg(t, bad) { const m = $('backupMsg'); m.style.color = bad ? '#c0392b' : ''; m.innerHTML = t; }
+function backupCopy() {
+  const code = backupMake(); $('backupBox').value = code;
+  const done = () => backupMsg('✅ Backup copied! Paste it somewhere you can open on the other device. / 已复制！');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => { $('backupBox').select(); backupMsg('Select the text in the box and copy it. / 请长按文本框，手动复制。'); });
+  else { $('backupBox').select(); backupMsg('Select the text in the box and copy it. / 请长按文本框，手动复制。'); }
+}
+function backupDownload() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupMake()], { type: 'text/plain' }));
+  a.download = 'liam-chinese-backup.txt'; document.body.appendChild(a); a.click(); a.remove(); backupMsg('⬇️ File saved. Open it on the other device with “Load file”. / 已下载。');
+}
+function backupFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => backupRestore(String(r.result)); r.readAsText(f); inp.value = ''; }
+function backupRestore(text) {
+  let obj;
+  try { obj = JSON.parse(decodeURIComponent(escape(atob(text.trim().replace(/^LIAMZH1:/, ''))))); } catch (e) { backupMsg('❌ That does not look like a backup. / 这不是有效的备份。', true); return; }
+  const d = obj && obj.data; if (!d) { backupMsg('❌ That does not look like a backup. / 这不是有效的备份。', true); return; }
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
+  const inc = k => { try { return JSON.parse(d[k]); } catch (e) { return null; } };
+  let added = 0;
+  // video plans: merge by id, keep the most recently changed copy
+  const plans = inc('zhVSets');
+  if (Array.isArray(plans)) {
+    plans.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; const mine = VSETS.findIndex(x => x.id === pl.id);
+      if (mine < 0) { VSETS.push(pl); added++; } else if ((pl.updated || 0) > (VSETS[mine].updated || 0)) VSETS[mine] = pl; });
+    saveVSets();
+  }
+  // practice progress: union of finished groups
+  const prog = inc('zhProg'), mineP = get('zhProg') || {};
+  if (prog) { Object.keys(prog).forEach(k => { const a = (mineP[k] && mineP[k].done) || [], b = prog[k].done || []; mineP[k] = { cur: (prog[k].cur || 0), done: Array.from(new Set(a.concat(b))) }; }); put('zhProg', mineP); }
+  ['zhStory', 'zhRead'].forEach(k => { const o = inc(k); if (o) put(k, Object.assign({}, get(k) || {}, o)); });
+  const st = parseInt(d.zhStars, 10); if (st > stars) { stars = st; put('zhStars', String(stars)); }
+  ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) put(k, d[k]); });
+  backupMsg('✅ Restored! ' + (plans ? plans.length + ' study plan(s) found, ' + added + ' new. ' : '') + 'Reloading… / 已恢复，正在刷新…');
+  setTimeout(() => location.reload(), 1200);
 }
 
 // ===== MENU / NAV =====
