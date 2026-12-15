@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video to Text · 视频转文字</title>
+<style>
+  :root { --purple:#8e44ad; --blue:#4f94d8; --green:#4caf6f; --bg:#fdf3ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Comic Sans MS","Chalkboard SE",system-ui,sans-serif; background: linear-gradient(135deg,#f9dcc4,#efc3ae); color:#333; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { text-align:center; margin: 8px 0 2px; font-size: 1.5em; }
+  .sub { text-align:center; color:#666; margin-bottom:12px; font-size:.95em; }
+  .card { background:#fff; border-radius:16px; padding:14px 16px; margin:12px 0; box-shadow:0 3px 10px rgba(0,0,0,.08); }
+  .card h2 { margin:0 0 6px; font-size:1.1em; }
+  button { font:inherit; font-weight:bold; border:0; border-radius:12px; padding:10px 16px; margin:4px 4px 4px 0; background:var(--blue); color:#fff; cursor:pointer; }
+  button.green { background:var(--green); } button.purple { background:var(--purple); } button.grey { background:#999; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  select, textarea, input[type=text] { width:100%; font:inherit; padding:8px; border:2px solid #ddd; border-radius:10px; }
+  textarea { font-size:1.15em; min-height:220px; }
+  .note { font-size:.85em; color:#666; }
+  .bar { height:14px; background:#eee; border-radius:8px; overflow:hidden; margin:6px 0; }
+  .bar > div { height:100%; width:0; background:var(--green); transition:width .3s; }
+  .status { font-weight:bold; min-height:1.4em; }
+  .err { color:#c0392b; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .tabs button { background:#ddd; color:#333; } .tabs button.on { background:var(--purple); color:#fff; }
+  label.chk { display:flex; gap:6px; align-items:center; font-size:.95em; margin-top:6px; }
+  .pill { display:inline-block; background:#eef7ff; border:2px solid #cfe6ff; border-radius:999px; padding:2px 10px; font-size:.85em; }
+  a { color: var(--purple); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎧➡️📝 Video to Text <span style="font-weight:normal;">视频转文字</span></h1>
+  <div class="sub">For videos with no captions. The speech is turned into Chinese text <b>on your own computer</b> — nothing is uploaded.<br>适合没有字幕的视频。语音在你自己的电脑上转成文字，不会上传。</div>
+
+  <div class="card">
+    <h2>1. Pick a model / 选择模型</h2>
+    <select id="model">
+      <option value="onnx-community/whisper-tiny">Fast — about 40 MB (less accurate) / 快</option>
+      <option value="onnx-community/whisper-base" selected>Balanced — about 80 MB (recommended) / 均衡</option>
+      <option value="onnx-community/whisper-small">Best — about 250 MB (slower) / 最准</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="simp" checked> Convert traditional characters to simplified / 繁体转简体</label>
+    <label class="chk"><input type="checkbox" id="nl" checked> Put each sentence on its own line / 每句一行</label>
+    <div class="note">The first time, the model downloads (then it is saved in your browser). Works best in Chrome or Edge on a computer. 第一次需要下载模型，之后会保存在浏览器里。</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Where is the sound? / 声音来源</h2>
+    <div class="tabs row">
+      <button id="tabCap" class="on" onclick="setTab('cap')">🖥️ Play the video in another tab</button>
+      <button id="tabFile" onclick="setTab('file')">📁 I have an audio/video file</button>
+    </div>
+
+    <div id="paneCap" style="margin-top:8px;">
+      <ol style="margin:4px 0 8px 18px;padding:0;font-size:.95em;">
+        <li>Open the YouTube video in <b>another tab</b> (don’t start it yet).</li>
+        <li>Press <b>Start listening</b> below. In the box that pops up choose <b>Chrome Tab</b>, pick the YouTube tab, and turn on <b>“Also share tab audio”</b>, then <b>Share</b>.</li>
+        <li>Switch to the video tab and play it. Text appears here as it plays. Press <b>Stop</b> when the video ends.</li>
+      </ol>
+      <button class="purple" id="btnCap" onclick="startCapture()">🎙️ Start listening / 开始收听</button>
+      <button class="grey" id="btnStop" onclick="stopCapture()" disabled>⏹ Stop / 停止</button>
+      <div class="note">Tip: you need to let the video play at normal speed. Mute isn’t needed, but keep other sounds quiet. 视频要正常速度播放，别有其他声音。</div>
+    </div>
+
+    <div id="paneFile" style="display:none;margin-top:8px;">
+      <input type="file" id="file" accept="audio/*,video/*">
+      <div class="note" style="margin-top:6px;">Any audio or video file your browser can play (mp3, m4a, wav, mp4, webm…). It is read on your computer and stays there.</div>
+      <button class="green" id="btnFile" onclick="runFile()">▶️ Turn it into text / 转成文字</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. The text / 文字</h2>
+    <div class="status" id="status">Ready. / 准备好了。</div>
+    <div class="bar"><div id="prog"></div></div>
+    <textarea id="out" placeholder="The Chinese text will appear here… 中文文字会出现在这里……"></textarea>
+    <div class="row">
+      <button onclick="copyOut()">📋 Copy / 复制</button>
+      <button class="green" onclick="sendToPlan()">➡️ Send to Video Study Plan / 发送到学习计划</button>
+      <button class="grey" onclick="clearOut()">🧹 Clear</button>
+    </div>
+    <div class="note" id="info"></div>
+  </div>
+</div>
+
+<script type="module">
+// ---------- settings ----------
+const SR = 16000, CHUNK = 30 * SR, MIN_TAIL = 1.0 * SR, SILENCE_RMS = 0.004;
+const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+const $ = id => document.getElementById(id);
+
+// Traditional -> simplified for common words in children's videos (pairs: traditional, simplified)
+const PAIRS = '這这個个們们說说話话國国會会學学為为對对時时間间來来還还點点裡里裏里麼么媽妈車车門门開开關关愛爱聽听讀读書书寫写畫画鳥鸟魚鱼貓猫雞鸡鴨鸭鵝鹅馬马龍龙蝦虾蟲虫葉叶樹树紅红綠绿藍蓝黃黄與与見见長长東东兩两幾几歲岁蘋苹飛飞機机場场請请謝谢歡欢覺觉樂乐樣样兒儿豬猪雲云電电視视經经過过進进動动從从園园麵面飯饭湯汤問问題题讓让給给誰谁嗎吗處处隻只雙双邊边熱热買买賣卖錢钱紙纸筆笔張张網网線线頭头髮发臉脸腳脚體体當当應应該该後后號号遠远輕轻鬆松爺爷語语認认識识爾尔帶带戲戏運运遊游聲声燈灯襪袜褲裤餅饼餃饺獅狮驢驴將将傳传麗丽幫帮備备變变歷历啟启嘗尝嚇吓囉啰壞坏壓压夢梦專专尋寻幣币廣广彈弹從从復复憶忆懷怀戰战擇择擔担擦擦敵敌斷断無无畢毕爐炉瑪玛環环盤盘種种稱称窮穷節节範范級级組组結结給给絲丝綠绿網网羅罗聰聪腦脑臺台與与舉举藝艺蘭兰藥药蟻蚁裝装親亲觀观計计訴诉詞词試试詩诗話话誰谁課课調调請请論论諸诸護护讓让豐丰貝贝負负財财貴贵買买費费資资賽赛趕赶趣趣躍跃轉转輪轮辦办農农邊边達达遲迟選选鄰邻醫医鐘钟鑰钥鐵铁錄录長长開开閒闲間间陽阳險险隨随雙双難难電电響响頁页順顺須须頓顿頂顶題题顏颜願愿類类顧顾風风飛飞飲饮館馆首首驗验魚鱼鳥鸟麥麦黨党齊齐齒齿龜龟';
+const T2S = {}; for (let i = 0; i + 1 < PAIRS.length; i += 2) T2S[PAIRS[i]] = PAIRS[i + 1];
+const toSimp = s => s.replace(/[一-鿿]/g, c => T2S[c] || c);
+// Whisper sometimes makes up credits when there is silence or music
+const JUNK = /字幕由|字幕志愿|Amara|订阅|訂閱|点赞|點贊|请不吝|請不吝|感谢收看|感謝收看|谢谢观看|謝謝觀看|MING PAO|Subtitles by|Thanks for watching/i;
+
+// ---------- state ----------
+let lines = [], asr = null, asrModel = '', stopRequested = false;
+let queue = [], working = false, cap = null, totalSec = 0, doneSec = 0;
+
+function status(t, bad) { $('status').textContent = t; $('status').className = 'status' + (bad ? ' err' : ''); }
+function setProg(f) { $('prog').style.width = Math.max(0, Math.min(1, f)) * 100 + '%'; }
+
+window.setTab = function (t) {
+  $('paneCap').style.display = t === 'cap' ? '' : 'none'; $('paneFile').style.display = t === 'file' ? '' : 'none';
+  $('tabCap').className = t === 'cap' ? 'on' : ''; $('tabFile').className = t === 'file' ? 'on' : '';
+};
+
+// ---------- model ----------
+async function getASR() {
+  if (window.__ASR_MOCK) return window.__ASR_MOCK;           // used only by automated tests
+  const id = $('model').value;
+  if (asr && asrModel === id) return asr;
+  status('⏳ Loading the model (first time downloads it)… / 正在加载模型…'); setProg(0.02);
+  const { pipeline, env } = await import(TF_URL);
+  env.allowLocalModels = false;
+  const files = {};
+  const progress_callback = p => {
+    if (p.status === 'progress' && p.file) { files[p.file] = p; const v = Object.values(files); const tot = v.reduce((a, f) => a + (f.total || 0), 0), got = v.reduce((a, f) => a + (f.loaded || 0), 0); if (tot) { setProg(got / tot * 0.9); status('⏳ Downloading the model… ' + Math.round(got / 1048576) + ' / ' + Math.round(tot / 1048576) + ' MB'); } }
+  };
+  let p = null;
+  if (navigator.gpu) {
+    try { p = await pipeline('automatic-speech-recognition', id, { device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, progress_callback }); $('info').textContent = 'Using your graphics chip (fast). / 使用显卡加速。'; }
+    catch (e) { console.warn('webgpu failed', e); p = null; }
+  }
+  if (!p) { p = await pipeline('automatic-speech-recognition', id, { device: 'wasm', dtype: 'q8', progress_callback }); $('info').textContent = 'Using the processor (slower than a graphics chip, but works everywhere). / 使用处理器。'; }
+  asr = p; asrModel = id; setProg(0); return asr;
+}
+
+// ---------- transcribe one piece (<= 30 s) ----------
+function rms(a) { let s = 0; for (let i = 0; i < a.length; i += 8) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length / 8)); }
+async function transcribeChunk(samples) {
+  if (rms(samples) < SILENCE_RMS) return '';
+  const m = await getASR();
+  const r = await m(samples, { language: 'chinese', task: 'transcribe' });
+  return (Array.isArray(r) ? r.map(x => x.text).join('') : (r && r.text) || '').trim();
+}
+function addText(txt) {
+  if (!txt || JUNK.test(txt)) return;
+  lines.push(txt); render();
+}
+function render() {
+  let parts = lines.slice();
+  if ($('nl').checked) parts = parts.map(t => t.replace(/([。！？!?])\s*/g, '$1\n').replace(/\n+$/, '')).join('\n').split('\n'); else parts = [parts.join('')];
+  let text = parts.map(s => s.trim()).filter(Boolean).join('\n');
+  if ($('simp').checked) text = toSimp(text);
+  $('out').value = text;
+}
+$('simp').onchange = render; $('nl').onchange = render;
+
+let drainP = null;
+function drain() {                              // process queued chunks one at a time; callers can await the whole backlog
+  if (drainP) return drainP;
+  drainP = (async () => {
+    try {
+      while (queue.length) {
+        const c = queue.shift();
+        const t = await transcribeChunk(c);
+        addText(t); doneSec += c.length / SR;
+        if (totalSec) setProg(0.1 + 0.9 * Math.min(1, doneSec / totalSec));
+        status(cap ? '🎙️ Listening… ' + Math.round(doneSec) + ' s turned into text so far' : '⏳ Turning speech into text… ' + Math.round(doneSec) + ' s done');
+      }
+    } catch (e) { console.error(e); status('❌ ' + (e.message || e) + ' — try the Fast model or a file.', true); queue = []; }
+  })().finally(() => { drainP = null; });
+  return drainP;
+}
+async function finish() { await drain(); if (!cap && !queue.length) { setProg(1); if (!/❌/.test($('status').textContent)) status('✅ Done! Check the text, then copy it or send it to the study plan. / 完成！'); } }
+
+// ---------- file mode ----------
+window.runFile = async function () {
+  const f = $('file').files[0]; if (!f) { status('Choose a file first. / 请先选择文件。', true); return; }
+  try {
+    $('btnFile').disabled = true; lines = []; render(); queue = []; doneSec = 0; stopRequested = false;
+    await getASR();
+    status('⏳ Reading the sound… / 正在读取声音…');
+    const buf = await f.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
+    const audio = await ctx.decodeAudioData(buf); ctx.close();
+    const ch = audio.numberOfChannels, n = audio.length, mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = audio.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+    totalSec = n / SR; $('info').textContent += ' Length: ' + Math.round(totalSec) + ' s.';
+    for (let i = 0; i < n; i += CHUNK) { const piece = mono.subarray(i, Math.min(n, i + CHUNK)); if (piece.length >= MIN_TAIL) queue.push(piece.slice()); }
+    await finish();
+  } catch (e) { console.error(e); status('❌ Could not read that file (' + (e.message || e) + '). Try an mp3/mp4/wav. / 无法读取该文件。', true); }
+  $('btnFile').disabled = false;
+};
+
+// ---------- tab-audio mode ----------
+function downsample(data, rate) {
+  if (rate === SR) return Float32Array.from(data);
+  const ratio = rate / SR, len = Math.floor(data.length / ratio), out = new Float32Array(len);
+  for (let i = 0; i < len; i++) { const a = Math.floor(i * ratio), b = Math.min(data.length, Math.floor((i + 1) * ratio)); let s = 0; for (let j = a; j < b; j++) s += data[j]; out[i] = s / Math.max(1, b - a); }
+  return out;
+}
+window.startCapture = async function () {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { status('❌ This browser can’t listen to a tab. Use Chrome or Edge on a computer, or use a file. / 请用电脑上的 Chrome 或 Edge。', true); return; }
+  try {
+    lines = []; render(); queue = []; doneSec = 0; totalSec = 0; stopRequested = false;
+    await getASR();                                     // load first so nothing is missed
+    status('Choose the YouTube tab and tick “Also share tab audio”… / 请选择视频标签页并勾选共享音频…');
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    const tracks = stream.getAudioTracks();
+    if (!tracks.length) { stream.getTracks().forEach(t => t.stop()); status('❌ No sound was shared. Try again and tick “Also share tab audio”. / 没有共享声音，请勾选“同时分享标签页音频”。', true); return; }
+    stream.getVideoTracks().forEach(t => t.stop());
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(new MediaStream(tracks));
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    let acc = [], accLen = 0;
+    const flush = final => {
+      if (!accLen) return; const all = new Float32Array(accLen); let o = 0; acc.forEach(a => { all.set(a, o); o += a.length; }); acc = []; accLen = 0;
+      if (!final || all.length >= MIN_TAIL) { queue.push(all); drain(); }
+    };
+    proc.onaudioprocess = e => { const d = downsample(e.inputBuffer.getChannelData(0), ctx.sampleRate); acc.push(d); accLen += d.length; if (accLen >= CHUNK) flush(false); };
+    src.connect(proc); proc.connect(ctx.destination);
+    cap = { stream, ctx, src, proc, flush };
+    tracks[0].addEventListener('ended', () => stopCapture());
+    $('btnCap').disabled = true; $('btnStop').disabled = false;
+    status('🎙️ Listening… play the video now. / 正在收听，请播放视频。'); setProg(0);
+  } catch (e) {
+    cap = null; $('btnCap').disabled = false; $('btnStop').disabled = true;
+    status(e && e.name === 'NotAllowedError' ? 'Sharing was cancelled. Press Start listening to try again. / 已取消。' : '❌ ' + (e.message || e), true);
+  }
+};
+window.stopCapture = async function () {
+  if (!cap) return; const c = cap; cap = null; stopRequested = false;
+  try { c.proc.onaudioprocess = null; c.src.disconnect(); c.proc.disconnect(); } catch (e) {}
+  c.flush(true); c.stream.getTracks().forEach(t => t.stop()); try { c.ctx.close(); } catch (e) {}
+  $('btnCap').disabled = false; $('btnStop').disabled = true;
+  status('⏳ Finishing the last part… / 正在处理最后一段…');
+  await finish();
+};
+
+// ---------- output ----------
+window.copyOut = function () { const t = $('out').value; if (!t) return; $('out').select(); try { navigator.clipboard.writeText(t).then(() => status('✅ Copied! / 已复制'), () => { document.execCommand('copy'); status('✅ Copied! / 已复制'); }); } catch (e) { document.execCommand('copy'); status('✅ Copied! / 已复制'); } };
+window.clearOut = function () { lines = []; $('out').value = ''; setProg(0); status('Ready. / 准备好了。'); };
+window.sendToPlan = function () {
+  const t = $('out').value.trim(); if (!t) { status('Nothing to send yet. / 还没有文字。', true); return; }
+  try { localStorage.setItem('zhDraft', JSON.stringify({ text: t, at: Date.now() })); } catch (e) { status('❌ Could not hand it over — use Copy and paste it in step 3 instead.', true); return; }
+  location.href = 'chinese.html#import';
+};
+// make it easy to test without a real model
+window.__test = { toSimp };
+</script>
+</body>
+</html>

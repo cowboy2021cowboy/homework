@@ -425,6 +425,7 @@
         2. Click the <b>📝 Get YouTube text</b> bookmark. A purple box appears with the captions and copies them. Pick another language there if you like.<br>
         3. Come back here → <b>Add a video</b> → paste into step 3.<br>
         打开视频 → 点书签 → 字幕会自动复制 → 回到这里粘贴。</p>
+      <p style="text-align:center;"><a href="transcribe.html" style="display:inline-block;background:#4f94d8;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:12px;">🎧 No captions? Turn the video’s sound into text / 没有字幕？把声音转成文字</a></p>
       <p style="font-size:.85em;color:#666;">Works on videos that have captions (most Little Fox and Galaxy Kids videos do). If it can’t read them, open <i>…more → Show transcript</i> on YouTube and click the bookmark again. Phones and tablets can’t use bookmarklets easily — use a computer, or copy the transcript by hand.</p>
     </details>
     <div class="card" id="vForm" style="display:none;text-align:left;">
@@ -2764,6 +2765,14 @@ renderSets();
 renderMenu();
 renderSyncBox(); syncSet('');
 if (syncCode) syncNow(false);
+// text sent over from the "Video to Text" tool
+(function () { try {
+  if (location.hash !== '#import') return;
+  const d = JSON.parse(localStorage.getItem('zhDraft') || 'null'); if (!d || !d.text) return;
+  startActivity('vplan'); vShowForm(); $('vText').value = d.text; localStorage.removeItem('zhDraft');
+  history.replaceState(null, '', location.pathname + location.search);
+  const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
+} catch (e) {} })();
 </script>
 </body>
 </html>
