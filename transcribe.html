@@ -88,7 +88,7 @@
 
 <script type="module">
 // ---------- settings ----------
-const SR = 16000, CHUNK = 30 * SR, MIN_TAIL = 1.0 * SR, SILENCE_RMS = 0.004;
+const SR = 16000, CHUNK = 30 * SR, OV = 5 * SR, STEP = CHUNK - OV, MIN_TAIL = 1.0 * SR, SILENCE_RMS = 0.004;   // 30 s windows that overlap by 5 s
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
 const $ = id => document.getElementById(id);
 
@@ -134,15 +134,29 @@ async function getASR() {
 
 // ---------- transcribe one piece (<= 30 s) ----------
 function rms(a) { let s = 0; for (let i = 0; i < a.length; i += 8) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length / 8)); }
-async function transcribeChunk(samples) {
+let lastText = '';
+// Remove words that were already heard at the end of the previous piece (used only if the model gives no timestamps)
+function dedupe(prev, txt) {
+  const tail = prev.slice(-40); for (let k = Math.min(tail.length, txt.length); k >= 3; k--) if (txt.startsWith(tail.slice(-k))) return txt.slice(k);
+  return txt;
+}
+async function transcribeChunk(item) {
+  const samples = item.samples;
   if (rms(samples) < SILENCE_RMS) return '';
   const m = await getASR();
-  const r = await m(samples, { language: 'chinese', task: 'transcribe' });
-  return (Array.isArray(r) ? r.map(x => x.text).join('') : (r && r.text) || '').trim();
+  const half = OV / 2 / SR, len = samples.length / SR;
+  const keepFrom = item.first ? 0 : half, keepTo = item.last ? len + 1 : len - half;   // keep the middle: both neighbours hear the edges
+  const r = await m(samples, { language: 'chinese', task: 'transcribe', return_timestamps: true });
+  if (r && Array.isArray(r.chunks) && r.chunks.length) {
+    return r.chunks.filter(c => { const t = c.timestamp || [0, null], a = t[0] == null ? 0 : t[0], b = t[1] == null ? len : t[1], mid = (a + b) / 2; return mid >= keepFrom && mid <= keepTo; }).map(c => c.text).join('').trim();
+  }
+  let txt = ((Array.isArray(r) ? r.map(x => x.text).join('') : (r && r.text) || '')).trim();
+  if (!item.first) txt = dedupe(lastText, txt);
+  return txt;
 }
 function addText(txt) {
   if (!txt || JUNK.test(txt)) return;
-  lines.push(txt); render();
+  lines.push(txt); lastText = (lastText + txt).slice(-80); render();
 }
 function render() {
   let parts = lines.slice();
@@ -160,8 +174,9 @@ function drain() {                              // process queued chunks one at 
     try {
       while (queue.length) {
         const c = queue.shift();
+        window.__curOffset = c.offset || 0;
         const t = await transcribeChunk(c);
-        addText(t); doneSec += c.length / SR;
+        addText(t); doneSec += (c.samples.length - (c.first ? 0 : OV)) / SR;
         if (totalSec) setProg(0.1 + 0.9 * Math.min(1, doneSec / totalSec));
         status(cap ? '🎙️ Listening… ' + Math.round(doneSec) + ' s turned into text so far' : '⏳ Turning speech into text… ' + Math.round(doneSec) + ' s done');
       }
@@ -175,7 +190,7 @@ async function finish() { await drain(); if (!cap && !queue.length) { setProg(1)
 window.runFile = async function () {
   const f = $('file').files[0]; if (!f) { status('Choose a file first. / 请先选择文件。', true); return; }
   try {
-    $('btnFile').disabled = true; lines = []; render(); queue = []; doneSec = 0; stopRequested = false;
+    $('btnFile').disabled = true; lines = []; lastText = ''; render(); queue = []; doneSec = 0; stopRequested = false;
     await getASR();
     status('⏳ Reading the sound… / 正在读取声音…');
     const buf = await f.arrayBuffer();
@@ -184,7 +199,11 @@ window.runFile = async function () {
     const ch = audio.numberOfChannels, n = audio.length, mono = new Float32Array(n);
     for (let c = 0; c < ch; c++) { const d = audio.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
     totalSec = n / SR; $('info').textContent += ' Length: ' + Math.round(totalSec) + ' s.';
-    for (let i = 0; i < n; i += CHUNK) { const piece = mono.subarray(i, Math.min(n, i + CHUNK)); if (piece.length >= MIN_TAIL) queue.push(piece.slice()); }
+    for (let start = 0; ; start += STEP) {
+      const end = Math.min(n, start + CHUNK), last = end >= n;
+      if (end - start >= MIN_TAIL || start === 0) queue.push({ samples: mono.slice(start, end), first: start === 0, last, offset: start / SR });
+      if (last) break;
+    }
     await finish();
   } catch (e) { console.error(e); status('❌ Could not read that file (' + (e.message || e) + '). Try an mp3/mp4/wav. / 无法读取该文件。', true); }
   $('btnFile').disabled = false;
@@ -200,7 +219,7 @@ function downsample(data, rate) {
 window.startCapture = async function () {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { status('❌ This browser can’t listen to a tab. Use Chrome or Edge on a computer, or use a file. / 请用电脑上的 Chrome 或 Edge。', true); return; }
   try {
-    lines = []; render(); queue = []; doneSec = 0; totalSec = 0; stopRequested = false;
+    lines = []; lastText = ''; render(); queue = []; doneSec = 0; totalSec = 0; stopRequested = false;
     await getASR();                                     // load first so nothing is missed
     status('Choose the YouTube tab and tick “Also share tab audio”… / 请选择视频标签页并勾选共享音频…');
     const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
@@ -210,10 +229,13 @@ window.startCapture = async function () {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const src = ctx.createMediaStreamSource(new MediaStream(tracks));
     const proc = ctx.createScriptProcessor(4096, 1, 1);
-    let acc = [], accLen = 0;
+    let acc = [], accLen = 0, carried = false, first = true, pos = 0;
     const flush = final => {
-      if (!accLen) return; const all = new Float32Array(accLen); let o = 0; acc.forEach(a => { all.set(a, o); o += a.length; }); acc = []; accLen = 0;
-      if (!final || all.length >= MIN_TAIL) { queue.push(all); drain(); }
+      if (!accLen) return; const all = new Float32Array(accLen); let o = 0; acc.forEach(a => { all.set(a, o); o += a.length; });
+      if (final && !carried && all.length < MIN_TAIL) { acc = []; accLen = 0; return; }
+      queue.push({ samples: all, first, last: !!final, offset: pos / SR }); first = false;
+      if (final) { acc = []; accLen = 0; } else { const keep = all.slice(all.length - OV); pos += all.length - OV; acc = [keep]; accLen = keep.length; carried = true; }
+      drain();
     };
     proc.onaudioprocess = e => { const d = downsample(e.inputBuffer.getChannelData(0), ctx.sampleRate); acc.push(d); accLen += d.length; if (accLen >= CHUNK) flush(false); };
     src.connect(proc); proc.connect(ctx.destination);
