@@ -1845,7 +1845,7 @@ function syncNewCode() {
 async function syncRpc(fn, body) {
   const q = fn === 'pull' ? { query: 'select sync.pull($1) as r', params: [body.p_code] }
                           : { query: 'select sync.push($1, $2::jsonb) as r', params: [body.p_code, JSON.stringify(body.p_data)] };
-  const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': SYNC_CONN }, body: JSON.stringify(q) });
+  const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Neon-Connection-String': SYNC_CONN }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(); let v = j && j.rows && j.rows[0] ? j.rows[0].r : null;
   if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} }
