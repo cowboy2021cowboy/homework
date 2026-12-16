@@ -422,7 +422,7 @@
       <ol style="font-size:.92em;margin:0 0 6px 18px;padding:0;">
         <li>Open <b>Terminal</b> (press Cmd+Space, type <i>Terminal</i>, Enter).</li>
         <li>Paste this one line and press Enter, then wait until it finishes (a few minutes). It installs a current Python, the YouTube downloader, a small JavaScript engine that YouTube now requires, and the speech tools:
-          <pre id="cmdSetup" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">curl -LsSf https://astral.sh/uv/install.sh | sh &amp;&amp; ~/.local/bin/uv venv --python 3.12 ~/liam-tools &amp;&amp; ~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno</pre>
+          <pre id="cmdSetup" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">curl -LsSf https://astral.sh/uv/install.sh | sh &amp;&amp; ~/.local/bin/uv venv --python 3.12 ~/liam-tools &amp;&amp; ~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno "av&lt;19"</pre>
           <button class="chip" onclick="copyCmd('cmdSetup',this)">📋 Copy</button></li>
         <li>Download the helper: <a href="liam-transcribe.py" download style="font-weight:bold;">⬇️ liam-transcribe.py</a> (it goes to your Downloads folder; download it again if you had an older copy).</li>
       </ol>

@@ -33,8 +33,9 @@ MEDIA_EXT = {".mp3", ".m4a", ".wav", ".mp4", ".webm", ".mkv", ".mov", ".aac", ".
 
 
 SETUP_LINE = ('curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv venv --python 3.12 ~/liam-tools && '
-              '~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno')
+              '~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno "av<19"')
 UPDATE_LINE = '~/.local/bin/uv pip install --python "%s" -U "yt-dlp[default]" deno' % sys.executable
+AV_FIX_LINE = '~/.local/bin/uv pip install --python "%s" "av<19"' % sys.executable
 
 # YouTube needs a small JavaScript engine (deno). It is installed next to this Python, so make sure yt-dlp can find it.
 os.environ["PATH"] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")
@@ -219,6 +220,9 @@ def main():
         except Exception as e:  # keep going with the next link
             print("   ❌ Could not do this one: %s" % e)
             msg = str(e)
+            if "metadata_errors" in msg:
+                print("      The audio reader is too new for the speech tool. Fix it with this one line, then run again:")
+                print("      " + AV_FIX_LINE)
             if any(k in msg for k in ("reloaded", "403", "JavaScript", "Sign in", "nsig", "unable to extract")):
                 try:
                     import yt_dlp.version as _v
