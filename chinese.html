@@ -1754,40 +1754,95 @@ function vShowForm(planId) {
   $('vForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function vHideForm() { $('vForm').style.display = 'none'; $('vAddBtn').style.display = ''; }
+// ----- Words: split the pasted text into words, let the parent pick words; the characters of the picked words go into the plan -----
+const WORDS = {
+  '爸爸':['bàba','dad'],'妈妈':['māma','mom'],'哥哥':['gēge','older brother'],'姐姐':['jiějie','older sister'],'弟弟':['dìdi','younger brother'],'妹妹':['mèimei','younger sister'],
+  '爷爷':['yéye','grandpa'],'奶奶':['nǎinai','grandma'],'外公':['wàigōng','grandpa (mom’s dad)'],'外婆':['wàipó','grandma (mom’s mom)'],'家人':['jiārén','family members'],'一家人':['yì jiā rén','a family'],
+  '宝宝':['bǎobao','baby'],'小孩':['xiǎohái','child'],'男孩':['nánhái','boy'],'女孩':['nǚhái','girl'],'朋友':['péngyou','friend'],'小朋友':['xiǎopéngyou','children'],'老师':['lǎoshī','teacher'],'学校':['xuéxiào','school'],'大家':['dàjiā','everyone'],
+  '我们':['wǒmen','we / us'],'你们':['nǐmen','you (all)'],'他们':['tāmen','they'],'她们':['tāmen','they (girls)'],'自己':['zìjǐ','oneself'],
+  '你好':['nǐ hǎo','hello'],'谢谢':['xièxie','thank you'],'再见':['zàijiàn','goodbye'],'对不起':['duìbuqǐ','sorry'],'没关系':['méi guānxi','it’s okay'],'不客气':['bú kèqi','you’re welcome'],'请问':['qǐngwèn','excuse me'],
+  '喜欢':['xǐhuan','like'],'开心':['kāixīn','happy'],'高兴':['gāoxìng','glad'],'难过':['nánguò','sad'],'生气':['shēngqì','angry'],'害怕':['hàipà','afraid'],
+  '今天':['jīntiān','today'],'明天':['míngtiān','tomorrow'],'昨天':['zuótiān','yesterday'],'早上':['zǎoshang','morning'],'中午':['zhōngwǔ','noon'],'下午':['xiàwǔ','afternoon'],'晚上':['wǎnshang','evening'],'现在':['xiànzài','now'],'天气':['tiānqì','weather'],
+  '太阳':['tàiyáng','sun'],'月亮':['yuèliang','moon'],'星星':['xīngxing','stars'],'天空':['tiānkōng','sky'],'下雨':['xiàyǔ','to rain'],'下雪':['xiàxuě','to snow'],'大海':['dàhǎi','sea'],'小河':['xiǎohé','river'],'树叶':['shùyè','leaf'],'花朵':['huāduǒ','flower'],
+  '小狗':['xiǎogǒu','puppy'],'小猫':['xiǎomāo','kitten'],'兔子':['tùzi','rabbit'],'小鸟':['xiǎoniǎo','little bird'],'小鱼':['xiǎoyú','little fish'],'老虎':['lǎohǔ','tiger'],'大象':['dàxiàng','elephant'],'猴子':['hóuzi','monkey'],'熊猫':['xióngmāo','panda'],'鸭子':['yāzi','duck'],'小鸡':['xiǎojī','chick'],'青蛙':['qīngwā','frog'],'蝴蝶':['húdié','butterfly'],'小熊':['xiǎoxióng','little bear'],'小羊':['xiǎoyáng','lamb'],'动物':['dòngwù','animal'],
+  '苹果':['píngguǒ','apple'],'香蕉':['xiāngjiāo','banana'],'西瓜':['xīguā','watermelon'],'葡萄':['pútao','grapes'],'牛奶':['niúnǎi','milk'],'面包':['miànbāo','bread'],'米饭':['mǐfàn','rice'],'鸡蛋':['jīdàn','egg'],'水果':['shuǐguǒ','fruit'],'蔬菜':['shūcài','vegetables'],'好吃':['hǎochī','tasty'],'吃饭':['chīfàn','eat a meal'],'喝水':['hēshuǐ','drink water'],'饼干':['bǐnggān','cookie'],'蛋糕':['dàngāo','cake'],
+  '红色':['hóngsè','red'],'蓝色':['lánsè','blue'],'黄色':['huángsè','yellow'],'绿色':['lǜsè','green'],'白色':['báisè','white'],'黑色':['hēisè','black'],'颜色':['yánsè','color'],
+  '眼睛':['yǎnjing','eyes'],'耳朵':['ěrduo','ears'],'鼻子':['bízi','nose'],'嘴巴':['zuǐba','mouth'],'头发':['tóufa','hair'],'身体':['shēntǐ','body'],'小手':['xiǎoshǒu','little hand'],'脚丫':['jiǎoyā','foot'],
+  '房间':['fángjiān','room'],'客厅':['kètīng','living room'],'厨房':['chúfáng','kitchen'],'卧室':['wòshì','bedroom'],'浴室':['yùshì','bathroom'],'桌子':['zhuōzi','table'],'椅子':['yǐzi','chair'],'窗户':['chuānghu','window'],'沙发':['shāfā','sofa'],'电视':['diànshì','TV'],'冰箱':['bīngxiāng','fridge'],'房子':['fángzi','house'],'花园':['huāyuán','garden'],
+  '一起':['yìqǐ','together'],'玩具':['wánjù','toy'],'游戏':['yóuxì','game'],'唱歌':['chànggē','sing'],'跳舞':['tiàowǔ','dance'],'看书':['kànshū','read a book'],'画画':['huàhuà','draw'],'说话':['shuōhuà','speak'],'睡觉':['shuìjiào','sleep'],'起床':['qǐchuáng','get up'],'玩耍':['wánshuǎ','play'],
+  '一个':['yí ge','one (a)'],'什么':['shénme','what'],'哪里':['nǎlǐ','where'],'为什么':['wèishénme','why'],'怎么':['zěnme','how'],'没有':['méiyǒu','don’t have'],'不是':['búshì','is not'],'可以':['kěyǐ','can'],'知道':['zhīdào','know'],'非常':['fēicháng','very'],'很多':['hěn duō','many'],'这里':['zhèlǐ','here'],'那里':['nàlǐ','there'],
+  '汽车':['qìchē','car'],'飞机':['fēijī','airplane'],'火车':['huǒchē','train'],'公园':['gōngyuán','park'],'医生':['yīshēng','doctor'],'商店':['shāngdiàn','shop'],'书包':['shūbāo','schoolbag'],'铅笔':['qiānbǐ','pencil'],'帽子':['màozi','hat'],'衣服':['yīfu','clothes'],'鞋子':['xiézi','shoes']
+};
+const SPLIT_FIRST = '我你他她很';
+let vWords = [], vWSel = {}, vNeed = {};
+let _seg = null; try { _seg = new Intl.Segmenter('zh', { granularity: 'word' }); } catch (e) {}
+function segmentRun(run) {
+  let parts;
+  if (_seg) parts = Array.from(_seg.segment(run), x => x.segment);
+  else { parts = []; for (let i = 0; i < run.length;) { let k = Math.min(4, run.length - i); while (k > 1 && !WORDS[run.substr(i, k)]) k--; parts.push(run.substr(i, k)); i += k; } }
+  const out = [];
+  parts.forEach(w => { if (w.length === 2 && !WORDS[w] && SPLIT_FIRST.indexOf(w[0]) >= 0) { out.push(w[0], w[1]); } else out.push(w); });
+  for (let i = 0; i < out.length; i++) {                  // join pieces that together make a known word (e.g. 小 + 狗)
+    for (let k = Math.min(4, out.length - i); k >= 2; k--) { const j = out.slice(i, i + k).join(''); if (WORDS[j]) { out.splice(i, k, j); break; } }
+  }
+  return out;
+}
+function wordInfo(w) {
+  const chars = Array.from(w), infos = chars.map(vInfo);
+  const unknown = chars.filter((c, i) => !infos[i]);
+  if (WORDS[w]) return { p: WORDS[w][0], en: WORDS[w][1], dict: true, unknown };
+  const p = infos.map(i => i ? i.p : '?').join('');
+  const en = chars.length === 1 ? (infos[0] ? infos[0].en : '') : infos.map(i => i ? String(i.en).split(/[;,/]/)[0].trim() : '?').join(' + ');
+  return { p, en, dict: false, unknown };
+}
 function vFind() {
-  const text = $('vText').value, counts = {}, order = [];
+  const text = $('vText').value, counts = {}, order = [], wc = {}, worder = [];
   (text.match(/[一-鿿]/g) || []).forEach(ch => { if (!(ch in counts)) { counts[ch] = 0; order.push(ch); } counts[ch]++; });
   if (!order.length) { $('vFound').innerHTML = '<p style="color:#c0392b;">No Chinese characters found. Paste the subtitles or type the characters. / 没有找到汉字。</p>'; return; }
-  vFoundList = order.sort((a, b) => counts[b] - counts[a] || order.indexOf(a) - order.indexOf(b)).map(ch => ({ c: ch, n: counts[ch], info: vInfo(ch) }));
-  vSel = {}; vManual = {};
-  vFoundList.forEach(f => { if (f.info) vSel[f.c] = true; });
-  vRenderFound();
+  vFoundList = order.map(ch => ({ c: ch, n: counts[ch], info: vInfo(ch) }));
+  (text.match(/[一-鿿]+/g) || []).forEach(run => segmentRun(run).forEach(w => { if (!(w in wc)) { wc[w] = 0; worder.push(w); } wc[w]++; }));
+  vWords = worder.map((w, i) => Object.assign({ w, n: wc[w], first: i, chars: Array.from(w) }, wordInfo(w)));
+  vWords.sort((a, b) => b.n - a.n || a.first - b.first);
+  vWSel = {}; vWords.forEach(x => { vWSel[x.w] = true; });
+  vManual = {}; vSyncSel(); vRenderFound();
 }
-function vTop(n) { let k = 0; vSel = {}; vFoundList.forEach(f => { if (f.info && (n === 0 || k < n)) { vSel[f.c] = true; k++; } }); vRenderFound(); }
+function vSyncSel() {
+  vSel = {}; vNeed = {};
+  vWords.forEach(x => { if (vWSel[x.w]) x.chars.forEach(c => { vNeed[c] = true; vSel[c] = true; }); });
+}
+function vTop(n) { vWSel = {}; vWords.forEach((x, i) => { if (n === 0 || i < n) vWSel[x.w] = true; }); vSyncSel(); vRenderFound(); }
+function vToggleWord(w) { vWSel[w] = !vWSel[w]; vSyncSel(); vRenderFound(); }
 function vRenderFound() {
-  const known = vFoundList.filter(f => f.info), unk = vFoundList.filter(f => !f.info);
-  let h = '<p><b>Found ' + vFoundList.length + ' different characters / 找到 ' + vFoundList.length + ' 个不同的字</b><br><span style="font-size:.85em;color:#888;">Tap to select or unselect · the small number = how many times it appears / 数字是出现次数</span></p>';
-  h += '<div style="margin:6px 0;">Start with: <button class="chip" onclick="vTop(10)">Top 10</button> <button class="chip" onclick="vTop(20)">Top 20</button> <button class="chip" onclick="vTop(0)">All</button></div>';
-  h += '<div class="chrow">' + known.map(f => '<div class="chbox" style="cursor:pointer;' + (vSel[f.c] ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.55;') + '" onclick="vToggleChar(\'' + f.c + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[toneOfPinyin(f.info.p)] + '">' + f.c + '</span><small>' + f.info.p + ' · ' + f.info.en + '<br>×' + f.n + (f.info.builtin ? ' ⭐' : '') + (vInPlan(f.c) ? ' ✔ in plan' : '') + '</small></div>').join('') + '</div>';
+  const nSel = vWords.filter(x => vWSel[x.w]).length, needChars = vFoundList.filter(f => vNeed[f.c]), unk = needChars.filter(f => !f.info);
+  const keep = $('vFound').querySelector('input:focus'); let h = '';
+  h += '<p><b>Found ' + vWords.length + ' words / 找到 ' + vWords.length + ' 个词</b> <span style="font-size:.85em;color:#888;">(' + vFoundList.length + ' different characters)</span><br><span style="font-size:.85em;color:#888;">Tap a word to <b>pick</b> it (green ✓) or <b>skip</b> it (grey). The small number = how many times it appears. 点一下选择或不选，数字是出现次数。</span></p>';
+  h += '<div style="margin:6px 0;">Pick: <button class="chip" onclick="vTop(10)">Top 10</button> <button class="chip" onclick="vTop(20)">Top 20</button> <button class="chip" onclick="vTop(0)">All</button> <button class="chip" onclick="vNone()">None</button></div>';
+  h += '<div class="chrow">' + vWords.map(x => {
+    const on = !!vWSel[x.w], inPlan = x.chars.every(vInPlan);
+    return '<div class="chbox" style="cursor:pointer;min-width:5.5em;' + (on ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.5;') + '" onclick="vToggleWord(\'' + x.w + '\')">' +
+      '<span class="hz hanzi" style="font-size:' + (x.chars.length > 2 ? '1.5em' : '2em') + ';">' + (on ? '✓ ' : '') + x.w + '</span><small>' + x.p + '<br>' + escapeHtml(x.en) + '<br>×' + x.n + (x.unknown.length ? ' ⚠️' : '') + (inPlan ? ' ✔ in plan' : '') + '</small></div>';
+  }).join('') + '</div>';
+  h += '<div style="margin:10px 0;padding:8px;background:#f4f9ff;border:2px solid #cfe6ff;border-radius:10px;"><b>' + nSel + ' words picked → ' + needChars.length + ' characters will be added / 将加入 ' + needChars.length + ' 个字</b><br><span class="hanzi" style="font-size:1.3em;letter-spacing:2px;">' + (needChars.map(f => f.c).join(' ') || '—') + '</span></div>';
   if (unk.length) {
-    h += '<p style="margin-top:10px;"><b>Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">Type the pinyin (like <i>mǎ</i> or <i>ma3</i>) and the English meaning to include it, or leave it empty to skip.</span></p>';
-    h += unk.map(f => '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.8em;width:1.4em;">' + f.c + '</span>' +
-      '<input placeholder="pinyin" style="width:6em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',0,this.value)">' +
-      '<input placeholder="English" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',1,this.value)"><small>×' + f.n + '</small></div>').join('');
+    h += '<p style="margin-top:10px;"><b>Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">These characters are in your picked words. Type the pinyin (like <i>mǎ</i> or <i>ma3</i>) and the English meaning to include them, or leave empty to skip.</span></p>';
+    h += unk.map(f => { const m = vManual[f.c] || ['', '']; return '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.8em;width:1.4em;">' + f.c + '</span>' +
+      '<input placeholder="pinyin" value="' + escapeHtml(m[0]) + '" style="width:6em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',0,this.value)">' +
+      '<input placeholder="English" value="' + escapeHtml(m[1]) + '" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',1,this.value)"><small>×' + f.n + '</small></div>'; }).join('');
   }
   h += '<div style="margin-top:10px;"><button class="green" onclick="vSave()">✅ Add to my study plan / 加入学习计划</button> <button class="secondary" onclick="vHideForm()">Cancel</button></div>';
   $('vFound').innerHTML = h;
 }
+function vNone() { vWSel = {}; vSyncSel(); vRenderFound(); }
 function vInPlan(ch) { const pl = getV($('vPlanSel').value); return !!pl && pl.chars.some(r => r.c === ch); }
-function vToggleChar(ch) { vSel[ch] = !vSel[ch]; vRenderFound(); }
 function vManualSet(ch, i, val) { (vManual[ch] = vManual[ch] || ['', ''])[i] = val; }
 function vSave() {
   const chars = [];
   vFoundList.forEach(f => {
-    if (f.info) { if (vSel[f.c]) chars.push({ c: f.c, p: f.info.p, en: f.info.en, e: f.info.e }); }
+    if (!vNeed[f.c]) return;
+    if (f.info) { chars.push({ c: f.c, p: f.info.p, en: f.info.en, e: f.info.e }); }
     else { const m = vManual[f.c]; if (m && m[0].trim()) chars.push({ c: f.c, p: numToMark(m[0]), en: (m[1] || '').trim() || '?', e: '' }); }
   });
-  if (!chars.length) { alert('Please select at least one character. / 请至少选一个字。'); return; }
+  if (!chars.length) { alert('Please pick at least one word. / 请至少选一个词。'); return; }
   const vtitle = $('vTitle').value.trim() || 'Video', url = $('vUrl').value.trim();
   const video = { id: 'x' + Date.now().toString(36), title: vtitle, url: /^https?:\/\//i.test(url) ? url : '', chars, watched: false };
   let pl = getV($('vPlanSel').value), added = 0;
