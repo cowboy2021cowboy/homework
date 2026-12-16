@@ -1624,6 +1624,8 @@ function numToMark(py) {   // "ma3" -> "mǎ"
   if (idx < 0) return s;
   return s.slice(0, idx) + tab[s[idx]][t - 1] + s.slice(idx + 1);
 }
+function numToMarkWord(py) { return String(py).trim().split(/[\s']+/).filter(Boolean).map(numToMark).join(''); }   // "jing1 yu2" -> "jīngyú"
+function hzFit(n) { return n <= 1 ? 1 : n === 2 ? 0.72 : n === 3 ? 0.52 : 0.38; }   // shrink the text size for words so they fit buttons and game blocks
 function mkChar(r) { return { c: r.c, p: r.p, t: toneOfPinyin(r.p), en: r.en, e: r.e || '🔤', w: r.c, wp: r.p, wen: r.en, set: 'video' }; }
 let VSETS = [];
 try { VSETS = JSON.parse(localStorage.getItem('zhVSets') || '[]'); } catch (e) {}
@@ -1651,7 +1653,7 @@ function vSteps(v) {
   const w = v.videos.filter(x => x.watched).length;
   return [
     { k: 'watched', t: '1️⃣ Watch the videos (' + w + '/' + v.videos.length + ')', z: '看视频', done: w === v.videos.length, manual: false },
-    { k: 'learn', t: '2️⃣ Learn each character', z: '学一学', done: !!v.steps.learn, manual: true, btn: ['📖 Learn', "vGo('" + v.id + "','learn')"] },
+    { k: 'learn', t: '2️⃣ Learn each one', z: '学一学', done: !!v.steps.learn, manual: true, btn: ['📖 Learn', "vGo('" + v.id + "','learn')"] },
     { k: 'write', t: '3️⃣ Write them', z: '写一写', done: !!v.steps.write, manual: true, btn: ['✏️ Write', "vGo('" + v.id + "','write')"] },
     { k: 'practice', t: '4️⃣ Practice every group (' + nGroups + ')', z: '练习', done: allDone, manual: false, btn: ['🎯 Practice', "vGo('" + v.id + "','menu')"] },
     { k: 'again', t: '5️⃣ Watch again — spot the characters!', z: '再看一遍', done: !!v.steps.again, manual: true }
@@ -1722,9 +1724,9 @@ function renderVList() {
       '<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;font-weight:bold;text-align:left;">' + (done === 5 ? '✅' : '📋') + ' ' + escapeHtml(v.title) +
       (v.topic ? ' <span style="background:#ffeaa7;border-radius:10px;padding:1px 8px;font-size:.8em;font-weight:normal;">' + escapeHtml(v.topic) + '</span>' : '') + '</div>' +
       '<span style="font-size:1.2em;">' + (open ? '▾' : '▸') + '</span></div>' +
-      '<div class="counter" style="text-align:left;margin:2px 0;">' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ' · ' + cs.length + ' chars · ' + done + '/5 ' +
+      '<div class="counter" style="text-align:left;margin:2px 0;">' + v.videos.length + ' video' + (v.videos.length > 1 ? 's' : '') + ' · ' + cs.length + (cs.some(c => c.c.length > 1) ? ' words · ' : ' chars · ') + done + '/5 ' +
       '<span style="display:inline-block;width:60px;height:8px;background:#eee;border-radius:5px;vertical-align:middle;"><span style="display:block;height:8px;width:' + (done * 20) + '%;background:#2ecc71;border-radius:5px;"></span></span></div>' +
-      (open ? '' : '<div style="text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">' + cs.slice(0, 14).map(c => '<span class="hanzi" style="font-size:1.3em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join('') + '</div>') + '</div>';
+      (open ? '' : '<div style="text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">' + cs.slice(0, 14).map(c => '<span class="hanzi" style="font-size:1.3em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(cs.some(c => c.c.length > 1) ? ' ' : '') + '</div>') + '</div>';
     if (open) {
       h += '<div style="margin:6px 0;">' + cs.map(c => '<span class="hanzi" style="font-size:1.7em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</div>' +
         '<div style="margin:8px 0;">' + v.videos.map(x => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0;text-align:left;">' +
@@ -1813,36 +1815,43 @@ function vSyncSel() {
 function vTop(n) { vWSel = {}; vWords.forEach((x, i) => { if (n === 0 || i < n) vWSel[x.w] = true; }); vSyncSel(); vRenderFound(); }
 function vToggleWord(w) { vWSel[w] = !vWSel[w]; vSyncSel(); vRenderFound(); }
 function vRenderFound() {
-  const nSel = vWords.filter(x => vWSel[x.w]).length, needChars = vFoundList.filter(f => vNeed[f.c]), unk = needChars.filter(f => !f.info);
+  const picked = vWords.filter(x => vWSel[x.w]), nSel = picked.length, help = picked.filter(x => x.unknown.length > 0 && !x.dict);
   const keep = $('vFound').querySelector('input:focus'); let h = '';
-  h += '<p><b>Found ' + vWords.length + ' words / 找到 ' + vWords.length + ' 个词</b> <span style="font-size:.85em;color:#888;">(' + vFoundList.length + ' different characters)</span><br><span style="font-size:.85em;color:#888;">Tap a word to <b>pick</b> it (green ✓) or <b>skip</b> it (grey). The small number = how many times it appears. 点一下选择或不选，数字是出现次数。</span></p>';
+  h += '<p><b>Found ' + vWords.length + ' words / 找到 ' + vWords.length + ' 个词</b><br><span style="font-size:.85em;color:#888;">Tap a word to <b>pick</b> it (green ✓) or <b>skip</b> it (grey). The small number = how many times it appears. 点一下选择或不选，数字是出现次数。</span></p>';
   h += '<div style="margin:6px 0;">Pick: <button class="chip" onclick="vTop(10)">Top 10</button> <button class="chip" onclick="vTop(20)">Top 20</button> <button class="chip" onclick="vTop(0)">All</button> <button class="chip" onclick="vNone()">None</button></div>';
   h += '<div class="chrow">' + vWords.map(x => {
-    const on = !!vWSel[x.w], inPlan = x.chars.every(vInPlan);
+    const on = !!vWSel[x.w], inPlan = vInPlan(x.w);
     return '<div class="chbox" style="cursor:pointer;min-width:5.5em;' + (on ? 'border-color:#2ecc71;background:#eafaf1;' : 'opacity:.5;') + '" onclick="vToggleWord(\'' + x.w + '\')">' +
       '<span class="hz hanzi" style="font-size:' + (x.chars.length > 2 ? '1.5em' : '2em') + ';">' + (on ? '✓ ' : '') + x.w + '</span><small>' + x.p + '<br>' + escapeHtml(x.en) + '<br>×' + x.n + (x.unknown.length ? ' ⚠️' : '') + (inPlan ? ' ✔ in plan' : '') + '</small></div>';
   }).join('') + '</div>';
-  h += '<div style="margin:10px 0;padding:8px;background:#f4f9ff;border:2px solid #cfe6ff;border-radius:10px;"><b>' + nSel + ' words picked → ' + needChars.length + ' characters will be added / 将加入 ' + needChars.length + ' 个字</b><br><span class="hanzi" style="font-size:1.3em;letter-spacing:2px;">' + (needChars.map(f => f.c).join(' ') || '—') + '</span></div>';
-  if (unk.length) {
-    h += '<p style="margin-top:10px;"><b>Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">These characters are in your picked words. Type the pinyin (like <i>mǎ</i> or <i>ma3</i>) and the English meaning to include them, or leave empty to skip.</span></p>';
-    h += unk.map(f => { const m = vManual[f.c] || ['', '']; return '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.8em;width:1.4em;">' + f.c + '</span>' +
-      '<input placeholder="pinyin" value="' + escapeHtml(m[0]) + '" style="width:6em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',0,this.value)">' +
-      '<input placeholder="English" value="' + escapeHtml(m[1]) + '" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + f.c + '\',1,this.value)"><small>×' + f.n + '</small></div>'; }).join('');
+  h += '<div style="margin:10px 0;padding:8px;background:#f4f9ff;border:2px solid #cfe6ff;border-radius:10px;"><b>' + nSel + ' words will be added to the plan / 将加入 ' + nSel + ' 个词</b><br><span class="hanzi" style="font-size:1.3em;">' + (picked.map(x => x.w).join('　') || '—') + '</span></div>';
+  if (help.length) {
+    h += '<p style="margin-top:10px;"><b>⚠️ Not in my dictionary yet / 字典里还没有</b><br><span style="font-size:.85em;color:#888;">Type the pinyin (like <i>jing1 yu2</i> or <i>jīngyú</i>) and the English meaning to include the word, or leave it empty to skip it.</span></p>';
+    h += help.map(x => { const m = vManual[x.w] || ['', x.en && x.en.indexOf('?') < 0 ? x.en : '']; return '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;"><span class="hanzi" style="font-size:1.6em;min-width:2.2em;">' + x.w + '</span>' +
+      '<input placeholder="pinyin" value="' + escapeHtml(m[0]) + '" style="width:7em;font-size:1em;padding:4px;" oninput="vManualSet(\'' + x.w + '\',0,this.value)">' +
+      '<input placeholder="English" value="' + escapeHtml(m[1]) + '" style="flex:1;min-width:0;font-size:1em;padding:4px;" oninput="vManualSet(\'' + x.w + '\',1,this.value)"><small>×' + x.n + '</small></div>'; }).join('');
   }
   h += '<div style="margin-top:10px;"><button class="green" onclick="vSave()">✅ Add to my study plan / 加入学习计划</button> <button class="secondary" onclick="vHideForm()">Cancel</button></div>';
   $('vFound').innerHTML = h;
 }
 function vNone() { vWSel = {}; vSyncSel(); vRenderFound(); }
-function vInPlan(ch) { const pl = getV($('vPlanSel').value); return !!pl && pl.chars.some(r => r.c === ch); }
+function vInPlan(w) { const pl = getV($('vPlanSel').value); return !!pl && pl.chars.some(r => r.c === w); }
 function vManualSet(ch, i, val) { (vManual[ch] = vManual[ch] || ['', ''])[i] = val; }
+function vItemFor(x) {   // x = a picked word from the found list -> a plan item
+  const last = vInfo(x.chars[x.chars.length - 1]), first = vInfo(x.chars[0]);   // a word is usually named by its last character (小猫 = cat)
+  const e = (last && last.e) || (first && first.e) || '🔤';
+  if (x.manual) return { c: x.w, p: x.manual.p, en: x.manual.en, e };
+  return { c: x.w, p: x.p, en: x.en || '?', e };
+}
 function vSave() {
   const chars = [];
-  vFoundList.forEach(f => {
-    if (!vNeed[f.c]) return;
-    if (f.info) { chars.push({ c: f.c, p: f.info.p, en: f.info.en, e: f.info.e }); }
-    else { const m = vManual[f.c]; if (m && m[0].trim()) chars.push({ c: f.c, p: numToMark(m[0]), en: (m[1] || '').trim() || '?', e: '' }); }
+  vWords.forEach(x => {
+    if (!vWSel[x.w]) return;
+    const needsHelp = x.unknown.length > 0 && !x.dict;
+    if (needsHelp) { const m = vManual[x.w]; if (m && m[0].trim()) chars.push(vItemFor(Object.assign({}, x, { manual: { p: numToMarkWord(m[0]), en: (m[1] || '').trim() || '?' } }))); }
+    else chars.push(vItemFor(x));
   });
-  if (!chars.length) { alert('Please pick at least one word. / 请至少选一个词。'); return; }
+  if (!chars.length) { alert('Please pick at least one word (and fill in any ⚠️ ones you want). / 请至少选一个词。'); return; }
   const vtitle = $('vTitle').value.trim() || 'Video', url = $('vUrl').value.trim();
   const video = { id: 'x' + Date.now().toString(36), title: vtitle, url: /^https?:\/\//i.test(url) ? url : '', chars, watched: false };
   let pl = getV($('vPlanSel').value), added = 0;
@@ -2247,13 +2256,13 @@ function renderLearn() {
   $('learnCard').innerHTML =
     '<div class="counter">' + (soloChar ? '📚 From the story / 来自故事' : (((learnIdx % list.length) + list.length) % list.length + 1) + ' / ' + list.length) + '</div>' +
     '<div id="stageHolder">' + stageHtml(c) + '</div>' +
-    '<div class="big-char hanzi">' + c.c + '</div>' +
+    '<div class="big-char hanzi" style="font-size:' + (7 * hzFit(Array.from(c.c).length)).toFixed(2) + 'em;">' + c.c + '</div>' +
     pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>' +
     '<div id="toneHolder">' + toneHtml(c) + '</div>' +
     '<div class="story">💡 ' + story[0] + '<br><span class="zh">' + story[1] + '</span></div>' +
-    '<div class="word-line hanzi"><span style="font-size:1.5em;">' + c.w + '</span> <span style="color:#888;">' + c.wp + '</span> — ' + c.wen + '</div>' +
+    (c.w !== c.c ? '<div class="word-line hanzi"><span style="font-size:1.5em;">' + c.w + '</span> <span style="color:#888;">' + c.wp + '</span> — ' + c.wen + '</div>' : '') +
     '<button onclick="speakZh(\'' + c.c + '\')">🔊 Hear it<br><span class="zh">听发音</span></button>' +
-    '<button class="blue" onclick="speakZh(\'' + c.w + '\')">🔊 Hear the word<br><span class="zh">听词语</span></button>' +
+    (c.w !== c.c ? '<button class="blue" onclick="speakZh(\'' + c.w + '\')">🔊 Hear the word<br><span class="zh">听词语</span></button>' : '') +
     '<button class="green" onclick="playStory()">▶️ Replay animation<br><span class="zh">再看一遍动画</span></button>' +
     '<button class="secondary" onclick="learnWrite()">✏️ Write it<br><span class="zh">写一写</span></button>' +
     '<div style="margin-top:12px;border-top:2px dashed #f5cba7;padding-top:10px;">' +
@@ -2282,7 +2291,7 @@ function learnWrite() {
 }
 
 // ===== WRITE (Hanzi Writer) =====
-let writeIdx = 0, wMode = 'watch', writer = null;
+let writeIdx = 0, wMode = 'watch', writer = null, writers = [], writeToken = 0;
 function renderWrite() {
   syncSoloNav();
   const list = lpool(); const c = list[((writeIdx % list.length) + list.length) % list.length];
@@ -2291,31 +2300,46 @@ function renderWrite() {
     pinyinHtml(c) + ' <span class="meaning">' + c.e + ' ' + c.en + '</span>';
   const fb = $('writeFeedback'); fb.className = 'feedback';
   fb.textContent = wMode === 'watch' ? 'Watch the strokes! / 看笔顺！' : wMode === 'trace' ? 'Trace the character with your finger! / 用手指描一描！' : 'Write it from memory! / 默写这个字！';
-  const box = $('writerBox'); box.innerHTML = '';
+  const box = $('writerBox'); box.innerHTML = ''; ++writeToken;
   if (typeof HanziWriter === 'undefined') {
     box.innerHTML = '<p style="padding:20px;font-size:0.9em;">Stroke practice needs internet to load.<br>笔画练习需要联网。</p>'; return;
   }
-  writer = HanziWriter.create('writerBox', c.c, {
-    width: 280, height: 280, padding: 15,
-    showOutline: wMode !== 'memory', showCharacter: wMode === 'watch',
-    strokeColor: '#333', outlineColor: '#e6d5b8', drawingColor: '#ff6b6b', highlightColor: '#4ecdc4',
-    strokeAnimationSpeed: 1, delayBetweenStrokes: 250, showHintAfterMisses: 2,
-    onLoadCharDataError: () => { box.innerHTML = '<p style="padding:20px;font-size:0.9em;">Could not load this character.<br>无法加载这个字。</p>'; }
+  const wch = Array.from(c.c), N = wch.length, size = N === 1 ? 280 : N === 2 ? 150 : N === 3 ? 100 : 74;
+  box.style.display = 'flex'; box.style.flexWrap = 'wrap'; box.style.alignItems = 'center'; box.style.justifyContent = 'center';
+  writers = wch.map((ch, i) => {
+    const d = document.createElement('div'); d.id = 'wbox' + i; box.appendChild(d);
+    return HanziWriter.create(d.id, ch, {
+      width: size, height: size, padding: N === 1 ? 15 : 5,
+      showOutline: wMode !== 'memory', showCharacter: wMode === 'watch' && N === 1,
+      strokeColor: '#333', outlineColor: '#e6d5b8', drawingColor: '#ff6b6b', highlightColor: '#4ecdc4',
+      strokeAnimationSpeed: 1, delayBetweenStrokes: 250, showHintAfterMisses: 2,
+      onLoadCharDataError: () => { box.innerHTML = '<p style="padding:20px;font-size:0.9em;">Could not load this character.<br>无法加载这个字。</p>'; }
+    });
   });
+  writer = writers[0];
+  const token = ++writeToken;                                 // ignore callbacks from a screen we already left
   if (wMode === 'watch') {
-    setTimeout(() => { try { writer.animateCharacter(); } catch (e) {} }, 400);
+    const anim = i => { if (token !== writeToken || i >= writers.length) return; try { writers[i].animateCharacter({ onComplete: () => setTimeout(() => anim(i + 1), 250) }); } catch (e) {} };
+    setTimeout(() => anim(0), 400);
     speakZh(c.c);
   } else {
-    writer.quiz({
-      onCorrectStroke: () => playDing(),
-      onMistake: () => { playWrongSound(); },
-      onComplete: s => {
-        const clean = s.totalMistakes === 0;
+    let mistakes = 0;
+    const quizAt = i => {
+      if (token !== writeToken) return;
+      if (i >= writers.length) {
+        const clean = mistakes === 0;
         fb.textContent = clean ? '🌟 Perfect! No mistakes! / 完美！一个错误都没有！' : '🌟 You wrote it! / 你写出来了！';
         fb.className = 'feedback correct';
-        reward(); addStars(clean ? 2 : 1); speakZh(c.c);
+        reward(); addStars(clean ? 2 : 1); speakZh(c.c); return;
       }
-    });
+      if (writers.length > 1) fb.textContent = (wMode === 'trace' ? 'Trace' : 'Write') + ' ' + wch[i] + ' (' + (i + 1) + '/' + writers.length + ') / 写“' + wch[i] + '”';
+      writers[i].quiz({
+        onCorrectStroke: () => playDing(),
+        onMistake: () => { playWrongSound(); },
+        onComplete: st => { mistakes += st.totalMistakes || 0; quizAt(i + 1); }
+      });
+    };
+    quizAt(0);
   }
 }
 function setWriteMode(m) { wMode = m; renderWrite(); }
@@ -2402,17 +2426,17 @@ function nextQ() {
   $('quizFeedback').textContent = ''; $('quizFeedback').className = 'feedback';
   $('quizScore').innerHTML = pqProgress();
   if (qMode === 'listen') {
-    $('quizPrompt').innerHTML = '<div class="emoji-big">👂</div><p>Listen, then tap the character!<br><span class="zh">听一听，点出这个字！</span></p>' +
+    $('quizPrompt').innerHTML = '<div class="emoji-big">👂</div><p>Listen, then tap what you heard!<br><span class="zh">听一听，点出你听到的！</span></p>' +
       '<button onclick="speakZh(qTarget.c)">🔊 Play again / 再听一次</button>';
     setTimeout(() => speakZh(t.c), 300);
   } else {
     $('quizPrompt').innerHTML = '<div class="emoji-big">' + t.e + '</div><div class="meaning">' + t.en + '</div>' +
-      '<p>Which character is it?<br><span class="zh">哪个是这个字？</span></p>' +
+      '<p>Which one is it?<br><span class="zh">哪个是它？</span></p>' +
       '<button class="secondary" onclick="speakZh(qTarget.c)">🔊 Hint / 听提示</button>';
   }
   const box = $('quizChoices'); box.innerHTML = '';
   choicesFor(t, 4).forEach(c => {
-    const b = document.createElement('button'); b.className = 'choice hanzi'; b.textContent = c.c;
+    const b = document.createElement('button'); b.className = 'choice hanzi'; b.textContent = c.c; if (c.c.length > 1) b.style.fontSize = (3 * hzFit(Array.from(c.c).length)).toFixed(2) + 'em';
     b.onclick = () => answerQ(b, c); box.appendChild(b);
   });
 }
@@ -2467,7 +2491,7 @@ function initMatch() {
   });
   shuffle(picks).forEach(c => {
     const b = document.createElement('button'); b.className = 'match-item hanzi';
-    b.dataset.c = c.c; b.dataset.side = 'R'; b.textContent = c.c;
+    b.dataset.c = c.c; b.dataset.side = 'R'; b.textContent = c.c; if (c.c.length > 1) b.style.fontSize = (2.6 * hzFit(Array.from(c.c).length)).toFixed(2) + 'em';
     b.onclick = () => matchTap(b); right.appendChild(b);
   });
   const fb = $('matchFeedback'); fb.textContent = ''; fb.className = 'feedback';
@@ -2690,7 +2714,7 @@ function drawJump(ctx) {
     const ox = b.shake > 0 ? Math.sin(b.shake * 1.6) * 4 : 0, x = b.x + ox;
     ctx.fillStyle = '#9a6a2f'; ctx.fillRect(x, b.y, b.w, b.h);
     ctx.fillStyle = b.state === 'ok' ? '#fff3a0' : '#fff3d6'; ctx.fillRect(x + 5, b.y + 5, b.w - 10, b.h - 10);
-    ctx.fillStyle = '#333'; ctx.font = '36px ' + HANZI_FONT; ctx.fillText(b.c.c, x + b.w / 2, b.y + b.h / 2 + 2);
+    ctx.fillStyle = '#333'; ctx.font = Math.round(36 * hzFit(Array.from(b.c.c).length)) + 'px ' + HANZI_FONT; ctx.fillText(b.c.c, x + b.w / 2, b.y + b.h / 2 + 2);
     if (b.state === 'ok') { ctx.font = '24px sans-serif'; ctx.fillText('⭐', x + b.w - 8, b.y - 4); }
   });
   const lift = Math.max(0, Math.min(1, (GROUND - 40 - G.py) / 160));
@@ -2710,7 +2734,7 @@ function drawShoot(ctx) {
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by + 36); ctx.lineTo(bx, by + 62); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.strokeStyle = b.col; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.arc(bx, by, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#333'; ctx.font = '38px ' + HANZI_FONT; ctx.fillText(b.c.c, bx, by + 2);
+    ctx.fillStyle = '#333'; ctx.font = Math.round(38 * hzFit(Array.from(b.c.c).length)) + 'px ' + HANZI_FONT; ctx.fillText(b.c.c, bx, by + 2);
   });
   ctx.fillStyle = '#000'; ctx.font = '20px sans-serif'; G.bullets.forEach(bl => ctx.fillText('⭐', bl.x, bl.y));
   ctx.save(); ctx.translate(G.ship.x, GH - 42); ctx.rotate(-Math.PI / 4); ctx.font = '46px sans-serif'; ctx.fillText('🚀', 0, 0); ctx.restore();
@@ -2738,7 +2762,7 @@ function initMemory() {
   const picked = shuffle(pool()).slice(0, Math.min(6, pool().length));
   memCards = [];
   picked.forEach(c => {
-    memCards.push({ key: c.c, html: c.c });
+    memCards.push({ key: c.c, html: c.c.length > 1 ? '<span style="font-size:' + (hzFit(Array.from(c.c).length)).toFixed(2) + 'em">' + c.c + '</span>' : c.c });
     memCards.push({ key: c.c, html: c.e + '<small>' + c.en + '</small>' });
   });
   memCards = shuffle(memCards); memOpen = []; memLock = false; memDone = 0;
@@ -2752,7 +2776,7 @@ function initMemory() {
 function flipMem(i, b) {
   if (memLock || b.classList.contains('open') || b.classList.contains('done')) return;
   b.classList.add('open'); b.innerHTML = memCards[i].html; memOpen.push(i);
-  const isChar = memCards[i].html === memCards[i].key;
+  const isChar = memCards[i].html.indexOf('<small>') < 0;
   if (isChar) speakZh(memCards[i].key);
   if (memOpen.length === 2) {
     const [a, c] = memOpen; memLock = true;
@@ -2789,7 +2813,7 @@ function nextBubbleRound() {
   const cols = 3, rows = 2;
   const cw = (box.clientWidth || 300) / cols, ch = 380 / rows;
   items.forEach((c, i) => {
-    const b = document.createElement('button'); b.className = 'bubble'; b.textContent = c.c;
+    const b = document.createElement('button'); b.className = 'bubble'; b.textContent = c.c; if (c.c.length > 1) b.style.fontSize = (2.6 * hzFit(Array.from(c.c).length) * 0.95).toFixed(2) + 'em';
     const col = i % cols, row = Math.floor(i / cols);
     b.style.left = Math.max(0, col * cw + (cw - 92) / 2 + (Math.random() * 16 - 8)) + 'px';
     b.style.top = (row * ch + (ch - 92) / 2 + (Math.random() * 30 - 15)) + 'px';
