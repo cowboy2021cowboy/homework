@@ -420,22 +420,22 @@
         <span style="color:#666;">适用于所有视频，不需要字幕。在你的电脑上把声音转成文字，再粘贴到“添加视频”第 3 步。</span></p>
       <p><b>① One-time setup / 一次设置</b> (about 5 minutes)</p>
       <ol style="font-size:.92em;margin:0 0 6px 18px;padding:0;">
-        <li>Open <b>Terminal</b> (press Cmd+Space, type <i>Terminal</i>, Enter). If the Mac offers to install developer tools, say Yes.</li>
-        <li>Paste this line and press Enter (it installs the tools, then wait until it finishes):
-          <pre id="cmdSetup" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">python3 -m venv ~/liam-env &amp;&amp; ~/liam-env/bin/pip install -U yt-dlp faster-whisper opencc-python-reimplemented</pre>
+        <li>Open <b>Terminal</b> (press Cmd+Space, type <i>Terminal</i>, Enter).</li>
+        <li>Paste this one line and press Enter, then wait until it finishes (a few minutes). It installs a current Python, the YouTube downloader, a small JavaScript engine that YouTube now requires, and the speech tools:
+          <pre id="cmdSetup" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">curl -LsSf https://astral.sh/uv/install.sh | sh &amp;&amp; ~/.local/bin/uv venv --python 3.12 ~/liam-tools &amp;&amp; ~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno</pre>
           <button class="chip" onclick="copyCmd('cmdSetup',this)">📋 Copy</button></li>
-        <li>Download the helper: <a href="liam-transcribe.py" download style="font-weight:bold;">⬇️ liam-transcribe.py</a> (it goes to your Downloads folder).</li>
+        <li>Download the helper: <a href="liam-transcribe.py" download style="font-weight:bold;">⬇️ liam-transcribe.py</a> (it goes to your Downloads folder; download it again if you had an older copy).</li>
       </ol>
       <p><b>② Every video / 每次使用</b></p>
       <ol style="font-size:.92em;margin:0 0 6px 18px;padding:0;">
         <li>In Terminal paste this and press Enter:
-          <pre id="cmdRun" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">~/liam-env/bin/python ~/Downloads/liam-transcribe.py</pre>
+          <pre id="cmdRun" style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:8px;margin:4px 0;font-size:.85em;">~/liam-tools/bin/python ~/Downloads/liam-transcribe.py</pre>
           <button class="chip" onclick="copyCmd('cmdRun',this)">📋 Copy</button></li>
         <li>Paste the YouTube link(s), one per line, then press Enter on an empty line. You can paste many links, or a whole playlist.</li>
         <li>Wait. The first time it downloads the speech model (~500 MB); after that, a 5-minute video takes a few minutes. When it says <b>Done</b>, the text is already <b>copied</b> — and saved in <i>Documents → Liam transcripts</i>.</li>
         <li>Come back here → <b>Add a video</b> → paste into step 3.</li>
       </ol>
-      <p style="font-size:.85em;color:#666;">Tip: if a video stops downloading one day, update the downloader with <code>~/liam-env/bin/pip install -U yt-dlp</code>. For faster but less accurate text add <code>--model base</code> at the end of the run line.</p>
+      <p style="font-size:.85em;color:#666;">Tip: YouTube changes often. If downloads stop working one day, the helper prints the one-line update to run. (If you set up an older version earlier, you can ignore the old <code>liam-env</code> folder.) For faster but less accurate text add <code>--model base</code> at the end of the run line.</p>
       <details style="margin-top:6px;"><summary style="cursor:pointer;font-size:.9em;">Other ways / 其他方式</summary>
         <p style="font-size:.88em;">• <b>Video already has captions?</b> Drag this to your bookmarks bar, open the video and click it — the captions are copied instantly:</p>
         <p style="text-align:center;"><a id="bmLink" href="#" onclick="alert('Drag this button up to your bookmarks bar — don’t click it here. 请把它拖到书签栏，不要在这里点击。');return false;" style="display:inline-block;background:#8e44ad;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:12px;cursor:grab;">📝 Get YouTube text</a></p>

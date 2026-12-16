@@ -32,6 +32,14 @@ JUNK = re.compile(r"字幕由|字幕志愿|Amara|订阅|訂閱|点赞|點贊|请
 MEDIA_EXT = {".mp3", ".m4a", ".wav", ".mp4", ".webm", ".mkv", ".mov", ".aac", ".flac", ".ogg", ".opus"}
 
 
+SETUP_LINE = ('curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv venv --python 3.12 ~/liam-tools && '
+              '~/.local/bin/uv pip install --python ~/liam-tools/bin/python -U "yt-dlp[default]" faster-whisper opencc-python-reimplemented deno')
+UPDATE_LINE = '~/.local/bin/uv pip install --python "%s" -U "yt-dlp[default]" deno' % sys.executable
+
+# YouTube needs a small JavaScript engine (deno). It is installed next to this Python, so make sure yt-dlp can find it.
+os.environ["PATH"] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")
+
+
 def die(msg):
     print("\n❌ " + msg)
     sys.exit(1)
@@ -70,7 +78,7 @@ def download_audio(url, folder):
     try:
         import yt_dlp
     except ImportError:
-        die("yt-dlp is not installed. See the setup steps on Liam's page (or run: pip install -U yt-dlp).")
+        die("yt-dlp is not installed. Please do the one-time setup again from Liam's page.")
     opts = {
         "format": "bestaudio/best",          # no ffmpeg needed: Whisper reads the downloaded audio directly
         "outtmpl": os.path.join(folder, "%(id)s.%(ext)s"),
@@ -152,6 +160,9 @@ def collect_inputs(args):
 
 
 def main():
+    if sys.version_info < (3, 10):
+        die("This Python (%d.%d) is too old for the current YouTube downloader.\n"
+            "   Please run the new one-time setup line from Liam's page (it installs a newer Python), then run this again with ~/liam-tools/bin/python." % sys.version_info[:2])
     ap = argparse.ArgumentParser(description="Turn YouTube videos (or audio files) into Chinese text.")
     ap.add_argument("inputs", nargs="*", help="YouTube links, a links.txt file, or audio/video files")
     ap.add_argument("--model", default="small", help="tiny, base, small (default) or medium")
@@ -207,7 +218,14 @@ def main():
             raise
         except Exception as e:  # keep going with the next link
             print("   ❌ Could not do this one: %s" % e)
-            print("      (If it says the video is unavailable or blocked, update yt-dlp: pip install -U yt-dlp)")
+            msg = str(e)
+            if any(k in msg for k in ("reloaded", "403", "JavaScript", "Sign in", "nsig", "unable to extract")):
+                try:
+                    import yt_dlp.version as _v
+                    print("      Your downloader is version %s. YouTube changes often, so try updating it:" % _v.__version__)
+                except Exception:
+                    print("      YouTube changes often, so try updating the downloader:")
+                print("      " + UPDATE_LINE)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
