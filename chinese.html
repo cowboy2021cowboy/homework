@@ -812,9 +812,1055 @@ const SETS = [
   ]}
 ];
 
+const LEVEL_META = [{"id": "L1", "en": "Level 1 · Everyday Words", "zh": "一级 · 日常小词", "icon": "🌱"}, {"id": "L2", "en": "Level 2 · Me, Family & Body", "zh": "二级 · 我家人与身体", "icon": "👨‍👩‍👧"}, {"id": "L3", "en": "Level 3 · Animals & Plants", "zh": "三级 · 动物与植物", "icon": "🐼"}, {"id": "L4", "en": "Level 4 · Food & Home", "zh": "四级 · 食物与家", "icon": "🍜"}, {"id": "L5", "en": "Level 5 · Clothes & Things", "zh": "五级 · 衣物与用品", "icon": "👕"}, {"id": "L6", "en": "Level 6 · Nature & Places", "zh": "六级 · 自然与地方", "icon": "🌈"}, {"id": "L7", "en": "Level 7 · Actions", "zh": "七级 · 动作", "icon": "🏃"}, {"id": "L8", "en": "Level 8 · Colors & Feelings", "zh": "八级 · 颜色与感受", "icon": "🎨"}, {"id": "L9", "en": "Level 9 · Time & Numbers", "zh": "九级 · 时间与数量", "icon": "⏰"}, {"id": "L10", "en": "Level 10 · Stories & School", "zh": "十级 · 故事与学习", "icon": "📖"}, {"id": "L11", "en": "Level 11 · Town, Jobs & Sports", "zh": "十一级 · 城市职业运动", "icon": "🏙️"}, {"id": "L12", "en": "Level 12 · World & Science", "zh": "十二级 · 世界与科学", "icon": "🔭"}];
+const LEVEL_TXT = `
+#1
+来|lái|2|to come|👋|回来|huí lái|come back
+出|chū|1|to go out|⬅️|出口|chū kǒu|exit
+后|hòu|4|behind / after|⏪|后面|hòu miàn|behind
+去|qù|4|to go|🚶|出去|chū qù|go out
+多|duō|1|many|🔢|很多|hěn duō|a lot
+前|qián|2|front|⏩|前面|qián miàn|in front
+本|běn|3|(for books) / root|📒|本子|běn zi|notebook
+开|kāi|1|to open|🔓|开门|kāi mén|open the door
+长|cháng|2|long|📏|很长|hěn cháng|very long
+想|xiǎng|3|to think / miss|💭|想家|xiǎng jiā|miss home
+外|wài|4|outside|📤|外面|wài miàn|outside
+王|wáng|2|king|👑|国王|guó wáng|king
+高|gāo|1|tall / high|🏔️|很高|hěn gāo|very tall
+西|xī|1|west|🌇|西方|xī fāng|the west
+关|guān|1|to close|🔒|关门|guān mén|close the door
+东|dōng|1|east|🌅|东方|dōng fāng|the east
+被|bèi|4|quilt / (passive)|🛌|被子|bèi zi|quilt
+新|xīn|1|new|🆕|新年|xīn nián|New Year
+南|nán|2|south|🧭|南方|nán fāng|the south
+女|nǚ|3|female|👩|女孩|nǚ hái|girl
+少|shǎo|3|few|🔹|多少|duō shǎo|how many
+北|běi|3|north|🧭|北方|běi fāng|the north
+空|kōng|1|sky / empty|🕳️|天空|tiān kōng|sky
+快|kuài|4|fast|💨|快乐|kuài lè|happy
+满|mǎn|3|full|🈵|满分|mǎn fēn|full marks
+早|zǎo|3|early|🌅|早上|zǎo shàng|morning
+左|zuǒ|3|left|⬅️|左手|zuǒ shǒu|left hand
+右|yòu|4|right|➡️|右手|yòu shǒu|right hand
+男|nán|2|male|👨|男孩|nán hái|boy
+晚|wǎn|3|late / night|🌃|晚上|wǎn shàng|evening
+热|rè|4|hot|🥵|很热|hěn rè|very hot
+旧|jiù|4|old (things)|📼|旧书|jiù shū|old book
+错|cuò|4|wrong|❌|对错|duì cuò|right and wrong
+冷|lěng|3|cold|🥶|很冷|hěn lěng|very cold
+慢|màn|4|slow|🐌|慢慢|màn màn|slowly
+短|duǎn|3|short|📐|短裤|duǎn kù|shorts
+的|de|5|'s / of|🔤|我的|wǒ de|my
+不|bù|4|not / no|🔤|不好|bù hǎo|not good
+是|shì|4|is / am / are|🔤|是的|shì de|yes, it is
+了|le|5|(finished action)|🔤|好了|hǎo le|OK / done
+在|zài|4|at / in|🔤|现在|xiàn zài|now
+有|yǒu|3|to have|🔤|没有|méi yǒu|don't have
+他|tā|1|he / him|🔤|他们|tā men|they (boys)
+这|zhè|4|this|🔤|这个|zhè ge|this one
+为|wèi|4|for / because of|🔤|因为|yīn wèi|because
+以|yǐ|3|by / with|🔤|可以|kě yǐ|can / may
+个|gè|4|(general measure word)|🔤|一个|yí gè|one (item)
+们|men|5|(plural marker)|🔤|我们|wǒ men|we
+和|hé|2|and|🔤|你和我|nǐ hé wǒ|you and me
+也|yě|3|also / too|🔤|也是|yě shì|is also
+子|zi|5|child / (noun suffix)|🔤|孩子|hái zi|child
+而|ér|2|and / yet|🔤|而且|ér qiě|and also
+要|yào|4|to want / need|🔤|想要|xiǎng yào|to want
+就|jiù|4|then / right away|🔤|就是|jiù shì|that's it
+可|kě|3|can / may|🔤|可爱|kě ài|cute
+年|nián|2|year|🔤|今年|jīn nián|this year
+生|shēng|1|to be born|🔤|生日|shēng rì|birthday
+自|zì|4|self|🔤|自己|zì jǐ|oneself
+会|huì|4|can / will|🔤|不会|bú huì|cannot
+那|nà|4|that|🔤|那里|nà lǐ|over there
+能|néng|2|can / able to|🔤|可能|kě néng|maybe
+对|duì|4|correct|🔤|对不起|duì bù qǐ|sorry
+里|lǐ|3|inside|🔤|这里|zhè lǐ|here
+所|suǒ|3|so / place|🔤|所以|suǒ yǐ|so
+如|rú|2|like / if|🔤|如果|rú guǒ|if
+然|rán|2|so / like that|🔤|当然|dāng rán|of course
+者|zhě|3|(one who)|🔤|作者|zuò zhě|author
+都|dōu|1|all / both|🔤|都是|dōu shì|are all
+同|tóng|2|same / together|🔤|同学|tóng xué|classmate
+么|me|5|(in 什么)|🔤|什么|shén me|what
+经|jīng|1|to pass through|🔤|经过|jīng guò|pass by
+还|hái|2|still / also|🔤|还是|hái shì|still / or
+又|yòu|4|again|🔤|又来了|yòu lái le|here again
+只|zhǐ|3|only|🔤|只有|zhǐ yǒu|only have
+主|zhǔ|3|owner / main|🔤|主人|zhǔ rén|owner
+没|méi|2|not have|🔤|没有|méi yǒu|don't have
+从|cóng|2|from|🔤|从前|cóng qián|once upon a time
+因|yīn|1|because|🔤|因为|yīn wèi|because
+明|míng|2|bright / next|🔤|明天|míng tiān|tomorrow
+样|yàng|4|kind / way|🔤|一样|yí yàng|the same
+已|yǐ|3|already|🔤|已经|yǐ jīng|already
+正|zhèng|4|right / just|🔤|正在|zhèng zài|right now
+把|bǎ|3|to hold|🔤|把手|bǎ shǒu|handle
+但|dàn|4|but|🔤|但是|dàn shì|but
+她|tā|1|she / her|🔤|她们|tā men|they (girls)
+太|tài|4|too / very|🔤|太阳|tài yáng|sun
+它|tā|1|it|🔤|它们|tā men|they (things)
+回|huí|2|to return|🔤|回家|huí jiā|go home
+间|jiān|1|between / room|🔤|房间|fáng jiān|room
+全|quán|2|whole / all|🔤|全家|quán jiā|whole family
+向|xiàng|4|toward|🔤|方向|fāng xiàng|direction
+内|nèi|4|inside|🔤|室内|shì nèi|indoors
+儿|ér|2|child|🔤|女儿|nǚ ér|daughter
+入|rù|4|to enter|🔤|入口|rù kǒu|entrance
+先|xiān|1|first|🔤|先生|xiān shēng|Mr. / sir
+己|jǐ|3|self|🔤|自己|zì jǐ|oneself
+安|ān|1|safe / calm|🔤|平安|píng ān|safe and sound
+或|huò|4|or|🔤|或者|huò zhě|or
+很|hěn|3|very|🔤|很好|hěn hǎo|very good
+最|zuì|4|most|🔤|最好|zuì hǎo|best
+什|shén|2|what (in 什么)|🔤|什么|shén me|what
+平|píng|2|flat / calm|🔤|和平|hé píng|peace
+常|cháng|2|often|🔤|常常|cháng cháng|often
+给|gěi|3|to give|🔤|给我|gěi wǒ|give me
+今|jīn|1|today / now|🔤|今天|jīn tiān|today
+各|gè|4|each|🔤|各位|gè wèi|everyone
+真|zhēn|1|real / really|🔤|真好|zhēn hǎo|really good
+才|cái|2|only then / talent|🔤|刚才|gāng cái|just now
+再|zài|4|again|🔤|再见|zài jiàn|goodbye
+别|bié|2|don't / other|🔤|别人|bié rén|other people
+更|gèng|4|even more|🔤|更好|gèng hǎo|even better
+比|bǐ|3|to compare|🔤|比赛|bǐ sài|competition
+总|zǒng|3|always / total|🔤|总是|zǒng shì|always
+且|qiě|3|and also|🔤|而且|ér qiě|and also
+却|què|4|but / yet|🔤|却是|què shì|but is
+边|biān|1|side|🔤|旁边|páng biān|beside
+往|wǎng|3|toward|🔤|往前|wǎng qián|forward
+像|xiàng|4|to be like|🔤|好像|hǎo xiàng|seems like
+每|měi|3|every|🔤|每天|měi tiān|every day
+让|ràng|4|to let|🔤|让我|ràng wǒ|let me
+呢|ne|5|(question word)|🔤|你呢|nǐ ne|and you?
+虽|suī|1|although|🔤|虽然|suī rán|although
+夜|yè|4|night|🔤|夜晚|yè wǎn|night
+既|jì|4|since / already|🔤|既然|jì rán|since
+片|piàn|4|slice / piece|🔤|照片|zhào piàn|photo
+吗|ma|5|(question word)|🔤|好吗|hǎo ma|OK?
+吧|ba|5|(suggestion word)|🔤|好吧|hǎo ba|OK then
+某|mǒu|3|some|🔤|某人|mǒu rén|someone
+另|lìng|4|other|🔤|另外|lìng wài|additional
+跟|gēn|1|with / follow|🔤|跟着|gēn zhe|follow
+谁|shuí|2|who|🔤|是谁|shì shuí|who is it
+低|dī|1|low|🔤|低头|dī tóu|bow your head
+哪|nǎ|3|which / where|🔤|哪里|nǎ lǐ|where
+您|nín|2|you (polite)|🔤|您好|nín hǎo|hello (polite)
+啊|a|5|ah!|🔤|好啊|hǎo a|OK!
+午|wǔ|3|noon|🔤|中午|zhōng wǔ|noon
+旁|páng|2|side|🔤|旁边|páng biān|beside
+咱|zán|2|we (inclusive)|🔤|咱们|zán men|we / us
+尖|jiān|1|pointed|🔤|笔尖|bǐ jiān|pen tip
+#2
+头|tóu|2|head|🗣️|头发|tóu fà|hair
+师|shī|1|teacher|👩‍🏫|老师|lǎo shī|teacher
+指|zhǐ|3|finger|👆|手指|shǒu zhǐ|finger
+笑|xiào|4|to laugh|😄|微笑|wēi xiào|smile
+病|bìng|4|sick|🤒|生病|shēng bìng|get sick
+爱|ài|4|to love|💕|爱心|ài xīn|kind heart
+弟|dì|4|younger brother|👦|兄弟|xiōng dì|brothers
+喜|xǐ|3|to be fond of|😊|喜欢|xǐ huan|to like
+宝|bǎo|3|treasure|💎|宝宝|bǎo bǎo|baby
+医|yī|1|doctor|🏥|医生|yī shēng|doctor
+怕|pà|4|to be afraid|😨|害怕|hài pà|to be afraid
+脸|liǎn|3|face|😀|洗脸|xǐ liǎn|wash face
+毛|máo|2|fur / hair|🧶|毛衣|máo yī|sweater
+药|yào|4|medicine|💊|吃药|chī yào|take medicine
+血|xuè|4|blood|🩸|血液|xuè yè|blood
+脑|nǎo|3|brain|🧠|大脑|dà nǎo|brain
+梦|mèng|4|dream|💭|做梦|zuò mèng|to dream
+痛|tòng|4|pain|🤕|头痛|tóu tòng|headache
+皮|pí|2|skin / leather|🧴|皮肤|pí fū|skin
+背|bèi|4|back|🎒|后背|hòu bèi|back
+脚|jiǎo|3|foot|🦶|脚步|jiǎo bù|footstep
+掌|zhǎng|3|palm|🖐️|手掌|shǒu zhǎng|palm
+睡|shuì|4|to sleep|😴|睡觉|shuì jiào|to sleep
+怒|nù|4|angry|😡|愤怒|fèn nù|furious
+妹|mèi|4|younger sister|👧|妹妹|mèi mei|younger sister
+骨|gǔ|3|bone|🦴|骨头|gǔ tou|bone
+哭|kū|1|to cry|😭|哭泣|kū qì|to weep
+嘴|zuǐ|3|mouth|👄|嘴巴|zuǐ bā|mouth
+婆|pó|2|grandma|👵|外婆|wài pó|maternal grandma
+醒|xǐng|3|awake|⏰|睡醒|shuì xǐng|wake up
+累|lèi|4|tired|😮‍💨|累了|lèi le|is tired
+针|zhēn|1|needle|🪡|打针|dǎ zhēn|get a shot
+眉|méi|2|eyebrow|🤨|眉毛|méi mao|eyebrow
+幼|yòu|4|young|🍼|幼儿|yòu ér|small child
+鼻|bí|2|nose|👃|鼻子|bí zi|nose
+腿|tuǐ|3|leg|🦵|双腿|shuāng tuǐ|both legs
+肩|jiān|1|shoulder|🤷|肩膀|jiān bǎng|shoulder
+拳|quán|2|fist|👊|拳头|quán tou|fist
+舌|shé|2|tongue|👅|舌头|shé tou|tongue
+唇|chún|2|lip|👄|嘴唇|zuǐ chún|lip
+饿|è|4|hungry|🍽️|饿了|è le|is hungry
+渴|kě|3|thirsty|🥤|口渴|kǒu kě|thirsty
+娃|wá|2|baby|🧸|娃娃|wá wa|baby
+婴|yīng|1|infant|👶|婴儿|yīng ér|infant
+发|fà|4|hair|🔤|头发|tóu fà|hair
+身|shēn|1|body|🔤|身体|shēn tǐ|the body
+体|tǐ|3|body|🔤|身体|shēn tǐ|body
+亲|qīn|1|close / kin|🔤|亲人|qīn rén|family
+父|fù|4|father|🔤|父亲|fù qīn|father
+母|mǔ|3|mother|🔤|母亲|mǔ qīn|mother
+居|jū|1|to live|🔤|邻居|lín jū|neighbor
+客|kè|4|guest|🔤|客人|kè rén|guest
+敢|gǎn|3|to dare|🔤|勇敢|yǒng gǎn|brave
+友|yǒu|3|friend|🔤|朋友|péng you|friend
+孩|hái|2|child|🔤|孩子|hái zi|child
+祖|zǔ|3|ancestor / grand-|🔤|祖父|zǔ fù|grandfather
+娘|niáng|2|mother|🔤|姑娘|gū niáng|girl
+伤|shāng|1|to hurt|🔤|受伤|shòu shāng|get hurt
+孙|sūn|1|grandchild|🔤|孙子|sūn zi|grandson
+兄|xiōng|1|older brother|🔤|兄弟|xiōng dì|brothers
+忙|máng|2|busy|🔤|很忙|hěn máng|very busy
+静|jìng|4|still|🔤|安静|ān jìng|quiet
+甲|jiǎ|3|nail|🔤|指甲|zhǐ jiǎ|fingernail
+康|kāng|1|healthy|🔤|健康|jiàn kāng|health
+姑|gū|1|aunt|🔤|姑姑|gū gū|aunt
+妻|qī|1|wife|🔤|妻子|qī zǐ|wife
+额|é|2|forehead|🔤|额头|é tóu|forehead
+健|jiàn|4|healthy|🔤|健康|jiàn kāng|health
+睛|jīng|1|eye|🔤|眼睛|yǎn jing|eye
+叔|shū|1|uncle|🔤|叔叔|shū shū|uncle
+勇|yǒng|3|brave|🔤|勇气|yǒng qì|courage
+童|tóng|2|child|🔤|儿童|ér tóng|child
+烧|shāo|1|to burn|🔤|发烧|fā shāo|have a fever
+闲|xián|2|free / idle|🔤|空闲|kòng xián|free time
+泪|lèi|4|tears|🔤|眼泪|yǎn lèi|tears
+腰|yāo|1|waist|🔤|腰带|yāo dài|belt
+胸|xiōng|1|chest|🔤|胸口|xiōng kǒu|chest
+汗|hàn|4|sweat|🔤|出汗|chū hàn|to sweat
+邻|lín|2|neighbor|🔤|邻居|lín jū|neighbor
+聪|cōng|1|clever|🔤|聪明|cōng míng|clever
+臂|bì|4|arm|🔤|手臂|shǒu bì|arm
+齿|chǐ|3|tooth|🔤|牙齿|yá chǐ|tooth
+爹|diē|1|dad|🔤|爹地|diē dì|daddy
+疼|téng|2|hurts|🔤|疼痛|téng tòng|pain
+肚|dù|4|belly|🔤|肚子|dù zi|belly
+舅|jiù|4|maternal uncle|🔤|舅舅|jiù jiu|mother's brother
+嫂|sǎo|3|older brother's wife|🔤|嫂子|sǎo zi|sister-in-law
+戚|qī|1|(relatives)|🔤|亲戚|qīn qī|relative
+姨|yí|2|aunt|🔤|阿姨|ā yí|aunt
+侄|zhí|2|nephew|🔤|侄子|zhí zi|nephew
+饱|bǎo|3|full (of food)|🔤|吃饱|chī bǎo|eat until full
+眨|zhǎ|3|to blink|🔤|眨眼|zhǎ yǎn|to blink
+吵|chǎo|3|noisy|🔤|吵闹|chǎo nào|noisy
+乖|guāi|1|well-behaved|🔤|乖乖|guāi guāi|good child
+脖|bó|2|neck|🔤|脖子|bó zi|neck
+丸|wán|2|ball|🔤|药丸|yào wán|pill
+咳|ké|2|cough|🔤|咳嗽|ké sou|to cough
+笨|bèn|4|silly / dull|🔤|很笨|hěn bèn|very silly
+嗽|sòu|4|cough|🔤|咳嗽|ké sou|to cough
+痒|yǎng|3|to itch|🔤|痒痒|yǎng yang|to itch
+睫|jié|2|eyelashes|🔤|睫毛|jié máo|eyelashes
+#3
+象|xiàng|4|elephant|🐘|大象|dà xiàng|elephant
+林|lín|2|woods|🌲|森林|sēn lín|forest
+根|gēn|1|root|🌱|树根|shù gēn|tree root
+龙|lóng|2|dragon|🐉|恐龙|kǒng lóng|dinosaur
+角|jiǎo|3|horn|🦌|牛角|niú jiǎo|ox horn
+松|sōng|1|pine|🌲|松树|sōng shù|pine tree
+虎|hǔ|3|tiger|🐯|老虎|lǎo hǔ|tiger
+梅|méi|2|plum|🌸|梅花|méi huā|plum blossom
+森|sēn|1|forest|🌲|森林|sēn lín|forest
+尾|wěi|3|tail|🐕|尾巴|wěi ba|tail
+麦|mài|4|wheat|🌾|小麦|xiǎo mài|wheat
+菜|cài|4|vegetable / dish|🥬|蔬菜|shū cài|vegetables
+竹|zhú|2|bamboo|🎋|竹子|zhú zi|bamboo
+袋|dài|4|bag|👜|口袋|kǒu dài|pocket
+莲|lián|2|lotus|🪷|莲花|lián huā|lotus flower
+羽|yǔ|3|feather|🪶|羽毛|yǔ máo|feather
+蛋|dàn|4|egg|🥚|鸡蛋|jī dàn|egg
+桃|táo|2|peach|🍑|桃花|táo huā|peach blossom
+蛇|shé|2|snake|🐍|小蛇|xiǎo shé|little snake
+狼|láng|2|wolf|🐺|灰狼|huī láng|gray wolf
+豆|dòu|4|bean|🫘|豆子|dòu zi|bean
+鼠|shǔ|3|mouse|🐭|老鼠|lǎo shǔ|mouse
+鹿|lù|4|deer|🦌|小鹿|xiǎo lù|fawn
+熊|xióng|2|bear|🐻|熊猫|xióng māo|panda
+猪|zhū|1|pig|🐷|小猪|xiǎo zhū|piglet
+苗|miáo|2|seedling|🌱|树苗|shù miáo|sapling
+蜂|fēng|1|bee|🐝|蜜蜂|mì fēng|honeybee
+龟|guī|1|turtle|🐢|乌龟|wū guī|turtle
+翅|chì|4|wing|🪽|翅膀|chì bǎng|wing
+蜜|mì|4|honey|🍯|蜂蜜|fēng mì|honey
+蝶|dié|2|butterfly|🦋|蝴蝶|hú dié|butterfly
+猴|hóu|2|monkey|🐒|猴子|hóu zi|monkey
+鸭|yā|1|duck|🦆|鸭子|yā zi|duck
+鹅|é|2|goose|🪿|天鹅|tiān é|swan
+兔|tù|4|rabbit|🐰|兔子|tù zi|rabbit
+狮|shī|1|lion|🦁|狮子|shī zi|lion
+菊|jú|2|chrysanthemum|🌼|菊花|jú huā|chrysanthemum
+梨|lí|2|pear|🍐|梨子|lí zi|pear
+糕|gāo|1|cake|🍰|蛋糕|dàn gāo|cake
+虾|xiā|1|shrimp|🦐|小虾|xiǎo xiā|little shrimp
+蟹|xiè|4|crab|🦀|螃蟹|páng xiè|crab
+蛙|wā|1|frog|🐸|青蛙|qīng wā|frog
+橘|jú|2|mandarin orange|🍊|橘子|jú zi|tangerine
+种|zhǒng|3|seed|🔤|种子|zhǒng zi|seed
+李|lǐ|3|plum|🔤|李子|lǐ zi|plum
+青|qīng|1|green / blue|🔤|青蛙|qīng wā|frog
+企|qǐ|3|(penguin)|🔤|企鹅|qǐ é|penguin
+兰|lán|2|orchid|🔤|兰花|lán huā|orchid
+杨|yáng|2|poplar|🔤|杨树|yáng shù|poplar tree
+谷|gǔ|3|grain|🔤|稻谷|dào gǔ|rice grain
+孔|kǒng|3|hole / (peacock)|🔤|孔雀|kǒng què|peacock
+乌|wū|1|black / crow|🔤|乌龟|wū guī|turtle
+麻|má|2|hemp / numb|🔤|麻雀|má què|sparrow
+贝|bèi|4|shell|🔤|贝壳|bèi ké|seashell
+柳|liǔ|3|willow|🔤|柳树|liǔ shù|willow
+燕|yàn|4|swallow|🔤|燕子|yàn zi|swallow
+枝|zhī|1|branch|🔤|树枝|shù zhī|branch
+桑|sāng|1|mulberry|🔤|桑树|sāng shù|mulberry tree
+荷|hé|2|lotus|🔤|荷花|hé huā|lotus flower
+苍|cāng|1|blue-gray|🔤|苍蝇|cāng yíng|fly
+卜|bo|5|(radish)|🔤|萝卜|luó bo|radish
+狐|hú|2|fox|🔤|狐狸|hú lí|fox
+鹰|yīng|1|eagle|🔤|老鹰|lǎo yīng|eagle
+窝|wō|1|nest|🔤|鸟窝|niǎo wō|bird's nest
+巢|cháo|2|nest|🔤|鸟巢|niǎo cháo|bird's nest
+猩|xīng|1|ape|🔤|猩猩|xīng xīng|ape
+棉|mián|2|cotton|🔤|棉花|mián hua|cotton
+雀|què|4|sparrow|🔤|麻雀|má què|sparrow
+豹|bào|4|leopard|🔤|豹子|bào zi|leopard
+驴|lǘ|2|donkey|🔤|驴子|lǘ zi|donkey
+芒|máng|2|(mango)|🔤|芒果|máng guǒ|mango
+葡|pú|2|(grape)|🔤|葡萄|pú táo|grape
+杏|xìng|4|apricot|🔤|杏子|xìng zi|apricot
+萄|táo|2|(grape)|🔤|葡萄|pú táo|grape
+鸦|yā|1|crow|🔤|乌鸦|wū yā|crow
+珊|shān|1|(coral)|🔤|珊瑚|shān hú|coral
+蚁|yǐ|3|ant|🔤|蚂蚁|mǎ yǐ|ant
+栗|lì|4|chestnut|🔤|栗子|lì zi|chestnut
+稻|dào|4|rice plant|🔤|水稻|shuǐ dào|rice plant
+螺|luó|2|snail / spiral shell|🔤|海螺|hǎi luó|conch
+骆|luò|4|(camel)|🔤|骆驼|luò tuó|camel
+蚕|cán|2|silkworm|🔤|蚕宝宝|cán bǎo bǎo|silkworm baby
+驼|tuó|2|camel|🔤|骆驼|luò tuó|camel
+鳞|lín|2|scale|🔤|鱼鳞|yú lín|fish scale
+枣|zǎo|3|jujube|🔤|红枣|hóng zǎo|jujube
+狸|lí|2|fox / raccoon dog|🔤|狐狸|hú lí|fox
+鲸|jīng|1|whale|🔤|鲸鱼|jīng yú|whale
+蛛|zhū|1|spider|🔤|蜘蛛|zhī zhū|spider
+蕉|jiāo|1|banana|🔤|香蕉|xiāng jiāo|banana
+榴|liú|2|pomegranate|🔤|石榴|shí liu|pomegranate
+蝇|yíng|2|fly|🔤|苍蝇|cāng ying|housefly
+萝|luó|2|(radish)|🔤|萝卜|luó bo|radish
+芽|yá|2|sprout|🔤|发芽|fā yá|to sprout
+鸽|gē|1|pigeon|🔤|鸽子|gē zi|pigeon
+蚊|wén|2|mosquito|🔤|蚊子|wén zi|mosquito
+瑚|hú|2|(coral)|🔤|珊瑚|shān hú|coral
+鲤|lǐ|3|carp|🔤|鲤鱼|lǐ yú|carp
+蚂|mǎ|3|ant|🔤|蚂蚁|mǎ yǐ|ant
+蝴|hú|2|(butterfly)|🔤|蝴蝶|hú dié|butterfly
+鹦|yīng|1|parrot|🔤|鹦鹉|yīng wǔ|parrot
+蜘|zhī|1|(spider)|🔤|蜘蛛|zhī zhū|spider
+枫|fēng|1|maple|🔤|枫叶|fēng yè|maple leaf
+檬|méng|2|lemon|🔤|柠檬|níng méng|lemon
+菇|gū|1|mushroom|🔤|蘑菇|mó gu|mushroom
+鹉|wǔ|3|parrot|🔤|鹦鹉|yīng wǔ|parrot
+柿|shì|4|persimmon|🔤|柿子|shì zi|persimmon
+瓢|piáo|2|ladle / (ladybug)|🔤|瓢虫|piáo chóng|ladybug
+蝠|fú|2|bat|🔤|蝙蝠|biān fú|bat
+蚓|yǐn|3|earthworm|🔤|蚯蚓|qiū yǐn|earthworm
+蜗|wō|1|snail|🔤|蜗牛|wō niú|snail
+蚪|dǒu|3|(tadpole)|🔤|蝌蚪|kē dǒu|tadpole
+鸵|tuó|2|(ostrich)|🔤|鸵鸟|tuó niǎo|ostrich
+蚯|qiū|1|(earthworm)|🔤|蚯蚓|qiū yǐn|earthworm
+蘑|mó|2|mushroom|🔤|蘑菇|mó gu|mushroom
+蜓|tíng|2|(dragonfly)|🔤|蜻蜓|qīng tíng|dragonfly
+鳄|è|4|crocodile|🔤|鳄鱼|è yú|alligator
+鲨|shā|1|shark|🔤|鲨鱼|shā yú|shark
+蝌|kē|1|(tadpole)|🔤|蝌蚪|kē dǒu|tadpole
+蝙|biān|1|(bat)|🔤|蝙蝠|biān fú|bat
+螃|páng|2|(crab)|🔤|螃蟹|páng xiè|crab
+莓|méi|2|berry|🔤|草莓|cǎo méi|strawberry
+蜥|xī|1|(lizard)|🔤|蜥蜴|xī yì|lizard
+柠|níng|2|lemon|🔤|柠檬|níng méng|lemon
+蜴|yì|4|(lizard)|🔤|蜥蜴|xī yì|lizard
+#4
+面|miàn|4|noodles / face|🍜|面条|miàn tiáo|noodles
+院|yuàn|4|yard|🏥|院子|yuàn zi|yard
+干|gān|1|dry|🏜️|饼干|bǐng gān|biscuit
+切|qiē|1|to cut|🔪|切开|qiē kāi|cut open
+吃|chī|1|to eat|😋|吃饭|chī fàn|to have a meal
+房|fáng|2|house|🏠|房子|fáng zi|house
+包|bāo|1|bun / bag|🎒|包子|bāo zi|steamed bun
+苦|kǔ|3|bitter|🥬|苦瓜|kǔ guā|bitter melon
+香|xiāng|1|fragrant|🌸|香味|xiāng wèi|nice smell
+室|shì|4|room|🛋️|教室|jiào shì|classroom
+楼|lóu|2|building / floor|🏢|大楼|dà lóu|big building
+屋|wū|1|house / room|🏠|屋子|wū zi|room
+饭|fàn|4|rice / meal|🍚|吃饭|chī fàn|eat a meal
+烟|yān|1|smoke|🌫️|烟火|yān huǒ|fireworks
+刀|dāo|1|knife|🔪|刀子|dāo zi|knife
+喝|hē|1|to drink|🥤|喝水|hē shuǐ|drink water
+洞|dòng|4|hole|🕳️|山洞|shān dòng|cave
+肉|ròu|4|meat|🥩|猪肉|zhū ròu|pork
+盘|pán|2|plate|🍽️|盘子|pán zi|plate
+床|chuáng|2|bed|🛏️|起床|qǐ chuáng|get up
+尝|cháng|2|to taste|👅|尝尝|cháng cháng|have a taste
+窗|chuāng|1|window|🪟|窗户|chuāng hù|window
+圆|yuán|2|round|⭕|圆形|yuán xíng|circle
+墙|qiáng|2|wall|🧱|围墙|wéi qiáng|fence wall
+桌|zhuō|1|table|🪑|桌子|zhuō zi|table
+厅|tīng|1|hall|🛋️|客厅|kè tīng|living room
+杯|bēi|1|cup|🥛|杯子|bēi zi|cup
+汤|tāng|1|soup|🍲|喝汤|hē tāng|drink soup
+盐|yán|2|salt|🧂|食盐|shí yán|edible salt
+箱|xiāng|1|box|🧳|冰箱|bīng xiāng|fridge
+咸|xián|2|salty|🧂|咸蛋|xián dàn|salted egg
+酸|suān|1|sour|🍋|酸奶|suān nǎi|yogurt
+椅|yǐ|3|chair|🪑|椅子|yǐ zi|chair
+瓶|píng|2|bottle|🍼|瓶子|píng zi|bottle
+梯|tī|1|ladder|🪜|楼梯|lóu tī|stairs
+碗|wǎn|3|bowl|🍜|饭碗|fàn wǎn|rice bowl
+糖|táng|2|candy / sugar|🍬|糖果|táng guǒ|candy
+厨|chú|2|kitchen|🍳|厨房|chú fáng|kitchen
+盒|hé|2|small box|📦|盒子|hé zi|box
+浴|yù|4|bath|🛁|浴室|yù shì|bathroom
+臭|chòu|4|smelly|🦨|臭味|chòu wèi|bad smell
+甜|tián|2|sweet|🍭|甜点|tián diǎn|dessert
+枕|zhěn|3|pillow|🛌|枕头|zhěn tou|pillow
+饼|bǐng|3|pancake / cake|🥮|饼干|bǐng gān|biscuit
+煮|zhǔ|3|to cook|🍲|煮饭|zhǔ fàn|to cook
+辣|là|4|spicy|🌶️|辣椒|là jiāo|chili pepper
+炒|chǎo|3|stir-fry|🍳|炒菜|chǎo cài|stir-fry dish
+烤|kǎo|3|to roast|🔥|烤鸭|kǎo yā|roast duck
+勺|sháo|2|spoon|🥄|勺子|sháo zi|scoop
+筷|kuài|4|chopstick|🥢|筷子|kuài zi|chopsticks
+克|kè|4|gram / (chocolate)|🔤|巧克力|qiǎo kè lì|chocolate
+食|shí|2|food|🔤|食物|shí wù|food
+底|dǐ|3|bottom|🔤|底下|dǐ xià|underneath
+味|wèi|4|taste|🔤|味道|wèi dao|flavor
+鲜|xiān|1|fresh|🔤|新鲜|xīn xiān|fresh
+顶|dǐng|3|top|🔤|屋顶|wū dǐng|roof
+油|yóu|2|oil|🔤|油条|yóu tiáo|fried dough stick
+饮|yǐn|3|to drink|🔤|饮料|yǐn liào|beverage
+巧|qiǎo|3|clever|🔤|巧克力|qiǎo kè lì|chocolate
+拖|tuō|1|to drag|🔤|拖鞋|tuō xié|slippers
+堡|bǎo|3|(burger)|🔤|汉堡|hàn bǎo|burger
+腐|fǔ|3|(tofu) / rotten|🔤|豆腐|dòu fǔ|tofu
+扇|shàn|4|fan|🔤|扇子|shàn zi|hand fan
+肠|cháng|2|sausage / intestines|🔤|香肠|xiāng cháng|sausage
+炉|lú|2|stove|🔤|火炉|huǒ lú|stove
+盆|pén|2|basin|🔤|脸盆|liǎn pén|wash basin
+帘|lián|2|curtain|🔤|窗帘|chuāng lián|curtain
+姜|jiāng|1|ginger|🔤|生姜|shēng jiāng|fresh ginger
+叉|chā|1|fork|🔤|叉子|chā zi|fork
+锅|guō|1|pot / wok|🔤|火锅|huǒ guō|hot pot
+壶|hú|2|kettle / pot|🔤|水壶|shuǐ hú|kettle
+蒸|zhēng|1|to steam|🔤|蒸汽|zhēng qì|steam
+桶|tǒng|3|bucket|🔤|水桶|shuǐ tǒng|bucket
+啡|fēi|1|(coffee)|🔤|咖啡|kā fēi|coffee
+苹|píng|2|(apple)|🔤|苹果|píng guǒ|apple
+咖|kā|1|(coffee)|🔤|咖啡|kā fēi|coffee
+浆|jiāng|1|(soy milk)|🔤|豆浆|dòu jiāng|soy milk
+汁|zhī|1|juice|🔤|果汁|guǒ zhī|fruit juice
+醋|cù|4|vinegar|🔤|米醋|mǐ cù|rice vinegar
+葱|cōng|1|green onion|🔤|洋葱|yáng cōng|onion
+毯|tǎn|3|blanket|🔤|毛毯|máo tǎn|blanket
+粥|zhōu|1|congee|🔤|喝粥|hē zhōu|eat congee
+椒|jiāo|1|pepper|🔤|辣椒|là jiāo|hot pepper
+茄|qié|2|eggplant|🔤|茄子|qié zi|eggplant
+饺|jiǎo|3|(dumpling)|🔤|饺子|jiǎo zi|dumpling
+笋|sǔn|3|bamboo shoot|🔤|竹笋|zhú sǔn|bamboo shoot
+蒜|suàn|4|garlic|🔤|大蒜|dà suàn|garlic
+帚|zhǒu|3|broom|🔤|扫帚|sào zhou|broom
+馒|mán|2|(steamed bun)|🔤|馒头|mán tou|steamed bun
+薯|shǔ|3|potato / yam|🔤|薯条|shǔ tiáo|french fries
+芹|qín|2|celery|🔤|芹菜|qín cài|celery
+馅|xiàn|4|filling|🔤|馅饼|xiàn bǐng|pie
+椰|yē|1|coconut|🔤|椰子|yē zi|coconut
+粽|zòng|4|(rice dumpling)|🔤|粽子|zòng zi|rice dumpling
+菠|bō|1|(pineapple)|🔤|菠萝|bō luó|pineapple
+#5
+机|jī|1|machine|🤖|飞机|fēi jī|airplane
+话|huà|4|speech / talk|📞|电话|diàn huà|telephone
+信|xìn|4|letter|✉️|写信|xiě xìn|write a letter
+金|jīn|1|gold|🥇|金鱼|jīn yú|goldfish
+表|biǎo|3|watch|⌚|手表|shǒu biǎo|watch
+电|diàn|4|electricity|⚡|电话|diàn huà|telephone
+视|shì|4|to look|📺|电视|diàn shì|TV
+钱|qián|2|money|💰|钱包|qián bāo|wallet
+乐|lè|4|happy|😆|快乐|kuài lè|happy
+器|qì|4|device|🔧|机器|jī qì|machine
+号|hào|4|number|🎺|号码|hào mǎ|number
+图|tú|2|picture|🖼️|图画|tú huà|picture
+线|xiàn|4|thread|🧵|毛线|máo xiàn|yarn
+画|huà|4|to draw|🎨|画画|huà huà|to draw
+钟|zhōng|1|clock / bell|🕐|时钟|shí zhōng|clock
+笔|bǐ|3|pen / brush|✏️|毛笔|máo bǐ|brush pen
+歌|gē|1|song|🎵|唱歌|chàng gē|sing
+鼓|gǔ|3|drum|🥁|鼓掌|gǔ zhǎng|applaud
+跳|tiào|4|to jump|🤸|跳舞|tiào wǔ|to dance
+纸|zhǐ|3|paper|📄|白纸|bái zhǐ|white paper
+玩|wán|2|to play|🧸|玩具|wán jù|toy
+套|tào|4|set / cover|🧤|手套|shǒu tào|gloves
+旗|qí|2|flag|🚩|国旗|guó qí|national flag
+唱|chàng|4|to sing|🎤|唱歌|chàng gē|to sing a song
+牌|pái|2|card / sign|🃏|牌子|pái zi|sign
+镜|jìng|4|mirror|🪞|镜子|jìng zi|mirror
+池|chí|2|pool / pond|🏊|水池|shuǐ chí|pond
+锁|suǒ|3|lock|🔒|锁门|suǒ mén|lock the door
+琴|qín|2|piano / string instrument|🎹|钢琴|gāng qín|piano
+鞋|xié|2|shoe|👟|鞋子|xié zi|shoe
+帽|mào|4|hat|🎩|帽子|mào zi|hat
+衫|shān|1|garment|👚|衬衫|chèn shān|shirt
+棋|qí|2|chess / board game|♟️|下棋|xià qí|play chess
+裤|kù|4|pants|👖|裤子|kù zi|pants
+剪|jiǎn|3|to cut / scissors|✂️|剪刀|jiǎn dāo|scissors
+裙|qún|2|skirt|👗|裙子|qún zi|skirt
+笛|dí|2|flute|🎶|笛子|dí zi|bamboo flute
+钥|yào|4|key|🔑|钥匙|yào shi|key
+帆|fān|1|sail|⛵|帆船|fān chuán|sailboat
+袜|wà|4|sock|🧦|袜子|wà zi|socks
+领|lǐng|3|collar|🔤|领子|lǐng zi|collar
+带|dài|4|belt / to bring|🔤|带来|dài lái|bring
+布|bù|4|cloth|🔤|棉布|mián bù|cotton cloth
+具|jù|4|tool|🔤|玩具|wán jù|toy
+积|jī|1|to pile up|🔤|积木|jī mù|building blocks
+盖|gài|4|lid / to cover|🔤|盖子|gài zi|lid
+板|bǎn|3|board|🔤|黑板|hēi bǎn|blackboard
+舞|wǔ|3|dance|🔤|跳舞|tiào wǔ|to dance
+尺|chǐ|3|ruler|🔤|尺子|chǐ zi|ruler
+币|bì|4|coin|🔤|硬币|yìng bì|coin
+帐|zhàng|4|(tent) / curtain|🔤|帐篷|zhàng péng|tent
+荡|dàng|4|to swing|🔤|荡秋千|dàng qiū qiān|swing
+墨|mò|4|ink|🔤|墨水|mò shuǐ|ink
+贴|tiē|1|to stick|🔤|贴纸|tiē zhǐ|sticker
+码|mǎ|3|number|🔤|号码|hào mǎ|number
+滑|huá|2|to slide|🔤|滑梯|huá tī|slide
+涂|tú|2|to smear|🔤|涂色|tú sè|color in
+肥|féi|2|plump / fertilizer|🔤|肥皂|féi zào|soap
+玻|bō|1|(glass)|🔤|玻璃|bō lí|glass
+弦|xián|2|string|🔤|琴弦|qín xián|string
+绳|shéng|2|rope|🔤|绳子|shéng zi|cord
+绘|huì|4|to paint|🔤|绘画|huì huà|painting
+巾|jīn|1|towel / cloth|🔤|毛巾|máo jīn|towel
+拼|pīn|1|to put together|🔤|拼图|pīn tú|jigsaw puzzle
+璃|lí|2|(glass)|🔤|玻璃|bō lí|glass
+烛|zhú|2|candle|🔤|蜡烛|là zhú|candle
+铃|líng|2|bell|🔤|门铃|mén líng|doorbell
+胶|jiāo|1|glue|🔤|胶水|jiāo shuǐ|glue
+泡|pào|4|bubble|🔤|泡泡|pào pào|bubbles
+粘|zhān|1|sticky|🔤|粘住|zhān zhù|stick fast
+梳|shū|1|comb|🔤|梳子|shū zi|comb
+篮|lán|2|basket|🔤|篮球|lán qiú|basketball
+蜡|là|4|candle|🔤|蜡烛|là zhú|candle
+篷|péng|2|(tent) / awning|🔤|帐篷|zhàng péng|tent
+铅|qiān|1|lead|🔤|铅笔|qiān bǐ|pencil
+皂|zào|4|soap|🔤|肥皂|féi zào|soap
+桨|jiǎng|3|oar|🔤|船桨|chuán jiǎng|oar
+橡|xiàng|4|rubber tree|🔤|橡皮|xiàng pí|eraser
+铲|chǎn|3|shovel|🔤|铲子|chǎn zi|shovel
+铛|dāng|1|(bell sound)|🔤|铃铛|líng dāng|little bell
+#6
+国|guó|2|country|🇨🇳|国家|guó jiā|country
+地|dì|4|ground / land|🌍|土地|tǔ dì|land
+海|hǎi|3|sea|🌊|大海|dà hǎi|sea
+光|guāng|1|light|💡|阳光|yáng guāng|sunshine
+路|lù|4|road|🛣️|马路|mǎ lù|road
+城|chéng|2|city / wall|🏙️|城市|chéng shì|city
+河|hé|2|river|🏞️|河流|hé liú|river
+阳|yáng|2|sun|☀️|太阳|tài yáng|sun
+影|yǐng|3|shadow|🎬|影子|yǐng zi|shadow
+玉|yù|4|jade|💎|玉米|yù mǐ|corn
+春|chūn|1|spring|🌱|春天|chūn tiān|spring
+校|xiào|4|school|🏫|学校|xué xiào|school
+站|zhàn|4|station / to stand|🚉|车站|chē zhàn|station
+雷|léi|2|thunder|⚡|打雷|dǎ léi|thunder
+秋|qiū|1|autumn|🍂|秋天|qiū tiān|autumn
+波|bō|1|wave|🌊|水波|shuǐ bō|ripple
+铁|tiě|3|iron|🔩|铁路|tiě lù|railroad
+村|cūn|1|village|🏘️|村子|cūn zi|village
+阴|yīn|1|cloudy|☁️|阴天|yīn tiān|cloudy day
+沙|shā|1|sand|🏖️|沙子|shā zi|sand
+湖|hú|2|lake|🏞️|湖水|hú shuǐ|lake water
+夏|xià|4|summer|☀️|夏天|xià tiān|summer
+岛|dǎo|3|island|🏝️|小岛|xiǎo dǎo|small island
+店|diàn|4|shop|🏪|商店|shāng diàn|shop
+珠|zhū|1|pearl / bead|📿|珍珠|zhēn zhū|pearl
+港|gǎng|3|harbor|⚓|港口|gǎng kǒu|port
+街|jiē|1|street|🛣️|大街|dà jiē|street
+冰|bīng|1|ice|🧊|冰块|bīng kuài|ice cube
+冬|dōng|1|winter|⛄|冬天|dōng tiān|winter
+浪|làng|4|wave|🌊|海浪|hǎi làng|ocean wave
+桥|qiáo|2|bridge|🌉|大桥|dà qiáo|big bridge
+泉|quán|2|spring (water)|⛲|泉水|quán shuǐ|spring water
+潮|cháo|2|tide|🌊|潮水|cháo shuǐ|tide
+铜|tóng|2|copper|🥉|铜牌|tóng pái|bronze medal
+雾|wù|4|fog|🌫️|大雾|dà wù|thick fog
+钢|gāng|1|steel|🏗️|钢铁|gāng tiě|steel
+湿|shī|1|wet|💦|潮湿|cháo shī|damp
+滴|dī|1|drop|💧|水滴|shuǐ dī|water drop
+晴|qíng|2|sunny|🌞|晴天|qíng tiān|sunny day
+塘|táng|2|pond|🪷|池塘|chí táng|pond
+霜|shuāng|1|frost|❄️|白霜|bái shuāng|white frost
+虹|hóng|2|rainbow|🌈|彩虹|cǎi hóng|rainbow
+公|gōng|1|public|🔤|公园|gōng yuán|park
+世|shì|4|world / era|🔤|世界|shì jiè|world
+原|yuán|2|plain|🔤|草原|cǎo yuán|grassland
+场|chǎng|3|field|🔤|操场|cāo chǎng|playground
+市|shì|4|city / market|🔤|超市|chāo shì|supermarket
+界|jiè|4|border / world|🔤|世界|shì jiè|world
+江|jiāng|1|big river|🔤|长江|cháng jiāng|Yangtze River
+宫|gōng|1|palace|🔤|皇宫|huáng gōng|imperial palace
+洲|zhōu|1|continent|🔤|亚洲|yà zhōu|Asia
+乡|xiāng|1|countryside|🔤|乡下|xiāng xià|countryside
+野|yě|3|wild|🔤|野花|yě huā|wildflower
+殿|diàn|4|palace hall|🔤|宫殿|gōng diàn|palace
+园|yuán|2|garden|🔤|公园|gōng yuán|park
+川|chuān|1|river|🔤|山川|shān chuān|mountains and rivers
+岸|àn|4|shore|🔤|河岸|hé àn|riverbank
+湾|wān|1|bay|🔤|海湾|hǎi wān|bay
+馆|guǎn|3|hall|🔤|饭馆|fàn guǎn|restaurant
+庙|miào|4|temple|🔤|寺庙|sì miào|temple
+塔|tǎ|3|tower|🔤|宝塔|bǎo tǎ|pagoda
+宇|yǔ|3|universe / space|🔤|宇宙|yǔ zhòu|universe
+辰|chén|2|stars / time|🔤|星辰|xīng chén|stars
+瓦|wǎ|3|roof tile|🔤|瓦片|wǎ piàn|roof tile
+寺|sì|4|Buddhist temple|🔤|寺庙|sì miào|temple
+岩|yán|2|cliff|🔤|岩石|yán shí|rock
+峰|fēng|1|peak|🔤|山峰|shān fēng|mountain peak
+丘|qiū|1|hill|🔤|山丘|shān qiū|hill
+矿|kuàng|4|mine / ore|🔤|矿石|kuàng shí|ore
+夕|xī|1|evening|🔤|夕阳|xī yáng|setting sun
+宙|zhòu|4|eternity|🔤|宇宙|yǔ zhòu|universe
+溪|xī|1|stream|🔤|小溪|xiǎo xī|brook
+坡|pō|1|slope|🔤|山坡|shān pō|hillside
+霞|xiá|2|rosy clouds|🔤|晚霞|wǎn xiá|sunset glow
+岭|lǐng|3|mountain range|🔤|山岭|shān lǐng|mountain ridge
+钻|zuàn|4|to drill / diamond|🔤|钻石|zuàn shí|diamond
+晶|jīng|1|crystal|🔤|水晶|shuǐ jīng|crystal
+昼|zhòu|4|daytime|🔤|白昼|bái zhòu|daytime
+砖|zhuān|1|brick|🔤|砖头|zhuān tou|brick
+瀑|pù|4|waterfall|🔤|瀑布|pù bù|waterfall
+#7
+说|shuō|1|to say|🗣️|说话|shuō huà|to speak
+看|kàn|4|to look|👀|看书|kàn shū|read a book
+进|jìn|4|to enter|➡️|进来|jìn lái|come in
+问|wèn|4|to ask|❓|问题|wèn tí|question
+走|zǒu|3|to walk|🚶|走路|zǒu lù|walk
+打|dǎ|3|to hit / play|🥊|打球|dǎ qiú|play ball
+听|tīng|1|to listen|👂|听到|tīng dào|to hear
+叫|jiào|4|to call / shout|📢|大叫|dà jiào|shout
+飞|fēi|1|to fly|🛫|飞机|fēi jī|airplane
+拉|lā|1|to pull|🫷|拉手|lā shǒu|hold hands
+坐|zuò|4|to sit|🪑|坐下|zuò xia|to sit down
+写|xiě|3|to write|✍️|写字|xiě zì|write characters
+送|sòng|4|to send / give|🎁|送给|sòng gěi|give to
+推|tuī|1|to push|🫸|推动|tuī dòng|to push
+找|zhǎo|3|to look for|🔍|找到|zhǎo dào|find
+答|dá|2|reply|💬|回答|huí dá|to reply
+拿|ná|2|to take|🤲|拿来|ná lái|bring over
+游|yóu|2|to swim / travel|🏊|游泳|yóu yǒng|swim
+读|dú|2|to read|📖|读书|dú shū|read / study
+买|mǎi|3|to buy|🛍️|买菜|mǎi cài|buy groceries
+藏|cáng|2|to hide|🙈|躲藏|duǒ cáng|to hide
+跑|pǎo|3|to run|🏃|跑步|pǎo bù|to jog
+卖|mài|4|to sell|🏷️|卖花|mài huā|sell flowers
+借|jiè|4|to borrow|🤝|借书|jiè shū|borrow a book
+抱|bào|4|to hug|🤗|拥抱|yōng bào|a hug
+喊|hǎn|3|to shout|📣|大喊|dà hǎn|shout loudly
+拍|pāi|1|to clap / pat|👏|拍手|pāi shǒu|clap hands
+洗|xǐ|3|to wash|🧼|洗手|xǐ shǒu|wash hands
+吹|chuī|1|to blow|🌬️|吹风|chuī fēng|blow the wind
+挑|tiāo|1|to choose|🤏|挑选|tiāo xuǎn|to choose
+摸|mō|1|to touch|✋|摸摸|mō mō|touch
+扫|sǎo|3|to sweep|🧹|扫地|sǎo dì|sweep the floor
+擦|cā|1|to wipe|🧽|擦干|cā gàn|wipe dry
+刷|shuā|1|to brush|🪥|刷牙|shuā yá|brush teeth
+踢|tī|1|to kick|⚽|踢球|tī qiú|kick a ball
+用|yòng|4|to use|🔤|使用|shǐ yòng|to use
+定|dìng|4|to set|🔤|决定|jué dìng|to decide
+等|děng|3|to wait|🔤|等待|děng dài|to wait
+提|tí|2|to carry|🔤|提高|tí gāo|to raise
+做|zuò|4|to do / make|🔤|做饭|zuò fàn|cook
+张|zhāng|1|to open (mouth)|🔤|张嘴|zhāng zuǐ|open mouth
+变|biàn|4|to change|🔤|变成|biàn chéng|turn into
+系|jì|4|to tie|🔤|系带|jì dài|tie a belt
+结|jié|2|to tie / end|🔤|结束|jié shù|to end
+住|zhù|4|to live / stay|🔤|住在|zhù zài|live in
+放|fàng|4|to put|🔤|放学|fàng xué|school is out
+决|jué|2|to decide|🔤|决定|jué dìng|to decide
+转|zhuǎn|3|to turn|🔤|转身|zhuǎn shēn|turn around
+争|zhēng|1|to compete|🔤|争先|zhēng xiān|race to be first
+备|bèi|4|to prepare|🔤|准备|zhǔn bèi|preparation
+准|zhǔn|3|accurate / allow|🔤|准备|zhǔn bèi|get ready
+离|lí|2|to leave|🔤|离开|lí kāi|leave
+举|jǔ|3|to raise|🔤|举手|jǔ shǒu|raise a hand
+落|luò|4|to fall|🔤|落下|luò xià|fall down
+选|xuǎn|3|to choose|🔤|选择|xuǎn zé|to select
+按|àn|4|to press|🔤|按下|àn xià|press down
+倒|dào|4|to pour|🔤|倒水|dào shuǐ|pour water
+待|dài|4|to wait|🔤|等待|děng dài|to wait
+验|yàn|4|to test|🔤|实验|shí yàn|experiment
+续|xù|4|to continue|🔤|继续|jì xù|to continue
+试|shì|4|to try|🔤|试试|shì shì|try out
+追|zhuī|1|to chase|🔤|追赶|zhuī gǎn|chase
+弹|tán|2|to play (instrument)|🔤|弹琴|tán qín|play the piano
+停|tíng|2|to stop|🔤|停止|tíng zhǐ|to stop
+穿|chuān|1|to wear|🔤|穿衣|chuān yī|get dressed
+换|huàn|4|to swap|🔤|换衣|huàn yī|change clothes
+赶|gǎn|3|to hurry|🔤|赶快|gǎn kuài|hurry up
+骑|qí|2|to ride|🔤|骑马|qí mǎ|ride a horse
+脱|tuō|1|to take off|🔤|脱鞋|tuō xié|take off shoes
+逃|táo|2|to escape|🔤|逃避|táo bì|to escape
+掉|diào|4|to drop|🔤|掉下|diào xià|fall down
+摇|yáo|2|to shake|🔤|摇头|yáo tóu|shake head
+输|shū|1|to lose|🔤|输赢|shū yíng|win or lose
+练|liàn|4|to practice|🔤|练习|liàn xí|practice
+束|shù|4|bundle / end|🔤|结束|jié shù|to end
+折|zhé|2|to fold / break|🔤|折纸|zhé zhǐ|origami
+抓|zhuā|1|to grab|🔤|抓住|zhuā zhù|to grab
+夺|duó|2|to seize|🔤|夺得|duó de|to win
+握|wò|4|to grip|🔤|握手|wò shǒu|shake hands
+摆|bǎi|3|to arrange|🔤|摆好|bǎi hǎo|put in order
+迷|mí|2|lost / fan|🔤|迷路|mí lù|get lost
+戴|dài|4|to wear (hat)|🔤|戴帽|dài mào|wear a hat
+挂|guà|4|to hang|🔤|挂画|guà huà|hang a picture
+闭|bì|4|to close|🔤|闭眼|bì yǎn|close eyes
+拔|bá|2|to pull out|🔤|拔河|bá hé|tug of war
+捕|bǔ|3|to catch|🔤|捕鱼|bǔ yú|to fish
+融|róng|2|to melt|🔤|融化|róng huà|to melt
+抬|tái|2|to lift|🔤|抬头|tái tóu|look up
+扶|fú|2|to support|🔤|搀扶|chān fú|help along
+抢|qiǎng|3|to grab|🔤|抢先|qiǎng xiān|go first
+吐|tǔ|3|to spit|🔤|吐出|tǔ chū|spit out
+牵|qiān|1|to lead|🔤|牵手|qiān shǒu|hold hands
+唤|huàn|4|to call|🔤|呼唤|hū huàn|to call
+扎|zhā|1|to prick / tie|🔤|扎根|zhā gēn|take root
+碰|pèng|4|to touch|🔤|碰到|pèng dào|to come across
+爬|pá|2|to climb|🔤|爬山|pá shān|climb a mountain
+撞|zhuàng|4|to bump|🔤|撞到|zhuàng dào|bump into
+插|chā|1|to insert|🔤|插入|chā rù|to insert
+骗|piàn|4|to trick|🔤|骗人|piàn rén|to lie
+埋|mái|2|to bury|🔤|埋下|mái xià|bury
+捉|zhuō|1|to catch|🔤|捉住|zhuō zhù|catch
+躲|duǒ|3|to hide|🔤|躲避|duǒ bì|to hide
+咬|yǎo|3|to bite|🔤|咬到|yǎo dào|bite on
+躺|tǎng|3|to lie down|🔤|躺下|tǎng xià|lie down
+敲|qiāo|1|to knock|🔤|敲门|qiāo mén|knock on the door
+挤|jǐ|3|to crowd in|🔤|拥挤|yōng jǐ|crowded
+搬|bān|1|to move|🔤|搬家|bān jiā|move house
+吞|tūn|1|to swallow|🔤|吞下|tūn xià|swallow
+赢|yíng|2|to win|🔤|赢家|yíng jiā|winner
+挖|wā|1|to dig|🔤|挖掘|wā jué|to excavate
+剥|bāo|1|to peel|🔤|剥皮|bāo pí|peel
+睁|zhēng|1|to open|🔤|睁开|zhēng kāi|to open
+扔|rēng|1|to throw|🔤|扔掉|rēng diào|to throw away
+摘|zhāi|1|to pick|🔤|摘花|zhāi huā|pick flowers
+冻|dòng|4|to freeze|🔤|冰冻|bīng dòng|frozen
+叠|dié|2|to fold|🔤|折叠|zhé dié|to fold
+哄|hǒng|3|to coax|🔤|哄睡|hǒng shuì|lull to sleep
+钓|diào|4|to fish (rod)|🔤|钓鱼|diào yú|go fishing
+撕|sī|1|to tear|🔤|撕开|sī kāi|tear open
+绑|bǎng|3|to tie up|🔤|捆绑|kǔn bǎng|to tie up
+晒|shài|4|to dry in the sun|🔤|晒干|shài gàn|sun-dry
+浇|jiāo|1|to pour liquid|🔤|浇水|jiāo shuǐ|to water
+捡|jiǎn|3|to pick up|🔤|捡到|jiǎn dào|find on the ground
+烫|tàng|4|scalding hot|🔤|很烫|hěn tàng|very hot (to touch)
+舔|tiǎn|3|to lick|🔤|舔舔|tiǎn tiǎn|lick
+#8
+美|měi|3|beautiful|🌺|美丽|měi lì|beautiful
+望|wàng|4|to hope / look|🔭|希望|xī wàng|hope
+暗|àn|4|dim|🌑|天暗|tiān àn|dark sky
+亮|liàng|4|bright|✨|明亮|míng liàng|bright
+绿|lǜ|4|green|🟢|绿色|lǜ sè|green
+彩|cǎi|3|color|🌈|彩色|cǎi sè|colorful
+蓝|lán|2|blue|🔵|蓝色|lán sè|blue
+紫|zǐ|3|purple|🟣|紫色|zǐ sè|purple
+灰|huī|1|ash|🩶|灰色|huī sè|gray
+粉|fěn|3|pink / powder|🩷|粉色|fěn sè|pink
+脏|zāng|1|dirty|🧹|很脏|hěn zāng|very dirty
+瘦|shòu|4|thin|🦒|很瘦|hěn shòu|very thin
+胖|pàng|4|fat|🐷|很胖|hěn pàng|very chubby
+橙|chéng|2|orange tree|🟠|橙色|chéng sè|orange
+方|fāng|1|square|🔤|方形|fāng xíng|square
+实|shí|2|true / real|🔤|真实|zhēn shí|real
+重|zhòng|4|heavy|🔤|很重|hěn zhòng|very heavy
+直|zhí|2|straight|🔤|直线|zhí xiàn|straight line
+思|sī|1|to think|🔤|意思|yì si|idea
+强|qiáng|2|strong|🔤|强大|qiáng dà|strong
+记|jì|4|to remember|🔤|记住|jì zhù|remember
+深|shēn|1|deep|🔤|很深|hěn shēn|very deep
+兴|xìng|4|happy / excited|🔤|高兴|gāo xìng|happy
+轻|qīng|1|light|🔤|轻轻|qīng qīng|gently
+念|niàn|4|to miss / read aloud|🔤|想念|xiǎng niàn|to miss
+害|hài|4|to do harm to|🔤|害怕|hài pà|to be afraid
+久|jiǔ|3|a long time|🔤|很久|hěn jiǔ|a long time
+愿|yuàn|4|to wish|🔤|愿意|yuàn yì|willing
+奇|qí|2|strange|🔤|奇怪|qí guài|strange
+细|xì|4|thin|🔤|细小|xì xiǎo|tiny
+急|jí|2|hurried|🔤|着急|zháo jí|anxious
+善|shàn|4|kind|🔤|善良|shàn liáng|kind-hearted
+惊|jīng|1|startled|🔤|吃惊|chī jīng|surprised
+紧|jǐn|3|tight|🔤|紧张|jǐn zhāng|nervous
+福|fú|2|blessing|🔤|祝福|zhù fú|blessing
+假|jiǎ|3|fake|🔤|假的|jiǎ de|fake
+欢|huān|1|joyful|🔤|欢乐|huān lè|joy
+贵|guì|4|expensive|🔤|很贵|hěn guì|very expensive
+富|fù|4|rich|🔤|富有|fù yǒu|wealthy
+良|liáng|2|good|🔤|善良|shàn liáng|kind-hearted
+险|xiǎn|3|danger|🔤|危险|wēi xiǎn|danger
+怪|guài|4|bewildering|🔤|奇怪|qí guài|strange
+幸|xìng|4|lucky|🔤|幸福|xìng fú|happy
+危|wēi|1|danger|🔤|危险|wēi xiǎn|danger
+温|wēn|1|warm|🔤|温度|wēn dù|temperature
+诚|chéng|2|honest|🔤|诚实|chéng shí|honest
+忘|wàng|4|to forget|🔤|忘记|wàng jì|to forget
+厚|hòu|4|thick|🔤|很厚|hěn hòu|very thick
+弱|ruò|4|weak|🔤|弱小|ruò xiǎo|weak and small
+宽|kuān|1|wide|🔤|很宽|hěn kuān|very wide
+悲|bēi|1|sad|🔤|悲伤|bēi shāng|sad
+软|ruǎn|3|soft|🔤|柔软|róu ruǎn|soft
+薄|báo|2|thin (flat)|🔤|很薄|hěn báo|very thin
+穷|qióng|2|poor|🔤|贫穷|pín qióng|poor
+烦|fán|2|annoyed|🔤|麻烦|má fán|trouble
+丑|chǒu|3|ugly|🔤|丑小鸭|chǒu xiǎo yā|ugly duckling
+硬|yìng|4|hard|🔤|坚硬|jiān yìng|hard
+净|jìng|4|clean|🔤|干净|gān jìng|clean
+奋|fèn|4|excited|🔤|兴奋|xīng fèn|excited
+悄|qiāo|1|quiet|🔤|悄悄|qiāo qiāo|quietly
+勤|qín|2|hardworking|🔤|勤快|qín kuài|hardworking
+粗|cū|1|thick|🔤|很粗|hěn cū|very thick
+凉|liáng|2|cool|🔤|凉快|liáng kuài|cool
+悦|yuè|4|pleased|🔤|喜悦|xǐ yuè|happy
+柔|róu|2|soft|🔤|温柔|wēn róu|gentle and soft
+疲|pí|2|tired|🔤|疲劳|pí láo|tired
+浅|qiǎn|3|shallow|🔤|浅色|qiǎn sè|light color
+恼|nǎo|3|annoyed|🔤|烦恼|fán nǎo|worry
+愁|chóu|2|worried|🔤|发愁|fā chóu|to worry
+闷|mēn|1|stuffy|🔤|闷热|mēn rè|muggy
+暖|nuǎn|3|warm|🔤|温暖|wēn nuǎn|warm
+谦|qiān|1|modest|🔤|谦虚|qiān xū|modest
+弯|wān|1|to bend|🔤|弯曲|wān qū|to bend
+羞|xiū|1|shy|🔤|害羞|hài xiū|shy
+扁|biǎn|3|flat|🔤|扁平|biǎn píng|flat
+傲|ào|4|proud|🔤|骄傲|jiāo ào|pride
+骄|jiāo|1|proud|🔤|骄傲|jiāo ào|pride
+愉|yú|2|pleased|🔤|愉快|yú kuài|cheerful
+懒|lǎn|3|lazy|🔤|懒人|lǎn rén|lazy person
+窄|zhǎi|3|narrow|🔤|狭窄|xiá zhǎi|narrow
+惫|bèi|4|exhausted|🔤|疲惫|pí bèi|beaten
+馋|chán|2|greedy (for food)|🔤|嘴馋|zuǐ chán|craving food
+#9
+时|shí|2|time / hour|⏰|小时|xiǎo shí|hour
+岁|suì|4|years old|🎂|三岁|sān suì|three years old
+双|shuāng|1|pair|👯|一双|yì shuāng|a pair
+朵|duǒ|3|(for flowers)|🌸|花朵|huā duǒ|flower
+过|guò|4|to pass|🔤|过年|guò nián|celebrate New Year
+当|dāng|1|should / when|🔤|当然|dāng rán|of course
+将|jiāng|1|will|🔤|将来|jiāng lái|the future
+分|fēn|1|minute / divide|🔤|分钟|fēn zhōng|minute
+现|xiàn|4|now|🔤|现在|xiàn zài|now
+些|xiē|1|some|🔤|一些|yì xiē|some
+两|liǎng|3|two|🔤|两个|liǎng gè|two (items)
+第|dì|4|(ordinal prefix)|🔤|第一|dì yī|first
+点|diǎn|3|dot / o'clock|🔤|三点|sān diǎn|three o'clock
+位|wèi|4|seat / (polite measure)|🔤|三位|sān wèi|three people
+立|lì|4|to stand|🔤|站立|zhàn lì|stand
+次|cì|4|time (occasion)|🔤|一次|yí cì|once
+几|jǐ|3|how many|🔤|几个|jǐ gè|a few
+万|wàn|4|ten thousand|🔤|一万|yí wàn|10,000
+百|bǎi|3|hundred|🔤|一百|yì bǎi|100
+即|jí|2|namely|🔤|即使|jí shǐ|even if
+许|xǔ|3|many|🔤|许多|xǔ duō|many
+条|tiáo|2|(for long things)|🔤|一条|yì tiáo|one (long thing)
+件|jiàn|4|(for clothes, items)|🔤|一件|yí jiàn|one (item)
+期|qī|1|period|🔤|星期|xīng qī|week
+完|wán|2|to finish|🔤|吃完|chī wán|finish eating
+类|lèi|4|kind|🔤|种类|zhǒng lèi|kind
+共|gòng|4|together / total|🔤|一共|yí gòng|altogether
+千|qiān|1|thousand|🔤|一千|yì qiān|1,000
+始|shǐ|3|to begin|🔤|开始|kāi shǐ|to begin
+周|zhōu|1|week|🔤|一周|yì zhōu|one week
+首|shǒu|3|head|🔤|首先|shǒu xiān|first
+曾|céng|2|once|🔤|曾经|céng jīng|once
+初|chū|1|beginning|🔤|年初|nián chū|start of the year
+半|bàn|4|half|🔤|一半|yí bàn|half
+历|lì|4|calendar|🔤|日历|rì lì|calendar
+整|zhěng|3|whole|🔤|整天|zhěng tiān|all day
+终|zhōng|1|end|🔤|终于|zhōng yú|finally
+突|tū|1|suddenly|🔤|突然|tū rán|suddenly
+群|qún|2|group|🔤|一群|yì qún|a group
+仅|jǐn|3|only|🔤|仅有|jǐn yǒu|only have
+刻|kè|4|quarter hour|🔤|一刻|yí kè|quarter hour
+刚|gāng|1|just now|🔤|刚才|gāng cái|just now
+忽|hū|1|suddenly|🔤|忽然|hū rán|suddenly
+升|shēng|1|to rise|🔤|升旗|shēng qí|raise the flag
+顿|dùn|4|(for meals)|🔤|一顿|yí dùn|one meal
+座|zuò|4|seat|🔤|座位|zuò wèi|seat
+块|kuài|4|piece|🔤|一块|yí kuài|a piece
+遍|biàn|4|time (all through)|🔤|一遍|yí biàn|once through
+末|mò|4|end|🔤|周末|zhōu mò|weekend
+季|jì|4|season|🔤|季节|jì jié|season
+亿|yì|4|hundred million|🔤|一亿|yí yì|100 million
+昨|zuó|2|yesterday|🔤|昨天|zuó tiān|yesterday
+倍|bèi|4|-fold|🔤|两倍|liǎng bèi|twice as much
+零|líng|2|zero|🔤|零分|líng fēn|zero marks
+昏|hūn|1|dusk|🔤|黄昏|huáng hūn|dusk
+晨|chén|2|morning|🔤|早晨|zǎo chén|early morning
+堆|duī|1|to pile up|🔤|一堆|yì duī|pile
+辆|liàng|4|(for vehicles)|🔤|一辆|yí liàng|one (vehicle)
+幅|fú|2|(for pictures)|🔤|一幅|yì fú|one (picture)
+寸|cùn|4|inch|🔤|尺寸|chǐ cùn|size
+颗|kē|1|(for small round things)|🔤|一颗|yì kē|one (small round thing)
+粒|lì|4|grain|🔤|米粒|mǐ lì|grain of rice
+斤|jīn|1|half a kilo|🔤|一斤|yì jīn|one jin
+吨|dūn|1|ton|🔤|一吨|yì dūn|one ton
+秒|miǎo|3|second|🔤|秒钟|miǎo zhōng|second
+串|chuàn|4|string|🔤|一串|yí chuàn|a string
+厘|lí|2|(centimeter)|🔤|厘米|lí mǐ|centimeter
+#10
+学|xué|2|to learn|🏫|学生|xué sheng|student
+见|jiàn|4|to see|👀|再见|zài jiàn|goodbye
+知|zhī|1|to know|💡|知道|zhī dào|to know
+文|wén|2|writing|📃|作文|zuò wén|essay
+数|shù|4|number|🔢|数字|shù zì|number
+字|zì|4|character|🔤|汉字|hàn zì|Chinese character
+算|suàn|4|to calculate|🧮|计算|jì suàn|calculate
+船|chuán|2|boat|🚢|船只|chuán zhī|ship
+句|jù|4|sentence|💬|句子|jù zi|sentence
+词|cí|2|word|📝|词语|cí yǔ|words
+事|shì|4|matter|🔤|事情|shì qíng|thing
+法|fǎ|3|way / law|🔤|方法|fāng fǎ|method
+起|qǐ|3|to get up|🔤|起来|qǐ lái|get up
+言|yán|2|speech|🔤|语言|yǔ yán|language
+教|jiāo|1|to teach|🔤|教书|jiāo shū|to teach
+题|tí|2|topic|🔤|问题|wèn tí|question
+请|qǐng|3|please|🔤|请问|qǐng wèn|may I ask
+形|xíng|2|shape|🔤|圆形|yuán xíng|circle
+清|qīng|1|clear|🔤|清楚|qīng chǔ|clear
+故|gù|4|old / reason|🔤|故事|gù shì|story
+识|shí|2|to know|🔤|认识|rèn shi|to know
+英|yīng|1|hero|🔤|英雄|yīng xióng|hero
+华|huá|2|China / splendid|🔤|中华|zhōng huá|China
+精|jīng|1|spirit / essence|🔤|精灵|jīng líng|elf
+语|yǔ|3|language|🔤|语言|yǔ yán|language
+章|zhāng|1|chapter|🔤|文章|wén zhāng|article
+汉|hàn|4|Han Chinese|🔤|汉字|hàn zì|Chinese character
+考|kǎo|3|to test|🔤|考试|kǎo shì|exam
+音|yīn|1|sound|🔤|音乐|yīn yuè|music
+讲|jiǎng|3|to tell|🔤|讲话|jiǎng huà|to speak
+段|duàn|4|section|🔤|一段|yí duàn|a section
+状|zhuàng|4|form|🔤|形状|xíng zhuàng|shape
+助|zhù|4|to help|🔤|帮助|bāng zhù|to help
+灵|líng|2|spirit|🔤|精灵|jīng líng|elf
+育|yù|4|to raise|🔤|教育|jiào yù|education
+诗|shī|1|poem|🔤|诗歌|shī gē|poetry
+习|xí|2|to study|🔤|学习|xué xí|to learn
+谢|xiè|4|to thank|🔤|谢谢|xiè xie|to thank
+唐|táng|2|Tang (dynasty)|🔤|唐诗|táng shī|Tang poems
+楚|chǔ|3|clear|🔤|清楚|qīng chǔ|clear
+端|duān|1|end / carry|🔤|端午|duān wǔ|Dragon Boat Festival
+帮|bāng|1|to help|🔤|帮助|bāng zhù|to help
+仙|xiān|1|fairy|🔤|仙女|xiān nǚ|fairy
+迎|yíng|2|to welcome|🔤|欢迎|huān yíng|welcome
+庆|qìng|4|to celebrate|🔤|庆祝|qìng zhù|celebrate
+雄|xióng|2|heroic|🔤|英雄|yīng xióng|hero
+篇|piān|1|(for articles)|🔤|一篇|yì piān|one (article)
+丝|sī|1|silk / thread|🔤|蚕丝|cán sī|silk thread
+页|yè|4|page|🔤|书页|shū yè|page
+趣|qù|4|fun|🔤|有趣|yǒu qù|interesting
+寿|shòu|4|long life|🔤|长寿|cháng shòu|long life
+课|kè|4|lesson|🔤|上课|shàng kè|have class
+魔|mó|2|magic|🔤|魔术|mó shù|magic trick
+贺|hè|4|to congratulate|🔤|祝贺|zhù hè|congratulate
+懂|dǒng|3|to understand|🔤|看懂|kàn dǒng|understand
+祝|zhù|4|to wish|🔤|祝福|zhù fú|blessing
+忆|yì|4|to recall|🔤|回忆|huí yì|memory
+耍|shuǎ|3|to play|🔤|玩耍|wán shuǎ|to play
+笼|lóng|2|cage|🔤|笼子|lóng zi|cage
+瓷|cí|2|porcelain|🔤|瓷碗|cí wǎn|porcelain bowl
+绸|chóu|2|silk|🔤|丝绸|sī chóu|silk
+宵|xiāo|1|night|🔤|元宵|yuán xiāo|Lantern Festival
+谜|mí|2|riddle|🔤|谜语|mí yǔ|riddle
+#11
+工|gōng|1|work|🛠️|工人|gōng rén|worker
+农|nóng|2|farmer|👨‍🌾|农民|nóng mín|farmer
+银|yín|2|silver|🥈|银色|yín sè|silver
+箭|jiàn|4|arrow|🏹|弓箭|gōng jiàn|bow and arrow
+泳|yǒng|3|swimming|🏊|游泳|yóu yǒng|swim
+作|zuò|4|to do / make|🔤|工作|gōng zuò|work
+理|lǐ|3|reason / to tidy|🔤|整理|zhěng lǐ|tidy up
+便|biàn|4|convenient|🔤|方便|fāng biàn|convenient
+司|sī|1|to manage|🔤|司机|sī jī|driver
+建|jiàn|4|to build|🔤|建造|jiàn zào|to build
+交|jiāo|1|to hand over|🔤|交通|jiāo tōng|traffic
+程|chéng|2|journey|🔤|旅程|lǚ chéng|journey
+运|yùn|4|to move / transport|🔤|运动|yùn dòng|sports
+造|zào|4|to make|🔤|造句|zào jù|make a sentence
+价|jià|4|price|🔤|价格|jià gé|price
+消|xiāo|1|to vanish|🔤|消失|xiāo shī|vanish
+察|chá|2|to examine|🔤|警察|jǐng chá|police
+防|fáng|2|to prevent|🔤|消防|xiāo fáng|firefighting
+修|xiū|1|to repair|🔤|修理|xiū lǐ|repair
+划|huá|2|to row|🔤|划船|huá chuán|to row
+射|shè|4|to shoot|🔤|射箭|shè jiàn|archery
+排|pái|2|row / line|🔤|排队|pái duì|line up
+超|chāo|1|super|🔤|超市|chāo shì|supermarket
+演|yǎn|3|to perform|🔤|表演|biǎo yǎn|perform
+货|huò|4|goods|🔤|货物|huò wù|goods
+载|zài|4|to carry|🔤|载人|zài rén|carry people
+乘|chéng|2|to ride|🔤|乘车|chéng chē|ride in a car
+旅|lǚ|3|to travel|🔤|旅行|lǚ xíng|trip
+操|cāo|1|to exercise|🔤|操场|cāo chǎng|playground
+赛|sài|4|contest|🔤|比赛|bǐ sài|competition
+邮|yóu|2|mail|🔤|邮局|yóu jú|post office
+匠|jiàng|4|craftsman|🔤|工匠|gōng jiàng|craftsman
+斑|bān|1|spot|🔤|斑马|bān mǎ|zebra
+乓|pāng|1|(ping-pong)|🔤|乒乓球|pīng pāng qiú|ping-pong
+乒|pīng|1|(ping-pong)|🔤|乒乓球|pīng pāng qiú|ping-pong
+#12
+声|shēng|1|sound / voice|🔊|声音|shēng yīn|sound
+力|lì|4|strength|🔤|力气|lì qì|strength
+度|dù|4|degree|🔤|温度|wēn dù|temperature
+气|qì|4|air / gas|🔤|天气|tiān qì|weather
+非|fēi|1|not|🔤|非常|fēi cháng|very
+计|jì|4|to plan|🔤|计划|jì huà|plan
+保|bǎo|3|to protect|🔤|保护|bǎo hù|protect
+量|liàng|4|amount|🔤|数量|shù liàng|amount
+科|kē|1|science|🔤|科学|kē xué|science
+台|tái|2|stage / platform|🔤|舞台|wǔ tái|stage
+极|jí|2|extreme / pole|🔤|北极|běi jí|North Pole
+京|jīng|1|capital|🔤|北京|běi jīng|Beijing
+护|hù|4|to protect|🔤|保护|bǎo hù|protect
+卫|wèi|4|to guard|🔤|卫生|wèi shēng|hygiene
+速|sù|4|speed|🔤|速度|sù dù|speed
+源|yuán|2|source|🔤|水源|shuǐ yuán|water source
+环|huán|2|ring|🔤|环境|huán jìng|environment
+洋|yáng|2|ocean|🔤|海洋|hǎi yáng|ocean
+曲|qū|1|curved|🔤|曲线|qū xiàn|curve
+横|héng|2|horizontal|🔤|横线|héng xiàn|horizontal line
+染|rǎn|3|to dye|🔤|污染|wū rǎn|pollution
+汽|qì|4|steam|🔤|汽车|qì chē|car
+污|wū|1|dirty|🔤|污染|wū rǎn|pollution
+泥|ní|2|mud|🔤|泥巴|ní bā|mud
+尘|chén|2|dust|🔤|灰尘|huī chén|dust
+斜|xié|2|slanted|🔤|斜线|xié xiàn|slanted line
+漠|mò|4|desert|🔤|沙漠|shā mò|desert
+煤|méi|2|coal|🔤|煤炭|méi tàn|coal
+磁|cí|2|magnetic|🔤|磁铁|cí tiě|magnet
+竖|shù|4|vertical|🔤|竖线|shù xiàn|vertical line
+`;
+// 1,000+ extra characters in themed levels (c|pinyin|tone|meaning|emoji|word|word pinyin|word meaning)
+SETS.forEach(s => { s.starter = true; });
+(function () {
+  let cur = null;
+  LEVEL_TXT.trim().split('\n').forEach(l => {
+    if (l.charAt(0) === '#') { const n = +l.slice(1), m = LEVEL_META[n - 1]; cur = { id: m.id, en: m.en, zh: m.zh, icon: m.icon, level: n, chars: [] }; SETS.push(cur); return; }
+    const a = l.split('|'); if (cur && a.length >= 8) cur.chars.push([a[0], a[1], +a[2], a[3], a[4] || '🔤', a[5], a[6], a[7]]);
+  });
+})();
+
 const CHARS = [];
 SETS.forEach(s => s.chars.forEach(a => CHARS.push({
-  c: a[0], p: a[1], t: a[2], en: a[3], e: a[4], w: a[5], wp: a[6], wen: a[7], set: s.id
+  c: a[0], p: a[1], t: a[2], en: a[3], e: a[4], w: a[5], wp: a[6], wen: a[7], set: s.id, lv: s.level || 0
 })));
 
 const TONE_COLORS = { 1: '#e74c3c', 2: '#e67e22', 3: '#27ae60', 4: '#2980b9' };
@@ -828,7 +1874,7 @@ let groupSize = 5, curGroup = 0, doneGroups = [];
 try { const g = parseInt(localStorage.getItem('zhGroupSize'), 10); if (g === 5 || g === 10) groupSize = g; } catch (e) {}
 function setChars() {
   if (curSet.indexOf('v:') === 0) { const v = getV(curSet.slice(2)); if (v && v.chars.length) return vChars(v); curSet = 'all'; }
-  return curSet === 'all' ? CHARS : CHARS.filter(c => c.set === curSet);
+  return curSet === 'all' ? CHARS.filter(c => !c.lv) : CHARS.filter(c => c.set === curSet);
 }
 function groupsOf(list, size) {
   const n = list.length;
@@ -2236,14 +3282,15 @@ function syncOff() { if (!confirm('Turn off sync on this device? Your data stays
 
 // ===== MENU / NAV =====
 function setLabel(id) {
-  if (id === 'all') return '⭐ All / 全部 (' + CHARS.length + ')';
+  if (id === 'all') return '⭐ All starter sets / 入门全部 (' + CHARS.filter(c => !c.lv).length + ')';
   if (id.indexOf('v:') === 0) { const v = getV(id.slice(2)); return v ? '🎬 ' + v.title + (v.topic ? ' · ' + v.topic : '') + ' (' + v.chars.length + ')' : id; }
   const x = SETS.find(q => q.id === id); return x ? x.icon + ' ' + x.en + ' ' + x.zh + ' (' + x.chars.length + ')' : id;
 }
 function renderSets() {
   const sel = $('setSel'); sel.innerHTML = '';
   const addOpts = (parent, ids) => ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = setLabel(id); if (id === curSet) o.selected = true; parent.appendChild(o); });
-  addOpts(sel, ['all'].concat(SETS.map(x => x.id)));
+  const og0 = document.createElement('optgroup'); og0.label = '⭐ Starter sets / 入门'; addOpts(og0, ['all'].concat(SETS.filter(x => !x.level).map(x => x.id))); sel.appendChild(og0);
+  const og1 = document.createElement('optgroup'); og1.label = '🎓 Levels / 等级 (' + CHARS.filter(c => c.lv).length + ' characters)'; addOpts(og1, SETS.filter(x => x.level).map(x => x.id)); sel.appendChild(og1);
   if (VSETS.length) { const og = document.createElement('optgroup'); og.label = '🎬 Video plans / 视频计划'; addOpts(og, VSETS.slice().sort((x, y) => (y.updated || 0) - (x.updated || 0)).map(v => 'v:' + v.id)); sel.appendChild(og); }
   const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
   [5, 10].forEach(n => {
@@ -3120,7 +4167,7 @@ function v2Save() {
   try { localStorage.setItem('zhV2', JSON.stringify(V2)); } catch (e) { console.warn('V2 save failed', e); }
 }
 // Bring earlier practice into V2 once, without touching any old data: items from completed groups start as "learned", reviews spread over the next days
-function v2SetList(setId) { if (setId.indexOf('v:') === 0) { const pl = getV(setId.slice(2)); return pl ? vChars(pl) : []; } return setId === 'all' ? CHARS : CHARS.filter(c => c.set === setId); }
+function v2SetList(setId) { if (setId.indexOf('v:') === 0) { const pl = getV(setId.slice(2)); return pl ? vChars(pl) : []; } return setId === 'all' ? CHARS.filter(c => !c.lv) : CHARS.filter(c => c.set === setId); }
 function v2Migrate() {
   if (V2.migrated.v1) return; V2.migrated.v1 = true;
   const today = v2Today(), prog = v2Prog(); let k = 0;
@@ -3144,7 +4191,8 @@ function v2Item(id) {
   for (const pl of VSETS) { const r = pl.chars.find(x => x.c === id); if (r) return { id, text: r.c, p: r.p, en: r.en, e: r.e || '🔤' }; }
   return null;
 }
-function v2CurrKeys(p) { return p.settings.sets || (VSETS.length ? VSETS.map(v => 'v:' + v.id) : ['b:' + SETS[0].id]); }
+// Automatic curriculum: your video plans first, then the starter sets and Levels 1–12 in order (new words come easiest-first)
+function v2CurrKeys(p) { return p.settings.sets || VSETS.map(v => 'v:' + v.id).concat(SETS.map(x => 'b:' + x.id)); }
 function v2CurrItems(p) {
   const out = [], seen = {};
   v2CurrKeys(p).forEach(k => { let list = []; if (k.indexOf('v:') === 0) { const pl = getV(k.slice(2)); if (pl) list = vChars(pl); } else if (k.indexOf('b:') === 0) list = CHARS.filter(c => c.set === k.slice(2)); list.forEach(c => { if (!seen[c.c]) { seen[c.c] = 1; out.push(c.c); } }); });
@@ -3403,10 +4451,10 @@ function v2SettingsHtml() {
   let h = v2ProfSelect() + '<div class="card" style="text-align:left;"><b>Daily limits / 每日目标</b>' + num('reviewCap', 1, 15, 'Review items per day / 复习上限') + num('newPerDay', 0, 5, 'New words per day / 新词数') + num('maxMinutes', 3, 60, 'Gentle time limit (minutes) / 时间提醒') + '</div>';
   h += '<div class="card" style="text-align:left;"><b>What the child sees / 显示设置</b>' + chk('showPinyin', 'Show pinyin') + chk('showEnglish', 'Show English') + chk('autoplay', 'Play audio automatically') + (p.ageBand === '5-6' ? chk('handwriting', 'Include writing practice') : '<div class="counter">Writing practice is off for ages 3–4.</div>') + '</div>';
   h += '<div class="card" style="text-align:left;"><b>Skills that count for mastery / 掌握的技能</b>' + V2Core.SKILLS.map(k => '<label style="display:flex;gap:8px;margin:6px 0;"><input type="checkbox" ' + (st.skills.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetSkill(\'' + k + '\',this.checked)"> ' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span></label>').join('') + '<div class="counter">Recognition and listening are always practised; writing needs ages 5–6.</div></div>';
-  h += '<div class="card" style="text-align:left;"><b>Lessons / 学习内容</b><div class="counter">' + (st.sets ? 'Chosen by you.' : 'Automatic: your video plans (or the first built-in set).') + ' New words come from these, in order.</div>' +
+  h += '<div class="card" style="text-align:left;"><b>Lessons / 学习内容</b><div class="counter">' + (st.sets ? 'Chosen by you.' : 'Automatic: your video plans first, then the starter sets and Levels 1–12 in order.') + ' New words come from these, in order.</div><div style="max-height:280px;overflow:auto;border:1px solid #eee;border-radius:8px;padding:4px 8px;">' +
     SETS.map(s => { const k = 'b:' + s.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> ' + s.icon + ' ' + v2E(s.en) + ' <span class="zh">' + v2E(s.zh) + '</span> (' + s.chars.length + ')</label>'; }).join('') +
     VSETS.map(v => { const k = 'v:' + v.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> 🎬 ' + v2E(v.title) + ' (' + v.chars.length + ')</label>'; }).join('') +
-    (st.sets ? '<button class="chip" onclick="v2Set(\'sets\',null)">↩️ Back to automatic</button>' : '') + '</div>';
+    '</div>' + (st.sets ? '<button class="chip" style="margin-top:6px;" onclick="v2Set(\'sets\',null)">↩️ Back to automatic</button>' : '') + '</div>';
   return h;
 }
 function v2Set(k, v) {
