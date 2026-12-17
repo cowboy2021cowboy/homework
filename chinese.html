@@ -206,6 +206,9 @@
   .readtext.nopy .py { display: none; }
   .storycard { display: block; width: 100%; max-width: 360px; margin: 8px auto; text-align: left; }
   .storycard .zh { color: #fff; opacity: .9; }
+  .v2bar { height: 14px; background: #eee; border-radius: 8px; overflow: hidden; margin: 4px 0 10px; }
+  .v2bar > div { height: 100%; background: #2ecc71; transition: width .3s; }
+  #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 </head>
@@ -217,6 +220,7 @@
 
   <!-- Menu -->
   <div class="activity active" id="menu">
+    <div id="v2Home"></div>
     <div class="card">
       <details id="studyPicker" class="picker">
         <summary id="studySummary"></summary>
@@ -253,6 +257,18 @@
       </select>
       <button onclick="testVoice()">▶️ Test / 试听</button>
     </details>
+  </div>
+
+  <!-- V2: daily adventure + parent area -->
+  <div class="activity" id="v2sess">
+    <h2>🌟 Today’s Adventure<br><span class="zh">今日冒险</span></h2>
+    <div class="card" id="v2card"></div>
+    <div class="nav-buttons"><button class="secondary" onclick="v2Pause()">⏸ Stop for now / 先休息</button></div>
+  </div>
+  <div class="activity" id="v2parent">
+    <h2>👨‍👧 Parent area<br><span class="zh">家长专区</span></h2>
+    <div id="v2pBody"></div>
+    <div class="nav-buttons"><button class="secondary" onclick="showMenu()">⬅️ Home / 回到首页</button></div>
   </div>
 
   <!-- Learn -->
@@ -480,6 +496,223 @@
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
 <script type="text/plain" id="bmSrc">(async()=>{const ID='__lxt';const old=document.getElementById(ID);if(old)old.remove();const box=document.createElement('div');box.id=ID;box.style.cssText='position:fixed;z-index:2147483647;top:10px;right:10px;width:min(440px,92vw);max-height:85vh;overflow:auto;background:#fff;color:#222;border:3px solid #8e44ad;border-radius:12px;padding:12px;font:14px/1.5 sans-serif;box-shadow:0 6px 30px rgba(0,0,0,.35)';document.body.appendChild(box);const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const close='<div style="text-align:right;margin-top:8px"><button id="__lxc" style="padding:6px 12px">Close</button></div>';const say=h=>{box.innerHTML=h+close;box.querySelector('#__lxc').onclick=()=>box.remove();};const btn='padding:6px 10px;margin:3px 3px 3px 0;border:0;border-radius:8px;background:#8e44ad;color:#fff;font-size:14px;cursor:pointer';try{say('⏳ Getting the captions… / 正在获取字幕…');const u=new URL(location.href);let vid=u.searchParams.get('v');if(!vid){const m=location.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/);if(m)vid=m[2];}if(!vid){say('❌ Open a YouTube video page first, then tap this again.<br>请先打开一个 YouTube 视频页面。');return;}const html=await (await fetch('/watch?v='+vid,{credentials:'include'})).text();const m=html.match(/ytInitialPlayerResponse\s*=\s*(\{[\s\S]+?\})\s*;\s*(?:var\s|<\/script>)/);let pr=null;try{pr=JSON.parse(m[1]);}catch(e){pr=window.ytInitialPlayerResponse||null;}const title=(pr&&pr.videoDetails&&pr.videoDetails.title)||document.title;const tracks=(pr&&pr.captions&&pr.captions.playerCaptionsTracklistRenderer&&pr.captions.playerCaptionsTracklistRenderer.captionTracks)||[];async function load(t){const r=await fetch(t.baseUrl+'&fmt=json3',{credentials:'include'});const txt=await r.text();if(!txt)return '';const j=JSON.parse(txt);return (j.events||[]).map(e=>(e.segs||[]).map(s=>s.utf8).join('')).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');}function fromPanel(){return Array.from(document.querySelectorAll('ytd-transcript-segment-renderer .segment-text, yt-formatted-string.segment-text')).map(e=>e.textContent.trim()).filter(Boolean).join('\n');}function show(text,label){say('<b>'+esc(title)+'</b><div style="color:#666;font-size:12px">'+esc(label)+' · '+text.split('\n').length+' lines</div>'+'<textarea id="__lxa" readonly style="width:100%;height:170px;box-sizing:border-box;margin:6px 0;font-size:14px"></textarea>'+'<button id="__lxcp" style="'+btn+'">📋 Copy text / 复制</button> <span id="__lxm"></span>'+'<div style="font-size:12px;color:#666">Now go to Liam’s Chinese page → Video Study Plan → paste it in step 3.<br>回到学习网站，粘贴到第 3 步。</div>');const ta=box.querySelector('#__lxa');ta.value=text;const done=()=>{box.querySelector('#__lxm').textContent='✅ Copied!';};const copy=()=>{ta.select();try{navigator.clipboard.writeText(text).then(done,()=>{document.execCommand('copy');done();});}catch(e){try{document.execCommand('copy');done();}catch(_){}}};box.querySelector('#__lxcp').onclick=copy;copy();}function pick(){const z=tracks.find(t=>/^zh/i.test(t.languageCode));return z||tracks.find(t=>/^en/i.test(t.languageCode))||tracks[0];}async function useTrack(t){say('⏳ Loading '+esc((t.name&&(t.name.simpleText||(t.name.runs||[]).map(r=>r.text).join('')))||t.languageCode)+'…');const text=await load(t);const label=(t.name&&(t.name.simpleText||(t.name.runs||[]).map(r=>r.text).join('')))||t.languageCode;if(text){show(text,label);if(tracks.length>1){const bar=document.createElement('div');bar.innerHTML='<div style="font-size:12px;margin-top:6px">Other languages / 其他语言:</div>';tracks.forEach(x=>{if(x===t)return;const b=document.createElement('button');b.style.cssText=btn;b.textContent=(x.name&&(x.name.simpleText||(x.name.runs||[]).map(r=>r.text).join('')))||x.languageCode;b.onclick=()=>useTrack(x);bar.appendChild(b);});box.insertBefore(bar,box.lastChild);}return true;}return false;}if(tracks.length&&await useTrack(pick()))return;const dom=fromPanel();if(dom){show(dom,'transcript panel');return;}say('😕 Could not read captions automatically.<br><br>Please open the video’s <b>…more → Show transcript</b>, then tap this bookmark again.<br>请先点“…更多 → 显示转写文稿”，再点一次这个书签。<br><br><span style="color:#666;font-size:12px">'+(tracks.length?'':'This video may have no captions. 这个视频可能没有字幕。')+'</span>');}catch(e){say('❌ '+esc(e.message||e)+'<br>Try the manual way: …more → Show transcript → copy.');}})();</script>
+<script id="v2core">
+/* V2 learning engine: pure logic (no DOM). Spaced review, mastery, analytics, merge and validation. */
+const V2Core = (function () {
+  const INTERVALS = [1, 3, 7, 14, 30];                       // days after stage 1..5
+  const SKILLS = ['recognition', 'listening', 'handwriting', 'meaning'];
+  const MAX_ATTEMPTS = 1500, MAX_SESSIONS = 40;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const pad = n => (n < 10 ? '0' : '') + n;
+  // Local calendar dates everywhere (as the plan requires)
+  function dateStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDate(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return dateStr(d); }
+  function diffDays(a, b) { const A = parseDate(a), B = parseDate(b); return Math.round((Date.UTC(A.getFullYear(), A.getMonth(), A.getDate()) - Date.UTC(B.getFullYear(), B.getMonth(), B.getDate())) / 864e5); }
+
+  function newSkill(today) { return { stage: 0, due: today, correctDays: [], last: '', lastDate: '', lastAt: 0, n: 0, ok: 0, first: today }; }
+
+  // result: 'correct' | 'hinted' | 'incorrect' | 'skipped'. schedule=false for extra practice / retries.
+  function apply(skill, result, today, now, schedule) {
+    const s = JSON.parse(JSON.stringify(skill)); if (schedule === undefined) schedule = true;
+    if (result === 'skipped') return s;                         // not counted as wrong; due date kept
+    s.n += 1; if (result === 'correct') s.ok += 1;
+    s.last = result; s.lastDate = today; s.lastAt = now || 0;
+    if (!schedule) return s;
+    if (result === 'correct') {
+      s.stage = Math.min(s.stage + 1, INTERVALS.length);
+      s.due = addDays(today, INTERVALS[s.stage - 1]);
+      if (s.correctDays.indexOf(today) < 0) s.correctDays.push(today);
+    } else if (result === 'hinted') {
+      s.due = addDays(today, 1);                                // keep stage
+    } else {                                                    // incorrect
+      s.stage = Math.max(s.stage - 1, 0);
+      s.due = addDays(today, 1);
+    }
+    return s;
+  }
+  // Mastered for a skill: 3 unaided correct reviews on different days, one at least 7 days after first learning
+  function isMastered(skill) {
+    if (!skill) return false;
+    const rev = (skill.correctDays || []).filter(d => d !== skill.first);
+    return rev.length >= 3 && rev.some(d => diffDays(d, skill.first) >= 7);
+  }
+  function itemMastered(item, skills) { return !!item && skills.length > 0 && skills.every(k => isMastered(item.skills[k])); }
+
+  // Due skills for a profile's progress: most overdue first, then recent errors. One skill per item.
+  function dueList(prog, today, skills) {
+    const out = [];
+    Object.keys(prog || {}).forEach(id => {
+      const it = prog[id]; let best = null;
+      skills.forEach(k => {
+        const s = it.skills && it.skills[k]; if (!s || s.due > today) return;
+        const c = { id, skill: k, overdue: diffDays(today, s.due), err: s.last === 'incorrect' ? 1 : 0, lastAt: s.lastAt || 0 };
+        if (!best || c.overdue > best.overdue || (c.overdue === best.overdue && c.err > best.err)) best = c;
+      });
+      if (best) out.push(best);
+    });
+    out.sort((a, b) => b.overdue - a.overdue || b.err - a.err || a.lastAt - b.lastAt || (a.id < b.id ? -1 : 1));
+    return out;
+  }
+  function dueCount(prog, today, skills) { return dueList(prog, today, skills).length; }
+
+  // Build today's task list. curriculum = ordered ids; story = optional {i} ; rand = function for extra practice picks
+  function buildQueue(o) {
+    const settings = o.settings, skills = settings.skills, prog = o.progress || {}, today = o.today;
+    const due = dueList(prog, today, skills), backlog = due.length;
+    const reviews = due.slice(0, settings.reviewCap);
+    let quota = Math.max(0, settings.newPerDay - (o.learnedToday || 0));
+    if (backlog > settings.reviewCap * 6) quota = 0; else if (backlog > settings.reviewCap * 3) quota = Math.min(quota, 1);   // big backlog: slow or pause new items
+    const fresh = []; (o.curriculum || []).forEach(id => { if (!prog[id] && fresh.length < quota && fresh.indexOf(id) < 0) fresh.push(id); });
+    const tasks = [];
+    reviews.forEach(r => tasks.push({ t: r.skill === 'handwriting' ? 'trace' : 'q', id: r.id, skill: r.skill, kind: 'review' }));
+    fresh.forEach(id => tasks.push({ t: 'intro', id, kind: 'new' }));
+    ['recognition', 'listening'].forEach(sk => { if (skills.indexOf(sk) >= 0) fresh.forEach(id => tasks.push({ t: 'q', id, skill: sk, kind: 'new' })); });
+    if (skills.indexOf('handwriting') >= 0) fresh.forEach(id => tasks.push({ t: 'trace', id, skill: 'handwriting', kind: 'new' }));
+    if (!reviews.length && !fresh.length) {                      // nothing due and no new items: a few extra (unscheduled) practice questions
+      const learned = Object.keys(prog).filter(id => !itemMastered(prog[id], skills));
+      const pick = (o.shuffle ? o.shuffle(learned) : learned).slice(0, 3);
+      pick.forEach(id => tasks.push({ t: 'q', id, skill: skills.indexOf('recognition') >= 0 ? 'recognition' : skills[0], kind: 'extra', extra: true }));
+    }
+    if (o.story) tasks.push({ t: 'story', i: o.story.i });
+    return { tasks, backlog, newCount: fresh.length, reviewCount: reviews.length };
+  }
+
+  // ---- Analytics
+  function weekSummary(daily, today) {
+    const days = []; let sec = 0, n = 0, ok = 0;
+    for (let k = 6; k >= 0; k--) { const d = addDays(today, -k), r = (daily || {})[d] || { sec: 0, n: 0, ok: 0 }; days.push({ date: d, sec: r.sec || 0, n: r.n || 0, ok: r.ok || 0 }); sec += r.sec || 0; n += r.n || 0; ok += r.ok || 0; }
+    return { days, sec, n, ok };
+  }
+  const accuracy = (n, ok) => n ? ok / n : null;
+  function skillMastery(prog, skills, ids) {
+    const out = {};
+    skills.forEach(k => {
+      let mastered = 0, learning = 0, total = 0;
+      ids.forEach(id => { total++; const s = prog[id] && prog[id].skills[k]; if (!s) return; if (isMastered(s)) mastered++; else learning++; });
+      out[k] = { mastered, learning, notStarted: total - mastered - learning, total };
+    });
+    return out;
+  }
+  function weakItems(prog, skills, limit) {
+    const list = [];
+    Object.keys(prog || {}).forEach(id => {
+      let n = 0, ok = 0, recentWrong = 0;
+      skills.forEach(k => { const s = prog[id].skills[k]; if (!s) return; n += s.n; ok += s.ok; if (s.last === 'incorrect') recentWrong++; });
+      if (n >= 2 && (ok / n < 0.75 || recentWrong)) list.push({ id, n, ok, acc: ok / n, recentWrong });
+    });
+    list.sort((a, b) => a.acc - b.acc || b.recentWrong - a.recentWrong || b.n - a.n);
+    return list.slice(0, limit || 8);
+  }
+  // First-attempt accuracy of recognition/listening reviews that came 7+ days after the previous attempt
+  function recall7(attempts, pid) {
+    let n = 0, ok = 0;
+    (attempts || []).forEach(a => { if (a.p === pid && a.f === 1 && a.r !== 's' && a.g != null && a.g >= 7 && (a.s === 'recognition' || a.s === 'listening')) { n++; if (a.r === 'c') ok++; } });
+    return { n, ok };
+  }
+  function sessionStats(sessions, pid, today) {
+    const from = addDays(today, -6); let done = 0, started = 0;
+    Object.keys(sessions || {}).forEach(id => { const s = sessions[id]; if (s.profileId !== pid || s.date < from || s.date > today) return; if (s.status === 'done') { done++; started++; } else if (s.date < today || s.status === 'abandoned') started++; else started++; });
+    return { done, started };
+  }
+
+  // ---- Validation / sanitising (imports and sync merges never trust incoming data)
+  const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const clampInt = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  const cleanStr = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`\u0000-\u001f]/g, '').slice(0, n);
+  const okDate = s => typeof s === 'string' && DATE_RE.test(s) && !isNaN(parseDate(s).getTime());
+  function defaultSettings(age) {
+    const young = age === '3-4';
+    return { reviewCap: 5, newPerDay: young ? 1 : 2, maxMinutes: young ? 10 : 15, showPinyin: true, showEnglish: true, autoplay: true, handwriting: !young, skills: young ? ['recognition', 'listening'] : ['recognition', 'listening', 'handwriting'], sets: null };
+  }
+  function cleanSettings(s, age) {
+    const d = defaultSettings(age); if (!isObj(s)) return d;
+    const skills = Array.isArray(s.skills) ? s.skills.filter(k => SKILLS.indexOf(k) >= 0) : d.skills;
+    return { reviewCap: clampInt(s.reviewCap, 1, 15, d.reviewCap), newPerDay: clampInt(s.newPerDay, 0, 5, d.newPerDay), maxMinutes: clampInt(s.maxMinutes, 3, 60, d.maxMinutes),
+      showPinyin: s.showPinyin !== false, showEnglish: s.showEnglish !== false, autoplay: s.autoplay !== false, handwriting: s.handwriting !== false && age !== '3-4',
+      skills: skills.length ? skills : d.skills, sets: Array.isArray(s.sets) ? s.sets.map(x => cleanStr(x, 40)).filter(Boolean).slice(0, 60) : null };
+  }
+  function sanitize(x) {
+    if (!isObj(x) || x.schema !== 2) return null;
+    const out = { schema: 2, active: '', profiles: {}, progress: {}, attempts: [], sessions: {}, daily: {}, deleted: {}, migrated: {} };
+    if (isObj(x.profiles)) Object.keys(x.profiles).slice(0, 12).forEach(id => {
+      const p = x.profiles[id]; if (!/^[a-z0-9]{1,24}$/.test(id) || !isObj(p)) return;
+      const age = p.ageBand === '3-4' ? '3-4' : '5-6';
+      out.profiles[id] = { id, nickname: cleanStr(p.nickname, 20) || 'Learner', ageBand: age, updated: +p.updated || 0, settings: cleanSettings(p.settings, age) };
+    });
+    out.active = out.profiles[x.active] ? x.active : (Object.keys(out.profiles)[0] || '');
+    if (isObj(x.progress)) Object.keys(x.progress).forEach(pid => {
+      if (!out.profiles[pid] || !isObj(x.progress[pid])) return; const pp = out.progress[pid] = {};
+      Object.keys(x.progress[pid]).slice(0, 3000).forEach(id => {
+        const it = x.progress[pid][id]; if (!id || id.length > 12 || !isObj(it) || !isObj(it.skills) || !okDate(it.first)) return;
+        const sk = {};
+        Object.keys(it.skills).forEach(k => {
+          const s = it.skills[k]; if (SKILLS.indexOf(k) < 0 || !isObj(s) || !okDate(s.due) || !okDate(s.first)) return;
+          sk[k] = { stage: clampInt(s.stage, 0, 5, 0), due: s.due, first: s.first, correctDays: (Array.isArray(s.correctDays) ? s.correctDays.filter(okDate) : []).slice(-60), last: ['correct', 'hinted', 'incorrect'].indexOf(s.last) >= 0 ? s.last : '',
+            lastDate: okDate(s.lastDate) ? s.lastDate : '', lastAt: +s.lastAt || 0, n: clampInt(s.n, 0, 1e6, 0), ok: clampInt(s.ok, 0, 1e6, 0) };
+        });
+        pp[id] = { first: it.first, skills: sk };
+      });
+    });
+    if (Array.isArray(x.attempts)) x.attempts.slice(-MAX_ATTEMPTS).forEach(a => {
+      if (!isObj(a) || !out.profiles[a.p] || SKILLS.indexOf(a.s) < 0 || ['c', 'h', 'i', 's'].indexOf(a.r) < 0 || typeof a.i !== 'string' || a.i.length > 12) return;
+      out.attempts.push({ t: +a.t || 0, p: a.p, i: a.i, s: a.s, r: a.r, f: a.f ? 1 : 0, g: a.g == null ? null : clampInt(a.g, 0, 4000, 0), x: cleanStr(a.x, 16) });
+    });
+    if (isObj(x.sessions)) Object.keys(x.sessions).slice(-MAX_SESSIONS).forEach(id => {
+      const s = x.sessions[id]; if (!isObj(s) || !out.profiles[s.profileId] || !okDate(s.date) || !/^[a-z0-9]{1,16}$/.test(id)) return;
+      out.sessions[id] = { id, profileId: s.profileId, date: s.date, queue: Array.isArray(s.queue) ? s.queue.slice(0, 60).map(t => cleanTask(t)).filter(Boolean) : [], currentIndex: clampInt(s.currentIndex, 0, 200, 0),
+        activeSeconds: clampInt(s.activeSeconds, 0, 86400, 0), status: ['active', 'done', 'abandoned'].indexOf(s.status) >= 0 ? s.status : 'abandoned', updated: +s.updated || 0, practiced: Array.isArray(s.practiced) ? s.practiced.map(v => cleanStr(v, 12)).slice(0, 40) : [], limitShown: !!s.limitShown };
+    });
+    if (isObj(x.daily)) Object.keys(x.daily).forEach(pid => {
+      if (!out.profiles[pid] || !isObj(x.daily[pid])) return; const dd = out.daily[pid] = {};
+      Object.keys(x.daily[pid]).slice(-400).forEach(d => { const r = x.daily[pid][d]; if (okDate(d) && isObj(r)) dd[d] = { sec: clampInt(r.sec, 0, 86400, 0), n: clampInt(r.n, 0, 1e5, 0), ok: clampInt(r.ok, 0, 1e5, 0) }; });
+    });
+    if (isObj(x.deleted)) Object.keys(x.deleted).slice(0, 50).forEach(id => { out.deleted[cleanStr(id, 24)] = +x.deleted[id] || 0; });
+    if (isObj(x.migrated)) Object.keys(x.migrated).slice(0, 10).forEach(k => { out.migrated[cleanStr(k, 20)] = !!x.migrated[k]; });
+    return out;
+  }
+  function cleanTask(t) {
+    if (!isObj(t) || ['q', 'intro', 'trace', 'story'].indexOf(t.t) < 0) return null;
+    const o = { t: t.t }; if (t.t === 'story') { o.i = clampInt(t.i, 0, 500, 0); return o; }
+    if (typeof t.id !== 'string' || !t.id || t.id.length > 12) return null;
+    o.id = t.id; o.skill = SKILLS.indexOf(t.skill) >= 0 ? t.skill : 'recognition'; o.kind = ['review', 'new', 'extra'].indexOf(t.kind) >= 0 ? t.kind : 'review';
+    if (t.retry) o.retry = true; if (t.extra) o.extra = true; if (t.done) o.done = true; return o;
+  }
+  // Merge two states (sync or import): nothing is lost; newest copy of each piece wins
+  function merge(a, b) {
+    a = sanitize(a); b = sanitize(b); if (!a) return b; if (!b) return a;
+    const out = JSON.parse(JSON.stringify(a));
+    Object.keys(b.deleted).forEach(id => { out.deleted[id] = Math.max(out.deleted[id] || 0, b.deleted[id]); });
+    Object.keys(b.profiles).forEach(id => { if (!out.profiles[id] || (b.profiles[id].updated || 0) > (out.profiles[id].updated || 0)) out.profiles[id] = b.profiles[id]; });
+    Object.keys(out.profiles).forEach(id => { if (out.deleted[id] && out.deleted[id] > (out.profiles[id].updated || 0)) delete out.profiles[id]; });
+    Object.keys(b.progress).forEach(pid => {
+      const A = out.progress[pid] = out.progress[pid] || {};
+      Object.keys(b.progress[pid]).forEach(id => {
+        const bi = b.progress[pid][id], ai = A[id];
+        if (!ai) { A[id] = bi; return; }
+        ai.first = ai.first < bi.first ? ai.first : bi.first;
+        Object.keys(bi.skills).forEach(k => {
+          const as = ai.skills[k], bs = bi.skills[k]; if (!as) { ai.skills[k] = bs; return; }
+          const win = (bs.lastAt || 0) > (as.lastAt || 0) ? bs : as, lose = win === bs ? as : bs;
+          const m = JSON.parse(JSON.stringify(win)); m.correctDays = Array.from(new Set(as.correctDays.concat(bs.correctDays))).sort().slice(-60);
+          m.n = Math.max(as.n, bs.n); m.ok = Math.max(as.ok, bs.ok); m.first = as.first < bs.first ? as.first : bs.first; ai.skills[k] = m;
+        });
+      });
+    });
+    const seen = {}; out.attempts.forEach(x => { seen[x.t + '|' + x.p + '|' + x.i + '|' + x.s + '|' + x.f] = 1; });
+    b.attempts.forEach(x => { const k = x.t + '|' + x.p + '|' + x.i + '|' + x.s + '|' + x.f; if (!seen[k]) { seen[k] = 1; out.attempts.push(x); } });
+    out.attempts.sort((x, y) => x.t - y.t); out.attempts = out.attempts.slice(-MAX_ATTEMPTS);
+    Object.keys(b.sessions).forEach(id => { const x = out.sessions[id], y = b.sessions[id]; if (!x || (x.status !== 'done' && y.status === 'done') || (x.status === y.status && (y.updated || 0) > (x.updated || 0))) out.sessions[id] = y; });
+    const keys = Object.keys(out.sessions).sort((p, q) => (out.sessions[p].updated || 0) - (out.sessions[q].updated || 0)); keys.slice(0, Math.max(0, keys.length - MAX_SESSIONS)).forEach(k => delete out.sessions[k]);
+    Object.keys(b.daily).forEach(pid => { const A = out.daily[pid] = out.daily[pid] || {}; Object.keys(b.daily[pid]).forEach(d => { const x = A[d] || { sec: 0, n: 0, ok: 0 }, y = b.daily[pid][d]; A[d] = { sec: Math.max(x.sec, y.sec), n: Math.max(x.n, y.n), ok: Math.max(x.ok, y.ok) }; }); });
+    Object.keys(b.migrated).forEach(k => { if (b.migrated[k]) out.migrated[k] = true; });
+    Object.keys(out.progress).forEach(pid => { if (!out.profiles[pid]) delete out.progress[pid]; });
+    if (!out.profiles[out.active]) out.active = Object.keys(out.profiles)[0] || '';
+    return out;
+  }
+  return { INTERVALS, SKILLS, dateStr, parseDate, addDays, diffDays, newSkill, apply, isMastered, itemMastered, dueList, dueCount, buildQueue, weekSummary, accuracy, skillMastery, weakItems, recall7, sessionStats, sanitize, merge, defaultSettings, cleanSettings, cleanStr, MAX_ATTEMPTS };
+})();
+</script>
 <script>
 function copyCmd(id, btn) { var t = document.getElementById(id).textContent.trim(); try { navigator.clipboard.writeText(t).then(function () { btn.textContent = '✅ Copied'; }, function () { btn.textContent = 'Select and copy it'; }); } catch (e) { btn.textContent = 'Select and copy it'; } }
 (function(){ try { var el = document.getElementById('bmLink'), src = document.getElementById('bmSrc').textContent; el.setAttribute('href', 'javascript:' + encodeURIComponent(src)); el.removeAttribute('onclick'); el.addEventListener('click', function(e){ e.preventDefault(); alert('Drag this button up to your bookmarks bar — don’t click it here.\n请把它拖到书签栏，不要在这里点击。'); }); } catch (e) {} })();
@@ -1309,6 +1542,7 @@ function renderReadEnd() {
     '<div class="chrow">' + known.map(ch => '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[CH[ch].t] + '">' + ch + '</span><small>' + CH[ch].p + '</small></div>').join('') + '</div>' +
     '<button onclick="openBook(' + rBook + ')">🔄 Read again <span class="zh">再读一遍</span></button>' +
     (nxt ? '<button class="green" onclick="openBook(' + nextIdx + ')">➡️ Next story <span class="zh">下一本</span></button>' : '') +
+    (v2StoryReturn ? '<button class="green" onclick="v2StoryDone()">✅ Back to my adventure <span class="zh">回到冒险</span></button>' : '') +
     '';
   if (first) { rDone[b.id] = 1; try { localStorage.setItem('zhRead', JSON.stringify(rDone)); } catch (e) {} addStars(3); bigCelebrate('📖 You read a whole story!<br>你读完了一本书！'); }
   speakZh('完');
@@ -1868,7 +2102,7 @@ function vSave() {
 }
 
 // ===== BACKUP / RESTORE (progress lives in this browser only) =====
-const BACKUP_KEYS = ['zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
+const BACKUP_KEYS = ['zhV2', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
 function backupMake() {
   const data = {};
   BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
@@ -1905,12 +2139,15 @@ function mergeIncoming(d) {
   const prog = inc('zhProg'), mineP = lsGet('zhProg') || {};
   if (prog) { Object.keys(prog).forEach(k => { const a = (mineP[k] && mineP[k].done) || [], b = prog[k].done || []; mineP[k] = { cur: (mineP[k] ? mineP[k].cur : prog[k].cur) || 0, done: Array.from(new Set(a.concat(b))) }; }); lsPut('zhProg', mineP); }
   ['zhStory', 'zhRead'].forEach(k => { const o = inc(k); if (o) lsPut(k, Object.assign({}, lsGet(k) || {}, o)); });
+  const v2in = V2Core.sanitize(inc('zhV2'));                      // V2 learning progress: validated, then merged (nothing is lost)
+  if (v2in) { const mine = V2Core.sanitize(lsGet('zhV2')); lsPut('zhV2', mine ? V2Core.merge(mine, v2in) : v2in); }
   const st = parseInt(d.zhStars, 10) || 0, mine = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; if (st > mine) lsPut('zhStars', String(st));
   ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) lsPut(k, d[k]); });
   return { added, plans: Array.isArray(plans) ? plans.length : 0 };
 }
 // Re-read saved data into the running page (no reload, so a child mid-game isn't interrupted)
 function applyLocalState() {
+  if (typeof v2Load === 'function') { const sid = v2Sess && v2Sess.id; v2Load(); v2Sess = sid && V2.sessions[sid] ? V2.sessions[sid] : null; if ($('v2parent').classList.contains('active')) v2ParentRender(); }
   VSETS = lsGet('zhVSets') || []; VSETS.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; });
   stars = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; $('starCount').textContent = stars;
   sDone = lsGet('zhStory') || {}; rDone = lsGet('zhRead') || {};
@@ -1948,7 +2185,12 @@ async function syncRpc(fn, body) {
   if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} }
   return v;
 }
-function syncPayload() { const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }); return data; }
+function syncPayload() {
+  if (typeof v2Save === 'function' && V2) v2Save();
+  const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+  if (data.zhV2 && JSON.stringify(data).length > 330000) { try { const o = JSON.parse(data.zhV2); o.attempts = o.attempts.slice(-400); data.zhV2 = JSON.stringify(o); } catch (e) {} }   // keep the sync payload under the server limit
+  return data;
+}
 async function syncNow(manual) {
   if (!syncCode || syncBusy) return; syncBusy = true; syncSet('⏳ Syncing… / 同步中…');
   try {
@@ -2033,13 +2275,14 @@ let menuSub = null;
 function renderMenu() {
   const top = $('menuTop'), sub = $('menuSub');
   if (!menuSub) {
-    sub.style.display = 'none'; top.style.display = '';
-    top.innerHTML = '<h2 style="margin-top:4px;">Choose an activity!<br><span class="zh">选择一个活动！</span></h2><div class="tiles">' +
+    sub.style.display = 'none'; top.style.display = ''; if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
+    top.innerHTML = '<h2 style="margin-top:4px;">🎮 Free play<br><span class="zh">自由玩</span></h2><div class="tiles">' +
       MENU_TILES.map(t => '<button class="' + t.cls + '" onclick="openSub(\'' + t.id + '\')"><span class="big">' + t.icon + '</span>' + t.en + '<br><span class="zh">' + t.zh + '</span></button>').join('') +
       '<button class="wide secondary" style="background:#8e44ad;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button></div>';
     return;
   }
   const t = MENU_TILES.find(x => x.id === menuSub);
+  if ($('v2Home')) $('v2Home').style.display = 'none';
   top.style.display = 'none'; sub.style.display = '';
   sub.innerHTML = '<h2 style="margin-top:4px;">' + t.icon + ' ' + t.en + '<br><span class="zh">' + t.zh + '</span></h2>' +
     t.items.map(i => '<button class="' + i[2] + '" onclick="' + i[3] + '">' + i[0] + '<br><span class="zh">' + i[1] + '</span></button>').join('') +
@@ -2052,7 +2295,7 @@ function setSet(id) {
   loadGroupState(); renderSets();
 }
 function showMenu() {
-  soloChar = null; rBook = null;
+  soloChar = null; rBook = null; v2StoryReturn = false;
   stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
@@ -2854,6 +3097,365 @@ function popBubble(b, c) {
 
 // ===== START =====
 try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s) || (s.indexOf('v:') === 0 && getV(s.slice(2))))) curSet = s; } catch (e) {}
+
+// ===== V2: DAILY ADVENTURE · SPACED REVIEW · PARENT AREA =====
+// Learning logic lives in V2Core (pure, tested). This block is the screens + storage.
+let V2 = null, v2Sess = null, v2Cur = null, v2Last = Date.now(), v2Unlocked = 0, v2StoryReturn = false, v2Tab = 'dash', v2GateQ = null, v2Timer = null, v2Writers = [], v2WToken = 0, v2Saved = 0;
+const V2_SK = { recognition: ['Recognition', '认字'], listening: ['Listening', '听力'], handwriting: ['Handwriting', '书写'], meaning: ['Word meaning', '词义'] };
+const v2Today = () => V2Core.dateStr();
+const v2P = () => V2.profiles[V2.active];
+const v2Prog = () => V2.progress[V2.active] || (V2.progress[V2.active] = {});
+const v2E = s => escapeHtml(String(s == null ? '' : s));
+
+function v2Fresh() {
+  const id = 'p' + Date.now().toString(36);
+  return { schema: 2, active: id, profiles: { [id]: { id, nickname: 'Liam', ageBand: '5-6', updated: Date.now(), settings: V2Core.defaultSettings('5-6') } }, progress: {}, attempts: [], sessions: {}, daily: {}, deleted: {}, migrated: {} };
+}
+function v2Load() {
+  let raw = null; try { raw = JSON.parse(localStorage.getItem('zhV2') || 'null'); } catch (e) {}
+  V2 = V2Core.sanitize(raw); if (!V2 || !V2.active) V2 = v2Fresh();
+  v2Migrate();
+}
+function v2Save() {
+  try { localStorage.setItem('zhV2', JSON.stringify(V2)); } catch (e) { console.warn('V2 save failed', e); }
+}
+// Bring earlier practice into V2 once, without touching any old data: items from completed groups start as "learned", reviews spread over the next days
+function v2SetList(setId) { if (setId.indexOf('v:') === 0) { const pl = getV(setId.slice(2)); return pl ? vChars(pl) : []; } return setId === 'all' ? CHARS : CHARS.filter(c => c.set === setId); }
+function v2Migrate() {
+  if (V2.migrated.v1) return; V2.migrated.v1 = true;
+  const today = v2Today(), prog = v2Prog(); let k = 0;
+  try {
+    const all = JSON.parse(localStorage.getItem('zhProg') || '{}');
+    Object.keys(all).forEach(key => {
+      const m = key.match(/^(.*)_(5|10)$/); if (!m) return;
+      const gs = groupsOf(v2SetList(m[1]), +m[2]);
+      ((all[key] && all[key].done) || []).forEach(gi => (gs[gi] || []).forEach(c => {
+        if (!c || prog[c.c]) return;
+        const first = V2Core.addDays(today, -1), sk = {};
+        ['recognition', 'listening'].forEach(s => { sk[s] = Object.assign(V2Core.newSkill(first), { stage: 1, due: V2Core.addDays(today, 1 + (k % 5)) }); });
+        prog[c.c] = { first, skills: sk }; k++;
+      }));
+    });
+  } catch (e) {}
+  v2Save();
+}
+function v2Item(id) {
+  const c = CH[id]; if (c) return { id, text: c.c, p: c.p, en: c.en, e: c.e };
+  for (const pl of VSETS) { const r = pl.chars.find(x => x.c === id); if (r) return { id, text: r.c, p: r.p, en: r.en, e: r.e || '🔤' }; }
+  return null;
+}
+function v2CurrKeys(p) { return p.settings.sets || (VSETS.length ? VSETS.map(v => 'v:' + v.id) : ['b:' + SETS[0].id]); }
+function v2CurrItems(p) {
+  const out = [], seen = {};
+  v2CurrKeys(p).forEach(k => { let list = []; if (k.indexOf('v:') === 0) { const pl = getV(k.slice(2)); if (pl) list = vChars(pl); } else if (k.indexOf('b:') === 0) list = CHARS.filter(c => c.set === k.slice(2)); list.forEach(c => { if (!seen[c.c]) { seen[c.c] = 1; out.push(c.c); } }); });
+  return out;
+}
+function v2PickStory() {
+  const age = v2P().ageBand, order = STORYBOOKS.map((b, i) => i).filter(i => age !== '3-4' || (STORYBOOKS[i].lv || 1) <= 1).sort((a, b) => (STORYBOOKS[a].lv || 1) - (STORYBOOKS[b].lv || 1));
+  const unread = order.filter(i => !rDone[STORYBOOKS[i].id]), pool = unread.length ? unread : order;
+  return { i: unread.length ? pool[0] : pool[Math.floor(Date.now() / 864e5) % pool.length] };
+}
+function v2ActiveSession() { return Object.keys(V2.sessions).map(k => V2.sessions[k]).find(x => x.profileId === V2.active && x.status === 'active') || null; }
+function v2TrimSessions() { const ks = Object.keys(V2.sessions).sort((a, b) => V2.sessions[a].updated - V2.sessions[b].updated); ks.slice(0, Math.max(0, ks.length - 40)).forEach(k => delete V2.sessions[k]); }
+function v2NewSession() {
+  const p = v2P(), prog = v2Prog(), today = v2Today();
+  const learnedToday = Object.keys(prog).filter(id => prog[id].first === today).length;
+  const q = V2Core.buildQueue({ settings: p.settings, progress: prog, curriculum: v2CurrItems(p), today, learnedToday, story: v2PickStory(), shuffle });
+  const tasks = q.tasks.filter(t => t.t === 'story' || v2Item(t.id));
+  const id = 's' + Date.now().toString(36);
+  const s = { id, profileId: p.id, date: today, queue: tasks, currentIndex: 0, activeSeconds: 0, status: 'active', updated: Date.now(), practiced: [], limitShown: false };
+  V2.sessions[id] = s; v2TrimSessions(); v2Save(); return s;
+}
+function v2Start() {
+  getAudio(); let s = v2ActiveSession();
+  if (s && s.date !== v2Today()) { s.status = 'abandoned'; s.updated = Date.now(); s = null; }
+  v2Sess = s || v2NewSession(); v2Show();
+}
+function v2Show() { startActivity('v2sess'); v2Last = Date.now(); v2Render(); }
+function v2Pause() { clearTimeout(v2Cur && v2Cur.timer); v2WToken++; if (v2Sess) { v2Sess.updated = Date.now(); } v2Save(); showMenu(); }
+
+// ---------- home card ----------
+function v2RenderHome() {
+  const box = $('v2Home'); if (!box) return;
+  const p = v2P(), today = v2Today(), s = v2ActiveSession(), resume = s && s.date === today;
+  const doneToday = Object.keys(V2.sessions).some(k => { const x = V2.sessions[k]; return x.profileId === p.id && x.date === today && x.status === 'done'; });
+  const d = ((V2.daily[p.id] || {})[today]) || { sec: 0, n: 0, ok: 0 };
+  const due = V2Core.dueCount(v2Prog(), today, p.settings.skills);
+  const label = resume ? '▶️ Continue today’s adventure<br><span class="zh">继续今天的冒险</span>' : doneToday ? '⭐ Bonus practice<br><span class="zh">再练一练</span>' : '▶️ Start today’s adventure<br><span class="zh">开始今天的冒险</span>';
+  box.innerHTML = '<div class="card" style="text-align:center;">' +
+    '<div style="font-size:1.4em;font-weight:bold;">Hi, ' + v2E(p.nickname) + '! 👋 <span class="zh">你好！</span></div>' +
+    '<div class="counter" style="margin:6px 0;">' + (doneToday ? '✅ Today’s adventure done · ' : '') + '⏱ ' + Math.round(d.sec / 60) + ' min today · 🔔 ' + due + ' to review</div>' +
+    '<button class="green" style="width:100%;max-width:380px;font-size:1.3em;padding:16px;" onclick="v2Start()">' + label + '</button>' +
+    '<div style="margin-top:8px;"><button class="chip" onclick="v2OpenParent()">👨‍👧 Parent / 家长</button></div></div>';
+}
+
+// ---------- session screen ----------
+function v2ProgHtml() {
+  const s = v2Sess, n = s.queue.length, i = Math.min(s.currentIndex, n);
+  return '<div class="counter">Step ' + Math.min(i + 1, n) + ' of ' + n + '</div><div class="v2bar"><div style="width:' + (n ? Math.round(i / n * 100) : 0) + '%"></div></div>';
+}
+function v2Render() {
+  clearTimeout(v2Cur && v2Cur.timer); v2WToken++;
+  const s = v2Sess, card = $('v2card');
+  if (s.currentIndex >= s.queue.length) { v2Complete(); return; }
+  const t = s.queue[s.currentIndex]; v2Cur = { t, answered: false, hint: false, timer: null };
+  const p = v2P(), it = t.t === 'story' ? null : v2Item(t.id);
+  if (t.t !== 'story' && !it) { v2Advance(); return; }
+  if (t.t === 'intro') { v2EnsureItem(t.id); v2Intro(t, it, p); }
+  else if (t.t === 'q') v2Question(t, it, p);
+  else if (t.t === 'trace') v2Trace(t, it, p);
+  else v2StoryCard(t);
+  window.scrollTo(0, 0);
+}
+function v2Advance() {
+  const s = v2Sess; s.currentIndex++; s.updated = Date.now(); v2Save();
+  const left = s.queue.length - s.currentIndex, limit = v2P().settings.maxMinutes * 60;
+  if (left > 0 && !s.limitShown && s.activeSeconds >= limit) { v2LimitCard(); return; }
+  v2Render();
+}
+function v2LimitCard() {
+  $('v2card').innerHTML = '<div class="emoji-big">🌟</div><h3>You worked hard today!<br><span class="zh">今天很努力！</span></h3><p>Want to stop here, or keep going?<br><span class="zh">要休息了，还是继续？</span></p>' +
+    '<button class="green" onclick="v2FinishEarly()">🏁 Finish for today<br><span class="zh">今天就到这里</span></button><button onclick="v2KeepGoing()">▶️ Keep going<br><span class="zh">继续</span></button>';
+}
+function v2KeepGoing() { v2Sess.limitShown = true; v2Save(); v2Render(); }
+function v2FinishEarly() { v2Sess.limitShown = true; v2Sess.queue = v2Sess.queue.slice(0, v2Sess.currentIndex); v2Save(); v2Render(); }
+function v2Hear(txt) { speakZh(txt); }
+function v2SpeakBtn(id) { const it = v2Item(id); return '<button class="blue" onclick="v2Hear(' + JSON.stringify(it.text).replace(/"/g, '&quot;') + ')">🔊 Hear it<br><span class="zh">听一听</span></button>'; }
+function v2WordFont(text) { return (4.2 * hzFit(Array.from(text).length)).toFixed(2) + 'em'; }
+function v2EnsureItem(id) {
+  const prog = v2Prog(), today = v2Today(), p = v2P(); let it = prog[id];
+  if (!it) it = prog[id] = { first: today, skills: {} };
+  p.settings.skills.forEach(k => { if (!it.skills[k]) { const s = V2Core.newSkill(today); if (k === 'meaning') s.due = V2Core.addDays(today, 1); it.skills[k] = s; } });
+  v2Save();
+}
+function v2Intro(t, it, p) {
+  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">✨ A new one! / 新朋友！</div><div class="emoji-big">' + it.e + '</div>' +
+    '<div class="hanzi" style="font-size:' + v2WordFont(it.text) + ';font-weight:bold;">' + v2E(it.text) + '</div>' +
+    (p.settings.showPinyin ? '<div><span class="pinyin" style="color:' + (TONE_COLORS[toneOfPinyin(it.p)] || '#555') + '">' + v2E(it.p) + '</span></div>' : '') +
+    (p.settings.showEnglish ? '<div class="meaning">' + v2E(it.en) + '</div>' : '') +
+    '<div style="margin-top:10px;">' + v2SpeakBtn(it.id) + '<button class="green" onclick="v2Record(v2Cur.t,\'skipped\',true);v2Advance()">✅ I got it! / 学会啦<br><span class="zh">下一步</span></button></div>';
+  if (p.settings.autoplay) setTimeout(() => speakZh(it.text), 250);
+}
+function v2Options(it, n, forMeaning) {
+  const prog = v2Prog(), ids = Object.keys(prog).concat(v2CurrItems(v2P())), seen = { [it.id]: 1 }, cands = [];
+  ids.forEach(id => { if (seen[id]) return; seen[id] = 1; const d = v2Item(id); if (d && d.text !== it.text && (!forMeaning || (d.e !== it.e && d.e !== '🔤' && d.en !== it.en))) cands.push(d); });
+  if (cands.length < n - 1) CHARS.forEach(c => { if (!seen[c.c] && cands.length < 30 && (!forMeaning || c.e !== it.e)) { seen[c.c] = 1; cands.push({ id: c.c, text: c.c, p: c.p, en: c.en, e: c.e }); } });
+  const len = Array.from(it.text).length;
+  const near = shuffle(cands).sort((a, b) => Math.abs(Array.from(a.text).length - len) - Math.abs(Array.from(b.text).length - len)).slice(0, Math.max(n - 1, 5));
+  return shuffle([it].concat(shuffle(near).slice(0, n - 1)));
+}
+function v2Question(t, it, p) {
+  const skill = t.skill, forMeaning = skill === 'meaning', opts = v2Options(it, 4, forMeaning);
+  const useEmoji = forMeaning && opts.every(o => o.e && o.e !== '🔤') && new Set(opts.map(o => o.e)).size === opts.length;
+  let prompt;
+  if (skill === 'listening') prompt = '<div class="emoji-big">👂</div><p>Listen, then tap what you heard!<br><span class="zh">听一听，点出你听到的！</span></p><button class="blue" onclick="v2Hear(' + JSON.stringify(it.text).replace(/"/g, '&quot;') + ')">🔊 Play again<br><span class="zh">再听一次</span></button>';
+  else if (skill === 'meaning') prompt = '<div class="hanzi" style="font-size:' + v2WordFont(it.text) + ';font-weight:bold;">' + v2E(it.text) + '</div>' + (p.settings.showPinyin ? '<div class="pinyin">' + v2E(it.p) + '</div>' : '') + '<p>What does it mean?<br><span class="zh">它是什么意思？</span></p>' + v2SpeakBtn(it.id);
+  else prompt = (it.e && it.e !== '🔤' ? '<div class="emoji-big">' + it.e + '</div>' : '') + ((p.settings.showEnglish || it.e === '🔤') ? '<div class="meaning">' + v2E(it.en) + '</div>' : '') + '<p>Which one is it?<br><span class="zh">哪个是它？</span></p>' + v2SpeakBtn(it.id);
+  const tag = t.kind === 'review' ? '🔁 Review / 复习' : t.kind === 'extra' ? '💪 Extra practice / 加练' : '🎯 Practice / 练习';
+  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">' + tag + (t.retry ? ' · try again / 再试一次' : '') + '</div>' + prompt + '<div class="choices" id="v2Choices"></div><div class="feedback" id="v2Fb"></div>' +
+    '<div><button class="secondary" id="v2HintBtn" onclick="v2Hint()">💡 Hint / 提示</button> <button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button></div>';
+  const box = $('v2Choices');
+  opts.forEach(o => {
+    const b = document.createElement('button'); b.className = 'choice' + (useEmoji || !forMeaning ? ' hanzi' : ''); b.dataset.id = o.id;
+    if (forMeaning) { b.textContent = useEmoji ? o.e : o.en; if (!useEmoji) b.style.fontSize = '1.3em'; } else { b.textContent = o.text; if (Array.from(o.text).length > 1) b.style.fontSize = (3 * hzFit(Array.from(o.text).length)).toFixed(2) + 'em'; }
+    b.onclick = () => v2Answer(b, o.id); box.appendChild(b);
+  });
+  if (skill === 'listening' && p.settings.autoplay) setTimeout(() => speakZh(it.text), 300);
+}
+function v2Hint() {
+  if (v2Cur.answered || v2Cur.hint) return; v2Cur.hint = true;
+  const wrong = [].filter.call($('v2Choices').children, b => b.dataset.id !== v2Cur.t.id); shuffle(wrong).slice(0, 2).forEach(b => { b.disabled = true; b.style.opacity = '.25'; });
+  $('v2HintBtn').disabled = true;
+}
+function v2Skip() { if (v2Cur.answered) return; v2Cur.answered = true; v2Record(v2Cur.t, 'skipped'); v2Advance(); }
+function v2Answer(btn, id) {
+  if (v2Cur.answered) return; v2Cur.answered = true;
+  const t = v2Cur.t, it = v2Item(t.id), ok = id === t.id, fb = $('v2Fb');
+  v2Record(t, ok ? (v2Cur.hint ? 'hinted' : 'correct') : 'incorrect');
+  const info = '<span class="hanzi">' + v2E(it.text) + '</span> <span style="color:' + (TONE_COLORS[toneOfPinyin(it.p)] || '#555') + '">' + v2E(it.p) + '</span> — ' + v2E(it.en);
+  if (ok) {
+    btn.classList.add('right'); fb.innerHTML = '🌟 ' + (v2Cur.hint ? 'Good thinking!' : 'Great!') + ' ' + info; fb.className = 'feedback correct'; reward(); addStars(1);
+    setTimeout(() => speakZh(it.text), 400); v2Cur.timer = setTimeout(v2Advance, 1900);
+  } else {
+    btn.classList.add('wrong'); [].forEach.call($('v2Choices').children, b => { if (b.dataset.id === t.id) b.classList.add('right'); });
+    fb.innerHTML = '💛 Nice try! It was ' + info; fb.className = 'feedback try-again'; wrongAnswer(); setTimeout(() => speakZh(it.text), 500);
+    $('v2Choices').insertAdjacentHTML('afterend', '<button class="green" onclick="v2Advance()">Next ➡️<br><span class="zh">下一个</span></button>');
+  }
+  [].forEach.call($('v2Choices').children, b => { b.disabled = true; });
+}
+
+// ---------- tracing / recalling a word ----------
+function v2Trace(t, it, p) {
+  const prog = v2Prog(), sk = prog[t.id] && prog[t.id].skills.handwriting, mode = (t.kind === 'new' || !sk || sk.stage <= 1) ? 'trace' : 'memory';
+  const head = v2ProgHtml() + '<div class="counter">✏️ ' + (mode === 'trace' ? 'Trace it / 描一描' : 'Write it from memory / 默写') + (t.retry ? ' · try again / 再试一次' : '') + '</div>' +
+    (it.e && it.e !== '🔤' ? '<div class="emoji-big" style="font-size:2.4em;">' + it.e + '</div>' : '') + (p.settings.showPinyin ? '<div class="pinyin">' + v2E(it.p) + '</div>' : '') + (p.settings.showEnglish ? '<div class="meaning">' + v2E(it.en) + '</div>' : '');
+  if (typeof HanziWriter === 'undefined') {
+    $('v2card').innerHTML = head + '<p style="padding:14px;">Writing practice needs internet to load.<br><span class="zh">书写练习需要联网。</span></p><button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button>'; return;
+  }
+  $('v2card').innerHTML = head + '<div id="v2WBox" class="hanzi" style="display:flex;flex-wrap:wrap;justify-content:center;margin:8px auto;"></div><div class="feedback" id="v2Fb"></div>' +
+    '<div><button class="blue" onclick="v2Watch()">👀 Watch strokes<br><span class="zh">看笔顺</span></button> <button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button></div>';
+  const chars = Array.from(it.text), N = chars.length, size = N === 1 ? 260 : N === 2 ? 150 : N === 3 ? 100 : 74, box = $('v2WBox'), token = ++v2WToken;
+  v2Writers = chars.map((ch, i) => { const d = document.createElement('div'); d.id = 'v2w' + i; box.appendChild(d); return HanziWriter.create(d.id, ch, { width: size, height: size, padding: N === 1 ? 15 : 5, showOutline: mode !== 'memory', showCharacter: false, strokeColor: '#333', outlineColor: '#e6d5b8', drawingColor: '#ff6b6b', highlightColor: '#4ecdc4', showHintAfterMisses: 2, delayBetweenStrokes: 250 }); });
+  let mistakes = 0;
+  const go = i => {
+    if (token !== v2WToken) return;
+    if (i >= v2Writers.length) {
+      const result = mistakes === 0 ? 'correct' : mistakes <= 2 ? 'hinted' : 'incorrect', fb = $('v2Fb'); v2Cur.answered = true; v2Record(t, result);
+      fb.innerHTML = result === 'correct' ? '🌟 Perfect! / 完美！' : result === 'hinted' ? '🌟 You wrote it! / 你写出来了！' : '💛 Nice try! We will practice it again. / 再练一练！'; fb.className = 'feedback ' + (result === 'incorrect' ? 'try-again' : 'correct');
+      if (result !== 'incorrect') { reward(); addStars(result === 'correct' ? 2 : 1); } else wrongAnswer();
+      speakZh(it.text); v2Cur.timer = setTimeout(v2Advance, result === 'incorrect' ? 2600 : 1900); return;
+    }
+    if (N > 1) $('v2Fb').textContent = 'Write ' + chars[i] + ' (' + (i + 1) + '/' + N + ') / 写“' + chars[i] + '”';
+    v2Writers[i].quiz({ onCorrectStroke: () => playDing(), onMistake: () => { mistakes++; playWrongSound(); }, onComplete: () => go(i + 1) });
+  };
+  go(0);
+}
+function v2Watch() { v2WToken++; const seq = i => { if (i >= v2Writers.length) return; try { v2Writers[i].animateCharacter({ onComplete: () => setTimeout(() => seq(i + 1), 250) }); } catch (e) {} }; v2Writers.forEach(w => { try { w.cancelQuiz(); } catch (e) {} }); seq(0); }
+
+// ---------- story ----------
+function v2StoryCard(t) {
+  const b = STORYBOOKS[t.i] || STORYBOOKS[0];
+  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">📖 Story time / 故事时间</div><div class="emoji-big">' + b.icon + '</div><h3>' + v2E(b.en) + '<br><span class="zh">' + v2E(b.zh) + '</span></h3>' +
+    '<button class="green" onclick="v2StoryGo(' + t.i + ')">📖 Read it<br><span class="zh">读一读</span></button> <button class="secondary" onclick="v2Advance()">⏭ Skip / 跳过</button>';
+}
+function v2StoryGo(i) { v2StoryReturn = true; v2Last = Date.now(); startActivity('reader'); openBook(i); }
+function v2StoryDone() { v2StoryReturn = false; v2Sess.queue[v2Sess.currentIndex].done = true; startActivity('v2sess'); v2Advance(); }
+
+// ---------- recording results ----------
+function v2Record(t, result, noAttempt) {
+  if (noAttempt) { v2Sess.practiced.indexOf(t.id) < 0 && v2Sess.practiced.push(t.id); return; }
+  const today = v2Today(), now = Date.now(), prog = v2Prog(), pid = V2.active;
+  const it = prog[t.id] || (prog[t.id] = { first: today, skills: {} });
+  let sk = it.skills[t.skill] || V2Core.newSkill(today);
+  const gap = sk.lastDate ? V2Core.diffDays(today, sk.lastDate) : null;
+  if (!t.retry) { const sched = !t.extra && sk.due <= today; sk = V2Core.apply(sk, result, today, now, sched); it.skills[t.skill] = sk; }
+  V2.attempts.push({ t: now, p: pid, i: t.id, s: t.skill, r: { correct: 'c', hinted: 'h', incorrect: 'i', skipped: 's' }[result], f: t.retry ? 0 : 1, g: t.retry ? null : gap, x: v2Sess.id });
+  if (V2.attempts.length > V2Core.MAX_ATTEMPTS) V2.attempts = V2.attempts.slice(-V2Core.MAX_ATTEMPTS);
+  if (!t.retry && result !== 'skipped') { const d = ((V2.daily[pid] = V2.daily[pid] || {})[today] = V2.daily[pid][today] || { sec: 0, n: 0, ok: 0 }); d.n++; if (result === 'correct') d.ok++; }
+  t.done = true; if (v2Sess.practiced.indexOf(t.id) < 0) v2Sess.practiced.push(t.id);
+  if (result === 'incorrect' && !t.retry) {                       // gentle retry once, a few steps later (not scored)
+    const q = v2Sess.queue, storyAt = q.findIndex(x => x.t === 'story'), at = Math.min(v2Sess.currentIndex + 4, storyAt >= 0 ? storyAt : q.length);
+    q.splice(at, 0, { t: t.t, id: t.id, skill: t.skill, kind: t.kind, retry: true });
+  }
+  v2Sess.updated = now; v2Save();
+}
+
+// ---------- completion ----------
+function v2Complete() {
+  const s = v2Sess, first = s.status !== 'done'; s.status = 'done'; s.updated = Date.now(); v2Save();
+  const items = s.practiced.map(v2Item).filter(Boolean);
+  $('v2card').innerHTML = '<div class="emoji-big">🏆</div><h3>Great job, ' + v2E(v2P().nickname) + '! 太棒了！</h3><p>You practiced <b>' + items.length + '</b> ' + (items.length === 1 ? 'word' : 'words') + ' today ⭐<br><span class="zh">今天练习了 ' + items.length + ' 个</span></p>' +
+    '<div class="chrow">' + items.map(i => '<div class="chbox"><span class="hz hanzi" style="font-size:1.4em;">' + v2E(i.text) + '</span><small>' + v2E(i.en) + '</small></div>').join('') + '</div>' +
+    '<p class="counter">Your progress is saved. / 进度已保存。</p><button class="green" onclick="showMenu()">🎮 Free play / 自由玩<br><span class="zh">玩游戏、看故事</span></button> <button onclick="showMenu()">🏠 Home / 回家</button>';
+  if (first) { bigCelebrate('🏆 Adventure complete! 太棒了！🌟'); addStars(3); }
+}
+
+// ---------- study-time tracking: only counts while the tab is visible and the child is interacting ----------
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { v2Last = Date.now(); }, { passive: true }));
+setInterval(() => {
+  if (!V2 || !v2Sess || v2Sess.status !== 'active' || document.hidden || Date.now() - v2Last > 45000) return;
+  const onSess = $('v2sess').classList.contains('active'), onStory = v2StoryReturn && $('reader').classList.contains('active'); if (!onSess && !onStory) return;
+  const pid = V2.active, today = v2Today(), d = ((V2.daily[pid] = V2.daily[pid] || {})[today] = V2.daily[pid][today] || { sec: 0, n: 0, ok: 0 });
+  v2Sess.activeSeconds++; d.sec++; if (++v2Saved % 10 === 0) v2Save();
+}, 1000);
+window.addEventListener('pagehide', () => { if (V2) v2Save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && V2) v2Save(); });
+
+// ---------- parent area ----------
+function v2OpenParent() { startActivity('v2parent'); v2ParentRender(); }
+function v2ParentRender() {
+  const box = $('v2pBody');
+  if (Date.now() > v2Unlocked) {
+    const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7); v2GateQ = a * b;
+    box.innerHTML = '<div class="card"><div class="emoji-big">🔒</div><h3>Grown-ups only<br><span class="zh">家长专区</span></h3><p>What is <b>' + a + ' × ' + b + '</b>?</p><input id="v2Gate" inputmode="numeric" style="font-size:1.4em;width:5em;text-align:center;padding:6px;" onkeydown="if(event.key===\'Enter\')v2GateGo()"> <button class="green" onclick="v2GateGo()">Open / 打开</button><div class="feedback" id="v2GateMsg"></div><p class="counter">A simple gate to keep little fingers out — not a security lock.</p></div>';
+    return;
+  }
+  const tabs = [['dash', '📊 Dashboard'], ['set', '⚙️ Settings'], ['prof', '👤 Profiles'], ['data', '💾 Data']];
+  let h = '<div style="text-align:center;margin-bottom:8px;">' + tabs.map(t => '<button class="chip' + (v2Tab === t[0] ? ' selected' : '') + '" onclick="v2Tab=\'' + t[0] + '\';v2ParentRender()">' + t[1] + '</button>').join(' ') + '</div>';
+  h += v2Tab === 'dash' ? v2DashHtml() : v2Tab === 'set' ? v2SettingsHtml() : v2Tab === 'prof' ? v2ProfilesHtml() : v2DataHtml();
+  box.innerHTML = h;
+}
+function v2GateGo() { if (parseInt($('v2Gate').value, 10) === v2GateQ) { v2Unlocked = Date.now() + 10 * 60 * 1000; v2ParentRender(); } else { $('v2GateMsg').textContent = 'Not quite — try again. / 再试一次。'; $('v2GateMsg').className = 'feedback try-again'; } }
+function v2ProfSelect() { return '<div style="text-align:center;margin:6px 0;"><label><b>Child / 孩子:</b> <select onchange="v2SwitchProfile(this.value)" style="font-size:1em;padding:4px;">' + Object.keys(V2.profiles).map(id => '<option value="' + id + '"' + (id === V2.active ? ' selected' : '') + '>' + v2E(V2.profiles[id].nickname) + ' (' + V2.profiles[id].ageBand + ')</option>').join('') + '</select></label></div>'; }
+function v2SwitchProfile(id) { if (!V2.profiles[id]) return; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
+function v2Pct(x) { return x == null ? '—' : Math.round(x * 100) + '%'; }
+function v2DashHtml() {
+  const p = v2P(), today = v2Today(), prog = v2Prog(), skills = p.settings.skills, ids = v2CurrItems(p);
+  const wk = V2Core.weekSummary(V2.daily[p.id], today), max = Math.max(60, ...wk.days.map(d => d.sec));
+  const due = V2Core.dueList(prog, today, skills), mast = V2Core.skillMastery(prog, skills, Object.keys(prog)), weak = V2Core.weakItems(prog, skills, 8), ss = V2Core.sessionStats(V2.sessions, p.id, today), r7 = V2Core.recall7(V2.attempts, p.id);
+  const learned = Object.keys(prog).length, inCurr = ids.filter(id => prog[id]).length;
+  let h = v2ProfSelect();
+  h += '<div class="card"><b>⏱ Study time this week / 本周学习时间</b><div style="font-size:1.8em;font-weight:bold;">' + Math.round(wk.sec / 60) + ' min</div>' +
+    '<div style="display:flex;gap:4px;align-items:flex-end;height:80px;margin:6px 0;">' + wk.days.map(d => '<div style="flex:1;text-align:center;font-size:.7em;"><div title="' + d.date + ': ' + Math.round(d.sec / 60) + ' min" style="background:#4f94d8;border-radius:4px 4px 0 0;height:' + Math.max(2, Math.round(d.sec / max * 60)) + 'px;"></div>' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'][V2Core.parseDate(d.date).getDay()] + '</div>').join('') + '</div>' +
+    '<div class="counter">Counts active time only, not idle tabs. / 只计算实际学习时间。</div></div>';
+  h += '<div class="card"><b>🎯 Accuracy this week / 本周正确率</b><div style="font-size:1.8em;font-weight:bold;">' + v2Pct(V2Core.accuracy(wk.n, wk.ok)) + '</div><div class="counter">' + wk.ok + ' of ' + wk.n + ' first tries correct without help' + (wk.n < 10 ? ' · <i>small sample, read with care</i>' : '') + '</div></div>';
+  h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + due.length + ' item' + (due.length === 1 ? '' : 's') + '</div><div class="counter">' + learned + ' words started · ' + inCurr + ' of ' + ids.length + ' in the chosen lessons</div></div>';
+  h += '<div class="card"><b>📈 Mastery by skill / 技能掌握</b>' + skills.map(k => { const m = mast[k] || { mastered: 0, learning: 0, total: 0 }, tot = Math.max(1, m.mastered + m.learning); return '<div style="text-align:left;margin:6px 0;"><div style="font-size:.9em;">' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span> — ' + m.mastered + ' mastered · ' + m.learning + ' learning</div><div class="v2bar"><div style="width:' + Math.round(m.mastered / tot * 100) + '%"></div></div></div>'; }).join('') +
+    '<div class="counter">Mastered = 3 correct reviews on different days, one at least a week after learning.</div></div>';
+  h += '<div class="card"><b>🌱 Words to practice / 需要加强的词</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => { const d = v2Item(w.id); return d ? '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(d.text).replace(/"/g, '&quot;') + ')"><span class="hz hanzi">' + v2E(d.text) + '</span><small>' + v2E(d.en) + '<br>' + w.ok + '/' + w.n + ' right</small></div>' : ''; }).join('') + '</div>' : '<div class="counter">Nothing stands out yet. Weak words appear after a few tries.</div>') + '</div>';
+  h += '<div class="card"><b>🧪 Pilot targets / 试用目标</b><div style="text-align:left;font-size:.95em;">• Sessions this week: <b>' + ss.done + '</b> (aim for 4+)<br>• Completion: <b>' + (ss.started ? Math.round(ss.done / ss.started * 100) + '%' : '—') + '</b> of ' + ss.started + ' started (aim for 70%)<br>• 7-day recall: <b>' + (r7.n ? Math.round(r7.ok / r7.n * 100) + '%' : '—') + '</b> (n = ' + r7.n + ', aim for 75%)</div><div class="counter">Proposed starting targets, not proven benchmarks.</div></div>';
+  return h;
+}
+function v2SettingsHtml() {
+  const p = v2P(), st = p.settings, num = (k, lo, hi, label) => '<label style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;"><span>' + label + '</span><input type="number" min="' + lo + '" max="' + hi + '" value="' + st[k] + '" style="width:4.5em;font-size:1em;" onchange="v2Set(\'' + k + '\',this.value)"></label>';
+  const chk = (k, label) => '<label style="display:flex;gap:8px;margin:6px 0;"><input type="checkbox" ' + (st[k] ? 'checked' : '') + ' onchange="v2Set(\'' + k + '\',this.checked)"> ' + label + '</label>';
+  const keys = v2CurrKeys(p);
+  let h = v2ProfSelect() + '<div class="card" style="text-align:left;"><b>Daily limits / 每日目标</b>' + num('reviewCap', 1, 15, 'Review items per day / 复习上限') + num('newPerDay', 0, 5, 'New words per day / 新词数') + num('maxMinutes', 3, 60, 'Gentle time limit (minutes) / 时间提醒') + '</div>';
+  h += '<div class="card" style="text-align:left;"><b>What the child sees / 显示设置</b>' + chk('showPinyin', 'Show pinyin') + chk('showEnglish', 'Show English') + chk('autoplay', 'Play audio automatically') + (p.ageBand === '5-6' ? chk('handwriting', 'Include writing practice') : '<div class="counter">Writing practice is off for ages 3–4.</div>') + '</div>';
+  h += '<div class="card" style="text-align:left;"><b>Skills that count for mastery / 掌握的技能</b>' + V2Core.SKILLS.map(k => '<label style="display:flex;gap:8px;margin:6px 0;"><input type="checkbox" ' + (st.skills.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetSkill(\'' + k + '\',this.checked)"> ' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span></label>').join('') + '<div class="counter">Recognition and listening are always practised; writing needs ages 5–6.</div></div>';
+  h += '<div class="card" style="text-align:left;"><b>Lessons / 学习内容</b><div class="counter">' + (st.sets ? 'Chosen by you.' : 'Automatic: your video plans (or the first built-in set).') + ' New words come from these, in order.</div>' +
+    SETS.map(s => { const k = 'b:' + s.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> ' + s.icon + ' ' + v2E(s.en) + ' <span class="zh">' + v2E(s.zh) + '</span> (' + s.chars.length + ')</label>'; }).join('') +
+    VSETS.map(v => { const k = 'v:' + v.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> 🎬 ' + v2E(v.title) + ' (' + v.chars.length + ')</label>'; }).join('') +
+    (st.sets ? '<button class="chip" onclick="v2Set(\'sets\',null)">↩️ Back to automatic</button>' : '') + '</div>';
+  return h;
+}
+function v2Set(k, v) {
+  const p = v2P(), st = Object.assign({}, p.settings);
+  st[k] = (k === 'reviewCap' || k === 'newPerDay' || k === 'maxMinutes') ? parseInt(v, 10) : v; p.settings = V2Core.cleanSettings(st, p.ageBand); p.updated = Date.now(); v2Sess = null; v2Save(); v2ParentRender();
+}
+function v2SetSkill(k, on) {
+  const p = v2P(), cur = p.settings.skills.slice(), i = cur.indexOf(k); if (on && i < 0) cur.push(k); if (!on && i >= 0) cur.splice(i, 1);
+  if (k === 'handwriting' && on && p.ageBand === '3-4') { v2ParentRender(); return; }
+  ['recognition', 'listening'].forEach(s => { if (cur.indexOf(s) < 0 && !cur.length) cur.push(s); }); v2Set('skills', cur);
+}
+function v2SetCurr(key, on) { const cur = v2CurrKeys(v2P()).slice(), i = cur.indexOf(key); if (on && i < 0) cur.push(key); if (!on && i >= 0) cur.splice(i, 1); v2Set('sets', cur.length ? cur : null); }
+function v2ProfilesHtml() {
+  const ids = Object.keys(V2.profiles), p = v2P();
+  let h = '<div class="card" style="text-align:left;"><b>Rename / age — ' + v2E(p.nickname) + '</b><div style="margin:6px 0;"><input id="v2Nick" value="' + v2E(p.nickname) + '" maxlength="20" style="font-size:1em;padding:6px;width:9em;"> <select id="v2Age" style="font-size:1em;padding:6px;"><option value="3-4"' + (p.ageBand === '3-4' ? ' selected' : '') + '>Ages 3–4</option><option value="5-6"' + (p.ageBand === '5-6' ? ' selected' : '') + '>Ages 5–6</option></select> <button class="chip" onclick="v2SaveProfile()">Save</button></div><div class="counter">Use a nickname, not a full name. Changing the age band resets this child’s settings to that age’s defaults.</div></div>';
+  h += '<div class="card" style="text-align:left;"><b>Add a child / 添加孩子</b><div style="margin:6px 0;"><input id="v2NewNick" placeholder="Nickname" maxlength="20" style="font-size:1em;padding:6px;width:9em;"> <select id="v2NewAge" style="font-size:1em;padding:6px;"><option value="3-4">Ages 3–4</option><option value="5-6" selected>Ages 5–6</option></select> <button class="chip" onclick="v2AddProfile()">Add</button></div></div>';
+  h += '<div class="card" style="text-align:left;"><b>Reset or remove / 重置</b><div class="counter">Reset clears ' + v2E(p.nickname) + '’s learning progress only (plans and games stay). Type RESET to confirm.</div><input id="v2Reset" placeholder="RESET" style="font-size:1em;padding:6px;width:7em;"> <button class="chip" onclick="v2ResetProgress()">Reset progress</button>' + (ids.length > 1 ? '<div style="margin-top:8px;"><button class="chip" onclick="v2DeleteProfile()">🗑️ Remove ' + v2E(p.nickname) + ' (asks to confirm)</button></div>' : '') + '<div class="feedback" id="v2PMsg"></div></div>';
+  return h;
+}
+function v2SaveProfile() { const p = v2P(), nick = V2Core.cleanStr($('v2Nick').value, 20).trim() || 'Learner', age = $('v2Age').value === '3-4' ? '3-4' : '5-6'; p.nickname = nick; if (age !== p.ageBand) { p.ageBand = age; p.settings = V2Core.defaultSettings(age); } p.updated = Date.now(); v2Sess = null; v2Save(); v2ParentRender(); }
+function v2AddProfile() { const nick = V2Core.cleanStr($('v2NewNick').value, 20).trim(); if (!nick) return; const id = 'p' + Date.now().toString(36), age = $('v2NewAge').value === '3-4' ? '3-4' : '5-6'; V2.profiles[id] = { id, nickname: nick, ageBand: age, updated: Date.now(), settings: V2Core.defaultSettings(age) }; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
+function v2ResetProgress() {
+  if ($('v2Reset').value.trim() !== 'RESET') { $('v2PMsg').textContent = 'Type RESET (capitals) to confirm.'; $('v2PMsg').className = 'feedback try-again'; return; }
+  const id = V2.active; delete V2.progress[id]; delete V2.daily[id]; V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; }); v2Sess = null; v2Save(); v2ParentRender();
+  $('v2PMsg') && ($('v2PMsg').textContent = '✅ Progress reset.');
+}
+function v2DeleteProfile() {
+  const id = V2.active, ids = Object.keys(V2.profiles); if (ids.length < 2 || !confirm('Remove ' + V2.profiles[id].nickname + ' and all of their progress? / 确定删除？')) return;
+  delete V2.profiles[id]; delete V2.progress[id]; delete V2.daily[id]; V2.deleted[id] = Date.now(); V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; });
+  V2.active = Object.keys(V2.profiles)[0]; v2Sess = null; v2Save(); v2ParentRender();
+}
+function v2DataHtml() {
+  return '<div class="card" style="text-align:left;"><b>Export / import progress / 导出与导入</b><p class="counter">A versioned JSON file of the learning progress for all children. Importing <i>merges</i> with what is here — nothing is deleted. Your plans and sync are separate (see Sync &amp; backup on the home screen).</p>' +
+    '<button class="blue" onclick="v2Export()">⬇️ Download progress file</button> <button class="blue" onclick="v2ExportCopy()">📋 Copy</button> <label class="chip" style="display:inline-block;cursor:pointer;">📂 Import file<input type="file" accept=".json,application/json" style="display:none" onchange="v2ImportFile(this)"></label>' +
+    '<textarea id="v2ImpBox" rows="3" placeholder="…or paste exported text here" style="width:100%;box-sizing:border-box;margin-top:8px;font-size:.9em;"></textarea><button class="green" onclick="v2Import($(\'v2ImpBox\').value)">⬆️ Import pasted text</button><div class="feedback" id="v2DMsg"></div></div>';
+}
+function v2ExportText() { return JSON.stringify({ format: 'liam-chinese-v2', version: 1, exportedAt: new Date().toISOString(), data: V2 }); }
+function v2DMsg(t, bad) { const m = $('v2DMsg'); if (m) { m.textContent = t; m.className = 'feedback ' + (bad ? 'try-again' : 'correct'); } }
+function v2Export() { const blob = new Blob([v2ExportText()], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'liam-chinese-v2-progress-' + v2Today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); v2DMsg('✅ Downloaded.'); }
+function v2ExportCopy() { const t = v2ExportText(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => v2DMsg('✅ Copied.'), () => v2DMsg('Could not copy — use Download.', true)); }
+function v2ImportFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 3e6) { v2DMsg('That file is too large.', true); return; } const r = new FileReader(); r.onload = () => v2Import(String(r.result)); r.readAsText(f); inp.value = ''; }
+function v2Import(text) {
+  let o; try { o = JSON.parse(String(text).trim()); } catch (e) { v2DMsg('❌ That is not a valid progress file.', true); return; }
+  if (!o || o.format !== 'liam-chinese-v2' || o.version !== 1) { v2DMsg('❌ This file is not from this app, or is a newer version.', true); return; }
+  const clean = V2Core.sanitize(o.data); if (!clean) { v2DMsg('❌ The file’s contents did not pass the safety check.', true); return; }
+  const active = V2.active; V2 = V2Core.merge(V2, clean); if (V2.profiles[active]) V2.active = active; v2Sess = null; v2Save(); v2RenderHome(); v2DMsg('✅ Imported and merged: ' + Object.keys(clean.profiles).length + ' child profile(s).'); v2ParentRender();
+}
+v2Load();
+
 loadGroupState();
 renderSets();
 renderMenu();
