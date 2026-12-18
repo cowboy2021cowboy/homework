@@ -3325,7 +3325,8 @@ function renderMenu() {
     sub.style.display = 'none'; top.style.display = ''; if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
     top.innerHTML = '<h2 style="margin-top:4px;">🎮 Free play<br><span class="zh">自由玩</span></h2><div class="tiles">' +
       MENU_TILES.map(t => '<button class="' + t.cls + '" onclick="openSub(\'' + t.id + '\')"><span class="big">' + t.icon + '</span>' + t.en + '<br><span class="zh">' + t.zh + '</span></button>').join('') +
-      '<button class="wide secondary" style="background:#8e44ad;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button></div>';
+      '<button class="wide secondary" style="background:#8e44ad;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button>' +
+      '<button class="wide secondary" style="background:#e86a41;" onclick="location.href=\'lesson.html\'">🐼 Lesson Player <span class="zh">汉字课堂 · 看动画学汉字</span></button></div>';
     return;
   }
   const t = MENU_TILES.find(x => x.id === menuSub);
