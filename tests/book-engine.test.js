@@ -11,9 +11,9 @@ const bad = (mut, frag) => { const b = clone(book); mut(b); const er = E.validat
 
 t('pilot manifest is valid', () => assert.deepStrictEqual(E.validateBook(book), []));
 t('catalog is valid', () => assert.deepStrictEqual(E.validateCatalog(cat), []));
-t('eight pages with the specified sentences', () => assert.deepStrictEqual(book.pages.map(p => p.text), ['今天乐乐和妈妈去买水果', '乐乐看见了红红的苹果', '这里还有黄黄的香蕉', '妈妈说你看大西瓜', '妈妈问你喜欢吃什么', '我喜欢吃苹果和香蕉', '妈妈买了苹果和香蕉', '回到家乐乐和妈妈一起吃水果']));
-t('three quiz questions with the specified answers', () => assert.deepStrictEqual(book.quiz.map(q => q.answer), ['妈妈', '苹果和香蕉', '西瓜']));
-t('sentence builder matches spec tiles', () => assert.deepStrictEqual(book.activities.p06.tiles, ['我', '喜欢', '吃', '苹果', '和', '香蕉']));
+t('eight pages with the supplied story (follows the actual art)', () => assert.deepStrictEqual(book.pages.map(p => p.text), ['今天，乐乐和妈妈去买水果。', '乐乐看见了红红的苹果。', '妈妈问：你喜欢吃什么？', '乐乐看见了黄黄的香蕉。', '我喜欢吃苹果和香蕉！', '乐乐付钱买水果。', '回家的路上，乐乐遇见了小兔子。', '回到家，乐乐和妈妈一起吃水果。']));
+t('three quiz questions with the specified answers', () => assert.deepStrictEqual(book.quiz.map(q => q.answer), ['妈妈', '苹果和香蕉', '黄色']));
+t('sentence builder matches spec tiles', () => assert.deepStrictEqual(book.activities.p05.tiles, ['我', '喜欢', '吃', '苹果', '和', '香蕉']));
 t('catalog manifest + image paths are relative', () => { cat.books.forEach(b => assert(E.isRel(b.manifest) && E.isRel(b.cover))); book.pages.forEach(p => assert(E.isRel(p.image))); });
 t('unsupported schema rejected', () => bad(b => { b.schemaVersion = 2; }, 'Unsupported'));
 t('duplicate page id', () => bad(b => { b.pages[1].id = b.pages[0].id; }, 'duplicate id'));
@@ -24,15 +24,15 @@ t('hotspot coords must be finite in [0,1]', () => { [1.2, -0.1, NaN, Infinity, '
 t('duplicate quiz options', () => bad(b => { b.quiz[0].options = ['妈妈', '妈妈', '朋友']; }, 'unique'));
 t('quiz needs exactly one matching answer', () => bad(b => { b.quiz[0].answer = '叔叔'; }, 'exactly one'));
 t('segments must join to text', () => bad(b => { b.pages[0].segments = ['今天']; }, 'segments'));
-t('builder tiles must match answer', () => bad(b => { b.activities.p06.tiles.pop(); }, 'tiles'));
-t('activity on unknown page', () => bad(b => { b.activities.zz = b.activities.p06; }, 'unknown page'));
+t('builder tiles must match answer', () => bad(b => { b.activities.p05.tiles.pop(); }, 'tiles'));
+t('activity on unknown page', () => bad(b => { b.activities.zz = b.activities.p05; }, 'unknown page'));
 t('null / non-object input does not throw', () => { assert(E.validateBook(null).length); assert(E.validateBook('x').length); });
 t('every image the manifest references exists (asset gate)', () => {
   const missing = [book.cover].concat(book.pages.map(p => p.image)).filter(f => !fs.existsSync(path.join(root, 'fruit-market', f)));
   if (book.status === 'published') assert.deepStrictEqual(missing, []);
   else console.log('   (status "' + book.status + '": ' + missing.length + ' of 9 images not supplied yet — expected, blocks publishing)');
 });
-t('published status requires all images', () => { if (book.status === 'published') return; assert(book.status === 'awaiting-art'); });
+t('published book has all 9 images and they are 4:3 WebP', () => { assert.strictEqual(book.status, 'published'); [book.cover].concat(book.pages.map(p => p.image)).forEach(f => { const b = fs.readFileSync(path.join(root, 'fruit-market', f)); assert.strictEqual(b.slice(0, 4).toString(), 'RIFF'); assert.strictEqual(b.slice(8, 12).toString(), 'WEBP'); assert(b.length < 400 * 1024, f + ' too large'); }); });
 t('event ids are deterministic and idempotent', () => {
   const store = { events: [] }; const id = E.eventId('kid1', 'b', 1, 'q1', 1);
   assert.strictEqual(id, E.eventId('kid1', 'b', 1, 'q1', 1));

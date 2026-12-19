@@ -31,3 +31,4 @@
 .bk-live{min-height:22px;text-align:center;font-weight:600;color:#256b3a}.bk-err,.bk-empty{padding:14px;background:#fff3d6;border-radius:14px}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
 @media (max-width:420px){.bk-text{font-size:26px}}
+.bk-punc{font-size:inherit}

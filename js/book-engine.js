@@ -173,7 +173,7 @@
       const open = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0];
       if (open) { const q = el('div', 'bk-find'); q.append(el('span', '', '找一找：'), Object.assign(el('b'), { textContent: open.word })); const sp = el('button', 'bk-btn', '🔊'); sp.type = 'button'; sp.setAttribute('aria-label', '听词 Hear word'); sp.onclick = () => speak(open.word); q.append(sp); host.append(q); }
       const tx = el('div', 'bk-text'); tx.lang = 'zh-CN';
-      (p.segments || [p.text]).forEach(w => { const s = el('button', 'bk-seg', w); s.type = 'button'; s.onclick = () => speak(w); tx.append(s); });
+      (p.segments || [p.text]).forEach(w => { if (/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) { tx.append(el('span', 'bk-punc', w)); return; } const s = el('button', 'bk-seg', w); s.type = 'button'; s.onclick = () => speak(w); tx.append(s); });
       host.append(tx);
       const py = el('div', 'bk-py', p.pinyin); py.hidden = !prefs.pinyin; const en = el('div', 'bk-en', p.english); en.hidden = !prefs.english; host.append(py, en);
       const tg = el('div', 'bk-row');
