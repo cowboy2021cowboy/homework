@@ -59,4 +59,17 @@ t('every spoken text has a recorded clip and the file exists', () => {
 });
 t('audio licence note recorded', () => assert(/not licensed/i.test(book.audio.licenseNote)));
 t('clip paths must be relative', () => bad(b => { b.audio.clips['x'] = 'http://evil/x.mp3'; }, 'relative'));
+// ---- every catalog book: generic gates
+cat.books.forEach(entry => {
+  const bk = JSON.parse(fs.readFileSync(path.join(root, entry.manifest), 'utf8')), dir = path.dirname(path.join(root, entry.manifest));
+  t('[' + entry.id + '] valid manifest, id matches catalog', () => { assert.deepStrictEqual(E.validateBook(bk), []); assert.strictEqual(bk.id, entry.id); assert.strictEqual(bk.pages.length, entry.pages); });
+  t('[' + entry.id + '] cover + page images exist, WebP, 4:3 not needed to exist for others', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => { const b = fs.readFileSync(path.join(dir, f)); assert.strictEqual(b.slice(8, 12).toString(), 'WEBP'); }); assert(fs.existsSync(path.join(root, entry.cover))); });
+  t('[' + entry.id + '] builder + 5-7 objects on every page, recorded clip for every spoken text', () => {
+    bk.pages.forEach(p => { assert(bk.activities[p.id], p.id); assert(p.hotspots.length >= 5 && p.hotspots.length <= 7, p.id); });
+    const need = []; bk.pages.forEach(p => { need.push(p.text); p.segments.filter(s => !/^[，。！？：；、]+$/.test(s)).forEach(s => need.push(s)); p.hotspots.forEach(h => need.push(h.word)); }); bk.quiz.forEach(q => { need.push(q.question, q.question + '？'); q.options.forEach(o => need.push(o)); });
+    need.forEach(x => { assert(bk.audio.clips[x], 'no clip for ' + x); assert(fs.statSync(path.join(dir, bk.audio.clips[x])).size > 1000); });
+  });
+  t('[' + entry.id + '] hotspots 12% apart', () => bk.pages.forEach(p => p.hotspots.forEach((a, i) => p.hotspots.slice(i + 1).forEach(b => assert(Math.hypot(a.x - b.x, (a.y - b.y) * 0.75) > 0.12, p.id + ' ' + a.word + '/' + b.word)))));
+  t('[' + entry.id + '] three quiz questions', () => assert.strictEqual(bk.quiz.length, 3));
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
