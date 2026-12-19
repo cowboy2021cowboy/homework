@@ -22,7 +22,13 @@
   .activity { display: none; animation: fadeIn 0.4s; }
   .activity.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .card { background: #fff9f0; border-radius: 15px; padding: 20px; margin: 15px 0; text-align: center; border: 3px dashed #f39c12; }
+  .lessonTile { display: block; text-decoration: none; text-align: center; color: #fff; background: linear-gradient(135deg,#ff8a5c,#e86a41); border-radius: 18px; padding: 18px 14px; margin: 15px 0; box-shadow: 0 6px 0 #c4502c, 0 10px 20px rgba(232,106,65,.3); }
+  .lessonTile:active { transform: translateY(3px); box-shadow: 0 3px 0 #c4502c; }
+  .lessonTile .lt-big { display: block; font-size: 2em; font-weight: bold; line-height: 1.2; }
+  .lessonTile .lt-en { display: block; font-size: 1.15em; font-weight: bold; opacity: .95; }
+  .lessonTile .lt-sub { display: block; font-size: .9em; margin-top: 8px; opacity: .95; line-height: 1.45; }
+  .sub { font-size: .9em; color: #777; margin: 0 0 10px; line-height: 1.4; }
+  .card {  background: #fff9f0; border-radius: 15px; padding: 20px; margin: 15px 0; text-align: center; border: 3px dashed #f39c12; }
   button {
     font-family: inherit; background: #ff6b6b; color: white; border: none; border-radius: 14px;
     padding: 12px 18px; margin: 5px; font-size: 1em; cursor: pointer; font-weight: bold;
@@ -66,6 +72,11 @@
     border: 3px solid #ffffffaa; box-shadow: 0 6px 14px rgba(52,152,219,0.35);
     animation: bob 3s ease-in-out infinite;
   }
+  #bbTray { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .bbT { background: #fff; border: 3px solid #74b9ff; border-radius: 14px; padding: 6px 12px; color: #333; margin: 0; min-width: 78px; box-shadow: none; line-height: 1.15; }
+  .bbT.done { background: #d5f5e3; border-color: #27ae60; }
+  .bbT small { display: block; font-size: .6em; color: #666; }
+  .bbT .hanzi { font-size: 2.2em; }
   .bubble.pop { animation: popB 0.4s ease-out forwards; }
   .bubble.nope { animation: cardShake 0.5s ease; background: #ffd2cf; }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
@@ -220,14 +231,21 @@
 
   <!-- Menu -->
   <div class="activity active" id="menu">
+    <a class="lessonTile" href="lesson.html">
+      <span class="lt-big">🐼 汉字课堂</span>
+      <span class="lt-en">Lesson Player</span>
+      <span class="lt-sub">看动画 · 听发音 · 描红写字 · 猜一猜<br>Watch · Listen · Trace · Quiz — all 1,092 characters, from fewest strokes to most</span>
+    </a>
     <div id="v2Home"></div>
-    <div class="card">
+    <div class="card" id="gamesCard">
+      <h2 style="margin:0 0 4px;">🎮 Games<br><span class="zh">游戏</span></h2>
+      <p class="sub">Games use the level you pick here (sorted by number of strokes)<br><span class="zh">游戏会用你选的等级（按笔画数从少到多）</span></p>
       <details id="studyPicker" class="picker">
         <summary id="studySummary"></summary>
         <div style="margin-top:10px;">
-          <label for="setSel"><b>📚 Word group / 字组</b></label><br>
+          <label for="setSel"><b>🎓 Level / 等级（按笔画数 by strokes）</b></label><br>
           <select id="setSel" onchange="setSet(this.value)"></select>
-          <p style="margin:10px 0 4px;"><b>🔢 Practice group / 练习分组</b></p>
+          <p style="margin:10px 0 4px;"><b>🔢 Characters per round / 每轮几个字</b></p>
           <div id="sizeBar"></div>
           <select id="groupSel" onchange="setGroup(+this.value)"></select>
           <p class="counter" id="setInfo"></p>
@@ -1849,7 +1867,6 @@ const LEVEL_TXT = `
 竖|shù|4|vertical|🔤|竖线|shù xiàn|vertical line
 `;
 // 1,000+ extra characters in themed levels (c|pinyin|tone|meaning|emoji|word|word pinyin|word meaning)
-SETS.forEach(s => { s.starter = true; });
 (function () {
   let cur = null;
   LEVEL_TXT.trim().split('\n').forEach(l => {
@@ -1858,9 +1875,21 @@ SETS.forEach(s => { s.starter = true; });
   });
 })();
 
+SETS.forEach(s => { s.starter = true; });
+// ===== Levels by stroke count (笔画数): all 1,092 characters, easiest (fewest strokes) first =====
+const STROKE_LEVELS = [{"id":"S1","en":"Level 1 · 1–3 strokes","zh":"一级 · 1–3画","icon":"🌱","chars":"一了人大个上也子下十三小二么又已力工门儿入己山女马口才几万八九七飞千干土久卫习乡川刀亿寸夕卜巾叉丸勺"},{"id":"S2","en":"Level 2 · 4 strokes","zh":"二级 · 4画","icon":"🌿","chars":"不为以中天方日分心见公从开长月文王太手内五书什水今少气比计六风云车切火父历片双友仅木毛升午牛牙孔乌贝尺币厅丑瓦忆扎斤"},{"id":"S3","en":"Level 3 · 5 strokes","zh":"三级 · 5画","icon":"🍀","chars":"他们出可生对去用发只主本正外头它四东世平立司打白北且电边市叫记石台让布母半乐写号左汉包龙右玉另兰田句兄旧皮甲仙末丝奶冬巧鸟幼丘瓜扔汁"},{"id":"S4","en":"Level 4 · 6 strokes","zh":"四级 · 6画","icon":"🌳","chars":"在有地而年自会那后过如多同当好因她问西机回关全向先安次各再百师许光场件决交字共江争阳华兴吃早价红考农吗企衣岁讲防划米伤刚爷欢孙忙血耳买阴妈危曲庆肉灯页冰夺宇闭羊寺灰虫竹汤池汗尖吐扫污尘羽朵舌匠伞芒帆乓乒"},{"id":"S5","en":"Level 5 · 7 strokes","zh":"五级 · 7画","icon":"🌸","chars":"我这来时你里作进还没把但两间身体位声走言别听更即张条系却克住形李花完每运识极快坐初足弟找医护吧男状助低灵良角村冷杨沙块饭迎谷岛词园床忘纸束折抓寿饮闲穷辰针尾麦吹帐鸡汽扶抢邻苍邮闷豆肚吞肠吨串龟吵冻驴杏皂芽芹"},{"id":"S6","en":"Level 6 · 8 strokes","zh":"六级 · 8画","icon":"🌼","chars":"的国和事所者经法学定知现些明实或话果金表直非建变空放往林转始河拉英备周呢京具房视青图夜念居线终宝奇细底姐苦刻怕试育诗波环忽怪幸雨姑妻画鱼松货虎味卖岸板妹诚店顶油练庙叔抱玩软爸季泪拍拔杯狗净枝奋抬昏岩肩泥码爬矿拖宙浅坡肥齿岭苗弦狐侄炉刷饱帘衫泡枕乖兔钓驼苹咖枣泳炒茄枫帚"},{"id":"S7","en":"Level 7 · 9 strokes","zh":"七级 · 9画","icon":"🌻","chars":"是说要看种将前面重点很美信度南便给总城保结指思亲科故带界院类虽首轻语举星既送客选音食按突待春某急孩祖宫段香修室药贵追哪秋险草背穿洲亮屋帮洋钟怒逃洞骨厚尝勇茶迷柳挂洗染咱眉昨贺挑泉荡祝牵贴咸柔耍玻恼咬钢挤弯姨扁胖绘拼秒挖昼骄娃盆姜眨虹厘哄竖狮鸦饼咳砖绑珊钥蚁骆虾浇蚂饺柿柠"},{"id":"S8","en":"Level 8 · 10 strokes","zh":"八级 · 10画","icon":"🍎","chars":"能都起样高被海原真请笑造病爱根准离钱消害倒拿校谁站验紧娘速热射哥脑积唐铁读夏顿座啊换赶载笔旁乘烟借旅哭健珠弱宽圆烧套浪桥烦桌捕课倍桑悄胸荷凉盐粉悦唤峰莲桃疲埋捉涂狼瓶爹扇疼拳钻脏羞唇饿剥烛铃浴臭翅胶壶豹鸭窄瓷栗蚕宵晒浆狸铅烤捡袜桨蚊烫笋蚓蚪鸵莓"},{"id":"S9","en":"Level 9 · 11 strokes","zh":"九级 · 11画","icon":"⭐","chars":"理第常教做望领清象深黄章推船敢惊银晚续假脸弹球停排梦脚康野您骑脱盖掉馆盘梅婆绿累彩麻唱菜晨袋粗堆辆蛋铜蛇斜粒鹿猪梯戚猫笼绳睁巢婴盒甜雀剪脖粘菊萄梳桶笛笨啡绸谜梨痒萝鸽铲菇蚯馅铛菠"},{"id":"S10","en":"Level 10 · 12 strokes","zh":"十级 · 12画","icon":"🌈","chars":"就然等最提量期强程曾落喜答黑善游富谢痛超湖掌温跑短雄喝湾遍港街窗童塔悲握森喊硬牌紫锁滑幅插骗堡琴椅帽谦嫂湿晶晴渴傲窝棋厨猩愉棉裤斑锅猴鹅裙葡煮蛛葱惫毯粥椒蛙蜓馋椰"},{"id":"S11","en":"Level 11 · 13–14 strokes","zh":"十一级 · 13–14画","icon":"🚀","chars":"想新数路像满算精察愿群跟福错雷源静暗楚楼演慢端殿睡歌摇鼓鲜输跳睛舞赛摆旗墙蓝零鼻腰勤腿摸碰酸颗溪躲雾愁腐鼠熊敲暖搬舅碗漠滴瘦煤磁蜂璃摘塘蜜叠蒸辣蜡嗽榴蝇瑚蜘筷鹉蒜舔睫馒蜗粽蜥蜴"},{"id":"S12","en":"Level 12 · 15+ strokes","zh":"十二级 · 15画以上","icon":"🏆","chars":"题影器整藏额篇嘴醒趣操横戴薄燕魔镜融懂潮箭墨箱撞聪霞臂鞋躺擦糖赢鹰霜懒蝶撕篮踢稻螺糕篷鳞鲸蕉醋蟹鲤蝴橡鹦瀑檬橙瓢蝠橘薯蘑鳄鲨蝌蝙螃"}];
+const STROKE_N = {"一":1,"二":2,"三":3,"四":5,"五":4,"六":4,"七":2,"八":2,"九":2,"十":2,"日":4,"月":4,"水":4,"火":4,"山":3,"木":4,"土":3,"雨":8,"云":4,"天":4,"人":2,"口":3,"手":4,"耳":6,"足":7,"心":4,"大":3,"小":3,"上":3,"下":3,"中":4,"爸":8,"妈":6,"我":7,"你":7,"好":6,"爷":6,"奶":5,"哥":10,"姐":8,"牛":4,"马":3,"羊":6,"鸟":5,"鱼":8,"鸡":7,"狗":8,"猫":11,"虫":6,"红":6,"黄":11,"白":5,"黑":12,"花":7,"草":9,"风":4,"石":5,"田":5,"星":9,"门":3,"车":4,"书":4,"瓜":5,"米":6,"衣":6,"果":8,"茶":9,"灯":6,"伞":6,"球":11,"牙":4,"来":7,"出":5,"后":6,"去":5,"多":6,"前":9,"本":5,"开":4,"长":4,"想":13,"外":5,"王":4,"高":10,"西":6,"关":6,"东":5,"被":10,"新":13,"南":9,"女":3,"少":4,"北":5,"空":8,"快":7,"满":13,"早":6,"左":5,"右":5,"男":7,"晚":11,"热":10,"旧":5,"错":13,"冷":7,"慢":14,"短":12,"的":8,"不":4,"是":9,"了":2,"在":6,"有":6,"他":5,"这":7,"为":4,"以":4,"个":3,"们":5,"和":8,"也":3,"子":3,"而":6,"要":9,"就":12,"可":5,"年":6,"生":5,"自":6,"会":6,"那":6,"能":10,"对":5,"里":7,"所":8,"如":6,"然":12,"者":8,"都":10,"同":6,"么":3,"经":8,"还":7,"又":2,"只":5,"主":5,"没":7,"从":4,"因":6,"明":8,"样":10,"已":3,"正":5,"把":7,"但":7,"她":6,"太":4,"它":5,"回":6,"间":7,"全":6,"向":6,"内":4,"儿":2,"入":2,"先":6,"己":3,"安":6,"或":8,"很":9,"最":12,"什":4,"平":5,"常":11,"给":9,"今":4,"各":6,"真":10,"才":3,"再":6,"别":7,"更":7,"比":4,"总":9,"且":5,"却":7,"边":5,"往":8,"像":13,"每":7,"让":5,"呢":8,"虽":9,"夜":8,"既":9,"片":4,"吗":6,"吧":7,"某":9,"另":5,"跟":13,"谁":10,"低":7,"哪":9,"您":11,"啊":10,"午":4,"旁":10,"咱":9,"尖":6,"头":5,"师":6,"指":9,"笑":10,"病":10,"爱":10,"弟":7,"喜":12,"宝":8,"医":7,"怕":8,"脸":11,"毛":4,"药":9,"血":6,"脑":10,"梦":11,"痛":12,"皮":5,"背":9,"脚":11,"掌":12,"睡":13,"怒":9,"妹":8,"骨":9,"哭":10,"嘴":16,"婆":11,"醒":16,"累":11,"针":7,"眉":9,"幼":5,"鼻":14,"腿":13,"肩":8,"拳":10,"舌":6,"唇":10,"饿":10,"渴":12,"娃":9,"婴":11,"发":5,"身":7,"体":7,"亲":9,"父":4,"母":5,"居":8,"客":9,"敢":11,"友":4,"孩":9,"祖":9,"娘":10,"伤":6,"孙":6,"兄":5,"忙":6,"静":14,"甲":5,"康":11,"姑":8,"妻":8,"额":15,"健":10,"睛":13,"叔":8,"勇":9,"童":12,"烧":10,"闲":7,"泪":8,"腰":13,"胸":10,"汗":6,"邻":7,"聪":15,"臂":17,"齿":8,"爹":10,"疼":10,"肚":7,"舅":13,"嫂":12,"戚":11,"姨":9,"侄":8,"饱":8,"眨":9,"吵":7,"乖":8,"脖":11,"丸":3,"咳":9,"笨":11,"嗽":14,"痒":11,"睫":13,"象":11,"林":8,"根":10,"龙":5,"角":7,"松":8,"虎":8,"梅":11,"森":12,"尾":7,"麦":7,"菜":11,"竹":6,"袋":11,"莲":10,"羽":6,"蛋":11,"桃":10,"蛇":11,"狼":10,"豆":7,"鼠":13,"鹿":11,"熊":14,"猪":11,"苗":8,"蜂":13,"龟":7,"翅":10,"蜜":14,"蝶":15,"猴":12,"鸭":10,"鹅":12,"兔":8,"狮":9,"菊":11,"梨":11,"糕":16,"虾":9,"蟹":19,"蛙":12,"橘":16,"种":9,"李":7,"青":8,"企":6,"兰":5,"杨":7,"谷":7,"孔":4,"乌":4,"麻":11,"贝":4,"柳":9,"燕":16,"枝":8,"桑":10,"荷":10,"苍":7,"卜":2,"狐":8,"鹰":18,"窝":12,"巢":11,"猩":12,"棉":12,"雀":11,"豹":10,"驴":7,"芒":6,"葡":12,"杏":7,"萄":11,"鸦":9,"珊":9,"蚁":9,"栗":10,"稻":15,"螺":17,"骆":9,"蚕":10,"驼":8,"鳞":20,"枣":8,"狸":10,"鲸":16,"蛛":12,"蕉":15,"榴":14,"蝇":14,"萝":11,"芽":7,"鸽":11,"蚊":10,"瑚":13,"鲤":15,"蚂":9,"蝴":15,"鹦":16,"蜘":14,"枫":8,"檬":17,"菇":11,"鹉":13,"柿":9,"瓢":16,"蝠":15,"蚓":10,"蜗":13,"蚪":10,"鸵":10,"蚯":11,"蘑":19,"蜓":12,"鳄":17,"鲨":15,"蝌":15,"蝙":15,"螃":16,"莓":10,"蜥":14,"柠":9,"蜴":14,"面":9,"院":9,"干":3,"切":4,"吃":6,"房":8,"包":5,"苦":8,"香":9,"室":9,"楼":13,"屋":9,"饭":7,"烟":10,"刀":2,"喝":12,"洞":9,"肉":6,"盘":11,"床":7,"尝":9,"窗":12,"圆":10,"墙":14,"桌":10,"厅":4,"杯":8,"汤":6,"盐":10,"箱":15,"咸":9,"酸":14,"椅":12,"瓶":10,"梯":11,"碗":13,"糖":16,"厨":12,"盒":11,"浴":10,"臭":10,"甜":11,"枕":8,"饼":9,"煮":12,"辣":14,"炒":8,"烤":10,"勺":3,"筷":13,"克":7,"食":9,"底":8,"味":8,"鲜":14,"顶":8,"油":8,"饮":7,"巧":5,"拖":8,"堡":12,"腐":14,"扇":10,"肠":7,"炉":8,"盆":9,"帘":8,"姜":9,"叉":3,"锅":12,"壶":10,"蒸":13,"桶":11,"啡":11,"苹":8,"咖":8,"浆":10,"汁":5,"醋":15,"葱":12,"毯":12,"粥":12,"椒":12,"茄":8,"饺":9,"笋":10,"蒜":13,"帚":8,"馒":14,"薯":16,"芹":7,"馅":11,"椰":12,"粽":14,"菠":11,"机":6,"话":8,"信":9,"金":8,"表":8,"电":5,"视":8,"钱":10,"乐":5,"器":16,"号":5,"图":8,"线":8,"画":8,"钟":9,"笔":10,"歌":14,"鼓":13,"跳":13,"纸":7,"玩":8,"套":10,"旗":14,"唱":11,"牌":12,"镜":16,"池":6,"锁":12,"琴":12,"鞋":15,"帽":12,"衫":8,"棋":12,"裤":12,"剪":11,"裙":12,"笛":11,"钥":9,"帆":6,"袜":10,"领":11,"带":9,"布":5,"具":8,"积":10,"盖":11,"板":8,"舞":14,"尺":4,"币":4,"帐":7,"荡":9,"墨":15,"贴":9,"码":8,"滑":12,"涂":10,"肥":8,"玻":9,"弦":8,"绳":11,"绘":9,"巾":3,"拼":9,"璃":14,"烛":10,"铃":10,"胶":10,"泡":8,"粘":11,"梳":11,"篮":16,"蜡":14,"篷":16,"铅":10,"皂":7,"桨":10,"橡":15,"铲":11,"铛":11,"国":8,"地":6,"海":10,"光":6,"路":13,"城":9,"河":8,"阳":6,"影":15,"玉":5,"春":9,"校":10,"站":10,"雷":13,"秋":9,"波":8,"铁":10,"村":7,"阴":6,"沙":7,"湖":12,"夏":10,"岛":7,"店":8,"珠":10,"港":12,"街":12,"冰":6,"冬":5,"浪":10,"桥":10,"泉":9,"潮":15,"铜":11,"雾":13,"钢":9,"湿":12,"滴":14,"晴":12,"塘":13,"霜":17,"虹":9,"公":4,"世":5,"原":10,"场":6,"市":5,"界":9,"江":6,"宫":9,"洲":9,"乡":3,"野":11,"殿":13,"园":7,"川":3,"岸":8,"湾":12,"馆":11,"庙":8,"塔":12,"宇":6,"辰":7,"瓦":4,"寺":6,"岩":8,"峰":10,"丘":5,"矿":8,"夕":3,"宙":8,"溪":13,"坡":8,"霞":17,"岭":8,"钻":10,"晶":12,"昼":9,"砖":9,"瀑":18,"说":9,"看":9,"进":7,"问":6,"走":7,"打":5,"听":7,"叫":5,"飞":3,"拉":8,"坐":7,"写":5,"送":9,"推":11,"找":7,"答":12,"拿":10,"游":12,"读":10,"买":6,"藏":17,"跑":12,"卖":8,"借":10,"抱":8,"喊":12,"拍":8,"洗":9,"吹":7,"挑":9,"摸":13,"扫":6,"擦":17,"刷":8,"踢":15,"用":5,"定":8,"等":12,"提":12,"做":11,"张":7,"变":8,"系":7,"结":9,"住":7,"放":8,"决":6,"转":8,"争":6,"备":8,"准":10,"离":10,"举":9,"落":12,"选":9,"按":9,"倒":10,"待":9,"验":10,"续":11,"试":8,"追":9,"弹":11,"停":11,"穿":9,"换":10,"赶":10,"骑":11,"脱":11,"逃":9,"掉":11,"摇":13,"输":13,"练":8,"束":7,"折":7,"抓":7,"夺":6,"握":12,"摆":13,"迷":9,"戴":17,"挂":9,"闭":6,"拔":8,"捕":10,"融":16,"抬":8,"扶":7,"抢":7,"吐":6,"牵":9,"唤":10,"扎":4,"碰":13,"爬":8,"撞":15,"插":12,"骗":12,"埋":10,"捉":10,"躲":13,"咬":9,"躺":15,"敲":14,"挤":9,"搬":13,"吞":7,"赢":17,"挖":9,"剥":10,"睁":11,"扔":5,"摘":14,"冻":7,"叠":13,"哄":9,"钓":8,"撕":15,"绑":9,"晒":10,"浇":9,"捡":10,"烫":10,"舔":14,"美":9,"望":11,"暗":13,"亮":9,"绿":11,"彩":11,"蓝":13,"紫":12,"灰":6,"粉":10,"脏":10,"瘦":14,"胖":9,"橙":16,"方":4,"实":8,"重":9,"直":8,"思":9,"强":12,"记":5,"深":11,"兴":6,"轻":9,"念":8,"害":10,"久":3,"愿":14,"奇":8,"细":8,"急":9,"善":12,"惊":11,"紧":10,"福":13,"假":11,"欢":6,"贵":9,"富":12,"良":7,"险":9,"怪":8,"幸":8,"危":6,"温":12,"诚":8,"忘":7,"厚":9,"弱":10,"宽":10,"悲":12,"软":8,"薄":16,"穷":7,"烦":10,"丑":4,"硬":12,"净":8,"奋":8,"悄":10,"勤":13,"粗":11,"凉":10,"悦":10,"柔":9,"疲":10,"浅":8,"恼":9,"愁":13,"闷":7,"暖":13,"谦":12,"弯":9,"羞":10,"扁":9,"傲":12,"骄":9,"愉":12,"懒":16,"窄":10,"惫":12,"馋":12,"时":7,"岁":6,"双":4,"朵":6,"过":6,"当":6,"将":9,"分":4,"现":8,"些":8,"两":7,"第":11,"点":9,"位":7,"立":5,"次":6,"几":2,"万":3,"百":6,"即":7,"许":6,"条":7,"件":6,"期":12,"完":7,"类":9,"共":6,"千":3,"始":8,"周":8,"首":9,"曾":12,"初":7,"半":5,"历":4,"整":16,"终":8,"突":9,"群":13,"仅":4,"刻":8,"刚":6,"忽":8,"升":4,"顿":10,"座":10,"块":7,"遍":12,"末":5,"季":8,"亿":3,"昨":9,"倍":10,"零":13,"昏":8,"晨":11,"堆":11,"辆":11,"幅":12,"寸":3,"颗":14,"粒":11,"斤":4,"吨":7,"秒":9,"串":7,"厘":9,"学":8,"见":4,"知":8,"文":4,"数":13,"字":6,"算":14,"船":11,"句":5,"词":7,"事":8,"法":8,"起":10,"言":7,"教":11,"题":15,"请":10,"形":7,"清":11,"故":9,"识":7,"英":8,"华":6,"精":14,"语":9,"章":11,"汉":5,"考":6,"音":9,"讲":6,"段":9,"状":7,"助":7,"灵":7,"育":8,"诗":8,"习":3,"谢":12,"唐":10,"楚":13,"端":14,"帮":9,"仙":5,"迎":7,"庆":6,"雄":12,"篇":15,"丝":5,"页":6,"趣":15,"寿":7,"课":10,"魔":20,"贺":9,"懂":15,"祝":9,"忆":4,"耍":9,"笼":11,"瓷":10,"绸":11,"宵":10,"谜":11,"工":3,"农":6,"银":11,"箭":15,"泳":8,"作":7,"理":11,"便":9,"司":5,"建":8,"交":6,"程":12,"运":7,"造":10,"价":6,"消":10,"察":14,"防":6,"修":9,"划":6,"射":10,"排":11,"超":12,"演":14,"货":8,"载":10,"乘":10,"旅":10,"操":16,"赛":14,"邮":7,"匠":6,"斑":12,"乓":6,"乒":6,"声":7,"力":2,"度":9,"气":4,"非":8,"计":4,"保":9,"量":12,"科":9,"台":5,"极":7,"京":8,"护":7,"卫":3,"速":10,"源":13,"环":8,"洋":9,"曲":6,"横":15,"染":9,"汽":7,"污":6,"泥":8,"尘":6,"斜":11,"漠":13,"煤":13,"磁":14,"竖":9};
+const LEGACY_SETS = {};   // the earlier themed sets, kept only so old saved progress can still be credited
+(function () {
+  const row = {}; SETS.forEach(s => s.chars.forEach(a => { row[a[0]] = a; }));
+  LEGACY_SETS.all = []; SETS.forEach(s => { LEGACY_SETS[s.id] = s.chars.map(a => a[0]); if (!s.level) LEGACY_SETS.all = LEGACY_SETS.all.concat(LEGACY_SETS[s.id]); });
+  SETS.length = 0;
+  STROKE_LEVELS.forEach((L, i) => SETS.push({ id: L.id, en: L.en, zh: L.zh, icon: L.icon, level: i + 1, chars: Array.from(L.chars).map(c => row[c]).filter(Boolean) }));
+})();
+
 const CHARS = [];
 SETS.forEach(s => s.chars.forEach(a => CHARS.push({
-  c: a[0], p: a[1], t: a[2], en: a[3], e: a[4], w: a[5], wp: a[6], wen: a[7], set: s.id, lv: s.level || 0
+  c: a[0], p: a[1], t: a[2], en: a[3], e: a[4], w: a[5], wp: a[6], wen: a[7], set: s.id, lv: s.level || 0, n: STROKE_N[a[0]] || 0
 })));
 
 const TONE_COLORS = { 1: '#e74c3c', 2: '#e67e22', 3: '#27ae60', 4: '#2980b9' };
@@ -1868,13 +1897,14 @@ const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pinyinHtml = c => '<span class="pinyin" style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span>';
 
-let curSet = 'all';
+let curSet = 'S1';
 // Characters of the chosen word set, split into small groups (5 or 10) so practice never gets too long.
 let groupSize = 5, curGroup = 0, doneGroups = [];
 try { const g = parseInt(localStorage.getItem('zhGroupSize'), 10); if (g === 5 || g === 10) groupSize = g; } catch (e) {}
 function setChars() {
-  if (curSet.indexOf('v:') === 0) { const v = getV(curSet.slice(2)); if (v && v.chars.length) return vChars(v); curSet = 'all'; }
-  return curSet === 'all' ? CHARS.filter(c => !c.lv) : CHARS.filter(c => c.set === curSet);
+  if (curSet.indexOf('v:') === 0) { const v = getV(curSet.slice(2)); if (v && v.chars.length) return vChars(v); curSet = 'S1'; }
+  if (curSet === 'all') curSet = 'S1';
+  return CHARS.filter(c => c.set === curSet);
 }
 function groupsOf(list, size) {
   const n = list.length;
@@ -2964,7 +2994,7 @@ function vDelete(id) {
   if (!confirm('Delete this whole study plan? / 删除整个学习计划？')) return;
   VSETS = VSETS.filter(v => v.id !== id); saveVSets(); vResetProgress(id);
   { const t = lsGet('zhDeleted') || {}; t[id] = Date.now(); lsPut('zhDeleted', t); }
-  if (curSet === 'v:' + id) setSet('all'); else renderSets();
+  if (curSet === 'v:' + id) setSet('S1'); else renderSets();
   renderVList();
 }
 let vQuery = '', vTopic = '', vStatus = '', vSort = 'recent', vOpen = null, vEditing = null;
@@ -3197,7 +3227,7 @@ function applyLocalState() {
   VSETS = lsGet('zhVSets') || []; VSETS.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; });
   stars = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; $('starCount').textContent = stars;
   sDone = lsGet('zhStory') || {}; rDone = lsGet('zhRead') || {};
-  if (curSet.indexOf('v:') === 0 && !getV(curSet.slice(2))) curSet = 'all';
+  if (curSet.indexOf('v:') === 0 && !getV(curSet.slice(2))) curSet = 'S1';
   loadGroupState(); renderSets(); renderMenu(); renderStoryChips();
   if ($('vplan').classList.contains('active')) renderVList();
 }
@@ -3282,15 +3312,13 @@ function syncOff() { if (!confirm('Turn off sync on this device? Your data stays
 
 // ===== MENU / NAV =====
 function setLabel(id) {
-  if (id === 'all') return '⭐ All starter sets / 入门全部 (' + CHARS.filter(c => !c.lv).length + ')';
   if (id.indexOf('v:') === 0) { const v = getV(id.slice(2)); return v ? '🎬 ' + v.title + (v.topic ? ' · ' + v.topic : '') + ' (' + v.chars.length + ')' : id; }
   const x = SETS.find(q => q.id === id); return x ? x.icon + ' ' + x.en + ' ' + x.zh + ' (' + x.chars.length + ')' : id;
 }
 function renderSets() {
   const sel = $('setSel'); sel.innerHTML = '';
   const addOpts = (parent, ids) => ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = setLabel(id); if (id === curSet) o.selected = true; parent.appendChild(o); });
-  const og0 = document.createElement('optgroup'); og0.label = '⭐ Starter sets / 入门'; addOpts(og0, ['all'].concat(SETS.filter(x => !x.level).map(x => x.id))); sel.appendChild(og0);
-  const og1 = document.createElement('optgroup'); og1.label = '🎓 Levels / 等级 (' + CHARS.filter(c => c.lv).length + ' characters)'; addOpts(og1, SETS.filter(x => x.level).map(x => x.id)); sel.appendChild(og1);
+  const og1 = document.createElement('optgroup'); og1.label = '🎓 Levels by strokes / 按笔画数分级 (' + CHARS.length + ' characters)'; addOpts(og1, SETS.map(x => x.id)); sel.appendChild(og1);
   if (VSETS.length) { const og = document.createElement('optgroup'); og.label = '🎬 Video plans / 视频计划'; addOpts(og, VSETS.slice().sort((x, y) => (y.updated || 0) - (x.updated || 0)).map(v => 'v:' + v.id)); sel.appendChild(og); }
   const sizeBar = $('sizeBar'); sizeBar.innerHTML = '';
   [5, 10].forEach(n => {
@@ -3305,38 +3333,18 @@ function renderSets() {
     '<br><span style="font-weight:normal;">' + chars.map(c => '<span class="hanzi" style="font-size:1.5em;color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.c + '</span>').join(' ') + '</span>' +
     '<br><span style="font-size:.85em;color:#e67e22;">▾ Change / 更换</span>';
 }
-// ----- Home menu: a few big tiles, each opens a short list -----
-const MENU_TILES = [
-  { id: 'learn', icon: '📖', en: 'Learn & Write', zh: '学与写', cls: '', items: [
-    ['📖 Learn', '学汉字', '', "startActivity('learn')"], ['✏️ Write', '写汉字', '', "startActivity('write')"]] },
-  { id: 'practice', icon: '🎯', en: 'Practice', zh: '练习', cls: 'blue', items: [
-    ['👂 Listen & Pick', '听音选字', 'blue', "startQuiz('listen')"], ['🖼️ Picture Match', '看图选字', 'blue', "startQuiz('picture')"],
-    ['🎯 Match Up', '图字连连看', 'blue', "startActivity('match')"], ['🫧 Bubble Pop', '戳泡泡', 'blue', "startActivity('bubbles')"]] },
-  { id: 'games', icon: '🎮', en: 'Games', zh: '游戏', cls: 'green', items: [
-    ['🐼 Jump Quest', '跳跳冒险', 'green', "startGame('jump')"], ['🚀 Star Shooter', '星际射击', 'green', "startGame('shoot')"],
-    ['🃏 Memory Game', '记忆翻牌', 'green', "startActivity('memory')"]] },
-  { id: 'stories', icon: '📚', en: 'Stories', zh: '故事', cls: 'blue', items: [
-    ['📚 Story Time', '看图讲故事', 'blue', "startActivity('story')"], ['📖 Reading Stories', '读故事书', 'blue', "startActivity('reader')"]] }
-];
+// ----- Home menu: Lesson Player on top, then just two games -----
 let menuSub = null;
 function renderMenu() {
   const top = $('menuTop'), sub = $('menuSub');
-  if (!menuSub) {
-    sub.style.display = 'none'; top.style.display = ''; if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
-    top.innerHTML = '<h2 style="margin-top:4px;">🎮 Free play<br><span class="zh">自由玩</span></h2><div class="tiles">' +
-      MENU_TILES.map(t => '<button class="' + t.cls + '" onclick="openSub(\'' + t.id + '\')"><span class="big">' + t.icon + '</span>' + t.en + '<br><span class="zh">' + t.zh + '</span></button>').join('') +
-      '<button class="wide secondary" style="background:#8e44ad;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button>' +
-      '<button class="wide secondary" style="background:#e86a41;" onclick="location.href=\'lesson.html\'">🐼 Lesson Player <span class="zh">汉字课堂 · 看动画学汉字</span></button></div>';
-    return;
-  }
-  const t = MENU_TILES.find(x => x.id === menuSub);
-  if ($('v2Home')) $('v2Home').style.display = 'none';
-  top.style.display = 'none'; sub.style.display = '';
-  sub.innerHTML = '<h2 style="margin-top:4px;">' + t.icon + ' ' + t.en + '<br><span class="zh">' + t.zh + '</span></h2>' +
-    t.items.map(i => '<button class="' + i[2] + '" onclick="' + i[3] + '">' + i[0] + '<br><span class="zh">' + i[1] + '</span></button>').join('') +
-    '<button class="secondary" onclick="openSub(null)">← Back / 返回</button>';
+  sub.style.display = 'none'; top.style.display = '';
+  if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
+  top.innerHTML = '<div class="tiles">' +
+    '<button class="green" onclick="startGame(\'jump\')"><span class="big">🐼</span>Jump Quest<br><span class="zh">跳跳冒险</span></button>' +
+    '<button class="blue" onclick="startActivity(\'bubbles\')"><span class="big">🫧</span>Bubble Pop<br><span class="zh">戳泡泡</span></button>' +
+    '<button class="wide secondary" style="background:#8e44ad;min-height:56px;" onclick="startActivity(\'vplan\')">🎬 Video Study Plan <span class="zh">视频学习计划</span></button></div>';
 }
-function openSub(id) { menuSub = id; renderMenu(); window.scrollTo(0, 0); }
+function openSub(id) { menuSub = null; renderMenu(); window.scrollTo(0, 0); }
 function setSet(id) {
   curSet = id; learnIdx = 0; writeIdx = 0;
   try { localStorage.setItem('zhSet', id); } catch (e) {}
@@ -3359,7 +3367,7 @@ function startActivity(id) {
   if (id === 'write') { writeIdx = 0; wMode = 'watch'; renderWrite(); }
   if (id === 'memory') initMemory();
   if (id === 'match') initMatch();
-  if (id === 'bubbles') { pqStart('bubbles'); nextBubbleRound(); }
+  if (id === 'bubbles') { bubbleStart(); }
   if (id === 'story') openScene(sScene);
   if (id === 'vplan') { renderVList(); vHideForm(); $('vNote').style.display = 'none'; }
   if (id === 'reader') { if (rBook === null) renderReadList(); else renderReadPage(false); }
@@ -4089,62 +4097,99 @@ function flipMem(i, b) {
   }
 }
 
-// ===== BUBBLE POP =====
-let bTarget = null, bLast = null, bMiss = 0;
+// ===== BUBBLE POP (several target characters per round) =====
+let BB = null;
+function bubbleProgressHtml() { return BB ? '🔢 Group ' + (curGroup + 1) + '/' + groups().length + ' · 📈 Done / 完成 ' + BB.done + ' / ' + BB.total : ''; }
+function bubbleStart() {
+  getAudio(); PQ_KIND = 'bubbles';
+  const list = pool(), q = [];
+  for (let k = 0; k < PRACTICE_TIMES; k++) q.push.apply(q, shuffle(list));
+  BB = { queue: q, total: list.length * PRACTICE_TIMES, done: 0, targets: [], left: {}, miss: 0, busy: false, again: [] };
+  nextBubbleRound();
+}
+function bubblePickTargets() {
+  const want = Math.min(3, pool().length), out = [];
+  for (let i = 0; i < BB.queue.length && out.length < want; i++) if (!out.some(t => t.c === BB.queue[i].c)) out.push(BB.queue[i]);
+  out.forEach(t => BB.queue.splice(BB.queue.indexOf(t), 1));
+  return out;
+}
+function bubbleTray() {
+  return '<div id="bbTray">' + BB.targets.map((t, i) =>
+    '<button class="bbT' + (BB.left[t.c] === 0 ? ' done' : '') + '" onclick="speakZh(\'' + t.c + '\')"><span class="hanzi" style="color:' + (TONE_COLORS[t.t] || '#333') + '">' + t.c + '</span><small>' + t.p + '</small>' +
+    '<span>' + (BB.left[t.c] === 0 ? '✅' : '●'.repeat(BB.left[t.c]) + '○'.repeat(2 - BB.left[t.c])) + '</span></button>').join('') + '</div>';
+}
 function nextBubbleRound() {
-  const t = pqNext();
-  if (!t) { finishBubbles(); return; }
-  bTarget = t; bMiss = 0;
-  $('bubbleFeedback').textContent = ''; $('bubbleFeedback').className = 'feedback';
-  $('bubblePrompt').innerHTML = '<p>Pop the bubble you hear!<br><span class="zh">戳出你听到的泡泡！</span></p>' +
-    '<button onclick="speakZh(bTarget.c)">🔊 Play again / 再听一次</button><div class="counter" id="bubbleProgress">' + pqProgress() + '</div>';
-  setTimeout(() => speakZh(t.c), 300);
+  if (!BB || !BB.queue.length) { finishBubbles(); return; }
+  const T = bubblePickTargets(); BB.targets = T; BB.miss = 0; BB.busy = false; BB.left = {};
+  T.forEach(t => { BB.left[t.c] = 2; });
+  const fb = $('bubbleFeedback'); fb.textContent = ''; fb.className = 'feedback';
+  const nd = 12 - 2 * T.length, have = new Set(T.map(t => t.c));
+  let cand = shuffle(pool().filter(x => !have.has(x.c)));
+  cand = cand.concat(shuffle(setChars().filter(x => !have.has(x.c) && cand.indexOf(x) < 0)));
+  if (cand.length < nd) cand = cand.concat(shuffle(CHARS.filter(x => !have.has(x.c) && cand.indexOf(x) < 0 && T.some(t => t.n === x.n))));
+  if (cand.length < nd) cand = cand.concat(shuffle(CHARS.filter(x => !have.has(x.c) && cand.indexOf(x) < 0)));
+  const items = shuffle([].concat.apply([], T.map(t => [t, t])).concat(cand.slice(0, nd)));
+  $('bubblePrompt').innerHTML = '<p>Pop <b>every</b> bubble with these characters! (2 of each)<br><span class="zh">把这些字的泡泡全部戳掉！（每个字有2个）</span></p>' +
+    '<div id="bbTrayBox">' + bubbleTray() + '</div><button onclick="bubbleSayAll()">🔊 Listen / 听一听</button><div class="counter" id="bubbleProgress">' + bubbleProgressHtml() + '</div>';
+  setTimeout(bubbleSayAll, 300);
   const box = $('bubbleBox'); box.innerHTML = '';
-  const items = choicesFor(t, 6);
-  const cols = 3, rows = 2;
-  const cw = (box.clientWidth || 300) / cols, ch = 380 / rows;
+  const bw = box.clientWidth || 320, cols = bw >= 400 ? 4 : 3, rows = Math.ceil(items.length / cols), bh = Math.max(380, rows * 108);
+  box.style.height = bh + 'px';
+  const cw = bw / cols, chh = bh / rows;
   items.forEach((c, i) => {
-    const b = document.createElement('button'); b.className = 'bubble'; b.textContent = c.c; if (c.c.length > 1) b.style.fontSize = (2.6 * hzFit(Array.from(c.c).length) * 0.95).toFixed(2) + 'em';
+    const b = document.createElement('button'); b.className = 'bubble'; b.textContent = c.c;
     const col = i % cols, row = Math.floor(i / cols);
-    b.style.left = Math.max(0, col * cw + (cw - 92) / 2 + (Math.random() * 16 - 8)) + 'px';
-    b.style.top = (row * ch + (ch - 92) / 2 + (Math.random() * 30 - 15)) + 'px';
+    b.style.left = Math.max(0, Math.min(bw - 92, col * cw + (cw - 92) / 2 + (Math.random() * 14 - 7))) + 'px';
+    b.style.top = Math.max(14, Math.min(bh - 100, row * chh + (chh - 92) / 2 + (Math.random() * 14 - 7))) + 'px';
     b.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
     b.style.animationDelay = (-Math.random() * 3) + 's';
     b.onclick = () => popBubble(b, c);
     box.appendChild(b);
   });
 }
+function bubbleSayAll() {
+  if (!BB || !BB.targets.length) return;
+  BB.targets.forEach((t, i) => setTimeout(() => { if (BB && BB.targets.indexOf(t) >= 0) speakZh(t.c); }, i * 900));
+}
 function finishBubbles() {
-  $('bubbleBox').innerHTML = ''; $('bubbleFeedback').textContent = '';
+  $('bubbleBox').innerHTML = ''; $('bubbleBox').style.height = '0px'; $('bubbleFeedback').textContent = '';
   pqComplete();
-  $('bubblePrompt').innerHTML = pqEndHtml() + '<div class="counter">' + pqProgress() + '</div>';
+  $('bubblePrompt').innerHTML = pqEndHtml() + '<div class="counter">' + bubbleProgressHtml() + '</div>';
   bigCelebrate('🏆 You finished! 太棒了！🌟'); addStars(3);
 }
 function popBubble(b, c) {
-  if (b.classList.contains('pop')) return;
+  if (!BB || BB.busy || b.classList.contains('pop')) return;
   const fb = $('bubbleFeedback');
-  if (c.c === bTarget.c) {
-    document.querySelectorAll('.bubble').forEach(x => { if (x !== b) x.disabled = true; });
-    b.classList.add('pop');
-    fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en;
-    fb.className = 'feedback correct';
-    const counted = pqDone();
-    if (!counted) fb.innerHTML += PQ_AGAIN_MSG;
-    const bp = $('bubbleProgress'); if (bp) bp.innerHTML = pqProgress();
-    reward(); addStars(1);
-    setTimeout(() => speakZh(c.w), 500);
-    setTimeout(nextBubbleRound, counted ? 2200 : 2800);
+  const isTarget = BB.targets.some(t => t.c === c.c);
+  if (isTarget && BB.left[c.c] > 0) {
+    b.classList.add('pop'); b.disabled = true; BB.left[c.c]--;
+    speakZh(c.c);
+    fb.innerHTML = '🌟 ' + c.c + ' <span style="color:' + (TONE_COLORS[c.t] || '#555') + '">' + c.p + '</span> — ' + c.en; fb.className = 'feedback correct';
+    reward();
+    if (BB.left[c.c] === 0) addStars(1);
+    $('bbTrayBox').innerHTML = bubbleTray();
+    if (BB.targets.every(t => BB.left[t.c] === 0)) {
+      BB.busy = true;
+      const again = BB.miss >= 3;
+      BB.done += BB.targets.length;
+      if (again) { BB.targets.forEach(t => BB.queue.push(t)); BB.total += BB.targets.length; fb.innerHTML += PQ_AGAIN_MSG; }
+      const bp = $('bubbleProgress'); if (bp) bp.innerHTML = bubbleProgressHtml();
+      setTimeout(() => speakZh(BB.targets.map(t => t.w).join(' ')), 600);
+      setTimeout(nextBubbleRound, again ? 3000 : 2400);
+    }
+  } else if (isTarget) {
+    fb.textContent = 'You already popped both! / 这个字已经戳完啦！'; fb.className = 'feedback correct';
   } else {
-    bMiss++; pqMiss();
+    BB.miss++;
     b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
-    fb.textContent = bMiss >= 2 ? 'Hint: ' + bTarget.p + ' (' + bTarget.en + ') / 提示：' + bTarget.p : 'Not that one! / 不是这个！';
+    fb.textContent = BB.miss >= 2 ? 'Look at the top: ' + BB.targets.map(t => t.c + ' ' + t.p).join(' · ') + ' / 看看上面的字' : 'Not that one! / 不是这个！';
     fb.className = 'feedback try-again';
     wrongAnswer();
   }
 }
 
 // ===== START =====
-try { const s = localStorage.getItem('zhSet'); if (s && (s === 'all' || SETS.some(x => x.id === s) || (s.indexOf('v:') === 0 && getV(s.slice(2))))) curSet = s; } catch (e) {}
+try { const s = localStorage.getItem('zhSet'); if (s && (SETS.some(x => x.id === s) || (s.indexOf('v:') === 0 && getV(s.slice(2))))) curSet = s; } catch (e) {}
 
 // ===== V2: DAILY ADVENTURE · SPACED REVIEW · PARENT AREA =====
 // Learning logic lives in V2Core (pure, tested). This block is the screens + storage.
@@ -4168,7 +4213,7 @@ function v2Save() {
   try { localStorage.setItem('zhV2', JSON.stringify(V2)); } catch (e) { console.warn('V2 save failed', e); }
 }
 // Bring earlier practice into V2 once, without touching any old data: items from completed groups start as "learned", reviews spread over the next days
-function v2SetList(setId) { if (setId.indexOf('v:') === 0) { const pl = getV(setId.slice(2)); return pl ? vChars(pl) : []; } return setId === 'all' ? CHARS.filter(c => !c.lv) : CHARS.filter(c => c.set === setId); }
+function v2SetList(setId) { if (setId.indexOf('v:') === 0) { const pl = getV(setId.slice(2)); return pl ? vChars(pl) : []; } if (SETS.some(q => q.id === setId)) return CHARS.filter(c => c.set === setId); return (LEGACY_SETS[setId] || []).map(c => CH[c]).filter(Boolean); }
 function v2Migrate() {
   if (V2.migrated.v1) return; V2.migrated.v1 = true;
   const today = v2Today(), prog = v2Prog(); let k = 0;
@@ -4193,7 +4238,11 @@ function v2Item(id) {
   return null;
 }
 // Automatic curriculum: your video plans first, then the starter sets and Levels 1–12 in order (new words come easiest-first)
-function v2CurrKeys(p) { return p.settings.sets || VSETS.map(v => 'v:' + v.id).concat(SETS.map(x => 'b:' + x.id)); }
+function v2CurrKeys(p) {
+  let k = p.settings.sets;
+  if (k) { k = k.filter(x => x.indexOf('v:') === 0 ? !!getV(x.slice(2)) : SETS.some(q => 'b:' + q.id === x)); if (!k.length) k = null; }
+  return k || VSETS.map(v => 'v:' + v.id).concat(SETS.map(x => 'b:' + x.id));
+}
 function v2CurrItems(p) {
   const out = [], seen = {};
   v2CurrKeys(p).forEach(k => { let list = []; if (k.indexOf('v:') === 0) { const pl = getV(k.slice(2)); if (pl) list = vChars(pl); } else if (k.indexOf('b:') === 0) list = CHARS.filter(c => c.set === k.slice(2)); list.forEach(c => { if (!seen[c.c]) { seen[c.c] = 1; out.push(c.c); } }); });
