@@ -1,85 +1,145 @@
 {
-  "schemaVersion": 1,
-  "books": [
-    {
-      "id": "fruit-market-v1",
-      "manifest": "fruit-market/book.json",
-      "title": "乐乐去买水果",
-      "theme": "food",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "fruit-market/images/cover.webp",
-      "status": "published"
-    },
-    {
-      "id": "panda-space-v1",
-      "manifest": "panda-space/book.json",
-      "title": "小熊猫的太空旅行",
-      "theme": "space",
-      "level": "explorer",
-      "pages": 8,
-      "cover": "panda-space/images/cover.webp",
-      "status": "published"
-    },
-    {
-      "id": "dinosaur-find-mom",
-      "manifest": "dinosaur-find-mom/book.json",
-      "title": "小恐龙找妈妈",
-      "theme": "adventure",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "dinosaur-find-mom/images/cover.webp",
-      "status": "published",
-      "coverTitle": true,
-      "subtitle": "Little Dinosaur Finds Mom"
-    },
-    {
-      "id": "my-day",
-      "manifest": "my-day/book.json",
-      "title": "我的一天",
-      "theme": "daily-life",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "my-day/images/cover.webp",
-      "status": "published",
-      "coverTitle": true,
-      "subtitle": "My Day"
-    },
-    {
-      "id": "find-my-puppy",
-      "manifest": "find-my-puppy/book.json",
-      "title": "我的小狗在哪里？",
-      "theme": "pets",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "find-my-puppy/images/cover.webp",
-      "status": "published",
-      "coverTitle": true,
-      "subtitle": "Where Is My Puppy?"
-    },
-    {
-      "id": "supermarket-helper",
-      "manifest": "supermarket-helper/book.json",
-      "title": "超市小帮手",
-      "theme": "daily-life",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "supermarket-helper/images/cover.webp",
-      "status": "published",
-      "coverTitle": true,
-      "subtitle": "Little Supermarket Helper"
-    },
-    {
-      "id": "rabbit-four-seasons",
-      "manifest": "rabbit-four-seasons/book.json",
-      "title": "小兔子的四季",
-      "theme": "seasons",
-      "level": "beginner",
-      "pages": 8,
-      "cover": "rabbit-four-seasons/images/cover.webp",
-      "status": "published",
-      "coverTitle": true,
-      "subtitle": "Little Rabbit’s Four Seasons"
-    }
-  ]
+ "schemaVersion": 1,
+ "books": [
+  {
+   "id": "fruit-market-v1",
+   "manifest": "fruit-market/book.json",
+   "title": "乐乐去买水果",
+   "theme": "food",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "fruit-market/images/cover.webp",
+   "status": "published"
+  },
+  {
+   "id": "panda-space-v1",
+   "manifest": "panda-space/book.json",
+   "title": "小熊猫的太空旅行",
+   "theme": "space",
+   "level": "explorer",
+   "pages": 8,
+   "cover": "panda-space/images/cover.webp",
+   "status": "published"
+  },
+  {
+   "id": "dinosaur-find-mom",
+   "manifest": "dinosaur-find-mom/book.json",
+   "title": "小恐龙找妈妈",
+   "theme": "adventure",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "dinosaur-find-mom/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Dinosaur Finds Mom"
+  },
+  {
+   "id": "my-day",
+   "manifest": "my-day/book.json",
+   "title": "我的一天",
+   "theme": "daily-life",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "my-day/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "My Day"
+  },
+  {
+   "id": "find-my-puppy",
+   "manifest": "find-my-puppy/book.json",
+   "title": "我的小狗在哪里？",
+   "theme": "pets",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "find-my-puppy/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Where Is My Puppy?"
+  },
+  {
+   "id": "supermarket-helper",
+   "manifest": "supermarket-helper/book.json",
+   "title": "超市小帮手",
+   "theme": "daily-life",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "supermarket-helper/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Supermarket Helper"
+  },
+  {
+   "id": "rabbit-four-seasons",
+   "manifest": "rabbit-four-seasons/book.json",
+   "title": "小兔子的四季",
+   "theme": "seasons",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "rabbit-four-seasons/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Rabbit’s Four Seasons"
+  },
+  {
+   "id": "fox-sharing",
+   "manifest": "fox-sharing/book.json",
+   "title": "小狐狸学分享",
+   "theme": "friendship",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "fox-sharing/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Fox Learns to Share"
+  },
+  {
+   "id": "dream-city",
+   "manifest": "dream-city/book.json",
+   "title": "我的梦想城市",
+   "theme": "community",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "dream-city/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "My Dream City"
+  },
+  {
+   "id": "brick-train",
+   "manifest": "brick-train/book.json",
+   "title": "积木小火车",
+   "theme": "transport",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "brick-train/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Brick Train Adventure"
+  },
+  {
+   "id": "brick-firefighters",
+   "manifest": "brick-firefighters/book.json",
+   "title": "积木消防队",
+   "theme": "safety",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "brick-firefighters/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Brick Firefighters"
+  },
+  {
+   "id": "block-adventure",
+   "manifest": "block-adventure/book.json",
+   "title": "方块世界大冒险",
+   "theme": "adventure",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "block-adventure/images/cover.webp",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Block World Adventure"
+  }
+ ]
 }

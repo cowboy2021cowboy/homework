@@ -1,0 +1,1053 @@
+{
+ "schemaVersion": 1,
+ "id": "dream-city",
+ "title": "我的梦想城市",
+ "titleEnglish": "My Dream City",
+ "theme": "community",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "dream-city-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "AI-generated images cropped from a storyboard and upscaled to 1200x900 (softer than native art); thin white gutter strips on the left/top edges were cropped off. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text. Page 1 has an unlabeled thought bubble (kept, as supplied). Blocky 3D (voxel) art style.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "城市",
+  "医生",
+  "警察",
+  "消防员",
+  "老师"
+ ],
+ "targetCharacters": [
+  "城",
+  "医",
+  "警",
+  "师"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "小明和小雨在城市模型前，想象着未来的美丽城市",
+   "text": "小明和小雨想建一座美丽的城市。",
+   "pinyin": "Xiǎomíng hé Xiǎoyǔ xiǎng jiàn yí zuò měilì de chéngshì.",
+   "english": "Xiaoming and Xiaoyu want to build a beautiful city.",
+   "segments": [
+    "小明",
+    "和",
+    "小雨",
+    "想",
+    "建",
+    "一座",
+    "美丽",
+    "的",
+    "城市",
+    "。"
+   ],
+   "words": [
+    "小明",
+    "和",
+    "小雨",
+    "想",
+    "建",
+    "一座",
+    "美丽",
+    "的",
+    "城市"
+   ],
+   "targetCharacters": [
+    "建",
+    "城"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "城市",
+     "pinyin": "chéngshì",
+     "english": "city",
+     "x": 0.49,
+     "y": 0.21
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.23,
+     "y": 0.46
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.82,
+     "y": 0.59
+    },
+    {
+     "id": "h03",
+     "word": "高楼",
+     "pinyin": "gāolóu",
+     "english": "tall building",
+     "x": 0.52,
+     "y": 0.64
+    },
+    {
+     "id": "h04",
+     "word": "房子",
+     "pinyin": "fángzi",
+     "english": "house",
+     "x": 0.3,
+     "y": 0.86
+    },
+    {
+     "id": "h05",
+     "word": "风车",
+     "pinyin": "fēngchē",
+     "english": "wind turbine",
+     "x": 0.87,
+     "y": 0.8
+    },
+    {
+     "id": "h06",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.06,
+     "y": 0.18
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "医生在医院门口微笑着和孩子们打招呼",
+   "text": "城市里有医院，医生帮助病人。",
+   "pinyin": "Chéngshì li yǒu yīyuàn, yīshēng bāngzhù bìngrén.",
+   "english": "The city has a hospital, where doctors help patients.",
+   "segments": [
+    "城市",
+    "里",
+    "有",
+    "医院",
+    "，",
+    "医生",
+    "帮助",
+    "病人",
+    "。"
+   ],
+   "words": [
+    "城市",
+    "里",
+    "有",
+    "医院",
+    "医生",
+    "帮助",
+    "病人"
+   ],
+   "targetCharacters": [
+    "医",
+    "病"
+   ],
+   "hotspots": [
+    {
+     "id": "h07",
+     "word": "医院",
+     "pinyin": "yīyuàn",
+     "english": "hospital",
+     "x": 0.65,
+     "y": 0.3
+    },
+    {
+     "id": "h08",
+     "word": "医生",
+     "pinyin": "yīshēng",
+     "english": "doctor",
+     "x": 0.28,
+     "y": 0.51
+    },
+    {
+     "id": "h09",
+     "word": "听诊器",
+     "pinyin": "tīngzhěnqì",
+     "english": "stethoscope",
+     "x": 0.25,
+     "y": 0.72
+    },
+    {
+     "id": "h10",
+     "word": "红十字",
+     "pinyin": "hóngshízì",
+     "english": "red cross",
+     "x": 0.77,
+     "y": 0.15
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.55,
+     "y": 0.73
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.84,
+     "y": 0.79
+    },
+    {
+     "id": "h11",
+     "word": "救护车",
+     "pinyin": "jiùhùchē",
+     "english": "ambulance",
+     "x": 0.95,
+     "y": 0.53
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "警察站在警察局和警车前竖起大拇指，孩子们在旁边",
+   "text": "警察保护大家，让城市更安全。",
+   "pinyin": "Jǐngchá bǎohù dàjiā, ràng chéngshì gèng ānquán.",
+   "english": "Police officers protect people and make the city safer.",
+   "segments": [
+    "警察",
+    "保护",
+    "大家",
+    "，",
+    "让",
+    "城市",
+    "更",
+    "安全",
+    "。"
+   ],
+   "words": [
+    "警察",
+    "保护",
+    "大家",
+    "让",
+    "城市",
+    "更",
+    "安全"
+   ],
+   "targetCharacters": [
+    "警",
+    "保"
+   ],
+   "hotspots": [
+    {
+     "id": "h12",
+     "word": "警察",
+     "pinyin": "jǐngchá",
+     "english": "police officer",
+     "x": 0.26,
+     "y": 0.43
+    },
+    {
+     "id": "h13",
+     "word": "警帽",
+     "pinyin": "jǐngmào",
+     "english": "police cap",
+     "x": 0.26,
+     "y": 0.2
+    },
+    {
+     "id": "h14",
+     "word": "警察局",
+     "pinyin": "jǐngchájú",
+     "english": "police station",
+     "x": 0.51,
+     "y": 0.15
+    },
+    {
+     "id": "h15",
+     "word": "警车",
+     "pinyin": "jǐngchē",
+     "english": "police car",
+     "x": 0.89,
+     "y": 0.54
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.59,
+     "y": 0.69
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.85,
+     "y": 0.79
+    },
+    {
+     "id": "h16",
+     "word": "大拇指",
+     "pinyin": "dàmǔzhǐ",
+     "english": "thumb",
+     "x": 0.28,
+     "y": 0.69
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "消防员站在消防站和红色消防车前，孩子们开心地打招呼",
+   "text": "消防员开着消防车，帮助有困难的人。",
+   "pinyin": "Xiāofángyuán kāizhe xiāofángchē, bāngzhù yǒu kùnnan de rén.",
+   "english": "Firefighters drive fire engines and help people in trouble.",
+   "segments": [
+    "消防员",
+    "开着",
+    "消防车",
+    "，",
+    "帮助",
+    "有",
+    "困难",
+    "的",
+    "人",
+    "。"
+   ],
+   "words": [
+    "消防员",
+    "开着",
+    "消防车",
+    "帮助",
+    "有",
+    "困难",
+    "的",
+    "人"
+   ],
+   "targetCharacters": [
+    "消",
+    "帮"
+   ],
+   "hotspots": [
+    {
+     "id": "h17",
+     "word": "消防员",
+     "pinyin": "xiāofángyuán",
+     "english": "firefighter",
+     "x": 0.2,
+     "y": 0.49
+    },
+    {
+     "id": "h18",
+     "word": "头盔",
+     "pinyin": "tóukuī",
+     "english": "helmet",
+     "x": 0.2,
+     "y": 0.28
+    },
+    {
+     "id": "h19",
+     "word": "消防车",
+     "pinyin": "xiāofángchē",
+     "english": "fire engine",
+     "x": 0.78,
+     "y": 0.57
+    },
+    {
+     "id": "h20",
+     "word": "梯子",
+     "pinyin": "tīzi",
+     "english": "ladder",
+     "x": 0.75,
+     "y": 0.34
+    },
+    {
+     "id": "h21",
+     "word": "火",
+     "pinyin": "huǒ",
+     "english": "fire",
+     "x": 0.53,
+     "y": 0.15
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.57,
+     "y": 0.69
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.85,
+     "y": 0.77
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "老师拿着书，在学校门口迎接两个孩子",
+   "text": "学校里，老师教小朋友学习。",
+   "pinyin": "Xuéxiào li, lǎoshī jiāo xiǎopéngyou xuéxí.",
+   "english": "At school, teachers help children learn.",
+   "segments": [
+    "学校",
+    "里",
+    "，",
+    "老师",
+    "教",
+    "小朋友",
+    "学习",
+    "。"
+   ],
+   "words": [
+    "学校",
+    "里",
+    "老师",
+    "教",
+    "小朋友",
+    "学习"
+   ],
+   "targetCharacters": [
+    "校",
+    "师"
+   ],
+   "hotspots": [
+    {
+     "id": "h22",
+     "word": "老师",
+     "pinyin": "lǎoshī",
+     "english": "teacher",
+     "x": 0.25,
+     "y": 0.45
+    },
+    {
+     "id": "h23",
+     "word": "书",
+     "pinyin": "shū",
+     "english": "book",
+     "x": 0.18,
+     "y": 0.85
+    },
+    {
+     "id": "h24",
+     "word": "学校",
+     "pinyin": "xuéxiào",
+     "english": "school",
+     "x": 0.79,
+     "y": 0.39
+    },
+    {
+     "id": "h25",
+     "word": "时钟",
+     "pinyin": "shízhōng",
+     "english": "clock",
+     "x": 0.81,
+     "y": 0.18
+    },
+    {
+     "id": "h26",
+     "word": "旗子",
+     "pinyin": "qízi",
+     "english": "flag",
+     "x": 0.47,
+     "y": 0.08
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.66,
+     "y": 0.69
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.89,
+     "y": 0.84
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "建筑工人拿着图纸，指着远处的起重机和高楼",
+   "text": "建筑工人建起一座座高楼。",
+   "pinyin": "Jiànzhù gōngrén jiànqǐ yí zuò zuò gāolóu.",
+   "english": "Construction workers build tall buildings.",
+   "segments": [
+    "建筑",
+    "工人",
+    "建起",
+    "一座座",
+    "高楼",
+    "。"
+   ],
+   "words": [
+    "建筑",
+    "工人",
+    "建起",
+    "一座座",
+    "高楼"
+   ],
+   "targetCharacters": [
+    "筑",
+    "楼"
+   ],
+   "hotspots": [
+    {
+     "id": "h27",
+     "word": "工人",
+     "pinyin": "gōngrén",
+     "english": "worker",
+     "x": 0.32,
+     "y": 0.26
+    },
+    {
+     "id": "h18",
+     "word": "头盔",
+     "pinyin": "tóukuī",
+     "english": "helmet",
+     "x": 0.19,
+     "y": 0.05
+    },
+    {
+     "id": "h28",
+     "word": "图纸",
+     "pinyin": "túzhǐ",
+     "english": "blueprint",
+     "x": 0.18,
+     "y": 0.6
+    },
+    {
+     "id": "h29",
+     "word": "起重机",
+     "pinyin": "qǐzhòngjī",
+     "english": "crane",
+     "x": 0.76,
+     "y": 0.16
+    },
+    {
+     "id": "h30",
+     "word": "挖掘机",
+     "pinyin": "wājuéjī",
+     "english": "excavator",
+     "x": 0.87,
+     "y": 0.67
+    },
+    {
+     "id": "h03",
+     "word": "高楼",
+     "pinyin": "gāolóu",
+     "english": "tall building",
+     "x": 0.93,
+     "y": 0.41
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.53,
+     "y": 0.65
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "孩子们和小狗看着路上的公交车、汽车和高架上的地铁",
+   "text": "城市里有公交车、汽车和地铁。",
+   "pinyin": "Chéngshì li yǒu gōngjiāochē, qìchē hé dìtiě.",
+   "english": "The city has buses, cars and metro trains.",
+   "segments": [
+    "城市",
+    "里",
+    "有",
+    "公交车",
+    "、",
+    "汽车",
+    "和",
+    "地铁",
+    "。"
+   ],
+   "words": [
+    "城市",
+    "里",
+    "有",
+    "公交车",
+    "汽车",
+    "和",
+    "地铁"
+   ],
+   "targetCharacters": [
+    "公",
+    "铁"
+   ],
+   "hotspots": [
+    {
+     "id": "h31",
+     "word": "地铁",
+     "pinyin": "dìtiě",
+     "english": "metro train",
+     "x": 0.32,
+     "y": 0.21
+    },
+    {
+     "id": "h32",
+     "word": "公交车",
+     "pinyin": "gōngjiāochē",
+     "english": "bus",
+     "x": 0.58,
+     "y": 0.49
+    },
+    {
+     "id": "h33",
+     "word": "汽车",
+     "pinyin": "qìchē",
+     "english": "car",
+     "x": 0.84,
+     "y": 0.6
+    },
+    {
+     "id": "h34",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.69,
+     "y": 0.84
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.2,
+     "y": 0.64
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.47,
+     "y": 0.74
+    },
+    {
+     "id": "h03",
+     "word": "高楼",
+     "pinyin": "gāolóu",
+     "english": "tall building",
+     "x": 0.6,
+     "y": 0.13
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "孩子们和小狗坐在草地上，一起看夕阳下的梦想城市",
+   "text": "大家一起努力，让梦想城市更美好！",
+   "pinyin": "Dàjiā yìqǐ nǔlì, ràng mèngxiǎng chéngshì gèng měihǎo!",
+   "english": "Everyone works together to make the dream city even better!",
+   "segments": [
+    "大家",
+    "一起",
+    "努力",
+    "，",
+    "让",
+    "梦想",
+    "城市",
+    "更",
+    "美好",
+    "！"
+   ],
+   "words": [
+    "大家",
+    "一起",
+    "努力",
+    "让",
+    "梦想",
+    "城市",
+    "更",
+    "美好"
+   ],
+   "targetCharacters": [
+    "梦",
+    "努"
+   ],
+   "hotspots": [
+    {
+     "id": "h35",
+     "word": "太阳",
+     "pinyin": "tàiyáng",
+     "english": "sun",
+     "x": 0.69,
+     "y": 0.4
+    },
+    {
+     "id": "h00",
+     "word": "城市",
+     "pinyin": "chéngshì",
+     "english": "city",
+     "x": 0.47,
+     "y": 0.53
+    },
+    {
+     "id": "h36",
+     "word": "摩天轮",
+     "pinyin": "mótiānlún",
+     "english": "Ferris wheel",
+     "x": 0.96,
+     "y": 0.61
+    },
+    {
+     "id": "h01",
+     "word": "小明",
+     "pinyin": "Xiǎomíng",
+     "english": "Xiaoming",
+     "x": 0.24,
+     "y": 0.6
+    },
+    {
+     "id": "h02",
+     "word": "小雨",
+     "pinyin": "Xiǎoyǔ",
+     "english": "Xiaoyu",
+     "x": 0.47,
+     "y": 0.77
+    },
+    {
+     "id": "h34",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.66,
+     "y": 0.88
+    },
+    {
+     "id": "h06",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.23,
+     "y": 0.07
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小明",
+    "和",
+    "小雨",
+    "想",
+    "建",
+    "一座",
+    "美丽",
+    "的",
+    "城市"
+   ],
+   "answer": [
+    "小明",
+    "和",
+    "小雨",
+    "想",
+    "建",
+    "一座",
+    "美丽",
+    "的",
+    "城市"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "城市",
+    "里",
+    "有",
+    "医院",
+    "医生",
+    "帮助",
+    "病人"
+   ],
+   "answer": [
+    "城市",
+    "里",
+    "有",
+    "医院",
+    "医生",
+    "帮助",
+    "病人"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "警察",
+    "保护",
+    "大家",
+    "让",
+    "城市",
+    "更",
+    "安全"
+   ],
+   "answer": [
+    "警察",
+    "保护",
+    "大家",
+    "让",
+    "城市",
+    "更",
+    "安全"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "消防员",
+    "开着",
+    "消防车",
+    "帮助",
+    "有",
+    "困难",
+    "的",
+    "人"
+   ],
+   "answer": [
+    "消防员",
+    "开着",
+    "消防车",
+    "帮助",
+    "有",
+    "困难",
+    "的",
+    "人"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "学校",
+    "里",
+    "老师",
+    "教",
+    "小朋友",
+    "学习"
+   ],
+   "answer": [
+    "学校",
+    "里",
+    "老师",
+    "教",
+    "小朋友",
+    "学习"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "建筑",
+    "工人",
+    "建起",
+    "一座座",
+    "高楼"
+   ],
+   "answer": [
+    "建筑",
+    "工人",
+    "建起",
+    "一座座",
+    "高楼"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "城市",
+    "里",
+    "有",
+    "公交车",
+    "汽车",
+    "和",
+    "地铁"
+   ],
+   "answer": [
+    "城市",
+    "里",
+    "有",
+    "公交车",
+    "汽车",
+    "和",
+    "地铁"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "大家",
+    "一起",
+    "努力",
+    "让",
+    "梦想",
+    "城市",
+    "更",
+    "美好"
+   ],
+   "answer": [
+    "大家",
+    "一起",
+    "努力",
+    "让",
+    "梦想",
+    "城市",
+    "更",
+    "美好"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "谁帮助病人",
+   "options": [
+    "医生",
+    "老师",
+    "建筑工人"
+   ],
+   "answer": "医生",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "消防员开什么车",
+   "options": [
+    "消防车",
+    "公交车",
+    "自行车"
+   ],
+   "answer": "消防车",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "谁教小朋友学习",
+   "options": [
+    "老师",
+    "警察",
+    "司机"
+   ],
+   "answer": "老师",
+   "skill": "reading_comprehension"
+  }
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS)",
+  "generated": "19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "小明和小雨想建一座美丽的城市。": "audio/c000.mp3",
+   "小明": "audio/c001.mp3",
+   "和": "audio/c002.mp3",
+   "小雨": "audio/c003.mp3",
+   "想": "audio/c004.mp3",
+   "建": "audio/c005.mp3",
+   "一座": "audio/c006.mp3",
+   "美丽": "audio/c007.mp3",
+   "的": "audio/c008.mp3",
+   "城市": "audio/c009.mp3",
+   "高楼": "audio/c010.mp3",
+   "房子": "audio/c011.mp3",
+   "风车": "audio/c012.mp3",
+   "树": "audio/c013.mp3",
+   "城市里有医院，医生帮助病人。": "audio/c014.mp3",
+   "里": "audio/c015.mp3",
+   "有": "audio/c016.mp3",
+   "医院": "audio/c017.mp3",
+   "医生": "audio/c018.mp3",
+   "帮助": "audio/c019.mp3",
+   "病人": "audio/c020.mp3",
+   "听诊器": "audio/c021.mp3",
+   "红十字": "audio/c022.mp3",
+   "救护车": "audio/c023.mp3",
+   "警察保护大家，让城市更安全。": "audio/c024.mp3",
+   "警察": "audio/c025.mp3",
+   "保护": "audio/c026.mp3",
+   "大家": "audio/c027.mp3",
+   "让": "audio/c028.mp3",
+   "更": "audio/c029.mp3",
+   "安全": "audio/c030.mp3",
+   "警帽": "audio/c031.mp3",
+   "警察局": "audio/c032.mp3",
+   "警车": "audio/c033.mp3",
+   "大拇指": "audio/c034.mp3",
+   "消防员开着消防车，帮助有困难的人。": "audio/c035.mp3",
+   "消防员": "audio/c036.mp3",
+   "开着": "audio/c037.mp3",
+   "消防车": "audio/c038.mp3",
+   "困难": "audio/c039.mp3",
+   "人": "audio/c040.mp3",
+   "头盔": "audio/c041.mp3",
+   "梯子": "audio/c042.mp3",
+   "火": "audio/c043.mp3",
+   "学校里，老师教小朋友学习。": "audio/c044.mp3",
+   "学校": "audio/c045.mp3",
+   "老师": "audio/c046.mp3",
+   "教": "audio/c047.mp3",
+   "小朋友": "audio/c048.mp3",
+   "学习": "audio/c049.mp3",
+   "书": "audio/c050.mp3",
+   "时钟": "audio/c051.mp3",
+   "旗子": "audio/c052.mp3",
+   "建筑工人建起一座座高楼。": "audio/c053.mp3",
+   "建筑": "audio/c054.mp3",
+   "工人": "audio/c055.mp3",
+   "建起": "audio/c056.mp3",
+   "一座座": "audio/c057.mp3",
+   "图纸": "audio/c058.mp3",
+   "起重机": "audio/c059.mp3",
+   "挖掘机": "audio/c060.mp3",
+   "城市里有公交车、汽车和地铁。": "audio/c061.mp3",
+   "公交车": "audio/c062.mp3",
+   "汽车": "audio/c063.mp3",
+   "地铁": "audio/c064.mp3",
+   "小狗": "audio/c065.mp3",
+   "大家一起努力，让梦想城市更美好！": "audio/c066.mp3",
+   "一起": "audio/c067.mp3",
+   "努力": "audio/c068.mp3",
+   "梦想": "audio/c069.mp3",
+   "美好": "audio/c070.mp3",
+   "太阳": "audio/c071.mp3",
+   "摩天轮": "audio/c072.mp3",
+   "谁帮助病人？": "audio/c073.mp3",
+   "谁帮助病人": "audio/c074.mp3",
+   "建筑工人": "audio/c074.mp3",
+   "消防员开什么车？": "audio/c075.mp3",
+   "消防员开什么车": "audio/c076.mp3",
+   "自行车": "audio/c076.mp3",
+   "谁教小朋友学习？": "audio/c077.mp3",
+   "谁教小朋友学习": "audio/c078.mp3",
+   "司机": "audio/c078.mp3"
+  }
+ }
+}

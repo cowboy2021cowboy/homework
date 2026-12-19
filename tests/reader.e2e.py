@@ -29,7 +29,7 @@ try:
     pg.click('#tMake'); chk('personal photo maker tab still opens',pg.locator('#file').count()==1 and pg.locator('#maker').is_visible())
     # --- preview + missing art
     pg=new(hidden=True,prev=True); pg.wait_for_timeout(600); chk('?preview=1 shows an unpublished book',pg.locator('.bk-card').count()==1)
-    pg=new(); pg.wait_for_timeout(600); chk('published pilot card shown',pg.locator('.bk-card').count()==7 and pg.locator('.bk-cover.bk-missing').count()==0)
+    pg=new(); pg.wait_for_timeout(600); chk('published pilot card shown',pg.locator('.bk-card').count()==12 and pg.locator('.bk-cover.bk-missing').count()==0)
     pg=new(noart=True); pg.wait_for_timeout(500); chk('missing cover → neutral placeholder (no emoji art)',pg.locator('.bk-cover.bk-missing').count()==1)
     pg.click('.bk-card >> nth=0'); pg.wait_for_selector('.bk-stage')
     chk('page image failure → "Artwork pending" with alt text',pg.locator('.bk-missing').count()>=1 and '乐乐和妈妈走在' in pg.inner_text('.bk-stage'))
@@ -115,7 +115,7 @@ try:
     chk('evidence kept per book',{x['book'] for x in ev(pg)}=={'panda-space-v1'})
     # --- third book: Little Dinosaur Finds Mom
     pg=new(); pg.wait_for_timeout(800)
-    chk('library: 7 books, cover title is web text over the art',pg.locator('.bk-card').count()==7 and pg.locator('.bk-covertitle .bk-ct-zh').nth(0).inner_text()=='小恐龙找妈妈')
+    chk('library: 12 books, cover title is web text over the art',pg.locator('.bk-card').count()==12 and pg.locator('.bk-covertitle .bk-ct-zh').nth(0).inner_text()=='小恐龙找妈妈')
     pg.click('.bk-card >> nth=2'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300)
     chk('dino p1: art loads, text-free image, 6 objects, builder',pg.evaluate("document.querySelector('.bk-img').naturalWidth")==1200 and pg.locator('.bk-hot').count()==6 and pg.locator('.bk-tile').count()==5)
     chk('dino stage is 4:3 and image not stretched',abs(pg.locator('.bk-stage').bounding_box()['width']/pg.locator('.bk-stage').bounding_box()['height']-4/3)<.02 and pg.evaluate("getComputedStyle(document.querySelector('.bk-img')).objectFit")=='contain')
@@ -129,7 +129,7 @@ try:
     chk('dino quiz 3/3',"3 / 3" in pg.inner_text('.bk-done'))
     chk('dino evidence only under its own book id',{x['book'] for x in ev(pg)}=={'dinosaur-find-mom'})
     # --- books 4 and 5: My Day, Where Is My Puppy?
-    for idx,name,first,q in [(3,'我的一天','早上',['刷牙','妈妈','小熊']),(4,'我的小狗在哪里？','小狗',['公园','公园的叔叔','大树下']),(5,'超市小帮手','苹果',['苹果','蔬菜','吃晚饭']),(6,'小兔子的四季','春天',['蝴蝶','西瓜','冬天','春夏秋冬'])]:
+    for idx,name,first,q in [(3,'我的一天','早上',['刷牙','妈妈','小熊']),(4,'我的小狗在哪里？','小狗',['公园','公园的叔叔','大树下']),(5,'超市小帮手','苹果',['苹果','蔬菜','吃晚饭']),(6,'小兔子的四季','春天',['蝴蝶','西瓜','冬天','春夏秋冬']),(7,'小狐狸学分享','狐狸',['水果','小刺猬','分享']),(8,'我的梦想城市','城市',['医生','消防车','老师']),(9,'积木小火车','火车',['红色','河','牛、羊和马']),(10,'积木消防队','消防员',['红色','不可以','马上离开','不要']),(11,'方块世界大冒险','地图',['地图','宝石','苹果'])]:
         pg=new(); pg.wait_for_timeout(400); pg.click(f'.bk-card >> nth={idx}'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300)
         chk(f'{name}: 1200px art loads, 4:3, 5-7 objects on p1',pg.evaluate("document.querySelector('.bk-img').naturalWidth")==1200 and 5<=pg.locator('.bk-hot').count()<=7)
         seen=0

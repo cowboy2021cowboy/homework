@@ -1,0 +1,664 @@
+{
+ "id": "brick-train",
+ "title": "积木小火车",
+ "titleEnglish": "Little Brick Train Adventure",
+ "theme": "transport",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "brick-train-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "AI-generated images cropped from a storyboard and upscaled to 1200x900 (softer than native art). Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text. Brick-toy art style resembles well-known minifigure toys; check before any commercial release.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "火车",
+  "积木",
+  "车站",
+  "山洞"
+ ],
+ "targetCharacters": [
+  "车",
+  "积",
+  "站",
+  "洞"
+ ],
+ "dict": {
+  "积木": [
+   "jīmù",
+   "building bricks"
+  ],
+  "火车": [
+   "huǒchē",
+   "train"
+  ],
+  "小明": [
+   "Xiǎomíng",
+   "Xiaoming"
+  ],
+  "小雨": [
+   "Xiǎoyǔ",
+   "Xiaoyu"
+  ],
+  "小狗": [
+   "xiǎogǒu",
+   "puppy"
+  ],
+  "烟囱": [
+   "yāncōng",
+   "chimney"
+  ],
+  "帽子": [
+   "màozi",
+   "hat"
+  ],
+  "车头": [
+   "chētóu",
+   "engine"
+  ],
+  "车厢": [
+   "chēxiāng",
+   "train car"
+  ],
+  "红色": [
+   "hóngsè",
+   "red"
+  ],
+  "轮子": [
+   "lúnzi",
+   "wheel"
+  ],
+  "小桥": [
+   "xiǎoqiáo",
+   "little bridge"
+  ],
+  "河": [
+   "hé",
+   "river"
+  ],
+  "下面": [
+   "xiàmiàn",
+   "underneath"
+  ],
+  "花": [
+   "huā",
+   "flower"
+  ],
+  "树": [
+   "shù",
+   "tree"
+  ],
+  "农场": [
+   "nóngchǎng",
+   "farm"
+  ],
+  "牛": [
+   "niú",
+   "cow"
+  ],
+  "羊": [
+   "yáng",
+   "sheep"
+  ],
+  "马": [
+   "mǎ",
+   "horse"
+  ],
+  "风车": [
+   "fēngchē",
+   "wind turbine"
+  ],
+  "车站": [
+   "chēzhàn",
+   "station"
+  ],
+  "挥手": [
+   "huīshǒu",
+   "wave"
+  ],
+  "工作人员": [
+   "gōngzuò rényuán",
+   "station staff"
+  ],
+  "时钟": [
+   "shízhōng",
+   "clock"
+  ],
+  "山洞": [
+   "shāndòng",
+   "tunnel; cave"
+  ],
+  "穿过": [
+   "chuānguo",
+   "go through"
+  ],
+  "阳光": [
+   "yángguāng",
+   "sunshine"
+  ],
+  "水果": [
+   "shuǐguǒ",
+   "fruit"
+  ],
+  "苹果": [
+   "píngguǒ",
+   "apple"
+  ],
+  "停": [
+   "tíng",
+   "stop"
+  ],
+  "香蕉": [
+   "xiāngjiāo",
+   "banana"
+  ],
+  "太阳": [
+   "tàiyáng",
+   "sun"
+  ]
+ },
+ "pages": [
+  {
+   "text": "小明和小雨一起搭积木火车。",
+   "pinyin": "Xiǎomíng hé Xiǎoyǔ yìqǐ dā jīmù huǒchē.",
+   "english": "Xiaoming and Xiaoyu build a brick train together.",
+   "segments": [
+    "小明",
+    "和",
+    "小雨",
+    "一起",
+    "搭",
+    "积木",
+    "火车",
+    "。"
+   ],
+   "alt": "两个孩子和白色小狗在彩色积木火车旁",
+   "targetCharacters": [
+    "积",
+    "搭"
+   ],
+   "hotspots": [
+    [
+     "积木",
+     0.3,
+     0.96
+    ],
+    [
+     "火车",
+     0.45,
+     0.73
+    ],
+    [
+     "小明",
+     0.3,
+     0.33
+    ],
+    [
+     "小雨",
+     0.78,
+     0.46
+    ],
+    [
+     "小狗",
+     0.12,
+     0.75
+    ],
+    [
+     "烟囱",
+     0.57,
+     0.5
+    ],
+    [
+     "帽子",
+     0.8,
+     0.27
+    ]
+   ]
+  },
+  {
+   "text": "小火车有红色的车头和两节车厢。",
+   "pinyin": "Xiǎo huǒchē yǒu hóngsè de chētóu hé liǎng jié chēxiāng.",
+   "english": "The little train has a red engine and two cars.",
+   "segments": [
+    "小",
+    "火车",
+    "有",
+    "红色",
+    "的",
+    "车头",
+    "和",
+    "两节",
+    "车厢",
+    "。"
+   ],
+   "alt": "红色车头拉着黄色和绿色车厢，孩子和小狗坐在车上",
+   "targetCharacters": [
+    "红",
+    "厢"
+   ],
+   "hotspots": [
+    [
+     "车头",
+     0.18,
+     0.55
+    ],
+    [
+     "车厢",
+     0.65,
+     0.64
+    ],
+    [
+     "红色",
+     0.32,
+     0.6
+    ],
+    [
+     "轮子",
+     0.42,
+     0.8
+    ],
+    [
+     "小明",
+     0.38,
+     0.33
+    ],
+    [
+     "小雨",
+     0.65,
+     0.37
+    ],
+    [
+     "小狗",
+     0.85,
+     0.42
+    ]
+   ]
+  },
+  {
+   "text": "小火车开过小桥，桥下有一条河。",
+   "pinyin": "Xiǎo huǒchē kāiguo xiǎoqiáo, qiáo xià yǒu yì tiáo hé.",
+   "english": "The train crosses a bridge over a river.",
+   "segments": [
+    "小",
+    "火车",
+    "开过",
+    "小桥",
+    "，",
+    "桥下",
+    "有",
+    "一条",
+    "河",
+    "。"
+   ],
+   "alt": "小火车经过灰色拱桥，桥下是蓝色的河流",
+   "targetCharacters": [
+    "桥",
+    "河"
+   ],
+   "hotspots": [
+    [
+     "小桥",
+     0.65,
+     0.55
+    ],
+    [
+     "河",
+     0.42,
+     0.88
+    ],
+    [
+     "下面",
+     0.4,
+     0.68
+    ],
+    [
+     "火车",
+     0.25,
+     0.38
+    ],
+    [
+     "小狗",
+     0.78,
+     0.27
+    ],
+    [
+     "花",
+     0.07,
+     0.88
+    ],
+    [
+     "树",
+     0.9,
+     0.15
+    ]
+   ]
+  },
+  {
+   "text": "到了农场，他们看见了牛、羊和马。",
+   "pinyin": "Dào le nóngchǎng, tāmen kànjiàn le niú, yáng hé mǎ.",
+   "english": "At the farm, they see cows, sheep and a horse.",
+   "segments": [
+    "到了",
+    "农场",
+    "，",
+    "他们",
+    "看见了",
+    "牛",
+    "、",
+    "羊",
+    "和",
+    "马",
+    "。"
+   ],
+   "alt": "农场里有红色谷仓、风车、牛、羊和马",
+   "targetCharacters": [
+    "农",
+    "羊"
+   ],
+   "hotspots": [
+    [
+     "农场",
+     0.83,
+     0.17
+    ],
+    [
+     "牛",
+     0.7,
+     0.45
+    ],
+    [
+     "羊",
+     0.85,
+     0.68
+    ],
+    [
+     "马",
+     0.9,
+     0.38
+    ],
+    [
+     "风车",
+     0.5,
+     0.17
+    ],
+    [
+     "小明",
+     0.17,
+     0.38
+    ],
+    [
+     "小雨",
+     0.36,
+     0.4
+    ]
+   ]
+  },
+  {
+   "text": "小火车到了车站，大家挥手打招呼。",
+   "pinyin": "Xiǎo huǒchē dào le chēzhàn, dàjiā huīshǒu dǎ zhāohu.",
+   "english": "The train reaches the station, and everyone waves hello.",
+   "segments": [
+    "小",
+    "火车",
+    "到了",
+    "车站",
+    "，",
+    "大家",
+    "挥手",
+    "打招呼",
+    "。"
+   ],
+   "alt": "小火车到了车站，工作人员和孩子们挥手问好，旁边有大钟",
+   "targetCharacters": [
+    "站",
+    "挥"
+   ],
+   "hotspots": [
+    [
+     "车站",
+     0.28,
+     0.07
+    ],
+    [
+     "挥手",
+     0.63,
+     0.43
+    ],
+    [
+     "工作人员",
+     0.78,
+     0.5
+    ],
+    [
+     "时钟",
+     0.87,
+     0.1
+    ],
+    [
+     "小明",
+     0.27,
+     0.4
+    ],
+    [
+     "小雨",
+     0.43,
+     0.4
+    ],
+    [
+     "火车",
+     0.1,
+     0.62
+    ]
+   ]
+  },
+  {
+   "text": "小火车穿过山洞，又看见了阳光。",
+   "pinyin": "Xiǎo huǒchē chuānguo shāndòng, yòu kànjiàn le yángguāng.",
+   "english": "The train goes through a tunnel and sees sunshine again.",
+   "segments": [
+    "小",
+    "火车",
+    "穿过",
+    "山洞",
+    "，",
+    "又",
+    "看见了",
+    "阳光",
+    "。"
+   ],
+   "alt": "小火车从灰色山洞里开出来，孩子和小狗向外张望",
+   "targetCharacters": [
+    "洞",
+    "光"
+   ],
+   "hotspots": [
+    [
+     "山洞",
+     0.5,
+     0.1
+    ],
+    [
+     "穿过",
+     0.3,
+     0.3
+    ],
+    [
+     "火车",
+     0.33,
+     0.65
+    ],
+    [
+     "小明",
+     0.5,
+     0.42
+    ],
+    [
+     "小雨",
+     0.65,
+     0.5
+    ],
+    [
+     "小狗",
+     0.78,
+     0.55
+    ],
+    [
+     "阳光",
+     0.78,
+     0.07
+    ]
+   ]
+  },
+  {
+   "text": "他们停下来，一起吃水果。",
+   "pinyin": "Tāmen tíng xiàlai, yìqǐ chī shuǐguǒ.",
+   "english": "They stop and eat fruit together.",
+   "segments": [
+    "他们",
+    "停",
+    "下来",
+    "，",
+    "一起",
+    "吃",
+    "水果",
+    "。"
+   ],
+   "alt": "孩子们在草地上吃苹果，小狗坐在水果篮旁，远处有小火车",
+   "targetCharacters": [
+    "停",
+    "吃"
+   ],
+   "hotspots": [
+    [
+     "水果",
+     0.53,
+     0.75
+    ],
+    [
+     "苹果",
+     0.32,
+     0.47
+    ],
+    [
+     "停",
+     0.55,
+     0.2
+    ],
+    [
+     "小明",
+     0.18,
+     0.35
+    ],
+    [
+     "小雨",
+     0.85,
+     0.35
+    ],
+    [
+     "小狗",
+     0.52,
+     0.45
+    ],
+    [
+     "香蕉",
+     0.66,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "太阳下山了，今天的火车旅行真有趣！",
+   "pinyin": "Tàiyáng xiàshān le, jīntiān de huǒchē lǚxíng zhēn yǒuqù!",
+   "english": "The sun sets. What a fun train trip today!",
+   "segments": [
+    "太阳",
+    "下山",
+    "了",
+    "，",
+    "今天",
+    "的",
+    "火车",
+    "旅行",
+    "真",
+    "有趣",
+    "！"
+   ],
+   "alt": "孩子和小狗坐在小火车旁，一起看夕阳",
+   "targetCharacters": [
+    "旅",
+    "趣"
+   ],
+   "hotspots": [
+    [
+     "太阳",
+     0.72,
+     0.33
+    ],
+    [
+     "火车",
+     0.08,
+     0.45
+    ],
+    [
+     "小明",
+     0.3,
+     0.42
+    ],
+    [
+     "小雨",
+     0.52,
+     0.5
+    ],
+    [
+     "小狗",
+     0.71,
+     0.72
+    ],
+    [
+     "河",
+     0.93,
+     0.6
+    ],
+    [
+     "花",
+     0.17,
+     0.8
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "车头是什么颜色",
+   "options": [
+    "红色",
+    "白色",
+    "紫色"
+   ],
+   "answer": "红色"
+  },
+  {
+   "question": "小桥下面有什么",
+   "options": [
+    "山洞",
+    "河",
+    "车站"
+   ],
+   "answer": "河"
+  },
+  {
+   "question": "他们在农场看见了什么",
+   "options": [
+    "牛、羊和马",
+    "鱼和虾",
+    "熊猫"
+   ],
+   "answer": "牛、羊和马"
+  }
+ ]
+}

@@ -1,0 +1,631 @@
+{
+ "id": "block-adventure",
+ "title": "方块世界大冒险",
+ "titleEnglish": "Block World Adventure",
+ "theme": "adventure",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "block-adventure-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "AI-generated images cropped from a storyboard and upscaled to 1200x900 (softer than native art). Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text. Fictional game world: the story does not encourage crossing dangerous places in real life. The map has pictorial marks but no story text. The blocky art style closely resembles a very well-known block-building video game; check rights and trademark risk before any commercial release.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "地图",
+  "宝箱",
+  "宝石",
+  "方块"
+ ],
+ "targetCharacters": [
+  "图",
+  "宝",
+  "方",
+  "块"
+ ],
+ "dict": {
+  "小明": [
+   "Xiǎomíng",
+   "Xiaoming"
+  ],
+  "小雨": [
+   "Xiǎoyǔ",
+   "Xiaoyu"
+  ],
+  "地图": [
+   "dìtú",
+   "map"
+  ],
+  "寻宝": [
+   "xúnbǎo",
+   "treasure hunt"
+  ],
+  "小狗": [
+   "xiǎogǒu",
+   "puppy"
+  ],
+  "山": [
+   "shān",
+   "mountain"
+  ],
+  "树": [
+   "shù",
+   "tree"
+  ],
+  "小桥": [
+   "xiǎoqiáo",
+   "little bridge"
+  ],
+  "山洞": [
+   "shāndòng",
+   "tunnel; cave"
+  ],
+  "瀑布": [
+   "pùbù",
+   "waterfall"
+  ],
+  "宝箱": [
+   "bǎoxiāng",
+   "treasure chest"
+  ],
+  "宝石": [
+   "bǎoshí",
+   "gem"
+  ],
+  "里面": [
+   "lǐmiàn",
+   "inside"
+  ],
+  "水晶": [
+   "shuǐjīng",
+   "crystal"
+  ],
+  "跳": [
+   "tiào",
+   "jump"
+  ],
+  "方块": [
+   "fāngkuài",
+   "block"
+  ],
+  "大门": [
+   "dàmén",
+   "big door"
+  ],
+  "火把": [
+   "huǒbǎ",
+   "torch"
+  ],
+  "推": [
+   "tuī",
+   "push"
+  ],
+  "加油": [
+   "jiāyóu",
+   "cheer on"
+  ],
+  "成功": [
+   "chénggōng",
+   "succeed"
+  ],
+  "河": [
+   "hé",
+   "river"
+  ],
+  "苹果": [
+   "píngguǒ",
+   "apple"
+  ],
+  "草地": [
+   "cǎodì",
+   "grass"
+  ],
+  "云": [
+   "yún",
+   "cloud"
+  ],
+  "太阳": [
+   "tàiyáng",
+   "sun"
+  ]
+ },
+ "pages": [
+  {
+   "text": "小明和小雨打开地图，准备去寻宝。",
+   "pinyin": "Xiǎomíng hé Xiǎoyǔ dǎkāi dìtú, zhǔnbèi qù xúnbǎo.",
+   "english": "Xiaoming and Xiaoyu open the map, ready to hunt for treasure.",
+   "segments": [
+    "小明",
+    "和",
+    "小雨",
+    "打开",
+    "地图",
+    "，",
+    "准备",
+    "去",
+    "寻宝",
+    "。"
+   ],
+   "alt": "两个孩子和小狗一起看藏宝地图，地图上有红叉",
+   "targetCharacters": [
+    "图",
+    "宝"
+   ],
+   "hotspots": [
+    [
+     "小明",
+     0.37,
+     0.37
+    ],
+    [
+     "小雨",
+     0.8,
+     0.5
+    ],
+    [
+     "地图",
+     0.45,
+     0.78
+    ],
+    [
+     "寻宝",
+     0.66,
+     0.9
+    ],
+    [
+     "小狗",
+     0.1,
+     0.8
+    ],
+    [
+     "山",
+     0.62,
+     0.65
+    ],
+    [
+     "树",
+     0.62,
+     0.12
+    ]
+   ]
+  },
+  {
+   "text": "他们走过小桥，来到山洞前。",
+   "pinyin": "Tāmen zǒuguò xiǎoqiáo, láidào shāndòng qián.",
+   "english": "They cross a bridge and arrive at a cave.",
+   "segments": [
+    "他们",
+    "走过",
+    "小桥",
+    "，",
+    "来到",
+    "山洞",
+    "前",
+    "。"
+   ],
+   "alt": "伙伴们走过木桥，前面是发光的山洞入口",
+   "targetCharacters": [
+    "桥",
+    "洞"
+   ],
+   "hotspots": [
+    [
+     "小桥",
+     0.4,
+     0.78
+    ],
+    [
+     "山洞",
+     0.82,
+     0.2
+    ],
+    [
+     "小明",
+     0.43,
+     0.37
+    ],
+    [
+     "小雨",
+     0.2,
+     0.48
+    ],
+    [
+     "小狗",
+     0.63,
+     0.55
+    ],
+    [
+     "瀑布",
+     0.88,
+     0.76
+    ],
+    [
+     "树",
+     0.55,
+     0.2
+    ]
+   ]
+  },
+  {
+   "text": "哇！宝箱里有亮晶晶的宝石！",
+   "pinyin": "Wā! Bǎoxiāng li yǒu liàngjīngjīng de bǎoshí!",
+   "english": "Wow! There are sparkling gems in the treasure chest!",
+   "segments": [
+    "哇",
+    "！",
+    "宝箱",
+    "里",
+    "有",
+    "亮晶晶",
+    "的",
+    "宝石",
+    "！"
+   ],
+   "alt": "三位伙伴发现装满彩色宝石的宝箱",
+   "targetCharacters": [
+    "宝",
+    "晶"
+   ],
+   "hotspots": [
+    [
+     "宝箱",
+     0.45,
+     0.93
+    ],
+    [
+     "宝石",
+     0.58,
+     0.74
+    ],
+    [
+     "里面",
+     0.72,
+     0.54
+    ],
+    [
+     "小明",
+     0.43,
+     0.33
+    ],
+    [
+     "小雨",
+     0.8,
+     0.36
+    ],
+    [
+     "小狗",
+     0.13,
+     0.76
+    ],
+    [
+     "水晶",
+     0.25,
+     0.2
+    ]
+   ]
+  },
+  {
+   "text": "在游戏里，他们跳过一个个方块。",
+   "pinyin": "Zài yóuxì li, tāmen tiàoguò yí ge ge fāngkuài.",
+   "english": "In the game, they jump across the blocks.",
+   "segments": [
+    "在",
+    "游戏",
+    "里",
+    "，",
+    "他们",
+    "跳过",
+    "一个个",
+    "方块",
+    "。"
+   ],
+   "alt": "在游戏里，小明、小雨和小狗跳过发光地面上的石头方块",
+   "targetCharacters": [
+    "游",
+    "跳"
+   ],
+   "hotspots": [
+    [
+     "小明",
+     0.52,
+     0.28
+    ],
+    [
+     "跳",
+     0.53,
+     0.56
+    ],
+    [
+     "小雨",
+     0.18,
+     0.34
+    ],
+    [
+     "小狗",
+     0.1,
+     0.58
+    ],
+    [
+     "方块",
+     0.3,
+     0.8
+    ],
+    [
+     "大门",
+     0.78,
+     0.2
+    ],
+    [
+     "火把",
+     0.04,
+     0.24
+    ]
+   ]
+  },
+  {
+   "text": "小明推方块，小雨在旁边加油。",
+   "pinyin": "Xiǎomíng tuī fāngkuài, Xiǎoyǔ zài pángbiān jiāyóu.",
+   "english": "Xiaoming pushes a block while Xiaoyu cheers him on.",
+   "segments": [
+    "小明",
+    "推",
+    "方块",
+    "，",
+    "小雨",
+    "在",
+    "旁边",
+    "加油",
+    "。"
+   ],
+   "alt": "小明推着石头方块，小雨和小狗在旁边加油",
+   "targetCharacters": [
+    "推",
+    "油"
+   ],
+   "hotspots": [
+    [
+     "小明",
+     0.38,
+     0.33
+    ],
+    [
+     "推",
+     0.45,
+     0.63
+    ],
+    [
+     "方块",
+     0.62,
+     0.72
+    ],
+    [
+     "小雨",
+     0.13,
+     0.22
+    ],
+    [
+     "加油",
+     0.17,
+     0.45
+    ],
+    [
+     "小狗",
+     0.1,
+     0.7
+    ],
+    [
+     "大门",
+     0.73,
+     0.35
+    ]
+   ]
+  },
+  {
+   "text": "大门打开了！他们成功了！",
+   "pinyin": "Dàmén dǎkāi le! Tāmen chénggōng le!",
+   "english": "The big door opens! They did it!",
+   "segments": [
+    "大门",
+    "打开",
+    "了",
+    "！",
+    "他们",
+    "成功",
+    "了",
+    "！"
+   ],
+   "alt": "大门打开了，门外是美丽的风景，伙伴们开心地欢呼",
+   "targetCharacters": [
+    "门",
+    "功"
+   ],
+   "hotspots": [
+    [
+     "大门",
+     0.6,
+     0.14
+    ],
+    [
+     "成功",
+     0.33,
+     0.45
+    ],
+    [
+     "小雨",
+     0.8,
+     0.5
+    ],
+    [
+     "小狗",
+     0.6,
+     0.85
+    ],
+    [
+     "山",
+     0.67,
+     0.36
+    ],
+    [
+     "河",
+     0.65,
+     0.62
+    ],
+    [
+     "小明",
+     0.33,
+     0.75
+    ]
+   ]
+  },
+  {
+   "text": "他们坐在树下，一起吃苹果。",
+   "pinyin": "Tāmen zuò zài shù xià, yìqǐ chī píngguǒ.",
+   "english": "They sit under a tree and eat apples together.",
+   "segments": [
+    "他们",
+    "坐在",
+    "树下",
+    "，",
+    "一起",
+    "吃",
+    "苹果",
+    "。"
+   ],
+   "alt": "两个孩子坐在树下，开心地吃苹果，小狗在旁边",
+   "targetCharacters": [
+    "树",
+    "吃"
+   ],
+   "hotspots": [
+    [
+     "苹果",
+     0.28,
+     0.53
+    ],
+    [
+     "树",
+     0.83,
+     0.2
+    ],
+    [
+     "小明",
+     0.12,
+     0.34
+    ],
+    [
+     "小雨",
+     0.52,
+     0.42
+    ],
+    [
+     "小狗",
+     0.87,
+     0.66
+    ],
+    [
+     "草地",
+     0.55,
+     0.93
+    ],
+    [
+     "云",
+     0.15,
+     0.09
+    ]
+   ]
+  },
+  {
+   "text": "太阳下山了。今天的冒险真有趣！",
+   "pinyin": "Tàiyáng xià shān le. Jīntiān de màoxiǎn zhēn yǒuqù!",
+   "english": "The sun sets. What a fun adventure today!",
+   "segments": [
+    "太阳",
+    "下山",
+    "了",
+    "。",
+    "今天",
+    "的",
+    "冒险",
+    "真",
+    "有趣",
+    "！"
+   ],
+   "alt": "三位伙伴背对我们，一起看方块世界的夕阳",
+   "targetCharacters": [
+    "冒",
+    "险"
+   ],
+   "hotspots": [
+    [
+     "太阳",
+     0.65,
+     0.34
+    ],
+    [
+     "山",
+     0.9,
+     0.36
+    ],
+    [
+     "河",
+     0.85,
+     0.72
+    ],
+    [
+     "小明",
+     0.26,
+     0.45
+    ],
+    [
+     "小雨",
+     0.43,
+     0.55
+    ],
+    [
+     "小狗",
+     0.63,
+     0.73
+    ],
+    [
+     "云",
+     0.45,
+     0.1
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "他们用什么找宝藏",
+   "options": [
+    "地图",
+    "雨伞",
+    "铅笔"
+   ],
+   "answer": "地图"
+  },
+  {
+   "question": "宝箱里有什么",
+   "options": [
+    "宝石",
+    "牛奶",
+    "鞋子"
+   ],
+   "answer": "宝石"
+  },
+  {
+   "question": "他们最后在树下吃什么",
+   "options": [
+    "苹果",
+    "面条",
+    "西瓜"
+   ],
+   "answer": "苹果"
+  }
+ ]
+}
