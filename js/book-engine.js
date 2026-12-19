@@ -1,0 +1,284 @@
+/* Picture Book World (绘本乐园) engine — data-driven reader. Content lives in books/*.json; this file only renders it.
+   New localStorage keys (all additive; no existing key is read for writing):
+     zhBookEvidence  {schema:1, events:[...]}   reading evidence, kept apart from the Daily Adventure record
+     zhBookResume    {schema:1, byProfile:{pid:{bookId:{page,runs,updated}}}}
+     zhBookPrefs     {pinyin,english,audio}
+   Active profile id is only READ from zhV2.active. */
+(function (root) {
+  'use strict';
+  const SUPPORTED = [1];
+  const isRel = u => typeof u === 'string' && u.length > 0 && !/^[a-z][a-z0-9+.-]*:/i.test(u) && u[0] !== '/' && u[0] !== '\\' && !u.split(/[\\/]/).includes('..');
+  const nonEmpty = s => typeof s === 'string' && s.trim().length > 0;
+
+  function validateBook(b) {
+    const e = [];
+    if (!b || typeof b !== 'object') return ['Book is not an object'];
+    if (SUPPORTED.indexOf(b.schemaVersion) < 0) return ['Unsupported schemaVersion: ' + b.schemaVersion];
+    if (!nonEmpty(b.id)) e.push('Missing book id');
+    if (!nonEmpty(b.title)) e.push('Missing title');
+    if (b.cover != null && !isRel(b.cover)) e.push('Cover must be a relative path');
+    if (!Array.isArray(b.pages) || !b.pages.length) { e.push('Book has no pages'); return e; }
+    const ids = new Set();
+    b.pages.forEach((p, i) => {
+      const w = 'Page ' + (i + 1) + ': ';
+      if (!p || typeof p !== 'object') { e.push(w + 'not an object'); return; }
+      if (!nonEmpty(p.id)) e.push(w + 'missing id'); else if (ids.has(p.id)) e.push(w + 'duplicate id ' + p.id); else ids.add(p.id);
+      if (!nonEmpty(p.text)) e.push(w + 'empty text');
+      if (!isRel(p.image)) e.push(w + 'image must be a relative local path');
+      if (!nonEmpty(p.alt)) e.push(w + 'missing alt text');
+      if (p.segments != null && (!Array.isArray(p.segments) || p.segments.join('') !== p.text)) e.push(w + 'segments must join to the text');
+      if (p.words != null && (!Array.isArray(p.words) || !p.words.every(nonEmpty))) e.push(w + 'bad words list');
+      const hs = new Set();
+      (p.hotspots || []).forEach(h => {
+        if (!h || !nonEmpty(h.id) || !nonEmpty(h.word)) e.push(w + 'hotspot needs id and word');
+        else if (hs.has(h.id)) e.push(w + 'duplicate hotspot id ' + h.id); else hs.add(h.id);
+        if (!h || typeof h.x !== 'number' || typeof h.y !== 'number' || !isFinite(h.x) || !isFinite(h.y) || h.x < 0 || h.x > 1 || h.y < 0 || h.y > 1) e.push(w + 'hotspot coordinates must be numbers in [0,1]');
+      });
+    });
+    if (b.audio != null) { const c = b.audio.clips; if (!c || typeof c !== 'object') e.push('audio.clips must be an object'); else Object.keys(c).forEach(k => { if (!isRel(c[k])) e.push('Audio clip path must be relative: ' + k); }); }
+    const acts = b.activities || {};
+    Object.keys(acts).forEach(k => {
+      if (!ids.has(k)) e.push('Activity refers to unknown page ' + k);
+      const a = acts[k];
+      if (a.type === 'sentence-builder') {
+        if (!Array.isArray(a.tiles) || !Array.isArray(a.answer) || a.tiles.slice().sort().join('|') !== a.answer.slice().sort().join('|')) e.push('Sentence builder tiles must match the answer');
+      } else e.push('Unknown activity type on ' + k);
+    });
+    const qids = new Set();
+    (b.quiz || []).forEach((q, i) => {
+      const w = 'Quiz ' + (i + 1) + ': ';
+      if (!nonEmpty(q.id) || qids.has(q.id)) e.push(w + 'missing or duplicate id'); else qids.add(q.id);
+      if (!nonEmpty(q.question)) e.push(w + 'empty question');
+      if (!Array.isArray(q.options) || q.options.length < 2 || new Set(q.options).size !== q.options.length) e.push(w + 'options must be unique (at least 2)');
+      else if (q.options.filter(o => o === q.answer).length !== 1) e.push(w + 'exactly one option must match the answer');
+    });
+    return e;
+  }
+  function validateCatalog(c) {
+    const e = [];
+    if (!c || SUPPORTED.indexOf(c.schemaVersion) < 0 || !Array.isArray(c.books)) return ['Unsupported or malformed catalog'];
+    const ids = new Set();
+    c.books.forEach(b => { if (!nonEmpty(b.id) || ids.has(b.id)) e.push('Catalog: bad or duplicate id'); else ids.add(b.id); if (!isRel(b.manifest)) e.push('Catalog: manifest path must be relative'); if (b.cover != null && !isRel(b.cover)) e.push('Catalog: cover path must be relative'); });
+    return e;
+  }
+  /* assessment helpers (pure, tested) */
+  function eventId(profile, book, run, item, attempt) { return [profile, book, 'r' + run, item, 'a' + attempt].join('|'); }
+  function addEvents(store, evs) { // idempotent by id
+    const have = new Set(store.events.map(x => x.id)); let n = 0;
+    evs.forEach(ev => { if (!have.has(ev.id)) { store.events.push(ev); have.add(ev.id); n++; } });
+    if (store.events.length > 3000) store.events = store.events.slice(-3000);
+    return n;
+  }
+  function summarize(events, profile, book) { // first attempts only; exposure never counts
+    const first = events.filter(x => x.profile === profile && x.book === book && x.kind === 'assessment' && x.first);
+    return { n: first.length, correct: first.filter(x => x.correct).length };
+  }
+  function shuffled(a, seed) { a = a.slice(); let s = seed || 1; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  const spoken = [];
+  const api = { spoken, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof document === 'undefined') return;
+
+  /* ------------------------------ UI ------------------------------ */
+  const LS = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+  const profile = () => { const v = LS.get('zhV2', null); return (v && typeof v.active === 'string' && v.active) || 'default'; };
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  /* Prefer a Mandarin (Mainland China) voice; never pick Cantonese or Taiwan/Hong Kong voices if a better one exists. */
+  function pickVoice(vs, saved) {
+    const bad = /yue|粤|廣東|广东|HK|Hong Kong|香港|TW|Taiwan|台灣|台湾|zh[-_]HK|zh[-_]TW/i;
+    const zh = vs.filter(x => /^zh/i.test(x.lang) || /Mandarin|普通话|中文/i.test(x.name));
+    const score = x => (x.name === saved ? -10 : 0) + (/zh[-_]CN/i.test(x.lang) ? 0 : 4) + (bad.test(x.name + ' ' + x.lang) ? 8 : 0) + (/Google/i.test(x.name) ? 0 : 1) + (/普通话|Mandarin|大陆|Mainland/i.test(x.name) ? 0 : 1);
+    return zh.sort((a, b) => score(a) - score(b))[0] || null;
+  }
+  const say = (text) => {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    try {
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.85;
+      const saved = localStorage.getItem('zhLessonVoice'); const vs = speechSynthesis.getVoices();
+      const v = pickVoice(vs, saved); if (v) u.voice = v;
+      speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  };
+
+  function mount(host, opts) {
+    opts = opts || {};
+    const base = new URL(opts.catalogUrl || 'books/catalog.json', location.href);
+    const prefs = Object.assign({ pinyin: true, english: false, audio: true }, LS.get('zhBookPrefs', {}));
+    let S = null; // reader state
+    host.className = (host.className + ' bk-root').trim();
+
+    async function getJson(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+    function note(msg) { const n = host.querySelector('[data-live]') || host.appendChild(el('div', 'bk-live')); n.setAttribute('data-live', ''); n.setAttribute('aria-live', 'polite'); n.textContent = msg; }
+
+    async function library() {
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      S = null; host.replaceChildren();
+      const h = el('h2', 'bk-h', '绘本乐园 Picture Book World'); host.append(h);
+      let cat;
+      try { cat = await getJson(base); const er = validateCatalog(cat); if (er.length) throw new Error(er[0]); }
+      catch (e) { host.append(el('p', 'bk-err', '书架暂时打不开 / The library could not be loaded.')); return; }
+      const list = cat.books.filter(b => b.status === 'published' || opts.preview);
+      if (!list.length) host.append(el('p', 'bk-empty', '新的绘本正在制作中，插画完成后会出现在这里。 New books are on the way — they appear here once the artwork is approved.'));
+      const grid = el('div', 'bk-grid'); const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {};
+      list.forEach(b => {
+        const card = el('button', 'bk-card'); card.type = 'button';
+        const img = el('img', 'bk-cover'); img.alt = ''; img.src = new URL(b.cover, base).href; img.onerror = () => { img.replaceWith(el('div', 'bk-cover bk-missing', '封面待定')); };
+        card.append(img, el('div', 'bk-title', b.title), el('div', 'bk-meta', b.theme + ' · ' + b.level + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
+        const r = resume[b.id]; if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
+        card.onclick = () => open(b); grid.append(card);
+      });
+      host.append(grid);
+      if (opts.onLegacy) { const l = el('button', 'bk-btn', '旧版画本 Legacy books'); l.type = 'button'; l.onclick = opts.onLegacy; host.append(l); }
+    }
+
+    async function open(entry) {
+      let book, mbase;
+      try { mbase = new URL(entry.manifest, base); book = await getJson(mbase); const er = validateBook(book); if (er.length) throw new Error(er[0]); }
+      catch (e) { host.replaceChildren(el('p', 'bk-err', '这本书暂时打不开 / This book could not be opened.'), Object.assign(el('button', 'bk-btn', '← 书架'), { onclick: library })); return; }
+      const pid = profile(), store = LS.get('zhBookResume', { schema: 1, byProfile: {} });
+      const rec = ((store.byProfile[pid] = store.byProfile[pid] || {})[book.id] = store.byProfile[pid][book.id] || { page: 0, runs: 1 });
+      S = { book, mbase, pid, page: Math.min(rec.page || 0, book.pages.length - 1), run: rec.runs || 1, quiz: null, tries: {}, found: {}, actDone: {} };
+      if (S.page > 0) { /* resumed: never auto-speak */ }
+      renderPage(false);
+    }
+    function saveResume(done) {
+      const st = LS.get('zhBookResume', { schema: 1, byProfile: {} }); const o = (st.byProfile[S.pid] = st.byProfile[S.pid] || {});
+      o[S.book.id] = { page: done ? 0 : S.page, runs: S.run, updated: Date.now() }; LS.set('zhBookResume', st);
+    }
+    function record(item, skill, attemptNo, correct, hint, kind) {
+      const st = LS.get('zhBookEvidence', { schema: 1, events: [] });
+      const ev = { id: eventId(S.pid, S.book.id, S.run, item, attemptNo), profile: S.pid, book: S.book.id, item, skill, kind: kind || 'assessment', first: attemptNo === 1, correct: !!correct, hint: !!hint, t: Date.now() };
+      if (addEvents(st, [ev])) LS.set('zhBookEvidence', st);
+    }
+
+    function topbar(title, count) {
+      const bar = el('div', 'bk-top');
+      const back = el('button', 'bk-btn', '← 书架'); back.type = 'button'; back.onclick = library;
+      const aud = el('button', 'bk-btn', prefs.audio ? '🔊' : '🔇'); aud.type = 'button'; aud.setAttribute('aria-pressed', String(prefs.audio)); aud.setAttribute('aria-label', '声音 Sound');
+      aud.onclick = () => { prefs.audio = !prefs.audio; LS.set('zhBookPrefs', prefs); aud.textContent = prefs.audio ? '🔊' : '🔇'; aud.setAttribute('aria-pressed', String(prefs.audio)); if (!prefs.audio) { try { speechSynthesis.cancel(); } catch (e) {} } };
+      bar.append(back, Object.assign(el('b', 'bk-ttl'), { textContent: title }), el('span', 'bk-cnt', count), aud); return bar;
+    }
+    let player = null;
+    function speak(t) {
+      if (!prefs.audio) return; spoken.push(t); if (spoken.length > 80) spoken.shift();
+      const clips = (S && S.book.audio && S.book.audio.clips) || {}, src = clips[t];
+      const fallback = () => { if (!say(t)) note('这台设备不能朗读，请看文字。 Audio is not available on this device — please read along.'); };
+      try { if (player) { player.pause(); player = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      if (!src || typeof Audio === 'undefined') return fallback();
+      try {
+        const a = new Audio(new URL(src, S.mbase).href); player = a; a.onerror = () => { if (player === a) { player = null; fallback(); } };
+        const r = a.play(); if (r && r.catch) r.catch(() => { if (player === a) { player = null; fallback(); } });
+      } catch (e) { fallback(); }
+    }
+
+    function renderPage(speakNow) {
+      const { book } = S, p = book.pages[S.page]; host.replaceChildren();
+      host.append(topbar(book.title, (S.page + 1) + ' / ' + book.pages.length));
+      const wrap = el('div', 'bk-stage'); wrap.style.aspectRatio = '4 / 3';
+      const img = el('img', 'bk-img'); img.alt = p.alt; img.src = new URL(p.image, S.mbase).href;
+      img.onerror = () => { const m = el('div', 'bk-missing', '插画待审核 · Artwork pending'); m.setAttribute('role', 'img'); m.setAttribute('aria-label', p.alt); m.append(el('small', '', p.alt)); img.replaceWith(m); };
+      wrap.append(img);
+      (p.hotspots || []).forEach(h => {
+        const b = el('button', 'bk-hot'); b.type = 'button'; b.style.left = (h.x * 100) + '%'; b.style.top = (h.y * 100) + '%';
+        b.setAttribute('data-hot', h.id); b.setAttribute('aria-label', S.found[p.id + h.id] ? h.word : '找一找 Find it');
+        if (S.found[p.id + h.id]) labelHot(b, h);
+        b.onclick = ev => { ev.stopPropagation(); onHot(p, h, b); }; wrap.append(b);
+      });
+      wrap.onclick = () => { const t = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0]; if (t) { S.tries[p.id + t.id] = (S.tries[p.id + t.id] || 0) + 1; note('再找找看 Try again'); } };
+      host.append(wrap);
+      const open = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0];
+      if (open) { const q = el('div', 'bk-find'); q.append(el('span', '', '找一找：'), Object.assign(el('b'), { textContent: open.word })); const sp = el('button', 'bk-btn', '🔊'); sp.type = 'button'; sp.setAttribute('aria-label', '听词 Hear word'); sp.onclick = () => speak(open.word); q.append(sp); host.append(q); }
+      const tx = el('div', 'bk-text'); tx.lang = 'zh-CN';
+      (p.segments || [p.text]).forEach(w => { if (/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) { tx.append(el('span', 'bk-punc', w)); return; } const s = el('button', 'bk-seg', w); s.type = 'button'; s.onclick = () => speak(w); tx.append(s); });
+      host.append(tx);
+      const py = el('div', 'bk-py', p.pinyin); py.hidden = !prefs.pinyin; const en = el('div', 'bk-en', p.english); en.hidden = !prefs.english; host.append(py, en);
+      const tg = el('div', 'bk-row');
+      const bp = el('button', 'bk-btn', '拼音'); bp.type = 'button'; bp.setAttribute('aria-pressed', String(prefs.pinyin)); bp.onclick = () => { prefs.pinyin = !prefs.pinyin; LS.set('zhBookPrefs', prefs); py.hidden = !prefs.pinyin; bp.setAttribute('aria-pressed', String(prefs.pinyin)); };
+      const be = el('button', 'bk-btn', 'English'); be.type = 'button'; be.setAttribute('aria-pressed', String(prefs.english)); be.onclick = () => { prefs.english = !prefs.english; LS.set('zhBookPrefs', prefs); en.hidden = !prefs.english; be.setAttribute('aria-pressed', String(prefs.english)); };
+      tg.append(bp, be); host.append(tg);
+      const act = (book.activities || {})[p.id]; if (act) host.append(builder(p, act));
+      const nav = el('div', 'bk-nav');
+      const pv = el('button', 'bk-btn', '◀ 上一页'); pv.type = 'button'; pv.disabled = S.page === 0; pv.onclick = () => go(-1);
+      const rp = el('button', 'bk-btn bk-go', '🔊 再听一遍'); rp.type = 'button'; rp.onclick = () => speak(p.text);
+      const nx = el('button', 'bk-btn', S.page === book.pages.length - 1 ? '问答 ▶' : '下一页 ▶'); nx.type = 'button'; nx.onclick = () => go(1);
+      nav.append(pv, rp, nx); host.append(nav);
+      const lv = host.querySelector('.bk-live') || el('div', 'bk-live'); lv.setAttribute('aria-live', 'polite'); lv.setAttribute('data-live', ''); host.append(lv);
+      saveResume(false);
+      if (!S.seen) S.seen = {}; if (!S.seen[p.id]) { S.seen[p.id] = 1; record(p.id, 'page_view', 1, true, false, 'exposure'); }
+      if (speakNow) speak(p.text);
+      host.onkeydown = ev => { if (ev.key === 'ArrowRight') go(1); else if (ev.key === 'ArrowLeft') go(-1); };
+      host.tabIndex = -1;
+    }
+    function go(d) {
+      if (d > 0 && S.page === S.book.pages.length - 1) return startQuiz();
+      S.page = Math.max(0, Math.min(S.book.pages.length - 1, S.page + d)); renderPage(true);
+    }
+    function labelHot(b, h) { b.classList.add('found'); b.replaceChildren(el('span', 'bk-hw', h.word)); if (h.pinyin) b.append(el('small', 'bk-hp', h.pinyin)); b.setAttribute('aria-label', h.word + (h.english ? ', ' + h.english : '')); }
+    function onHot(p, h, b) {
+      const key = p.id + h.id; const target = (p.hotspots || []).filter(x => !S.found[p.id + x.id])[0];
+      if (!S.found[key]) {
+        if (target && target.id === h.id) { const wrong = S.tries[key] || 0; record(p.id + ':' + h.id, 'recognition', 1, wrong === 0, wrong > 1); } // only the asked-for object is evidence; free exploring is not
+        S.found[key] = 1;
+      }
+      labelHot(b, h); speak(h.word); note('找到了！' + h.word + (h.english ? ' · ' + h.english : ''));
+      const bar = host.querySelector('.bk-find'); if (bar) { const nxt = (p.hotspots || []).filter(x => !S.found[p.id + x.id])[0]; if (nxt) { bar.querySelector('b').textContent = nxt.word; bar.querySelector('button').onclick = () => speak(nxt.word); } else bar.remove(); }
+    }
+    function builder(p, a) {
+      const box = el('div', 'bk-build'); box.append(el('div', 'bk-h3', '组句子 Build the sentence'));
+      const tray = el('div', 'bk-tray'), pool = el('div', 'bk-pool'); let pos = 0, wrong = 0; const placed = [];
+      tray.setAttribute('aria-label', '句子 Sentence');
+      shuffled(a.tiles.map((t, i) => ({ t, i })), 7 + p.id.length).forEach(o => {
+        const b = el('button', 'bk-tile', o.t); b.type = 'button';
+        b.onclick = () => {
+          if (b.disabled) return;
+          if (o.t === a.answer[pos]) { b.disabled = true; pos++; placed.push(o.t); tray.append(el('span', 'bk-placed', o.t)); speak(o.t); if (pos === a.answer.length) { record(p.id + ':build', 'sentence_building', 1, wrong === 0, false); S.actDone[p.id] = 1; note('做到了！' + a.answer.join('')); speak(a.answer.join('')); } }
+          else { wrong++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); note('再想想 Try another word'); }
+        }; pool.append(b);
+      });
+      box.append(tray, pool); return box;
+    }
+
+    function startQuiz() {
+      const { book } = S; if (!(book.quiz || []).length) return finish();
+      S.quiz = { i: 0, correct: 0 }; renderQ();
+    }
+    function renderQ() {
+      const q = S.book.quiz[S.quiz.i]; host.replaceChildren(); host.append(topbar(S.book.title, '问答 ' + (S.quiz.i + 1) + ' / ' + S.book.quiz.length));
+      const card = el('div', 'bk-q'); const qt = el('div', 'bk-qt', q.question + '？'); qt.lang = 'zh-CN';
+      const sp = el('button', 'bk-btn bk-go', '🔊 听问题'); sp.type = 'button'; sp.onclick = () => speak(q.question);
+      card.append(qt, sp); const opts = el('div', 'bk-opts'); let attempts = 0, hinted = false;
+      shuffled(q.options, 11 + S.quiz.i * 5).forEach(o => {
+        const b = el('button', 'bk-opt', o); b.type = 'button'; b.lang = 'zh-CN';
+        b.onclick = () => {
+          if (b.disabled) return; attempts++;
+          if (o === q.answer) { if (attempts === 1) record(q.id, q.skill || 'reading_comprehension', 1, true, false); else record(q.id + ':retry', q.skill || 'reading_comprehension', 2, true, hinted, 'retry');
+            b.classList.add('ok'); b.textContent = '✓ ' + o; if (attempts === 1 && !hinted) S.quiz.correct++; speak(o); note('答对了 Correct'); opts.querySelectorAll('button').forEach(x => x.disabled = true);
+            const nx = el('button', 'bk-btn bk-go', S.quiz.i + 1 < S.book.quiz.length ? '下一题 ▶' : '完成 ✓'); nx.type = 'button'; nx.onclick = () => { S.quiz.i++; S.quiz.i < S.book.quiz.length ? renderQ() : finish(); }; card.append(nx); nx.focus();
+          } else {
+            if (attempts === 1) { record(q.id, q.skill || 'reading_comprehension', 1, false, false); }
+            b.disabled = true; b.classList.add('no'); b.textContent = '✗ ' + o; note('再试一次 Try again');
+            if (attempts === 2 && !hinted) { hinted = true; const left = [...opts.querySelectorAll('button:not(:disabled)')].find(x => x.textContent !== q.answer && !x.classList.contains('ok')); if (left) { left.disabled = true; left.classList.add('no'); } }
+          }
+        }; opts.append(b);
+      });
+      card.append(opts); host.append(card);
+      const lv = el('div', 'bk-live'); lv.setAttribute('aria-live', 'polite'); lv.setAttribute('data-live', ''); host.append(lv);
+    }
+    function finish() {
+      record('complete', 'story_completion', 1, true, false, 'exposure'); saveResume(true);
+      host.replaceChildren(); host.append(topbar(S.book.title, ''));
+      const d = el('div', 'bk-done'); d.append(el('div', 'bk-big', '🎉 读完了！'));
+      const total = (S.book.quiz || []).length; d.append(el('p', '', total ? '第一次就答对：' + S.quiz.correct + ' / ' + total : '读完了'));
+      d.append(el('p', 'bk-note', '读完故事只是练习，不等于学会。 Finishing a story is practice, not mastery.'));
+      const again = el('button', 'bk-btn bk-go', '再读一遍 Read again'); again.type = 'button'; again.onclick = () => { S.run++; S.page = 0; S.found = {}; S.seen = {}; S.tries = {}; S.quiz = null; saveResume(false); renderPage(true); };
+      const lib = el('button', 'bk-btn', '← 书架'); lib.type = 'button'; lib.onclick = library; d.append(again, lib); host.append(d);
+    }
+    library();
+    return { library, open, get state() { return S; } };
+  }
+  api.mount = mount; root.BookEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
