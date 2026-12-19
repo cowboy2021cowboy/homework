@@ -32,6 +32,30 @@
       "status": "published",
       "coverTitle": true,
       "subtitle": "Little Dinosaur Finds Mom"
+    },
+    {
+      "id": "my-day",
+      "manifest": "my-day/book.json",
+      "title": "我的一天",
+      "theme": "daily-life",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "my-day/images/cover.webp",
+      "status": "published",
+      "coverTitle": true,
+      "subtitle": "My Day"
+    },
+    {
+      "id": "find-my-puppy",
+      "manifest": "find-my-puppy/book.json",
+      "title": "我的小狗在哪里？",
+      "theme": "pets",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "find-my-puppy/images/cover.webp",
+      "status": "published",
+      "coverTitle": true,
+      "subtitle": "Where Is My Puppy?"
     }
   ]
 }
