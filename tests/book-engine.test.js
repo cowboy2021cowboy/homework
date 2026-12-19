@@ -72,4 +72,13 @@ cat.books.forEach(entry => {
   t('[' + entry.id + '] hotspots 12% apart', () => bk.pages.forEach(p => p.hotspots.forEach((a, i) => p.hotspots.slice(i + 1).forEach(b => assert(Math.hypot(a.x - b.x, (a.y - b.y) * 0.75) > 0.12, p.id + ' ' + a.word + '/' + b.word)))));
   t('[' + entry.id + '] three quiz questions', () => assert.strictEqual(bk.quiz.length, 3));
 });
+t('readScore: exact, almost, retry, punctuation ignored, per-word marks', () => {
+  const seg = ['我', '认真', '刷牙', '。'];
+  assert.strictEqual(E.readScore('我认真刷牙。', '我认真刷牙', seg).level, 'great');
+  assert.strictEqual(E.readScore('我认真刷牙。', '我，认真 刷牙！', seg).ratio, 1);
+  assert.strictEqual(E.readScore('小狗在哪里？我好着急。', '小狗在哪里我好', ['小狗', '在', '哪里', '？', '我', '好', '着急', '。']).level, 'almost');
+  const r = E.readScore('我吃早餐，喝牛奶。', '你好', ['我', '吃', '早餐', '，', '喝', '牛奶', '。']); assert.strictEqual(r.level, 'retry'); assert(r.words.every(w => !w.ok));
+  assert.strictEqual(E.readScore('我认真刷牙。', '', seg).level, 'retry'); assert.strictEqual(E.readScore('', 'x', []).ratio, 0);
+  assert.deepStrictEqual(E.readScore('我认真刷牙。', '认真刷牙', seg).words.map(w => w.ok), [false, true, true]);
+});
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

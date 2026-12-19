@@ -75,8 +75,22 @@
   }
   function shuffled(a, seed) { a = a.slice(); let s = seed || 1; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+  /* Read-along scoring. Compares what the speech recogniser heard with the page sentence, character by character
+     (punctuation ignored). Returns the overall ratio and, per word, whether it was heard, so the child sees WHICH words to practise. */
+  const PUNC_RE = /[\s，。！？：；、“”‘’,.!?:;"'()（）…—-]/g;
+  function lcs(a, b) { const m = a.length, n = b.length; if (!m || !n) return 0; let prev = new Array(n + 1).fill(0);
+    for (let i = 1; i <= m; i++) { const cur = [0]; for (let j = 1; j <= n; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]); prev = cur; } return prev[n]; }
+  function readScore(expected, heard, segments) {
+    const e = Array.from(String(expected || '').replace(PUNC_RE, '')), h = Array.from(String(heard || '').replace(PUNC_RE, ''));
+    const ratio = e.length ? lcs(e, h) / e.length : 0;
+    const hs = h.join(''), words = (segments || []).filter(w => !/^[，。！？：；、“”‘’,.!?:;\s]+$/.test(w)).map(w => {
+      const c = Array.from(w); const ok = hs.includes(w) || (c.length >= 3 && lcs(c, h) >= c.length - 1); return { w, ok };
+    });
+    return { ratio: Math.round(ratio * 100) / 100, words, level: ratio >= 0.85 ? 'great' : ratio >= 0.6 ? 'almost' : 'retry' };
+  }
+
   const spoken = [];
-  const api = { spoken, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled };
+  const api = { spoken, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled, readScore };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -176,6 +190,78 @@
       } catch (e) { fallback(); }
     }
 
+
+    /* ---- 跟读 Read with me ---------------------------------------------------------------
+       Plays nothing by itself: the child taps, reads the page sentence aloud, and sees which words were heard.
+       Audio is never stored or uploaded: recognition runs ONLY on-device (processLocally). Without on-device recognition the child can still read aloud and tick "I read it":
+       that is recorded as exposure only and never counts as mastery. A read score is browser-guess evidence, so it is one first-try event, nothing more. */
+    function readAlong(p) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const box = el('div', 'bk-read'); box.append(el('div', 'bk-h3', '跟我读 Read with me'));
+      const words = el('div', 'bk-rwords'); words.lang = 'zh-CN';
+      (p.segments || [p.text]).forEach(w => { if (!/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) words.append(el('span', 'bk-rw', w)); });
+      const msg = el('div', 'bk-rmsg'); msg.setAttribute('aria-live', 'polite');
+      const btn = el('button', 'bk-btn bk-go bk-rbtn'); btn.type = 'button'; btn.textContent = '🎤 我来读';
+      const fine = el('div', 'bk-rfine', '声音只在这台设备上识别，不会上传，也不会保存。 Speech is recognised on this device only — never uploaded, never saved.');
+      let tries = 0, rec = null, timer = null, passed = false, got = false, ready = false;
+      /* PRIVACY RULE: the child's voice must stay on the device. Recognition is used ONLY when the browser can prove it runs on-device
+         (SpeechRecognition.available({processLocally:true}) and a recogniser that accepts processLocally). Otherwise cloud recognition is never started:
+         the page falls back to "read aloud yourself and tap", recorded as exposure only. */
+      function selfRead(why) {
+        ready = false; btn.disabled = false; btn.textContent = '✅ 我读完了'; btn.onclick = () => { record(p.id + ':read_self', 'read_aloud', 1, true, false, 'exposure'); msg.textContent = '真棒！ Well done!'; btn.disabled = true; };
+        msg.textContent = (why || '') + '请自己大声读一遍，读完点按钮。 Read it aloud yourself, then tap.';
+      }
+      const idle = () => { btn.textContent = tries ? '🎤 再读一次' : '🎤 我来读'; btn.disabled = false; btn.classList.remove('rec'); };
+      const LANGS = ['zh-CN'];
+      async function prepare() { // runs on the first tap only: the on-device check is a native browser call, so it never runs just by opening a page
+        btn.disabled = true; msg.textContent = '检查本机语音… Checking on-device speech…';
+        if (!SR || typeof SR.available !== 'function') return selfRead('这个浏览器不能在本机听你读（为了保护隐私，不会上传声音）。 This browser cannot listen on-device, so nothing is sent anywhere. ');
+        let st; try { st = await SR.available({ langs: LANGS, processLocally: true }); } catch (e) { st = 'unavailable'; }
+        if (st === 'available') { ready = true; btn.onclick = start; return start(); }
+        if ((st === 'downloadable' || st === 'downloading') && typeof SR.install === 'function') {
+          btn.disabled = false; btn.textContent = '⬇ 下载中文离线语音（一次）'; msg.textContent = '要先下载一次中文语音包，之后读书不需要网络，声音不会离开设备。 One-time download of the Chinese speech pack; afterwards it works offline.';
+          btn.onclick = async () => { btn.disabled = true; btn.textContent = '下载中…'; let ok = false; try { ok = await SR.install({ langs: LANGS, processLocally: true }); } catch (e) {}
+            if (ok) { ready = true; idle(); msg.textContent = '好了！点按钮开始读。 Ready — tap to read.'; btn.onclick = start; } else selfRead('语音包没下载成功。 The speech pack could not be downloaded. '); };
+          return;
+        }
+        selfRead('这台设备没有本机中文语音识别（为了保护隐私，不会上传声音）。 No on-device Chinese recogniser here, so nothing is sent anywhere. ');
+      }
+      function finishTry(heard) {
+        const sc = readScore(p.text, heard, p.segments); tries++;
+        words.querySelectorAll('.bk-rw').forEach((n, i) => { const w = sc.words[i]; n.classList.toggle('ok', !!(w && w.ok)); n.classList.toggle('miss', !!(w && !w.ok)); });
+        const good = sc.level === 'great';
+        if (tries === 1) record(p.id + ':read', 'read_aloud', 1, good, false);
+        else if (good && !passed) record(p.id + ':read:retry', 'read_aloud', 2, true, false, 'retry');
+        if (good) { passed = true; msg.textContent = '⭐ 读得真好！ Great reading!'; }
+        else if (tries >= 3) msg.textContent = '没关系，我们下次再读。绿色的词读对了。 That is OK — we will read it again next time. Green words were heard.';
+        else msg.textContent = (sc.level === 'almost' ? '快对了！' : '再试一次。') + '橙色的词再读一读。 ' + (sc.level === 'almost' ? 'Almost!' : 'Try again.') + ' Practise the orange words.';
+        idle();
+      }
+      async function start() {
+        if (!ready) return;
+        if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+        try { if (player) { player.pause(); player = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { // explicit permission step -> a clear message instead of silence
+          try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); }
+          catch (e) { msg.textContent = (e && e.name === 'NotFoundError') ? '找不到麦克风。 No microphone found.' : '麦克风没有打开。请在浏览器地址栏或设置里允许“麦克风”，然后刷新。 Microphone is blocked: allow it in the browser settings, then reload.'; return; }
+        }
+        let r; try { r = new SR(); r.lang = 'zh-CN'; r.processLocally = true; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false; } catch (e) { msg.textContent = '不能打开麦克风。 Microphone unavailable.'; return; }
+        if (r.processLocally !== true) { selfRead('这个浏览器不能保证声音留在本机。 '); return; } // the browser ignored the flag: never fall through to cloud recognition
+        rec = r; got = false; btn.textContent = '🎧 听着呢…'; btn.classList.add('rec'); btn.disabled = true; msg.textContent = '请读： ' + p.text;
+        r.onresult = ev => {
+          const res = ev.results[ev.results.length - 1], alts = [...res].map(a => a.transcript);
+          if (!res.isFinal) { msg.textContent = '🎧 ' + alts[0]; return; }
+          got = true; const best = alts.map(a => ({ a, r: readScore(p.text, a, p.segments).ratio })).sort((x, y) => y.r - x.r)[0].a; finishTry(best);
+        };
+        r.onerror = ev => { const k = ev.error; if (k === 'no-speech' || k === 'aborted') return; got = true; idle();
+          msg.textContent = (k === 'not-allowed' || k === 'service-not-allowed') ? '麦克风没有打开。请允许“麦克风”后刷新。 Allow the microphone, then reload.' : k === 'language-not-supported' ? '本机没有中文语音包。 No on-device Chinese speech pack.' : '没听清，再试一次。 Could not hear you — try again.'; };
+        r.onend = () => { clearTimeout(timer); if (rec === r) rec = null; if (!got) { idle(); if (/听着|请读|🎧/.test(msg.textContent) || !msg.textContent) msg.textContent = '我没听见。靠近一点，再点一次。 I did not hear you — move closer and tap again.'; } };
+        try { r.start(); timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 10000); } catch (e) { rec = null; idle(); msg.textContent = '不能打开麦克风。 Could not start the microphone.'; }
+      }
+      msg.textContent = '点按钮，然后大声读出这句话。 Tap, then read the sentence aloud.'; btn.onclick = prepare;
+      box.append(words, msg, btn, fine); return box;
+    }
+
     function renderPage(speakNow) {
       const { book } = S, p = book.pages[S.page]; host.replaceChildren();
       host.append(topbar(book.title, (S.page + 1) + ' / ' + book.pages.length));
@@ -202,6 +288,7 @@
       const be = el('button', 'bk-btn', 'English'); be.type = 'button'; be.setAttribute('aria-pressed', String(prefs.english)); be.onclick = () => { prefs.english = !prefs.english; LS.set('zhBookPrefs', prefs); en.hidden = !prefs.english; be.setAttribute('aria-pressed', String(prefs.english)); };
       tg.append(bp, be); host.append(tg);
       const act = (book.activities || {})[p.id]; if (act) host.append(builder(p, act));
+      host.append(readAlong(p));
       const nav = el('div', 'bk-nav');
       const pv = el('button', 'bk-btn', '◀ 上一页'); pv.type = 'button'; pv.disabled = S.page === 0; pv.onclick = () => go(-1);
       const rp = el('button', 'bk-btn bk-go', '🔊 再听一遍'); rp.type = 'button'; rp.onclick = () => speak(p.text);
