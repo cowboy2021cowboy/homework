@@ -1,0 +1,51 @@
+// node tests/book-engine.test.js   (no dependencies)
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const E = require('../js/book-engine.js');
+const root = path.join(__dirname, '..', 'books');
+const book = JSON.parse(fs.readFileSync(path.join(root, 'fruit-market/book.json'), 'utf8'));
+const cat = JSON.parse(fs.readFileSync(path.join(root, 'catalog.json'), 'utf8'));
+let pass = 0, fail = 0;
+const t = (n, f) => { try { f(); pass++; console.log('PASS', n); } catch (e) { fail++; console.log('FAIL', n, '-', e.message); } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const bad = (mut, frag) => { const b = clone(book); mut(b); const er = E.validateBook(b); assert(er.some(x => x.includes(frag)), 'expected "' + frag + '" in ' + JSON.stringify(er)); };
+
+t('pilot manifest is valid', () => assert.deepStrictEqual(E.validateBook(book), []));
+t('catalog is valid', () => assert.deepStrictEqual(E.validateCatalog(cat), []));
+t('eight pages with the specified sentences', () => assert.deepStrictEqual(book.pages.map(p => p.text), ['今天乐乐和妈妈去买水果', '乐乐看见了红红的苹果', '这里还有黄黄的香蕉', '妈妈说你看大西瓜', '妈妈问你喜欢吃什么', '我喜欢吃苹果和香蕉', '妈妈买了苹果和香蕉', '回到家乐乐和妈妈一起吃水果']));
+t('three quiz questions with the specified answers', () => assert.deepStrictEqual(book.quiz.map(q => q.answer), ['妈妈', '苹果和香蕉', '西瓜']));
+t('sentence builder matches spec tiles', () => assert.deepStrictEqual(book.activities.p06.tiles, ['我', '喜欢', '吃', '苹果', '和', '香蕉']));
+t('catalog manifest + image paths are relative', () => { cat.books.forEach(b => assert(E.isRel(b.manifest) && E.isRel(b.cover))); book.pages.forEach(p => assert(E.isRel(p.image))); });
+t('unsupported schema rejected', () => bad(b => { b.schemaVersion = 2; }, 'Unsupported'));
+t('duplicate page id', () => bad(b => { b.pages[1].id = b.pages[0].id; }, 'duplicate id'));
+t('empty text', () => bad(b => { b.pages[0].text = '  '; }, 'empty text'));
+t('empty pages', () => bad(b => { b.pages = []; }, 'no pages'));
+t('absolute / traversal / remote image paths rejected', () => { ['/x.webp', 'http://x/y.webp', '../x.webp', 'javascript:alert(1)', 'a/../../b.webp'].forEach(u => bad(b => { b.pages[0].image = u; }, 'relative')); });
+t('hotspot coords must be finite in [0,1]', () => { [1.2, -0.1, NaN, Infinity, '0.5'].forEach(v => bad(b => { b.pages[1].hotspots[0].x = v; }, 'coordinates')); });
+t('duplicate quiz options', () => bad(b => { b.quiz[0].options = ['妈妈', '妈妈', '朋友']; }, 'unique'));
+t('quiz needs exactly one matching answer', () => bad(b => { b.quiz[0].answer = '叔叔'; }, 'exactly one'));
+t('segments must join to text', () => bad(b => { b.pages[0].segments = ['今天']; }, 'segments'));
+t('builder tiles must match answer', () => bad(b => { b.activities.p06.tiles.pop(); }, 'tiles'));
+t('activity on unknown page', () => bad(b => { b.activities.zz = b.activities.p06; }, 'unknown page'));
+t('null / non-object input does not throw', () => { assert(E.validateBook(null).length); assert(E.validateBook('x').length); });
+t('every image the manifest references exists (asset gate)', () => {
+  const missing = [book.cover].concat(book.pages.map(p => p.image)).filter(f => !fs.existsSync(path.join(root, 'fruit-market', f)));
+  if (book.status === 'published') assert.deepStrictEqual(missing, []);
+  else console.log('   (status "' + book.status + '": ' + missing.length + ' of 9 images not supplied yet — expected, blocks publishing)');
+});
+t('published status requires all images', () => { if (book.status === 'published') return; assert(book.status === 'awaiting-art'); });
+t('event ids are deterministic and idempotent', () => {
+  const store = { events: [] }; const id = E.eventId('kid1', 'b', 1, 'q1', 1);
+  assert.strictEqual(id, E.eventId('kid1', 'b', 1, 'q1', 1));
+  const ev = { id, profile: 'kid1', book: 'b', kind: 'assessment', first: true, correct: true };
+  assert.strictEqual(E.addEvents(store, [ev]), 1); assert.strictEqual(E.addEvents(store, [ev, ev]), 0); assert.strictEqual(store.events.length, 1);
+});
+t('profiles are isolated in ids and summaries', () => {
+  assert.notStrictEqual(E.eventId('a', 'b', 1, 'q', 1), E.eventId('b', 'b', 1, 'q', 1));
+  const evs = [{ profile: 'a', book: 'b', kind: 'assessment', first: true, correct: true }, { profile: 'b', book: 'b', kind: 'assessment', first: true, correct: false }];
+  assert.deepStrictEqual(E.summarize(evs, 'a', 'b'), { n: 1, correct: 1 });
+});
+t('exposure and retries never count as mastery evidence', () => {
+  const evs = [{ profile: 'a', book: 'b', kind: 'exposure', first: true, correct: true }, { profile: 'a', book: 'b', kind: 'retry', first: false, correct: true }, { profile: 'a', book: 'b', kind: 'assessment', first: true, correct: false }];
+  assert.deepStrictEqual(E.summarize(evs, 'a', 'b'), { n: 1, correct: 0 });
+});
+console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -1,0 +1,314 @@
+{
+ "schemaVersion": 1,
+ "id": "fruit-market-v1",
+ "title": "乐乐去买水果",
+ "titleEnglish": "Lele Goes Fruit Shopping",
+ "theme": "food",
+ "level": "beginner",
+ "ageRange": "4-6",
+ "status": "awaiting-art",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "unreviewed",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "provisional — measure after artwork approval",
+  "artwork": "not yet supplied"
+ },
+ "targetWords": [
+  "苹果",
+  "香蕉",
+  "西瓜",
+  "水果",
+  "喜欢",
+  "吃"
+ ],
+ "targetCharacters": [
+  "水",
+  "果",
+  "吃",
+  "红"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "乐乐和妈妈走向阳光下的水果市场（远景）",
+   "text": "今天乐乐和妈妈去买水果",
+   "pinyin": "Jīntiān Lèlè hé māma qù mǎi shuǐguǒ.",
+   "english": "Today Lele and Mom go to buy fruit.",
+   "segments": [
+    "今天",
+    "乐乐",
+    "和",
+    "妈妈",
+    "去",
+    "买",
+    "水果"
+   ],
+   "words": [
+    "水果"
+   ],
+   "targetCharacters": [
+    "水果"
+   ],
+   "hotspots": []
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "乐乐指着一篮红苹果",
+   "text": "乐乐看见了红红的苹果",
+   "pinyin": "Lèlè kànjiàn le hónghóng de píngguǒ.",
+   "english": "Lele sees red apples.",
+   "segments": [
+    "乐乐",
+    "看见",
+    "了",
+    "红红",
+    "的",
+    "苹果"
+   ],
+   "words": [
+    "苹果",
+    "红红"
+   ],
+   "targetCharacters": [
+    "看",
+    "见",
+    "红",
+    "果"
+   ],
+   "hotspots": [
+    {
+     "id": "apple",
+     "word": "苹果",
+     "x": 0.65,
+     "y": 0.48
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "乐乐看着旁边摊位上的黄香蕉",
+   "text": "这里还有黄黄的香蕉",
+   "pinyin": "Zhèlǐ hái yǒu huánghuáng de xiāngjiāo.",
+   "english": "There are also yellow bananas here.",
+   "segments": [
+    "这里",
+    "还",
+    "有",
+    "黄黄",
+    "的",
+    "香蕉"
+   ],
+   "words": [
+    "香蕉"
+   ],
+   "targetCharacters": [
+    "有",
+    "黄"
+   ],
+   "hotspots": [
+    {
+     "id": "banana",
+     "word": "香蕉",
+     "x": 0.62,
+     "y": 0.5
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "妈妈指着一个很大的绿西瓜",
+   "text": "妈妈说你看大西瓜",
+   "pinyin": "Māma shuō nǐ kàn dà xīguā.",
+   "english": "Mom says, \"Look at the big watermelon!\"",
+   "segments": [
+    "妈妈",
+    "说",
+    "你",
+    "看",
+    "大",
+    "西瓜"
+   ],
+   "words": [
+    "西瓜"
+   ],
+   "targetCharacters": [
+    "看",
+    "大"
+   ],
+   "hotspots": [
+    {
+     "id": "watermelon",
+     "word": "西瓜",
+     "x": 0.6,
+     "y": 0.55
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "妈妈蹲在乐乐身边，三种水果清晰可见",
+   "text": "妈妈问你喜欢吃什么",
+   "pinyin": "Māma wèn nǐ xǐhuan chī shénme.",
+   "english": "Mom asks, \"What do you like to eat?\"",
+   "segments": [
+    "妈妈",
+    "问",
+    "你",
+    "喜欢",
+    "吃",
+    "什么"
+   ],
+   "words": [
+    "喜欢",
+    "吃"
+   ],
+   "targetCharacters": [
+    "吃"
+   ],
+   "hotspots": []
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "乐乐开心地一手拿苹果、一手拿香蕉",
+   "text": "我喜欢吃苹果和香蕉",
+   "pinyin": "Wǒ xǐhuan chī píngguǒ hé xiāngjiāo.",
+   "english": "I like to eat apples and bananas.",
+   "segments": [
+    "我",
+    "喜欢",
+    "吃",
+    "苹果",
+    "和",
+    "香蕉"
+   ],
+   "words": [
+    "喜欢",
+    "吃",
+    "苹果",
+    "香蕉"
+   ],
+   "targetCharacters": [
+    "吃",
+    "果"
+   ],
+   "hotspots": []
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "摊主把苹果和香蕉放进购物袋",
+   "text": "妈妈买了苹果和香蕉",
+   "pinyin": "Māma mǎi le píngguǒ hé xiāngjiāo.",
+   "english": "Mom bought apples and bananas.",
+   "segments": [
+    "妈妈",
+    "买",
+    "了",
+    "苹果",
+    "和",
+    "香蕉"
+   ],
+   "words": [
+    "苹果",
+    "香蕉"
+   ],
+   "targetCharacters": [
+    "果"
+   ],
+   "hotspots": []
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "在家里，妈妈和乐乐在桌边分享切好的水果",
+   "text": "回到家乐乐和妈妈一起吃水果",
+   "pinyin": "Huídào jiā Lèlè hé māma yìqǐ chī shuǐguǒ.",
+   "english": "Back home, Lele and Mom eat fruit together.",
+   "segments": [
+    "回到",
+    "家",
+    "乐乐",
+    "和",
+    "妈妈",
+    "一起",
+    "吃",
+    "水果"
+   ],
+   "words": [
+    "水果",
+    "吃",
+    "一起"
+   ],
+   "targetCharacters": [
+    "水",
+    "果",
+    "吃"
+   ],
+   "hotspots": []
+  }
+ ],
+ "activities": {
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "喜欢",
+    "吃",
+    "苹果",
+    "和",
+    "香蕉"
+   ],
+   "answer": [
+    "我",
+    "喜欢",
+    "吃",
+    "苹果",
+    "和",
+    "香蕉"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "乐乐和谁去买水果",
+   "options": [
+    "妈妈",
+    "爸爸",
+    "朋友"
+   ],
+   "answer": "妈妈",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "乐乐喜欢吃什么",
+   "options": [
+    "苹果和香蕉",
+    "西瓜和香蕉",
+    "苹果和西瓜"
+   ],
+   "answer": "苹果和香蕉",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "哪个水果是绿色的",
+   "options": [
+    "西瓜",
+    "苹果",
+    "香蕉"
+   ],
+   "answer": "西瓜",
+   "skill": "reading_comprehension",
+   "note": "Spec lists the 2nd option as '苹果红色'; used '苹果'. Final version should show the illustrated fruits as image choices once art exists."
+  }
+ ]
+}

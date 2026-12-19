@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "books": [
+    {
+      "id": "fruit-market-v1",
+      "manifest": "fruit-market/book.json",
+      "title": "乐乐去买水果",
+      "theme": "food",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "fruit-market/images/cover.webp",
+      "status": "awaiting-art"
+    }
+  ]
+}

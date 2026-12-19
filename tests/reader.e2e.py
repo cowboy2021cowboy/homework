@@ -1,0 +1,89 @@
+# SIMULATED tests (headless Chromium, stubbed speech, test images served via route). Not real-device tests.
+# python3 tests/reader.e2e.py   (serves the repo root on :8777)
+import subprocess,time,json,io,sys,os
+from playwright.sync_api import sync_playwright
+from PIL import Image
+ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
+srv=subprocess.Popen(['python3','-m','http.server','8777','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+buf=io.BytesIO(); Image.new('RGB',(1200,900),(200,220,180)).save(buf,'PNG'); PNG=buf.getvalue()
+SPEECH="window.__sp=[];Object.defineProperty(window,'speechSynthesis',{value:{speak(u){window.__sp.push(u.text)},cancel(){},getVoices(){return[]}},configurable:true});window.SpeechSynthesisUtterance=function(t){this.text=t};"
+R=[]
+def chk(n,c): R.append(bool(c)); print('PASS' if c else 'FAIL',n)
+URL='http://localhost:8777/huaben.html'
+def ev(pg): return pg.evaluate("JSON.parse(localStorage.zhBookEvidence||'{\"events\":[]}').events")
+try:
+ with sync_playwright() as p:
+    b=p.chromium.launch()
+    def new(w=430,h=900,speech=True,images=False,prev=True):
+        ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); pg.errs=[]; pg.on('pageerror',lambda e:pg.errs.append(str(e)))
+        if speech: pg.add_init_script(SPEECH)
+        else: pg.add_init_script("Object.defineProperty(window,'speechSynthesis',{value:undefined,configurable:true});")
+        if images: pg.route('**/books/fruit-market/images/*.webp',lambda r:r.fulfill(status=200,content_type='image/png',body=PNG))
+        pg.goto(URL+('?preview=1' if prev else '')); pg.click('#tWorld'); pg.wait_for_selector('#world h2'); return pg
+    # --- library gating
+    pg=new(prev=False); chk('unpublished book hidden by default',pg.locator('.bk-card').count()==0 and '正在制作' in pg.inner_text('#world'))
+    chk('legacy button works → nine legacy books still there',(pg.click('text=旧版画本'),pg.locator('.bk').count())[1]==9)
+    pg.click('#tMake'); chk('personal photo maker tab still opens',pg.locator('#file').count()==1 and pg.locator('#maker').is_visible())
+    # --- preview + missing art
+    pg=new(); chk('preview shows the pilot card',pg.locator('.bk-card').count()==1)
+    chk('missing cover → neutral placeholder (no emoji art)',pg.locator('.bk-cover.bk-missing').count()==1)
+    pg.click('.bk-card'); pg.wait_for_selector('.bk-stage')
+    chk('page image failure → "Artwork pending" with alt text',pg.locator('.bk-missing').count()>=1 and '乐乐和妈妈走向' in pg.inner_text('.bk-stage'))
+    chk('no autoplay on open',pg.evaluate("__sp.length")==0)
+    chk('text rendered via textContent (sentence + words)','今天乐乐和妈妈去买水果' in pg.inner_text('.bk-text').replace('\n','') and pg.locator('.bk-seg').count()==7)
+    pg.click('.bk-seg >> nth=6'); chk('word speaks 水果 not characters',pg.evaluate("__sp.at(-1)")=='水果')
+    chk('pinyin on by default / English off',pg.locator('.bk-py').is_visible() and not pg.locator('.bk-en').is_visible())
+    pg.click('text=English'); chk('English toggle',pg.locator('.bk-en').is_visible())
+    pg.click('text=拼音'); chk('pinyin toggle',not pg.locator('.bk-py').is_visible())
+    pg.click('text=再听一遍'); chk('replay speaks page text',pg.evaluate("__sp.at(-1)")=='今天乐乐和妈妈去买水果')
+    pg.keyboard.press('ArrowRight'); chk('arrow key next page','2 / 8' in pg.inner_text('.bk-top'))
+    # --- hotspot find-it on p2
+    chk('find prompt without revealing label',('苹果' in pg.inner_text('.bk-find')) and pg.locator('.bk-hot').inner_text()=='')
+    pg.click('.bk-stage',position={'x':5,'y':5}); chk('miss gives gentle hint','再找' in pg.inner_text('.bk-live'))
+    pg.click('.bk-hot'); chk('hotspot reveals + speaks word',pg.locator('.bk-hot').inner_text()=='苹果' and pg.evaluate("__sp.at(-1)")=='苹果')
+    e=[x for x in ev(pg) if x['skill']=='recognition']; chk('hotspot evidence: first attempt flagged incorrect after a miss',len(e)==1 and e[0]['first'] and not e[0]['correct'])
+    # --- exposure recorded as exposure
+    chk('page views are exposure, not assessment',all(x['kind']=='exposure' for x in ev(pg) if x['skill']=='page_view'))
+    # --- builder on p6
+    for _ in range(4): pg.click('text=下一页')
+    chk('on page 6 with builder','6 / 8' in pg.inner_text('.bk-top') and pg.locator('.bk-tile').count()==6)
+    pg.locator('.bk-tile',has_text='吃').first.click(); chk('wrong tile first → hint',('再想' in pg.inner_text('.bk-live')))
+    for w in ['我','喜欢','吃','苹果','和','香蕉']: pg.locator('.bk-tile:not([disabled])',has_text=w).first.click()
+    chk('sentence completes',pg.locator('.bk-placed').count()==6 and '做到了' in pg.inner_text('.bk-live'))
+    e=[x for x in ev(pg) if x['skill']=='sentence_building']; chk('builder evidence once, first attempt incorrect (had a miss)',len(e)==1 and e[0]['first'] and not e[0]['correct'])
+    # --- resume after reload
+    pg.reload(); pg.click('#tWorld'); pg.wait_for_selector('.bk-card'); chk('resume indicator on card','第 6 页' in pg.inner_text('.bk-card'))
+    pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('resumes on page 6, silent','6 / 8' in pg.inner_text('.bk-top') and pg.evaluate("__sp.length")==0)
+    n1=len(ev(pg)); pg.reload(); pg.click('#tWorld'); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('reload does not duplicate events',len(ev(pg))==n1)
+    # --- quiz
+    for _ in range(2): pg.click('text=下一页')
+    pg.click('text=问答'); pg.wait_for_selector('.bk-q'); chk('quiz Q1 shown, audio-led button','乐乐和谁去买水果' in pg.inner_text('.bk-qt') and pg.locator('text=听问题').count()==1)
+    pg.click('.bk-opt:has-text("爸爸")'); chk('wrong answer → retry allowed',pg.locator('.bk-opt.no').count()>=1 and pg.locator('.bk-opt.ok').count()==0)
+    pg.click('.bk-opt:has-text("妈妈")'); chk('correct on retry',pg.locator('.bk-opt.ok').count()==1)
+    q=[x for x in ev(pg) if x['item'].startswith('q1')]; chk('Q1: first attempt wrong, retry stored separately, not first',any(x['first'] and not x['correct'] for x in q) and any(x['kind']=='retry' and not x['first'] for x in q))
+    pg.click('text=下一题')
+    pg.click('.bk-opt:has-text("苹果和香蕉")'); chk('Q2 first-try correct',pg.locator('.bk-opt.ok').count()==1); pg.click('text=下一题')
+    pg.click('.bk-opt:has-text("西瓜")'); pg.click('text=完成')
+    chk('completion screen: first-try 2/3 and "not mastery" note','2 / 3' in pg.inner_text('.bk-done') and '不等于学会' in pg.inner_text('.bk-done'))
+    chk('completion stored as exposure only',[x['kind'] for x in ev(pg) if x['item']=='complete']==['exposure'])
+    # --- profile isolation
+    pg.evaluate("localStorage.zhV2=JSON.stringify({active:'kid2'})"); pg.reload(); pg.click('#tWorld'); pg.wait_for_selector('.bk-card')
+    chk('other profile has no resume',pg.locator('.bk-resume').count()==0)
+    pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('other profile starts at page 1','1 / 8' in pg.inner_text('.bk-top'))
+    chk('events carry their own profile id',{x['profile'] for x in ev(pg)}>={'default','kid2'} )
+    chk('Daily Adventure record untouched (zhV2 only read; zhLessonEvents not written)',pg.evaluate("localStorage.zhLessonEvents")is None)
+    chk('no JS errors',not pg.errs); print(pg.errs)
+    # --- read-again keeps new run id (no dedupe collision)
+    # --- audio fallback
+    pg=new(speech=False); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=再听一遍'); chk('no speechSynthesis → friendly notice, no crash','不能朗读' in pg.inner_text('.bk-live') and not pg.errs)
+    # --- hotspot alignment with a real 4:3 image on 3 viewports
+    for w,h in [(360,740),(800,1100),(1280,900)]:
+        pg=new(w,h,images=True); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=下一页'); pg.wait_for_selector('.bk-hot'); pg.wait_for_timeout(200)
+        s=pg.locator('.bk-stage').bounding_box(); i=pg.locator('.bk-img').bounding_box(); hb=pg.locator('.bk-hot').bounding_box()
+        cx=hb['x']+hb['width']/2; cy=hb['y']+hb['height']/2
+        chk(f'hotspot aligns to image box at {w}px',abs(cx-(i['x']+.65*i['width']))<2 and abs(cy-(i['y']+.48*i['height']))<2 and abs(i['width']/i['height']-4/3)<.02)
+        chk(f'  no horizontal scroll, 48px targets at {w}px',pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1") and hb['width']>=47 and hb['height']>=47)
+    pg=new(images=True); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('with real image: no placeholder',pg.locator('.bk-missing').count()==0)
+    b.close()
+finally: srv.kill()
+print(sum(R),'/',len(R)); sys.exit(0 if all(R) else 1)
