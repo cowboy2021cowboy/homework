@@ -202,6 +202,7 @@
         const wrong = S.tries[p.id] || 0; record(p.id + ':' + h.id, 'recognition', 1, wrong === 0, wrong > 1); S.found[key] = 1;
       }
       b.textContent = h.word; b.classList.add('found'); b.setAttribute('aria-label', h.word); speak(h.word); note('找到了！' + h.word);
+      const bar = host.querySelector('.bk-find'); if (bar) { const nxt = (p.hotspots || []).filter(x => !S.found[p.id + x.id])[0]; if (nxt) { bar.querySelector('b').textContent = nxt.word; bar.querySelector('button').onclick = () => speak(nxt.word); } else bar.remove(); }
     }
     function builder(p, a) {
       const box = el('div', 'bk-build'); box.append(el('div', 'bk-h3', '组句子 Build the sentence'));

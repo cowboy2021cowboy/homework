@@ -46,6 +46,8 @@ try:
     pg.click('.bk-stage',position={'x':5,'y':5}); chk('miss gives gentle hint','再找' in pg.inner_text('.bk-live'))
     pg.click('.bk-hot'); chk('hotspot reveals + speaks word',pg.locator('.bk-hot').inner_text()=='苹果' and pg.evaluate("__sp.at(-1)")=='苹果')
     e=[x for x in ev(pg) if x['skill']=='recognition']; chk('hotspot evidence: first attempt flagged incorrect after a miss',len(e)==1 and e[0]['first'] and not e[0]['correct'])
+    pg.keyboard.press('ArrowRight'); pg.wait_for_selector('.bk-find'); pg.click('.bk-hot >> nth=0'); chk('find prompt moves to the next fruit (page 3)','香蕉' in pg.inner_text('.bk-find')); pg.click('.bk-hot >> nth=1'); chk('prompt disappears when all found',pg.locator('.bk-find').count()==0)
+    pg.keyboard.press('ArrowLeft')
     # --- exposure recorded as exposure
     chk('page views are exposure, not assessment',all(x['kind']=='exposure' for x in ev(pg) if x['skill']=='page_view'))
     # --- builder on p6
