@@ -10,6 +10,28 @@
       "pages": 8,
       "cover": "fruit-market/images/cover.webp",
       "status": "published"
+    },
+    {
+      "id": "panda-space-v1",
+      "manifest": "panda-space/book.json",
+      "title": "小熊猫的太空旅行",
+      "theme": "space",
+      "level": "explorer",
+      "pages": 8,
+      "cover": "panda-space/images/cover.webp",
+      "status": "published"
+    },
+    {
+      "id": "dinosaur-find-mom",
+      "manifest": "dinosaur-find-mom/book.json",
+      "title": "小恐龙找妈妈",
+      "theme": "adventure",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "dinosaur-find-mom/images/cover.webp",
+      "status": "published",
+      "coverTitle": true,
+      "subtitle": "Little Dinosaur Finds Mom"
     }
   ]
 }

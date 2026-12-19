@@ -1,0 +1,591 @@
+{
+ "id": "dinosaur-find-mom",
+ "title": "小恐龙找妈妈",
+ "titleEnglish": "Little Dinosaur Finds Mom",
+ "theme": "adventure",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "dinosaur-story-package.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "Images are 1200x900 WebP but were cropped and upscaled from one nine-panel sheet, so they are softer than native art. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The package has 2 quiz questions; a third (why was the dinosaur worried) was added by us. The cover has no title in the art: it is shown as web text.",
+  "storyFollowsArt": true,
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "妈妈",
+  "小恐龙",
+  "难过",
+  "帮"
+ ],
+ "targetCharacters": [
+  "妈",
+  "帮",
+  "怕",
+  "找"
+ ],
+ "dict": {
+  "小恐龙": [
+   "xiǎo kǒnglóng",
+   "little dinosaur"
+  ],
+  "妈妈": [
+   "māma",
+   "mom"
+  ],
+  "书包": [
+   "shūbāo",
+   "school bag"
+  ],
+  "树": [
+   "shù",
+   "tree"
+  ],
+  "路": [
+   "lù",
+   "path"
+  ],
+  "脚": [
+   "jiǎo",
+   "foot"
+  ],
+  "天空": [
+   "tiānkōng",
+   "sky"
+  ],
+  "石头": [
+   "shítou",
+   "rock"
+  ],
+  "大树": [
+   "dàshù",
+   "big tree"
+  ],
+  "山": [
+   "shān",
+   "mountain"
+  ],
+  "叶子": [
+   "yèzi",
+   "leaf"
+  ],
+  "三角龙": [
+   "sānjiǎolóng",
+   "triceratops"
+  ],
+  "角": [
+   "jiǎo",
+   "horn"
+  ],
+  "翼龙": [
+   "yìlóng",
+   "pterosaur"
+  ],
+  "翅膀": [
+   "chìbǎng",
+   "wing"
+  ],
+  "瀑布": [
+   "pùbù",
+   "waterfall"
+  ],
+  "山坡": [
+   "shānpō",
+   "hillside"
+  ],
+  "花": [
+   "huā",
+   "flowers"
+  ],
+  "脖子": [
+   "bózi",
+   "neck"
+  ],
+  "手": [
+   "shǒu",
+   "hand"
+  ],
+  "太阳": [
+   "tàiyáng",
+   "sun"
+  ],
+  "云": [
+   "yún",
+   "cloud"
+  ]
+ },
+ "pages": [
+  {
+   "text": "小恐龙和妈妈一起散步。",
+   "pinyin": "Xiǎo kǒnglóng hé māma yìqǐ sànbù.",
+   "english": "Little Dinosaur goes for a walk with Mom.",
+   "segments": [
+    "小恐龙",
+    "和",
+    "妈妈",
+    "一起",
+    "散步",
+    "。"
+   ],
+   "alt": "绿色的小恐龙背着橙色书包，和高大的恐龙妈妈走在森林小路上",
+   "targetCharacters": [
+    "散",
+    "步"
+   ],
+   "hotspots": [
+    [
+     "小恐龙",
+     0.36,
+     0.48
+    ],
+    [
+     "妈妈",
+     0.72,
+     0.2
+    ],
+    [
+     "书包",
+     0.25,
+     0.7
+    ],
+    [
+     "树",
+     0.08,
+     0.22
+    ],
+    [
+     "路",
+     0.5,
+     0.91
+    ],
+    [
+     "脚",
+     0.67,
+     0.83
+    ]
+   ]
+  },
+  {
+   "text": "咦？妈妈去哪儿了？",
+   "pinyin": "Yí? Māma qù nǎr le?",
+   "english": "Oh! Where did Mom go?",
+   "segments": [
+    "咦",
+    "？",
+    "妈妈",
+    "去",
+    "哪儿",
+    "了",
+    "？"
+   ],
+   "alt": "小恐龙独自站在小路上，张着嘴四处张望",
+   "targetCharacters": [
+    "哪",
+    "去"
+   ],
+   "hotspots": [
+    [
+     "小恐龙",
+     0.28,
+     0.44
+    ],
+    [
+     "书包",
+     0.16,
+     0.68
+    ],
+    [
+     "天空",
+     0.7,
+     0.15
+    ],
+    [
+     "树",
+     0.08,
+     0.27
+    ],
+    [
+     "石头",
+     0.9,
+     0.72
+    ],
+    [
+     "路",
+     0.55,
+     0.93
+    ]
+   ]
+  },
+  {
+   "text": "小恐龙很难过，在大树下等妈妈。",
+   "pinyin": "Xiǎo kǒnglóng hěn nánguò, zài dà shù xià děng māma.",
+   "english": "Little Dinosaur feels sad and waits under a big tree.",
+   "segments": [
+    "小恐龙",
+    "很",
+    "难过",
+    "，",
+    "在",
+    "大树",
+    "下",
+    "等",
+    "妈妈",
+    "。"
+   ],
+   "alt": "小恐龙靠着大树坐在石头上，眼里含着泪水",
+   "targetCharacters": [
+    "难",
+    "过",
+    "等"
+   ],
+   "hotspots": [
+    [
+     "小恐龙",
+     0.36,
+     0.48
+    ],
+    [
+     "大树",
+     0.05,
+     0.25
+    ],
+    [
+     "书包",
+     0.1,
+     0.68
+    ],
+    [
+     "石头",
+     0.25,
+     0.91
+    ],
+    [
+     "山",
+     0.82,
+     0.58
+    ],
+    [
+     "叶子",
+     0.65,
+     0.1
+    ]
+   ]
+  },
+  {
+   "text": "三角龙说：“别怕，我来帮你。”",
+   "pinyin": "Sānjiǎolóng shuō: “Bié pà, wǒ lái bāng nǐ.”",
+   "english": "Triceratops says, “Don’t be afraid. I will help you.”",
+   "segments": [
+    "三角龙",
+    "说",
+    "：“",
+    "别",
+    "怕",
+    "，",
+    "我",
+    "来",
+    "帮",
+    "你",
+    "。”"
+   ],
+   "alt": "三角龙低下头，微笑着安慰小恐龙",
+   "targetCharacters": [
+    "怕",
+    "帮"
+   ],
+   "hotspots": [
+    [
+     "三角龙",
+     0.25,
+     0.45
+    ],
+    [
+     "小恐龙",
+     0.56,
+     0.56
+    ],
+    [
+     "角",
+     0.4,
+     0.27
+    ],
+    [
+     "书包",
+     0.68,
+     0.78
+    ],
+    [
+     "树",
+     0.52,
+     0.08
+    ],
+    [
+     "天空",
+     0.85,
+     0.12
+    ]
+   ]
+  },
+  {
+   "text": "翼龙飞上天空，帮他找妈妈。",
+   "pinyin": "Yìlóng fēi shàng tiānkōng, bāng tā zhǎo māma.",
+   "english": "A pterosaur flies up to help him find Mom.",
+   "segments": [
+    "翼龙",
+    "飞上",
+    "天空",
+    "，",
+    "帮",
+    "他",
+    "找",
+    "妈妈",
+    "。"
+   ],
+   "alt": "翼龙张着翅膀在小恐龙的上方飞翔",
+   "targetCharacters": [
+    "飞",
+    "找",
+    "帮"
+   ],
+   "hotspots": [
+    [
+     "翼龙",
+     0.45,
+     0.12
+    ],
+    [
+     "小恐龙",
+     0.25,
+     0.53
+    ],
+    [
+     "翅膀",
+     0.13,
+     0.16
+    ],
+    [
+     "天空",
+     0.67,
+     0.3
+    ],
+    [
+     "书包",
+     0.14,
+     0.77
+    ],
+    [
+     "山",
+     0.53,
+     0.73
+    ],
+    [
+     "瀑布",
+     0.92,
+     0.75
+    ]
+   ]
+  },
+  {
+   "text": "看！妈妈就在前面！",
+   "pinyin": "Kàn! Māma jiù zài qiánmiàn!",
+   "english": "Look! Mom is just ahead!",
+   "segments": [
+    "看",
+    "！",
+    "妈妈",
+    "就",
+    "在",
+    "前面",
+    "！"
+   ],
+   "alt": "小恐龙背对着我们跑向前方，远处山坡上有恐龙妈妈",
+   "targetCharacters": [
+    "看",
+    "前"
+   ],
+   "hotspots": [
+    [
+     "妈妈",
+     0.9,
+     0.38
+    ],
+    [
+     "小恐龙",
+     0.31,
+     0.38
+    ],
+    [
+     "书包",
+     0.2,
+     0.58
+    ],
+    [
+     "山坡",
+     0.75,
+     0.55
+    ],
+    [
+     "花",
+     0.93,
+     0.69
+    ],
+    [
+     "路",
+     0.42,
+     0.89
+    ],
+    [
+     "树",
+     0.17,
+     0.13
+    ]
+   ]
+  },
+  {
+   "text": "妈妈！小恐龙开心地抱住妈妈。",
+   "pinyin": "Māma! Xiǎo kǒnglóng kāixīn de bàozhù māma.",
+   "english": "Mom! Little Dinosaur happily hugs her.",
+   "segments": [
+    "妈妈",
+    "！",
+    "小恐龙",
+    "开心",
+    "地",
+    "抱住",
+    "妈妈",
+    "。"
+   ],
+   "alt": "恐龙妈妈闭着眼睛，抱着开心的小恐龙",
+   "targetCharacters": [
+    "抱",
+    "开"
+   ],
+   "hotspots": [
+    [
+     "妈妈",
+     0.48,
+     0.31
+    ],
+    [
+     "小恐龙",
+     0.38,
+     0.53
+    ],
+    [
+     "书包",
+     0.22,
+     0.78
+    ],
+    [
+     "脖子",
+     0.83,
+     0.45
+    ],
+    [
+     "树",
+     0.1,
+     0.12
+    ],
+    [
+     "手",
+     0.53,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "太阳下山了，小恐龙和妈妈在一起。",
+   "pinyin": "Tàiyáng xiàshān le, xiǎo kǒnglóng hé māma zài yìqǐ.",
+   "english": "The sun sets, and Little Dinosaur is together with Mom.",
+   "segments": [
+    "太阳",
+    "下山",
+    "了",
+    "，",
+    "小恐龙",
+    "和",
+    "妈妈",
+    "在",
+    "一起",
+    "。"
+   ],
+   "alt": "夕阳下，恐龙妈妈和小恐龙依偎在一起休息",
+   "targetCharacters": [
+    "太",
+    "阳",
+    "山"
+   ],
+   "hotspots": [
+    [
+     "太阳",
+     0.87,
+     0.54
+    ],
+    [
+     "妈妈",
+     0.35,
+     0.29
+    ],
+    [
+     "小恐龙",
+     0.47,
+     0.53
+    ],
+    [
+     "山",
+     0.68,
+     0.67
+    ],
+    [
+     "云",
+     0.7,
+     0.15
+    ],
+    [
+     "树",
+     0.17,
+     0.2
+    ],
+    [
+     "石头",
+     0.45,
+     0.93
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "谁帮助小恐龙",
+   "options": [
+    "三角龙和翼龙",
+    "小鱼",
+    "小兔子"
+   ],
+   "answer": "三角龙和翼龙"
+  },
+  {
+   "question": "最后小恐龙找到谁了",
+   "options": [
+    "妈妈",
+    "老师",
+    "爸爸"
+   ],
+   "answer": "妈妈"
+  },
+  {
+   "question": "小恐龙为什么很难过",
+   "options": [
+    "找不到妈妈",
+    "没有吃饭",
+    "想要睡觉"
+   ],
+   "answer": "找不到妈妈"
+  }
+ ]
+}

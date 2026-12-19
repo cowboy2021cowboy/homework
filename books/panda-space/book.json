@@ -1,0 +1,958 @@
+{
+ "schemaVersion": 1,
+ "id": "panda-space-v1",
+ "title": "小熊猫的太空旅行",
+ "titleEnglish": "A Little Panda's Space Adventure",
+ "theme": "space",
+ "level": "explorer",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "from the supplied PDF, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "visually estimated on a 10% grid; not device-tested",
+  "artwork": "supplied 19 Dec 2026"
+ },
+ "provenance": {
+  "source": "01_Panda_Space_Adventure.pdf supplied by the owner (story text, pinyin, English and 9 images)",
+  "note": "Source images are only 477x356 px; they were cropped to 4:3 and upscaled 2.5x to 1200x900, so they look softer than the fruit-market book. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. Quiz answer options were written by us: the PDF only gives the three questions.",
+  "storyFollowsArt": true
+ },
+ "targetWords": [
+  "火箭",
+  "地球",
+  "月球",
+  "星星"
+ ],
+ "targetCharacters": [
+  "星",
+  "球",
+  "火",
+  "月"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "晚上，乐乐趴在床上，看着窗外的星空，旁边有望远镜",
+   "text": "晚上，乐乐看着天上的星星。",
+   "pinyin": "Wǎnshang, Lèlè kànzhe tiānshang de xīngxing.",
+   "english": "At night, Lele looks at the stars.",
+   "segments": [
+    "晚上",
+    "，",
+    "乐乐",
+    "看着",
+    "天上",
+    "的",
+    "星星",
+    "。"
+   ],
+   "words": [
+    "晚上",
+    "乐乐",
+    "看着",
+    "天上",
+    "的",
+    "星星"
+   ],
+   "targetCharacters": [
+    "看",
+    "星"
+   ],
+   "hotspots": [
+    {
+     "id": "h01",
+     "word": "星星",
+     "pinyin": "xīngxing",
+     "english": "stars",
+     "x": 0.88,
+     "y": 0.14
+    },
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.37,
+     "y": 0.47
+    },
+    {
+     "id": "h03",
+     "word": "望远镜",
+     "pinyin": "wàngyuǎnjìng",
+     "english": "telescope",
+     "x": 0.83,
+     "y": 0.47
+    },
+    {
+     "id": "h06",
+     "word": "窗户",
+     "pinyin": "chuānghu",
+     "english": "window",
+     "x": 0.7,
+     "y": 0.27
+    },
+    {
+     "id": "h04",
+     "word": "灯",
+     "pinyin": "dēng",
+     "english": "lamp",
+     "x": 0.08,
+     "y": 0.63
+    },
+    {
+     "id": "h05",
+     "word": "床",
+     "pinyin": "chuáng",
+     "english": "bed",
+     "x": 0.7,
+     "y": 0.9
+    },
+    {
+     "id": "h02",
+     "word": "火箭",
+     "pinyin": "huǒjiàn",
+     "english": "rocket",
+     "x": 0.11,
+     "y": 0.18
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "乐乐穿着白色宇航服，旁边桌上放着头盔",
+   "text": "梦里，乐乐穿上了宇航服。",
+   "pinyin": "Mèng lǐ, Lèlè chuānshang le yǔhángfú.",
+   "english": "In his dream, Lele puts on a spacesuit.",
+   "segments": [
+    "梦里",
+    "，",
+    "乐乐",
+    "穿上",
+    "了",
+    "宇航服",
+    "。"
+   ],
+   "words": [
+    "梦里",
+    "乐乐",
+    "穿上",
+    "了",
+    "宇航服"
+   ],
+   "targetCharacters": [
+    "穿",
+    "服"
+   ],
+   "hotspots": [
+    {
+     "id": "h07",
+     "word": "宇航服",
+     "pinyin": "yǔhángfú",
+     "english": "spacesuit",
+     "x": 0.57,
+     "y": 0.73
+    },
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.45,
+     "y": 0.33
+    },
+    {
+     "id": "h08",
+     "word": "头盔",
+     "pinyin": "tóukuī",
+     "english": "helmet",
+     "x": 0.88,
+     "y": 0.68
+    },
+    {
+     "id": "h02",
+     "word": "火箭",
+     "pinyin": "huǒjiàn",
+     "english": "rocket",
+     "x": 0.1,
+     "y": 0.58
+    },
+    {
+     "id": "h09",
+     "word": "背包",
+     "pinyin": "bèibāo",
+     "english": "backpack",
+     "x": 0.25,
+     "y": 0.88
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "乐乐站在火箭的舷梯上向妈妈挥手，妈妈也挥手",
+   "text": "乐乐向妈妈挥手，再见！",
+   "pinyin": "Lèlè xiàng māma huīshǒu, zàijiàn!",
+   "english": "Lele waves goodbye to Mom.",
+   "segments": [
+    "乐乐",
+    "向",
+    "妈妈",
+    "挥手",
+    "，",
+    "再见",
+    "！"
+   ],
+   "words": [
+    "乐乐",
+    "向",
+    "妈妈",
+    "挥手",
+    "再见"
+   ],
+   "targetCharacters": [
+    "妈",
+    "手",
+    "见"
+   ],
+   "hotspots": [
+    {
+     "id": "h10",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.17,
+     "y": 0.45
+    },
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.73,
+     "y": 0.26
+    },
+    {
+     "id": "h11",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.47,
+     "y": 0.6
+    },
+    {
+     "id": "h02",
+     "word": "火箭",
+     "pinyin": "huǒjiàn",
+     "english": "rocket",
+     "x": 0.4,
+     "y": 0.2
+    },
+    {
+     "id": "h09",
+     "word": "背包",
+     "pinyin": "bèibāo",
+     "english": "backpack",
+     "x": 0.67,
+     "y": 0.52
+    },
+    {
+     "id": "h12",
+     "word": "楼梯",
+     "pinyin": "lóutī",
+     "english": "stairs",
+     "x": 0.7,
+     "y": 0.9
+    },
+    {
+     "id": "h13",
+     "word": "铁塔",
+     "pinyin": "tiětǎ",
+     "english": "tower",
+     "x": 0.1,
+     "y": 0.12
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "火箭喷着火焰飞向蓝天，旁边有发射塔",
+   "text": "火箭飞上了天空！",
+   "pinyin": "Huǒjiàn fēishang le tiānkōng!",
+   "english": "The rocket flies into the sky!",
+   "segments": [
+    "火箭",
+    "飞上",
+    "了",
+    "天空",
+    "！"
+   ],
+   "words": [
+    "火箭",
+    "飞上",
+    "了",
+    "天空"
+   ],
+   "targetCharacters": [
+    "火",
+    "飞",
+    "天"
+   ],
+   "hotspots": [
+    {
+     "id": "h02",
+     "word": "火箭",
+     "pinyin": "huǒjiàn",
+     "english": "rocket",
+     "x": 0.55,
+     "y": 0.38
+    },
+    {
+     "id": "h14",
+     "word": "天空",
+     "pinyin": "tiānkōng",
+     "english": "sky",
+     "x": 0.85,
+     "y": 0.12
+    },
+    {
+     "id": "h15",
+     "word": "云",
+     "pinyin": "yún",
+     "english": "cloud",
+     "x": 0.83,
+     "y": 0.62
+    },
+    {
+     "id": "h16",
+     "word": "火",
+     "pinyin": "huǒ",
+     "english": "fire",
+     "x": 0.47,
+     "y": 0.62
+    },
+    {
+     "id": "h13",
+     "word": "铁塔",
+     "pinyin": "tiětǎ",
+     "english": "tower",
+     "x": 0.12,
+     "y": 0.42
+    },
+    {
+     "id": "h06",
+     "word": "窗户",
+     "pinyin": "chuānghu",
+     "english": "window",
+     "x": 0.54,
+     "y": 0.15
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "乐乐透过舷窗看见蓝色的地球",
+   "text": "乐乐看见了蓝色的地球。",
+   "pinyin": "Lèlè kànjiàn le lánsè de dìqiú.",
+   "english": "Lele sees the blue Earth.",
+   "segments": [
+    "乐乐",
+    "看见",
+    "了",
+    "蓝色",
+    "的",
+    "地球",
+    "。"
+   ],
+   "words": [
+    "乐乐",
+    "看见",
+    "了",
+    "蓝色",
+    "的",
+    "地球"
+   ],
+   "targetCharacters": [
+    "蓝",
+    "地",
+    "球"
+   ],
+   "hotspots": [
+    {
+     "id": "h17",
+     "word": "地球",
+     "pinyin": "dìqiú",
+     "english": "Earth",
+     "x": 0.73,
+     "y": 0.5
+    },
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.35,
+     "y": 0.42
+    },
+    {
+     "id": "h18",
+     "word": "太阳",
+     "pinyin": "tàiyáng",
+     "english": "sun",
+     "x": 0.82,
+     "y": 0.18
+    },
+    {
+     "id": "h08",
+     "word": "头盔",
+     "pinyin": "tóukuī",
+     "english": "helmet",
+     "x": 0.1,
+     "y": 0.5
+    },
+    {
+     "id": "h09",
+     "word": "背包",
+     "pinyin": "bèibāo",
+     "english": "backpack",
+     "x": 0.08,
+     "y": 0.82
+    },
+    {
+     "id": "h06",
+     "word": "窗户",
+     "pinyin": "chuānghu",
+     "english": "window",
+     "x": 0.88,
+     "y": 0.62
+    },
+    {
+     "id": "h01",
+     "word": "星星",
+     "pinyin": "xīngxing",
+     "english": "stars",
+     "x": 0.55,
+     "y": 0.08
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "乐乐穿着宇航服在月球表面走路，远处有地球",
+   "text": "乐乐在月球上走来走去。",
+   "pinyin": "Lèlè zài yuèqiú shang zǒulái zǒuqù.",
+   "english": "Lele walks around on the Moon.",
+   "segments": [
+    "乐乐",
+    "在",
+    "月球",
+    "上",
+    "走来走去",
+    "。"
+   ],
+   "words": [
+    "乐乐",
+    "在",
+    "月球",
+    "上",
+    "走来走去"
+   ],
+   "targetCharacters": [
+    "月",
+    "球",
+    "走"
+   ],
+   "hotspots": [
+    {
+     "id": "h19",
+     "word": "月球",
+     "pinyin": "yuèqiú",
+     "english": "Moon",
+     "x": 0.35,
+     "y": 0.88
+    },
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.53,
+     "y": 0.29
+    },
+    {
+     "id": "h17",
+     "word": "地球",
+     "pinyin": "dìqiú",
+     "english": "Earth",
+     "x": 0.8,
+     "y": 0.17
+    },
+    {
+     "id": "h09",
+     "word": "背包",
+     "pinyin": "bèibāo",
+     "english": "backpack",
+     "x": 0.28,
+     "y": 0.57
+    },
+    {
+     "id": "h20",
+     "word": "石头",
+     "pinyin": "shítou",
+     "english": "rock",
+     "x": 0.88,
+     "y": 0.72
+    },
+    {
+     "id": "h21",
+     "word": "靴子",
+     "pinyin": "xuēzi",
+     "english": "boot",
+     "x": 0.62,
+     "y": 0.86
+    },
+    {
+     "id": "h01",
+     "word": "星星",
+     "pinyin": "xīngxing",
+     "english": "stars",
+     "x": 0.09,
+     "y": 0.1
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "红白相间的降落伞带着太空舱飞过绿色的田野",
+   "text": "降落伞打开了，乐乐回到了地球。",
+   "pinyin": "Jiàngluòsǎn dǎkāi le, Lèlè huídào le dìqiú.",
+   "english": "The parachute opens, and Lele returns to Earth.",
+   "segments": [
+    "降落伞",
+    "打开",
+    "了",
+    "，",
+    "乐乐",
+    "回到",
+    "了",
+    "地球",
+    "。"
+   ],
+   "words": [
+    "降落伞",
+    "打开",
+    "了",
+    "乐乐",
+    "回到",
+    "了",
+    "地球"
+   ],
+   "targetCharacters": [
+    "伞",
+    "开",
+    "回"
+   ],
+   "hotspots": [
+    {
+     "id": "h22",
+     "word": "降落伞",
+     "pinyin": "jiàngluòsǎn",
+     "english": "parachute",
+     "x": 0.5,
+     "y": 0.18
+    },
+    {
+     "id": "h23",
+     "word": "太空舱",
+     "pinyin": "tàikōngcāng",
+     "english": "space capsule",
+     "x": 0.5,
+     "y": 0.66
+    },
+    {
+     "id": "h15",
+     "word": "云",
+     "pinyin": "yún",
+     "english": "cloud",
+     "x": 0.1,
+     "y": 0.33
+    },
+    {
+     "id": "h24",
+     "word": "山",
+     "pinyin": "shān",
+     "english": "mountain",
+     "x": 0.2,
+     "y": 0.57
+    },
+    {
+     "id": "h25",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.82,
+     "y": 0.8
+    },
+    {
+     "id": "h26",
+     "word": "河",
+     "pinyin": "hé",
+     "english": "river",
+     "x": 0.1,
+     "y": 0.82
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "乐乐开心地在客厅里抱住妈妈",
+   "text": "乐乐醒了，开心地抱住妈妈。",
+   "pinyin": "Lèlè xǐng le, kāixīn de bàozhù māma.",
+   "english": "Lele wakes up and happily hugs Mom.",
+   "segments": [
+    "乐乐",
+    "醒",
+    "了",
+    "，",
+    "开心",
+    "地",
+    "抱住",
+    "妈妈",
+    "。"
+   ],
+   "words": [
+    "乐乐",
+    "醒",
+    "了",
+    "开心",
+    "地",
+    "抱住",
+    "妈妈"
+   ],
+   "targetCharacters": [
+    "醒",
+    "开",
+    "抱"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.38,
+     "y": 0.43
+    },
+    {
+     "id": "h10",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.68,
+     "y": 0.27
+    },
+    {
+     "id": "h27",
+     "word": "沙发",
+     "pinyin": "shāfā",
+     "english": "sofa",
+     "x": 0.12,
+     "y": 0.73
+    },
+    {
+     "id": "h06",
+     "word": "窗户",
+     "pinyin": "chuānghu",
+     "english": "window",
+     "x": 0.22,
+     "y": 0.22
+    },
+    {
+     "id": "h28",
+     "word": "植物",
+     "pinyin": "zhíwù",
+     "english": "plant",
+     "x": 0.92,
+     "y": 0.25
+    },
+    {
+     "id": "h07",
+     "word": "宇航服",
+     "pinyin": "yǔhángfú",
+     "english": "spacesuit",
+     "x": 0.32,
+     "y": 0.88
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "晚上",
+    "乐乐",
+    "看着",
+    "天上",
+    "的",
+    "星星"
+   ],
+   "answer": [
+    "晚上",
+    "乐乐",
+    "看着",
+    "天上",
+    "的",
+    "星星"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "梦里",
+    "乐乐",
+    "穿上",
+    "了",
+    "宇航服"
+   ],
+   "answer": [
+    "梦里",
+    "乐乐",
+    "穿上",
+    "了",
+    "宇航服"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "向",
+    "妈妈",
+    "挥手",
+    "再见"
+   ],
+   "answer": [
+    "乐乐",
+    "向",
+    "妈妈",
+    "挥手",
+    "再见"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "火箭",
+    "飞上",
+    "了",
+    "天空"
+   ],
+   "answer": [
+    "火箭",
+    "飞上",
+    "了",
+    "天空"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "看见",
+    "了",
+    "蓝色",
+    "的",
+    "地球"
+   ],
+   "answer": [
+    "乐乐",
+    "看见",
+    "了",
+    "蓝色",
+    "的",
+    "地球"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "在",
+    "月球",
+    "上",
+    "走来走去"
+   ],
+   "answer": [
+    "乐乐",
+    "在",
+    "月球",
+    "上",
+    "走来走去"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "降落伞",
+    "打开",
+    "了",
+    "乐乐",
+    "回到",
+    "了",
+    "地球"
+   ],
+   "answer": [
+    "降落伞",
+    "打开",
+    "了",
+    "乐乐",
+    "回到",
+    "了",
+    "地球"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "醒",
+    "了",
+    "开心",
+    "地",
+    "抱住",
+    "妈妈"
+   ],
+   "answer": [
+    "乐乐",
+    "醒",
+    "了",
+    "开心",
+    "地",
+    "抱住",
+    "妈妈"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "乐乐穿上了什么",
+   "options": [
+    "宇航服",
+    "雨衣",
+    "帽子"
+   ],
+   "answer": "宇航服",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "地球是什么颜色的",
+   "options": [
+    "蓝色",
+    "红色",
+    "黄色"
+   ],
+   "answer": "蓝色",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "乐乐最后抱住了谁",
+   "options": [
+    "妈妈",
+    "爸爸",
+    "小兔子"
+   ],
+   "answer": "妈妈",
+   "skill": "reading_comprehension"
+  }
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS)",
+  "generated": "19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "晚上，乐乐看着天上的星星。": "audio/c000.mp3",
+   "晚上": "audio/c001.mp3",
+   "乐乐": "audio/c002.mp3",
+   "看着": "audio/c003.mp3",
+   "天上": "audio/c004.mp3",
+   "的": "audio/c005.mp3",
+   "星星": "audio/c006.mp3",
+   "望远镜": "audio/c007.mp3",
+   "窗户": "audio/c008.mp3",
+   "灯": "audio/c009.mp3",
+   "床": "audio/c010.mp3",
+   "火箭": "audio/c011.mp3",
+   "梦里，乐乐穿上了宇航服。": "audio/c012.mp3",
+   "梦里": "audio/c013.mp3",
+   "穿上": "audio/c014.mp3",
+   "了": "audio/c015.mp3",
+   "宇航服": "audio/c016.mp3",
+   "头盔": "audio/c017.mp3",
+   "背包": "audio/c018.mp3",
+   "乐乐向妈妈挥手，再见！": "audio/c019.mp3",
+   "向": "audio/c020.mp3",
+   "妈妈": "audio/c021.mp3",
+   "挥手": "audio/c022.mp3",
+   "再见": "audio/c023.mp3",
+   "手": "audio/c024.mp3",
+   "楼梯": "audio/c025.mp3",
+   "铁塔": "audio/c026.mp3",
+   "火箭飞上了天空！": "audio/c027.mp3",
+   "飞上": "audio/c028.mp3",
+   "天空": "audio/c029.mp3",
+   "云": "audio/c030.mp3",
+   "火": "audio/c031.mp3",
+   "乐乐看见了蓝色的地球。": "audio/c032.mp3",
+   "看见": "audio/c033.mp3",
+   "蓝色": "audio/c034.mp3",
+   "地球": "audio/c035.mp3",
+   "太阳": "audio/c036.mp3",
+   "乐乐在月球上走来走去。": "audio/c037.mp3",
+   "在": "audio/c038.mp3",
+   "月球": "audio/c039.mp3",
+   "上": "audio/c040.mp3",
+   "走来走去": "audio/c041.mp3",
+   "石头": "audio/c042.mp3",
+   "靴子": "audio/c043.mp3",
+   "降落伞打开了，乐乐回到了地球。": "audio/c044.mp3",
+   "降落伞": "audio/c045.mp3",
+   "打开": "audio/c046.mp3",
+   "回到": "audio/c047.mp3",
+   "太空舱": "audio/c048.mp3",
+   "山": "audio/c049.mp3",
+   "树": "audio/c050.mp3",
+   "河": "audio/c051.mp3",
+   "乐乐醒了，开心地抱住妈妈。": "audio/c052.mp3",
+   "醒": "audio/c053.mp3",
+   "开心": "audio/c054.mp3",
+   "地": "audio/c055.mp3",
+   "抱住": "audio/c056.mp3",
+   "沙发": "audio/c057.mp3",
+   "植物": "audio/c058.mp3",
+   "乐乐穿上了什么？": "audio/c059.mp3",
+   "乐乐穿上了什么": "audio/c060.mp3",
+   "雨衣": "audio/c060.mp3",
+   "帽子": "audio/c061.mp3",
+   "地球是什么颜色的？": "audio/c062.mp3",
+   "地球是什么颜色的": "audio/c063.mp3",
+   "红色": "audio/c063.mp3",
+   "黄色": "audio/c064.mp3",
+   "乐乐最后抱住了谁？": "audio/c065.mp3",
+   "乐乐最后抱住了谁": "audio/c066.mp3",
+   "爸爸": "audio/c066.mp3",
+   "小兔子": "audio/c067.mp3"
+  }
+ }
+}
