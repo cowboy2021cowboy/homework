@@ -1,0 +1,972 @@
+{
+ "schemaVersion": 1,
+ "id": "supermarket-helper",
+ "title": "超市小帮手",
+ "titleEnglish": "Little Supermarket Helper",
+ "theme": "daily-life",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "supermarket-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "Photographic-style AI-generated images of fictional people, cropped from a storyboard and upscaled to 1200x900 (softer than native art). Page 7: at the owner's request the text follows the image (the boy stirs at the stove with Mom right beside him), not the original line 'Mom cooks, I help beside her'. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "苹果",
+  "香蕉",
+  "牛奶",
+  "结账"
+ ],
+ "targetCharacters": [
+  "苹",
+  "香",
+  "奶",
+  "帮"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "男孩在水果区开心地挑一个红苹果",
+   "text": "我先挑了一个红苹果。",
+   "pinyin": "Wǒ xiān tiāo le yí ge hóng píngguǒ.",
+   "english": "First, I pick a red apple.",
+   "segments": [
+    "我",
+    "先",
+    "挑了",
+    "一个",
+    "红",
+    "苹果",
+    "。"
+   ],
+   "words": [
+    "我",
+    "先",
+    "挑了",
+    "一个",
+    "红",
+    "苹果"
+   ],
+   "targetCharacters": [
+    "挑",
+    "苹"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "苹果",
+     "pinyin": "píngguǒ",
+     "english": "apple",
+     "x": 0.78,
+     "y": 0.52
+    },
+    {
+     "id": "h01",
+     "word": "红",
+     "pinyin": "hóng",
+     "english": "red",
+     "x": 0.62,
+     "y": 0.72
+    },
+    {
+     "id": "h02",
+     "word": "青苹果",
+     "pinyin": "qīngpíngguǒ",
+     "english": "green apple",
+     "x": 0.93,
+     "y": 0.8
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.38,
+     "y": 0.28
+    },
+    {
+     "id": "h04",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.2,
+     "y": 0.73
+    },
+    {
+     "id": "h05",
+     "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
+     "x": 0.95,
+     "y": 0.2
+    },
+    {
+     "id": "h06",
+     "word": "货架",
+     "pinyin": "huòjià",
+     "english": "shelf",
+     "x": 0.07,
+     "y": 0.4
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "男孩双手拿着一串香蕉，笑得很开心",
+   "text": "我又拿了一串香蕉。",
+   "pinyin": "Wǒ yòu ná le yí chuàn xiāngjiāo.",
+   "english": "Then I pick up a bunch of bananas.",
+   "segments": [
+    "我",
+    "又",
+    "拿了",
+    "一串",
+    "香蕉",
+    "。"
+   ],
+   "words": [
+    "我",
+    "又",
+    "拿了",
+    "一串",
+    "香蕉"
+   ],
+   "targetCharacters": [
+    "拿",
+    "香"
+   ],
+   "hotspots": [
+    {
+     "id": "h05",
+     "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
+     "x": 0.68,
+     "y": 0.6
+    },
+    {
+     "id": "h07",
+     "word": "拿",
+     "pinyin": "ná",
+     "english": "take",
+     "x": 0.47,
+     "y": 0.8
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.42,
+     "y": 0.36
+    },
+    {
+     "id": "h04",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.28,
+     "y": 0.85
+    },
+    {
+     "id": "h08",
+     "word": "蔬菜",
+     "pinyin": "shūcài",
+     "english": "vegetables",
+     "x": 0.1,
+     "y": 0.58
+    },
+    {
+     "id": "h09",
+     "word": "水果",
+     "pinyin": "shuǐguǒ",
+     "english": "fruit",
+     "x": 0.78,
+     "y": 0.15
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "男孩背着书包，在冷藏柜前伸手拿牛奶",
+   "text": "我们还要买牛奶。",
+   "pinyin": "Wǒmen hái yào mǎi niúnǎi.",
+   "english": "We also need to buy milk.",
+   "segments": [
+    "我们",
+    "还要",
+    "买",
+    "牛奶",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "还要",
+    "买",
+    "牛奶"
+   ],
+   "targetCharacters": [
+    "买",
+    "奶"
+   ],
+   "hotspots": [
+    {
+     "id": "h10",
+     "word": "牛奶",
+     "pinyin": "niúnǎi",
+     "english": "milk",
+     "x": 0.2,
+     "y": 0.52
+    },
+    {
+     "id": "h11",
+     "word": "买",
+     "pinyin": "mǎi",
+     "english": "buy",
+     "x": 0.28,
+     "y": 0.3
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.68,
+     "y": 0.3
+    },
+    {
+     "id": "h13",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.87,
+     "y": 0.72
+    },
+    {
+     "id": "h04",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.58,
+     "y": 0.72
+    },
+    {
+     "id": "h12",
+     "word": "冷藏柜",
+     "pinyin": "lěngcángguì",
+     "english": "fridge case",
+     "x": 0.4,
+     "y": 0.1
+    },
+    {
+     "id": "h06",
+     "word": "货架",
+     "pinyin": "huòjià",
+     "english": "shelf",
+     "x": 0.35,
+     "y": 0.9
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "一家人在收银台放好商品，桌上有草莓、蔬菜和牛奶",
+   "text": "买好了，我们去结账。",
+   "pinyin": "Mǎi hǎo le, wǒmen qù jiézhàng.",
+   "english": "We are done shopping. Let’s check out.",
+   "segments": [
+    "买好了",
+    "，",
+    "我们",
+    "去",
+    "结账",
+    "。"
+   ],
+   "words": [
+    "买好了",
+    "我们",
+    "去",
+    "结账"
+   ],
+   "targetCharacters": [
+    "结",
+    "账"
+   ],
+   "hotspots": [
+    {
+     "id": "h14",
+     "word": "结账",
+     "pinyin": "jiézhàng",
+     "english": "check out",
+     "x": 0.56,
+     "y": 0.64
+    },
+    {
+     "id": "h15",
+     "word": "草莓",
+     "pinyin": "cǎoméi",
+     "english": "strawberry",
+     "x": 0.57,
+     "y": 0.84
+    },
+    {
+     "id": "h16",
+     "word": "爸爸",
+     "pinyin": "bàba",
+     "english": "dad",
+     "x": 0.63,
+     "y": 0.12
+    },
+    {
+     "id": "h17",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.84,
+     "y": 0.22
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.38,
+     "y": 0.31
+    },
+    {
+     "id": "h10",
+     "word": "牛奶",
+     "pinyin": "niúnǎi",
+     "english": "milk",
+     "x": 0.95,
+     "y": 0.66
+    },
+    {
+     "id": "h08",
+     "word": "蔬菜",
+     "pinyin": "shūcài",
+     "english": "vegetables",
+     "x": 0.78,
+     "y": 0.6
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "男孩提着装有蔬菜的纸袋，爸爸妈妈在身后微笑",
+   "text": "我帮爸爸妈妈提东西。",
+   "pinyin": "Wǒ bāng bàba māma tí dōngxi.",
+   "english": "I help Mom and Dad carry the groceries.",
+   "segments": [
+    "我",
+    "帮",
+    "爸爸",
+    "妈妈",
+    "提",
+    "东西",
+    "。"
+   ],
+   "words": [
+    "我",
+    "帮",
+    "爸爸",
+    "妈妈",
+    "提",
+    "东西"
+   ],
+   "targetCharacters": [
+    "帮",
+    "提"
+   ],
+   "hotspots": [
+    {
+     "id": "h18",
+     "word": "帮忙",
+     "pinyin": "bāngmáng",
+     "english": "help",
+     "x": 0.45,
+     "y": 0.78
+    },
+    {
+     "id": "h08",
+     "word": "蔬菜",
+     "pinyin": "shūcài",
+     "english": "vegetables",
+     "x": 0.3,
+     "y": 0.55
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.39,
+     "y": 0.31
+    },
+    {
+     "id": "h16",
+     "word": "爸爸",
+     "pinyin": "bàba",
+     "english": "dad",
+     "x": 0.72,
+     "y": 0.08
+    },
+    {
+     "id": "h17",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.92,
+     "y": 0.19
+    },
+    {
+     "id": "h19",
+     "word": "红椒",
+     "pinyin": "hóngjiāo",
+     "english": "red pepper",
+     "x": 0.53,
+     "y": 0.57
+    },
+    {
+     "id": "h20",
+     "word": "购物袋",
+     "pinyin": "gòuwùdài",
+     "english": "shopping bag",
+     "x": 0.7,
+     "y": 0.48
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "男孩在水槽边清洗红甜椒",
+   "text": "回到家，我把蔬菜洗干净。",
+   "pinyin": "Huídào jiā, wǒ bǎ shūcài xǐ gānjìng.",
+   "english": "Back home, I wash the vegetables.",
+   "segments": [
+    "回到家",
+    "，",
+    "我",
+    "把",
+    "蔬菜",
+    "洗",
+    "干净",
+    "。"
+   ],
+   "words": [
+    "回到家",
+    "我",
+    "把",
+    "蔬菜",
+    "洗",
+    "干净"
+   ],
+   "targetCharacters": [
+    "洗",
+    "净"
+   ],
+   "hotspots": [
+    {
+     "id": "h19",
+     "word": "红椒",
+     "pinyin": "hóngjiāo",
+     "english": "red pepper",
+     "x": 0.78,
+     "y": 0.7
+    },
+    {
+     "id": "h21",
+     "word": "洗",
+     "pinyin": "xǐ",
+     "english": "wash",
+     "x": 0.64,
+     "y": 0.8
+    },
+    {
+     "id": "h22",
+     "word": "干净",
+     "pinyin": "gānjìng",
+     "english": "clean",
+     "x": 0.74,
+     "y": 0.45
+    },
+    {
+     "id": "h23",
+     "word": "水龙头",
+     "pinyin": "shuǐlóngtóu",
+     "english": "faucet",
+     "x": 0.88,
+     "y": 0.22
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.43,
+     "y": 0.3
+    },
+    {
+     "id": "h24",
+     "word": "水槽",
+     "pinyin": "shuǐcáo",
+     "english": "sink",
+     "x": 0.45,
+     "y": 0.96
+    },
+    {
+     "id": "h25",
+     "word": "植物",
+     "pinyin": "zhíwù",
+     "english": "plant",
+     "x": 0.95,
+     "y": 0.46
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "男孩在妈妈身边用木铲翻炒锅里的菜，妈妈笑着在一旁陪着他",
+   "text": "我和妈妈一起做饭。",
+   "pinyin": "Wǒ hé māma yìqǐ zuòfàn.",
+   "english": "Mom and I cook together.",
+   "segments": [
+    "我",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭",
+    "。"
+   ],
+   "words": [
+    "我",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
+   ],
+   "targetCharacters": [
+    "饭",
+    "起"
+   ],
+   "hotspots": [
+    {
+     "id": "h26",
+     "word": "做饭",
+     "pinyin": "zuòfàn",
+     "english": "cook",
+     "x": 0.55,
+     "y": 0.87
+    },
+    {
+     "id": "h17",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.72,
+     "y": 0.22
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.38,
+     "y": 0.33
+    },
+    {
+     "id": "h34",
+     "word": "一起",
+     "pinyin": "yìqǐ",
+     "english": "together",
+     "x": 0.55,
+     "y": 0.47
+    },
+    {
+     "id": "h28",
+     "word": "围裙",
+     "pinyin": "wéiqún",
+     "english": "apron",
+     "x": 0.17,
+     "y": 0.88
+    },
+    {
+     "id": "h35",
+     "word": "铲子",
+     "pinyin": "chǎnzi",
+     "english": "spatula",
+     "x": 0.38,
+     "y": 0.78
+    },
+    {
+     "id": "h29",
+     "word": "西红柿",
+     "pinyin": "xīhóngshì",
+     "english": "tomato",
+     "x": 0.96,
+     "y": 0.94
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "一家人坐在餐桌前开心地吃晚饭",
+   "text": "我们一起吃晚饭，真开心！",
+   "pinyin": "Wǒmen yìqǐ chī wǎnfàn, zhēn kāixīn!",
+   "english": "We eat dinner together. How happy we are!",
+   "segments": [
+    "我们",
+    "一起",
+    "吃",
+    "晚饭",
+    "，",
+    "真",
+    "开心",
+    "！"
+   ],
+   "words": [
+    "我们",
+    "一起",
+    "吃",
+    "晚饭",
+    "真",
+    "开心"
+   ],
+   "targetCharacters": [
+    "晚",
+    "饭"
+   ],
+   "hotspots": [
+    {
+     "id": "h30",
+     "word": "晚饭",
+     "pinyin": "wǎnfàn",
+     "english": "dinner",
+     "x": 0.53,
+     "y": 0.82
+    },
+    {
+     "id": "h31",
+     "word": "开心",
+     "pinyin": "kāixīn",
+     "english": "happy",
+     "x": 0.52,
+     "y": 0.4
+    },
+    {
+     "id": "h17",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.12,
+     "y": 0.28
+    },
+    {
+     "id": "h16",
+     "word": "爸爸",
+     "pinyin": "bàba",
+     "english": "dad",
+     "x": 0.92,
+     "y": 0.17
+    },
+    {
+     "id": "h03",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.44,
+     "y": 0.18
+    },
+    {
+     "id": "h32",
+     "word": "椅子",
+     "pinyin": "yǐzi",
+     "english": "chair",
+     "x": 0.15,
+     "y": 0.68
+    },
+    {
+     "id": "h33",
+     "word": "盘子",
+     "pinyin": "pánzi",
+     "english": "plate",
+     "x": 0.83,
+     "y": 0.95
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "先",
+    "挑了",
+    "一个",
+    "红",
+    "苹果"
+   ],
+   "answer": [
+    "我",
+    "先",
+    "挑了",
+    "一个",
+    "红",
+    "苹果"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "又",
+    "拿了",
+    "一串",
+    "香蕉"
+   ],
+   "answer": [
+    "我",
+    "又",
+    "拿了",
+    "一串",
+    "香蕉"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "还要",
+    "买",
+    "牛奶"
+   ],
+   "answer": [
+    "我们",
+    "还要",
+    "买",
+    "牛奶"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "买好了",
+    "我们",
+    "去",
+    "结账"
+   ],
+   "answer": [
+    "买好了",
+    "我们",
+    "去",
+    "结账"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "帮",
+    "爸爸",
+    "妈妈",
+    "提",
+    "东西"
+   ],
+   "answer": [
+    "我",
+    "帮",
+    "爸爸",
+    "妈妈",
+    "提",
+    "东西"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "回到家",
+    "我",
+    "把",
+    "蔬菜",
+    "洗",
+    "干净"
+   ],
+   "answer": [
+    "回到家",
+    "我",
+    "把",
+    "蔬菜",
+    "洗",
+    "干净"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
+   ],
+   "answer": [
+    "我",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "一起",
+    "吃",
+    "晚饭",
+    "真",
+    "开心"
+   ],
+   "answer": [
+    "我们",
+    "一起",
+    "吃",
+    "晚饭",
+    "真",
+    "开心"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "我先挑了什么",
+   "options": [
+    "苹果",
+    "牛奶",
+    "面包"
+   ],
+   "answer": "苹果",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "回家后我洗了什么",
+   "options": [
+    "蔬菜",
+    "书包",
+    "鞋子"
+   ],
+   "answer": "蔬菜",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "最后我们一起做什么",
+   "options": [
+    "吃晚饭",
+    "上学",
+    "睡觉"
+   ],
+   "answer": "吃晚饭",
+   "skill": "reading_comprehension"
+  }
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS)",
+  "generated": "19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "我先挑了一个红苹果。": "audio/c000.mp3",
+   "我": "audio/c001.mp3",
+   "先": "audio/c002.mp3",
+   "挑了": "audio/c003.mp3",
+   "一个": "audio/c004.mp3",
+   "红": "audio/c005.mp3",
+   "苹果": "audio/c006.mp3",
+   "青苹果": "audio/c007.mp3",
+   "男孩": "audio/c008.mp3",
+   "外套": "audio/c009.mp3",
+   "香蕉": "audio/c010.mp3",
+   "货架": "audio/c011.mp3",
+   "我又拿了一串香蕉。": "audio/c012.mp3",
+   "又": "audio/c013.mp3",
+   "拿了": "audio/c014.mp3",
+   "一串": "audio/c015.mp3",
+   "拿": "audio/c016.mp3",
+   "蔬菜": "audio/c017.mp3",
+   "水果": "audio/c018.mp3",
+   "我们还要买牛奶。": "audio/c019.mp3",
+   "我们": "audio/c020.mp3",
+   "还要": "audio/c021.mp3",
+   "买": "audio/c022.mp3",
+   "牛奶": "audio/c023.mp3",
+   "书包": "audio/c024.mp3",
+   "冷藏柜": "audio/c025.mp3",
+   "买好了，我们去结账。": "audio/c026.mp3",
+   "买好了": "audio/c027.mp3",
+   "去": "audio/c028.mp3",
+   "结账": "audio/c029.mp3",
+   "草莓": "audio/c030.mp3",
+   "爸爸": "audio/c031.mp3",
+   "妈妈": "audio/c032.mp3",
+   "我帮爸爸妈妈提东西。": "audio/c033.mp3",
+   "帮": "audio/c034.mp3",
+   "提": "audio/c035.mp3",
+   "东西": "audio/c036.mp3",
+   "帮忙": "audio/c037.mp3",
+   "红椒": "audio/c038.mp3",
+   "购物袋": "audio/c039.mp3",
+   "回到家，我把蔬菜洗干净。": "audio/c040.mp3",
+   "回到家": "audio/c041.mp3",
+   "把": "audio/c042.mp3",
+   "洗": "audio/c043.mp3",
+   "干净": "audio/c044.mp3",
+   "水龙头": "audio/c045.mp3",
+   "水槽": "audio/c046.mp3",
+   "植物": "audio/c047.mp3",
+   "我和妈妈一起做饭。": "audio/c048.mp3",
+   "和": "audio/c049.mp3",
+   "一起": "audio/c050.mp3",
+   "做饭": "audio/c051.mp3",
+   "围裙": "audio/c052.mp3",
+   "铲子": "audio/c053.mp3",
+   "西红柿": "audio/c054.mp3",
+   "我们一起吃晚饭，真开心！": "audio/c055.mp3",
+   "吃": "audio/c056.mp3",
+   "晚饭": "audio/c057.mp3",
+   "真": "audio/c058.mp3",
+   "开心": "audio/c059.mp3",
+   "椅子": "audio/c060.mp3",
+   "盘子": "audio/c061.mp3",
+   "我先挑了什么？": "audio/c062.mp3",
+   "我先挑了什么": "audio/c063.mp3",
+   "面包": "audio/c063.mp3",
+   "回家后我洗了什么？": "audio/c064.mp3",
+   "回家后我洗了什么": "audio/c065.mp3",
+   "鞋子": "audio/c065.mp3",
+   "最后我们一起做什么？": "audio/c066.mp3",
+   "最后我们一起做什么": "audio/c067.mp3",
+   "吃晚饭": "audio/c067.mp3",
+   "上学": "audio/c068.mp3",
+   "睡觉": "audio/c069.mp3"
+  }
+ }
+}

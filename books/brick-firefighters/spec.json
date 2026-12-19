@@ -1,0 +1,659 @@
+{
+ "id": "brick-firefighters",
+ "title": "积木消防队",
+ "titleEnglish": "Little Brick Firefighters",
+ "theme": "safety",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "brick-firefighters-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "AI-generated images cropped from a storyboard and upscaled to 1200x900 (softer than native art). Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text. Safety book. The rescue scene (page 2) is a fictional brick game and must not be imitated; in a real fire children should leave at once, never rescue pets or fight the fire or go back inside, and an adult calls the emergency number from a safe place. Page 1 hose training is an adult-supervised simulation only. Brick-toy art style resembles well-known minifigure toys; check before any commercial release.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "消防员",
+  "消防车",
+  "安全",
+  "烟雾"
+ ],
+ "targetCharacters": [
+  "消",
+  "防",
+  "安",
+  "离"
+ ],
+ "dict": {
+  "水管": [
+   "shuǐguǎn",
+   "hose"
+  ],
+  "小明": [
+   "Xiǎomíng",
+   "Xiaoming"
+  ],
+  "小雨": [
+   "Xiǎoyǔ",
+   "Xiaoyu"
+  ],
+  "水": [
+   "shuǐ",
+   "water"
+  ],
+  "消防车": [
+   "xiāofángchē",
+   "fire engine"
+  ],
+  "小狗": [
+   "xiǎogǒu",
+   "puppy"
+  ],
+  "头盔": [
+   "tóukuī",
+   "helmet"
+  ],
+  "消防员": [
+   "xiāofángyuán",
+   "firefighter"
+  ],
+  "梯子": [
+   "tīzi",
+   "ladder"
+  ],
+  "小猫": [
+   "xiǎomāo",
+   "kitten"
+  ],
+  "火": [
+   "huǒ",
+   "fire"
+  ],
+  "烟": [
+   "yān",
+   "smoke"
+  ],
+  "楼房": [
+   "lóufáng",
+   "building"
+  ],
+  "开心": [
+   "kāixīn",
+   "happy"
+  ],
+  "手": [
+   "shǒu",
+   "hand"
+  ],
+  "车灯": [
+   "chēdēng",
+   "headlight"
+  ],
+  "轮子": [
+   "lúnzi",
+   "wheel"
+  ],
+  "报警器": [
+   "bàojǐngqì",
+   "smoke alarm"
+  ],
+  "灭火器": [
+   "mièhuǒqì",
+   "fire extinguisher"
+  ],
+  "安全出口": [
+   "ānquán chūkǒu",
+   "emergency exit"
+  ],
+  "烟雾": [
+   "yānwù",
+   "smoke"
+  ],
+  "背包": [
+   "bēibāo",
+   "backpack"
+  ],
+  "地板": [
+   "dìbǎn",
+   "floor"
+  ],
+  "消防站": [
+   "xiāofángzhàn",
+   "fire station"
+  ],
+  "太阳": [
+   "tàiyáng",
+   "sun"
+  ],
+  "城市": [
+   "chéngshì",
+   "city"
+  ],
+  "花": [
+   "huā",
+   "flower"
+  ]
+ },
+ "pages": [
+  {
+   "text": "小明和小雨来到消防站，学习怎样使用水管。",
+   "pinyin": "Xiǎomíng hé Xiǎoyǔ láidào xiāofángzhàn, xuéxí zěnyàng shǐyòng shuǐguǎn.",
+   "english": "Xiaoming and Xiaoyu visit the fire station and learn about fire hoses.",
+   "segments": [
+    "小明",
+    "和",
+    "小雨",
+    "来到",
+    "消防站",
+    "，",
+    "学习",
+    "怎样",
+    "使用",
+    "水管",
+    "。"
+   ],
+   "alt": "小明和小雨戴着消防头盔，在消防站体验水管喷水，小狗在旁边",
+   "targetCharacters": [
+    "消",
+    "管"
+   ],
+   "hotspots": [
+    [
+     "水管",
+     0.25,
+     0.82
+    ],
+    [
+     "小明",
+     0.2,
+     0.55
+    ],
+    [
+     "小雨",
+     0.47,
+     0.52
+    ],
+    [
+     "水",
+     0.8,
+     0.35
+    ],
+    [
+     "消防车",
+     0.72,
+     0.15
+    ],
+    [
+     "小狗",
+     0.78,
+     0.8
+    ],
+    [
+     "头盔",
+     0.5,
+     0.3
+    ]
+   ]
+  },
+  {
+   "text": "在积木游戏里，消防员用梯子救小猫。",
+   "pinyin": "Zài jīmù yóuxì lǐ, xiāofángyuán yòng tīzi jiù xiǎomāo.",
+   "english": "In the brick game, firefighters use a ladder to rescue a kitten.",
+   "segments": [
+    "在",
+    "积木",
+    "游戏",
+    "里",
+    "，",
+    "消防员",
+    "用",
+    "梯子",
+    "救",
+    "小猫",
+    "。"
+   ],
+   "alt": "在积木游戏里，积木消防员爬上梯子，从着火的窗边救小猫",
+   "targetCharacters": [
+    "梯",
+    "救"
+   ],
+   "hotspots": [
+    [
+     "消防员",
+     0.47,
+     0.42
+    ],
+    [
+     "梯子",
+     0.62,
+     0.75
+    ],
+    [
+     "小猫",
+     0.77,
+     0.28
+    ],
+    [
+     "火",
+     0.47,
+     0.1
+    ],
+    [
+     "烟",
+     0.2,
+     0.15
+    ],
+    [
+     "头盔",
+     0.2,
+     0.55
+    ],
+    [
+     "楼房",
+     0.88,
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "小猫安全了，大家都很开心！",
+   "pinyin": "Xiǎomāo ānquán le, dàjiā dōu hěn kāixīn!",
+   "english": "The kitten is safe, and everyone is happy!",
+   "segments": [
+    "小猫",
+    "安全",
+    "了",
+    "，",
+    "大家",
+    "都",
+    "很",
+    "开心",
+    "！"
+   ],
+   "alt": "两名积木消防员抱着获救的小猫，小狗在旁边开心地笑",
+   "targetCharacters": [
+    "猫",
+    "安"
+   ],
+   "hotspots": [
+    [
+     "小猫",
+     0.52,
+     0.58
+    ],
+    [
+     "消防员",
+     0.36,
+     0.35
+    ],
+    [
+     "开心",
+     0.72,
+     0.42
+    ],
+    [
+     "头盔",
+     0.82,
+     0.18
+    ],
+    [
+     "小狗",
+     0.15,
+     0.72
+    ],
+    [
+     "手",
+     0.42,
+     0.8
+    ],
+    [
+     "消防车",
+     0.08,
+     0.22
+    ]
+   ]
+  },
+  {
+   "text": "红色的消防车开回消防站。",
+   "pinyin": "Hóngsè de xiāofángchē kāihuí xiāofángzhàn.",
+   "english": "The red fire engine returns to the fire station.",
+   "segments": [
+    "红色",
+    "的",
+    "消防车",
+    "开回",
+    "消防站",
+    "。"
+   ],
+   "alt": "红色消防车载着两个孩子和小狗，开在城市道路上",
+   "targetCharacters": [
+    "红",
+    "回"
+   ],
+   "hotspots": [
+    [
+     "消防车",
+     0.42,
+     0.72
+    ],
+    [
+     "梯子",
+     0.68,
+     0.15
+    ],
+    [
+     "车灯",
+     0.2,
+     0.73
+    ],
+    [
+     "轮子",
+     0.67,
+     0.82
+    ],
+    [
+     "小明",
+     0.35,
+     0.44
+    ],
+    [
+     "小雨",
+     0.52,
+     0.44
+    ],
+    [
+     "小狗",
+     0.65,
+     0.54
+    ]
+   ]
+  },
+  {
+   "text": "消防员告诉大家：小朋友不能玩火。",
+   "pinyin": "Xiāofángyuán gàosu dàjiā: xiǎopéngyou bù néng wán huǒ.",
+   "english": "The firefighter tells everyone: children must not play with fire.",
+   "segments": [
+    "消防员",
+    "告诉",
+    "大家",
+    "：",
+    "小朋友",
+    "不能",
+    "玩",
+    "火",
+    "。"
+   ],
+   "alt": "消防员指着安全标牌，告诉孩子们不能玩火",
+   "targetCharacters": [
+    "告",
+    "玩"
+   ],
+   "hotspots": [
+    [
+     "消防员",
+     0.18,
+     0.42
+    ],
+    [
+     "报警器",
+     0.5,
+     0.17
+    ],
+    [
+     "灭火器",
+     0.8,
+     0.15
+    ],
+    [
+     "安全出口",
+     0.58,
+     0.42
+    ],
+    [
+     "火",
+     0.81,
+     0.42
+    ],
+    [
+     "小明",
+     0.45,
+     0.7
+    ],
+    [
+     "小雨",
+     0.85,
+     0.75
+    ]
+   ]
+  },
+  {
+   "text": "听到火警，要马上离开。遇到烟雾，要低下身体。",
+   "pinyin": "Tīngdào huǒjǐng, yào mǎshàng líkāi. Yùdào yānwù, yào dīxià shēntǐ.",
+   "english": "When you hear a fire alarm, leave immediately. Stay low if there is smoke.",
+   "segments": [
+    "听到",
+    "火警",
+    "，",
+    "要",
+    "马上",
+    "离开",
+    "。",
+    "遇到",
+    "烟雾",
+    "，",
+    "要",
+    "低下",
+    "身体",
+    "。"
+   ],
+   "alt": "烟雾里，两个孩子和小狗趴低身体，用手捂着嘴",
+   "targetCharacters": [
+    "离",
+    "烟"
+   ],
+   "hotspots": [
+    [
+     "烟雾",
+     0.42,
+     0.08
+    ],
+    [
+     "安全出口",
+     0.82,
+     0.13
+    ],
+    [
+     "小明",
+     0.28,
+     0.47
+    ],
+    [
+     "小雨",
+     0.57,
+     0.52
+    ],
+    [
+     "小狗",
+     0.82,
+     0.72
+    ],
+    [
+     "背包",
+     0.1,
+     0.65
+    ],
+    [
+     "地板",
+     0.5,
+     0.92
+    ]
+   ]
+  },
+  {
+   "text": "到了安全的地方，就不要再回去了。谢谢消防员！",
+   "pinyin": "Dào le ānquán de dìfang, jiù bú yào zài huíqu le. Xièxie xiāofángyuán!",
+   "english": "Once outside and safe, never go back inside. Thank you, firefighters!",
+   "segments": [
+    "到了",
+    "安全",
+    "的",
+    "地方",
+    "，",
+    "就",
+    "不要",
+    "再",
+    "回去",
+    "了",
+    "。",
+    "谢谢",
+    "消防员",
+    "！"
+   ],
+   "alt": "孩子们和小狗在消防站外，向消防员说谢谢",
+   "targetCharacters": [
+    "谢",
+    "回"
+   ],
+   "hotspots": [
+    [
+     "消防员",
+     0.17,
+     0.45
+    ],
+    [
+     "手",
+     0.33,
+     0.38
+    ],
+    [
+     "小明",
+     0.5,
+     0.58
+    ],
+    [
+     "小雨",
+     0.7,
+     0.55
+    ],
+    [
+     "小狗",
+     0.86,
+     0.8
+    ],
+    [
+     "消防站",
+     0.55,
+     0.12
+    ],
+    [
+     "消防车",
+     0.85,
+     0.33
+    ]
+   ]
+  },
+  {
+   "text": "太阳下山了。今天，我们学会了保护自己！",
+   "pinyin": "Tàiyáng xiàshān le. Jīntiān, wǒmen xuéhuì le bǎohù zìjǐ!",
+   "english": "The sun sets. Today we learned how to keep ourselves safe!",
+   "segments": [
+    "太阳",
+    "下山",
+    "了",
+    "。",
+    "今天",
+    "，",
+    "我们",
+    "学会",
+    "了",
+    "保护",
+    "自己",
+    "！"
+   ],
+   "alt": "孩子和小狗在消防站旁看夕阳",
+   "targetCharacters": [
+    "保",
+    "护"
+   ],
+   "hotspots": [
+    [
+     "太阳",
+     0.7,
+     0.35
+    ],
+    [
+     "消防站",
+     0.13,
+     0.58
+    ],
+    [
+     "小明",
+     0.35,
+     0.64
+    ],
+    [
+     "小雨",
+     0.57,
+     0.6
+    ],
+    [
+     "小狗",
+     0.78,
+     0.78
+    ],
+    [
+     "城市",
+     0.88,
+     0.4
+    ],
+    [
+     "花",
+     0.2,
+     0.93
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "消防车是什么颜色",
+   "options": [
+    "红色",
+    "绿色",
+    "紫色"
+   ],
+   "answer": "红色"
+  },
+  {
+   "question": "小朋友可以玩火吗",
+   "options": [
+    "不可以",
+    "可以",
+    "每天都可以"
+   ],
+   "answer": "不可以"
+  },
+  {
+   "question": "听到火警应该怎么办",
+   "options": [
+    "马上离开",
+    "躲起来",
+    "回去拿玩具"
+   ],
+   "answer": "马上离开"
+  },
+  {
+   "question": "到了安全的地方，要不要再回去",
+   "options": [
+    "不要",
+    "要",
+    "回去看看"
+   ],
+   "answer": "不要"
+  }
+ ]
+}

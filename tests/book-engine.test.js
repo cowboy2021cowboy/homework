@@ -70,7 +70,7 @@ cat.books.forEach(entry => {
     need.forEach(x => { assert(bk.audio.clips[x], 'no clip for ' + x); assert(fs.statSync(path.join(dir, bk.audio.clips[x])).size > 1000); });
   });
   t('[' + entry.id + '] hotspots 12% apart', () => bk.pages.forEach(p => p.hotspots.forEach((a, i) => p.hotspots.slice(i + 1).forEach(b => assert(Math.hypot(a.x - b.x, (a.y - b.y) * 0.75) > 0.12, p.id + ' ' + a.word + '/' + b.word)))));
-  t('[' + entry.id + '] three quiz questions', () => assert.strictEqual(bk.quiz.length, 3));
+  t('[' + entry.id + '] 3-5 quiz questions', () => assert(bk.quiz.length >= 3 && bk.quiz.length <= 5));
 });
 t('readScore: exact, almost, retry, punctuation ignored, per-word marks', () => {
   const seg = ['我', '认真', '刷牙', '。'];

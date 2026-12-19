@@ -1,0 +1,639 @@
+{
+ "id": "fox-sharing",
+ "title": "小狐狸学分享",
+ "titleEnglish": "Little Fox Learns to Share",
+ "theme": "friendship",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "fox-sharing-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "AI-generated images cropped from a storyboard and upscaled to 1200x900 (softer than native art); thin white gutter strips on the left/top edges were cropped off. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text. Page 3 has an unlabeled thought bubble (kept, as supplied).",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "分享",
+  "狐狸",
+  "一起",
+  "开心"
+ ],
+ "targetCharacters": [
+  "狐",
+  "享",
+  "分",
+  "朋"
+ ],
+ "dict": {
+  "狐狸": [
+   "húli",
+   "fox"
+  ],
+  "苹果": [
+   "píngguǒ",
+   "apple"
+  ],
+  "水果": [
+   "shuǐguǒ",
+   "fruit"
+  ],
+  "篮子": [
+   "lánzi",
+   "basket"
+  ],
+  "葡萄": [
+   "pútao",
+   "grapes"
+  ],
+  "树": [
+   "shù",
+   "tree"
+  ],
+  "尾巴": [
+   "wěiba",
+   "tail"
+  ],
+  "兔子": [
+   "tùzi",
+   "rabbit"
+  ],
+  "松鼠": [
+   "sōngshǔ",
+   "squirrel"
+  ],
+  "耳朵": [
+   "ěrduo",
+   "ear"
+  ],
+  "草地": [
+   "cǎodì",
+   "grass"
+  ],
+  "想": [
+   "xiǎng",
+   "think; want"
+  ],
+  "一起": [
+   "yìqǐ",
+   "together"
+  ],
+  "手": [
+   "shǒu",
+   "hand"
+  ],
+  "分享": [
+   "fēnxiǎng",
+   "share"
+  ],
+  "刺猬": [
+   "cìwei",
+   "hedgehog"
+  ],
+  "请": [
+   "qǐng",
+   "please"
+  ],
+  "笑": [
+   "xiào",
+   "smile; laugh"
+  ],
+  "脚": [
+   "jiǎo",
+   "foot"
+  ],
+  "花": [
+   "huā",
+   "flower"
+  ],
+  "太阳": [
+   "tàiyáng",
+   "sun"
+  ],
+  "山": [
+   "shān",
+   "mountain"
+  ],
+  "云": [
+   "yún",
+   "cloud"
+  ]
+ },
+ "pages": [
+  {
+   "text": "小狐狸带着一篮水果，坐在树下吃苹果。",
+   "pinyin": "Xiǎo húli dàizhe yì lán shuǐguǒ, zuò zài shù xià chī píngguǒ.",
+   "english": "Little Fox sits under a tree eating an apple, with a basket of fruit.",
+   "segments": [
+    "小",
+    "狐狸",
+    "带着",
+    "一",
+    "篮",
+    "水果",
+    "，",
+    "坐在",
+    "树下",
+    "吃",
+    "苹果",
+    "。"
+   ],
+   "alt": "小狐狸坐在树下吃苹果，旁边有一篮水果",
+   "targetCharacters": [
+    "狐",
+    "果"
+   ],
+   "hotspots": [
+    [
+     "狐狸",
+     0.28,
+     0.31
+    ],
+    [
+     "苹果",
+     0.52,
+     0.44
+    ],
+    [
+     "水果",
+     0.67,
+     0.74
+    ],
+    [
+     "篮子",
+     0.82,
+     0.95
+    ],
+    [
+     "葡萄",
+     0.95,
+     0.8
+    ],
+    [
+     "树",
+     0.05,
+     0.21
+    ],
+    [
+     "尾巴",
+     0.08,
+     0.84
+    ]
+   ]
+  },
+  {
+   "text": "小兔子和小松鼠来了。他们也想吃水果。",
+   "pinyin": "Xiǎo tùzi hé xiǎo sōngshǔ lái le. Tāmen yě xiǎng chī shuǐguǒ.",
+   "english": "Rabbit and Squirrel arrive. They want some fruit too.",
+   "segments": [
+    "小",
+    "兔子",
+    "和",
+    "小",
+    "松鼠",
+    "来了",
+    "。",
+    "他们",
+    "也",
+    "想",
+    "吃",
+    "水果",
+    "。"
+   ],
+   "alt": "小兔子和小松鼠来到小狐狸身边，开心地笑着",
+   "targetCharacters": [
+    "兔",
+    "想"
+   ],
+   "hotspots": [
+    [
+     "兔子",
+     0.18,
+     0.7
+    ],
+    [
+     "松鼠",
+     0.52,
+     0.72
+    ],
+    [
+     "狐狸",
+     0.84,
+     0.53
+    ],
+    [
+     "苹果",
+     0.87,
+     0.81
+    ],
+    [
+     "树",
+     0.13,
+     0.21
+    ],
+    [
+     "耳朵",
+     0.06,
+     0.5
+    ],
+    [
+     "草地",
+     0.47,
+     0.97
+    ]
+   ]
+  },
+  {
+   "text": "小狐狸想了想：一起吃，会不会更开心呢？",
+   "pinyin": "Xiǎo húli xiǎng le xiǎng: yìqǐ chī, huì bu huì gèng kāixīn ne?",
+   "english": "Little Fox wonders: Would eating together be more fun?",
+   "segments": [
+    "小",
+    "狐狸",
+    "想了想",
+    "：",
+    "一起",
+    "吃",
+    "，",
+    "会不会",
+    "更",
+    "开心",
+    "呢",
+    "？"
+   ],
+   "alt": "小狐狸托着下巴想事情，想象气泡里朋友们开心地在一起",
+   "targetCharacters": [
+    "想",
+    "起"
+   ],
+   "hotspots": [
+    [
+     "狐狸",
+     0.31,
+     0.64
+    ],
+    [
+     "想",
+     0.57,
+     0.57
+    ],
+    [
+     "一起",
+     0.69,
+     0.26
+    ],
+    [
+     "兔子",
+     0.85,
+     0.31
+    ],
+    [
+     "松鼠",
+     0.51,
+     0.31
+    ],
+    [
+     "手",
+     0.41,
+     0.84
+    ],
+    [
+     "树",
+     0.1,
+     0.2
+    ]
+   ]
+  },
+  {
+   "text": "小狐狸把苹果分给小兔子和小松鼠。",
+   "pinyin": "Xiǎo húli bǎ píngguǒ fēn gěi xiǎo tùzi hé xiǎo sōngshǔ.",
+   "english": "Little Fox shares apple slices with Rabbit and Squirrel.",
+   "segments": [
+    "小",
+    "狐狸",
+    "把",
+    "苹果",
+    "分给",
+    "小",
+    "兔子",
+    "和",
+    "小",
+    "松鼠",
+    "。"
+   ],
+   "alt": "小狐狸把苹果片递给小兔子和小松鼠",
+   "targetCharacters": [
+    "分",
+    "给"
+   ],
+   "hotspots": [
+    [
+     "分享",
+     0.54,
+     0.71
+    ],
+    [
+     "苹果",
+     0.61,
+     0.95
+    ],
+    [
+     "狐狸",
+     0.26,
+     0.49
+    ],
+    [
+     "兔子",
+     0.63,
+     0.57
+    ],
+    [
+     "松鼠",
+     0.9,
+     0.54
+    ],
+    [
+     "耳朵",
+     0.76,
+     0.28
+    ],
+    [
+     "尾巴",
+     0.05,
+     0.82
+    ]
+   ]
+  },
+  {
+   "text": "小刺猬也来了。小狐狸说：请你吃苹果！",
+   "pinyin": "Xiǎo cìwei yě lái le. Xiǎo húli shuō: qǐng nǐ chī píngguǒ!",
+   "english": "Hedgehog arrives too. Little Fox says: Please have some apple!",
+   "segments": [
+    "小",
+    "刺猬",
+    "也",
+    "来了",
+    "。",
+    "小",
+    "狐狸",
+    "说",
+    "：",
+    "请",
+    "你",
+    "吃",
+    "苹果",
+    "！"
+   ],
+   "alt": "小刺猬也来了，小狐狸把苹果片递给它",
+   "targetCharacters": [
+    "刺",
+    "请"
+   ],
+   "hotspots": [
+    [
+     "刺猬",
+     0.86,
+     0.61
+    ],
+    [
+     "狐狸",
+     0.41,
+     0.5
+    ],
+    [
+     "请",
+     0.62,
+     0.7
+    ],
+    [
+     "苹果",
+     0.65,
+     0.97
+    ],
+    [
+     "兔子",
+     0.2,
+     0.66
+    ],
+    [
+     "松鼠",
+     0.07,
+     0.87
+    ],
+    [
+     "树",
+     0.05,
+     0.18
+    ]
+   ]
+  },
+  {
+   "text": "大家坐在一起，开心地吃水果。",
+   "pinyin": "Dàjiā zuò zài yìqǐ, kāixīn de chī shuǐguǒ.",
+   "english": "Everyone sits together and happily eats fruit.",
+   "segments": [
+    "大",
+    "家",
+    "坐在",
+    "一起",
+    "，",
+    "开心",
+    "地",
+    "吃",
+    "水果",
+    "。"
+   ],
+   "alt": "四个朋友坐在野餐垫上，开心地吃着水果",
+   "targetCharacters": [
+    "家",
+    "开"
+   ],
+   "hotspots": [
+    [
+     "狐狸",
+     0.23,
+     0.32
+    ],
+    [
+     "兔子",
+     0.5,
+     0.45
+    ],
+    [
+     "松鼠",
+     0.67,
+     0.47
+    ],
+    [
+     "刺猬",
+     0.92,
+     0.49
+    ],
+    [
+     "苹果",
+     0.35,
+     0.53
+    ],
+    [
+     "水果",
+     0.61,
+     0.79
+    ],
+    [
+     "篮子",
+     0.48,
+     0.92
+    ]
+   ]
+  },
+  {
+   "text": "小狐狸笑了。原来分享这么快乐！",
+   "pinyin": "Xiǎo húli xiào le. Yuánlái fēnxiǎng zhème kuàilè!",
+   "english": "Little Fox smiles. Sharing feels so wonderful!",
+   "segments": [
+    "小",
+    "狐狸",
+    "笑了",
+    "。",
+    "原来",
+    "分享",
+    "这么",
+    "快乐",
+    "！"
+   ],
+   "alt": "小狐狸闭着眼睛，开心地笑着坐在草地上",
+   "targetCharacters": [
+    "笑",
+    "乐"
+   ],
+   "hotspots": [
+    [
+     "狐狸",
+     0.34,
+     0.39
+    ],
+    [
+     "笑",
+     0.6,
+     0.47
+    ],
+    [
+     "耳朵",
+     0.57,
+     0.07
+    ],
+    [
+     "尾巴",
+     0.2,
+     0.84
+    ],
+    [
+     "脚",
+     0.68,
+     0.93
+    ],
+    [
+     "花",
+     0.05,
+     0.87
+    ],
+    [
+     "树",
+     0.08,
+     0.21
+    ]
+   ]
+  },
+  {
+   "text": "太阳下山了，好朋友们一起看夕阳。",
+   "pinyin": "Tàiyáng xià shān le, hǎo péngyoumen yìqǐ kàn xīyáng.",
+   "english": "The sun sets, and the friends watch it together.",
+   "segments": [
+    "太阳",
+    "下山",
+    "了",
+    "，",
+    "好",
+    "朋友们",
+    "一起",
+    "看",
+    "夕阳",
+    "。"
+   ],
+   "alt": "四个好朋友背对着我们，一起看夕阳",
+   "targetCharacters": [
+    "阳",
+    "朋"
+   ],
+   "hotspots": [
+    [
+     "太阳",
+     0.62,
+     0.4
+    ],
+    [
+     "狐狸",
+     0.47,
+     0.6
+    ],
+    [
+     "兔子",
+     0.33,
+     0.6
+    ],
+    [
+     "刺猬",
+     0.18,
+     0.77
+    ],
+    [
+     "松鼠",
+     0.77,
+     0.58
+    ],
+    [
+     "山",
+     0.07,
+     0.48
+    ],
+    [
+     "云",
+     0.68,
+     0.14
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "小狐狸带了什么",
+   "options": [
+    "水果",
+    "玩具",
+    "书"
+   ],
+   "answer": "水果"
+  },
+  {
+   "question": "谁也来吃苹果了",
+   "options": [
+    "小刺猬",
+    "大象",
+    "小猫"
+   ],
+   "answer": "小刺猬"
+  },
+  {
+   "question": "小狐狸学会了什么",
+   "options": [
+    "分享",
+    "游泳",
+    "写字"
+   ],
+   "answer": "分享"
+  }
+ ]
+}

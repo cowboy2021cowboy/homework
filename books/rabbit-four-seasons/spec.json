@@ -1,0 +1,691 @@
+{
+ "id": "rabbit-four-seasons",
+ "title": "小兔子的四季",
+ "titleEnglish": "Little Rabbit’s Four Seasons",
+ "theme": "seasons",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "rabbit-four-seasons-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "Watercolour-style AI-generated images, cropped from a storyboard and upscaled to 1200x900 (softer than native art). The scarf differs between pages. The package has 4 quiz questions (the other books have 3). Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "春天",
+  "夏天",
+  "秋天",
+  "冬天"
+ ],
+ "targetCharacters": [
+  "春",
+  "夏",
+  "秋",
+  "冬"
+ ],
+ "dict": {
+  "蝴蝶": [
+   "húdié",
+   "butterfly"
+  ],
+  "春天": [
+   "chūntiān",
+   "spring"
+  ],
+  "花": [
+   "huā",
+   "flower"
+  ],
+  "小兔子": [
+   "xiǎo tùzi",
+   "little rabbit"
+  ],
+  "耳朵": [
+   "ěrduo",
+   "ear"
+  ],
+  "尾巴": [
+   "wěiba",
+   "tail"
+  ],
+  "郁金香": [
+   "yùjīnxiāng",
+   "tulip"
+  ],
+  "西瓜": [
+   "xīguā",
+   "watermelon"
+  ],
+  "热": [
+   "rè",
+   "hot"
+  ],
+  "夏天": [
+   "xiàtiān",
+   "summer"
+  ],
+  "草帽": [
+   "cǎomào",
+   "straw hat"
+  ],
+  "篮子": [
+   "lánzi",
+   "basket"
+  ],
+  "野餐布": [
+   "yěcānbù",
+   "picnic blanket"
+  ],
+  "秋天": [
+   "qiūtiān",
+   "autumn"
+  ],
+  "树叶": [
+   "shùyè",
+   "leaf"
+  ],
+  "黄": [
+   "huáng",
+   "yellow"
+  ],
+  "围巾": [
+   "wéijīn",
+   "scarf"
+  ],
+  "手": [
+   "shǒu",
+   "paw"
+  ],
+  "落叶": [
+   "luòyè",
+   "fallen leaves"
+  ],
+  "松鼠": [
+   "sōngshǔ",
+   "squirrel"
+  ],
+  "苹果": [
+   "píngguǒ",
+   "apple"
+  ],
+  "一起": [
+   "yìqǐ",
+   "together"
+  ],
+  "树": [
+   "shù",
+   "tree"
+  ],
+  "山": [
+   "shān",
+   "mountain"
+  ],
+  "冬天": [
+   "dōngtiān",
+   "winter"
+  ],
+  "雪": [
+   "xuě",
+   "snow"
+  ],
+  "雪人": [
+   "xuěrén",
+   "snowman"
+  ],
+  "帽子": [
+   "màozi",
+   "hat"
+  ],
+  "胡萝卜": [
+   "húluóbo",
+   "carrot"
+  ],
+  "雪橇": [
+   "xuěqiāo",
+   "sled"
+  ],
+  "滑": [
+   "huá",
+   "slide"
+  ],
+  "山坡": [
+   "shānpō",
+   "hillside"
+  ],
+  "一年": [
+   "yì nián",
+   "one year"
+  ],
+  "想起": [
+   "xiǎngqǐ",
+   "remember"
+  ],
+  "夕阳": [
+   "xīyáng",
+   "sunset"
+  ],
+  "向日葵": [
+   "xiàngrìkuí",
+   "sunflower"
+  ],
+  "秋": [
+   "qiū",
+   "autumn"
+  ]
+ },
+ "pages": [
+  {
+   "text": "春天来了，花儿开了。小兔子看见一只蝴蝶。",
+   "pinyin": "Chūntiān lái le, huār kāi le. Xiǎo tùzi kànjiàn yì zhī húdié.",
+   "english": "Spring is here. Flowers bloom, and Little Rabbit sees a butterfly.",
+   "segments": [
+    "春天",
+    "来了",
+    "，",
+    "花儿",
+    "开了",
+    "。",
+    "小兔子",
+    "看见",
+    "一只",
+    "蝴蝶",
+    "。"
+   ],
+   "alt": "春天的草地上，小白兔看着黄色的蝴蝶",
+   "targetCharacters": [
+    "春",
+    "蝴"
+   ],
+   "hotspots": [
+    [
+     "蝴蝶",
+     0.27,
+     0.56
+    ],
+    [
+     "春天",
+     0.12,
+     0.22
+    ],
+    [
+     "花",
+     0.26,
+     0.78
+    ],
+    [
+     "小兔子",
+     0.47,
+     0.64
+    ],
+    [
+     "耳朵",
+     0.66,
+     0.28
+    ],
+    [
+     "尾巴",
+     0.96,
+     0.68
+    ],
+    [
+     "郁金香",
+     0.08,
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "夏天到了，天气很热。小兔子吃西瓜。",
+   "pinyin": "Xiàtiān dào le, tiānqì hěn rè. Xiǎo tùzi chī xīguā.",
+   "english": "Summer is here. It is hot. Little Rabbit eats watermelon.",
+   "segments": [
+    "夏天",
+    "到了",
+    "，",
+    "天气",
+    "很",
+    "热",
+    "。",
+    "小兔子",
+    "吃",
+    "西瓜",
+    "。"
+   ],
+   "alt": "小兔子戴着草帽，在树荫下吃西瓜",
+   "targetCharacters": [
+    "夏",
+    "热",
+    "西"
+   ],
+   "hotspots": [
+    [
+     "西瓜",
+     0.65,
+     0.58
+    ],
+    [
+     "热",
+     0.9,
+     0.13
+    ],
+    [
+     "夏天",
+     0.55,
+     0.06
+    ],
+    [
+     "草帽",
+     0.38,
+     0.28
+    ],
+    [
+     "小兔子",
+     0.5,
+     0.45
+    ],
+    [
+     "篮子",
+     0.83,
+     0.73
+    ],
+    [
+     "野餐布",
+     0.25,
+     0.88
+    ]
+   ]
+  },
+  {
+   "text": "秋天来了，树叶变黄了。",
+   "pinyin": "Qiūtiān lái le, shùyè biàn huáng le.",
+   "english": "Autumn is here. The leaves turn yellow.",
+   "segments": [
+    "秋天",
+    "来了",
+    "，",
+    "树叶",
+    "变",
+    "黄",
+    "了",
+    "。"
+   ],
+   "alt": "小兔子在金黄色和橙色的落叶中开心地玩耍",
+   "targetCharacters": [
+    "秋",
+    "黄"
+   ],
+   "hotspots": [
+    [
+     "树叶",
+     0.77,
+     0.22
+    ],
+    [
+     "秋天",
+     0.12,
+     0.1
+    ],
+    [
+     "黄",
+     0.17,
+     0.49
+    ],
+    [
+     "小兔子",
+     0.53,
+     0.4
+    ],
+    [
+     "围巾",
+     0.52,
+     0.6
+    ],
+    [
+     "落叶",
+     0.8,
+     0.88
+    ],
+    [
+     "手",
+     0.72,
+     0.46
+    ]
+   ]
+  },
+  {
+   "text": "小兔子和小松鼠一起吃苹果。",
+   "pinyin": "Xiǎo tùzi hé xiǎo sōngshǔ yìqǐ chī píngguǒ.",
+   "english": "Little Rabbit and Little Squirrel eat apples together.",
+   "segments": [
+    "小兔子",
+    "和",
+    "小松鼠",
+    "一起",
+    "吃",
+    "苹果",
+    "。"
+   ],
+   "alt": "秋天的树下，小兔子拿着苹果，小松鼠坐在旁边",
+   "targetCharacters": [
+    "松",
+    "苹"
+   ],
+   "hotspots": [
+    [
+     "松鼠",
+     0.78,
+     0.7
+    ],
+    [
+     "苹果",
+     0.56,
+     0.57
+    ],
+    [
+     "一起",
+     0.62,
+     0.88
+    ],
+    [
+     "篮子",
+     0.18,
+     0.68
+    ],
+    [
+     "小兔子",
+     0.42,
+     0.4
+    ],
+    [
+     "树",
+     0.75,
+     0.2
+    ],
+    [
+     "山",
+     0.07,
+     0.3
+    ]
+   ]
+  },
+  {
+   "text": "冬天到了，下雪了！小兔子堆了一个雪人。",
+   "pinyin": "Dōngtiān dào le, xià xuě le! Xiǎo tùzi duī le yí ge xuěrén.",
+   "english": "Winter is here. It is snowing! Little Rabbit builds a snowman.",
+   "segments": [
+    "冬天",
+    "到了",
+    "，",
+    "下雪",
+    "了",
+    "！",
+    "小兔子",
+    "堆了",
+    "一个",
+    "雪人",
+    "。"
+   ],
+   "alt": "小兔子和戴着蓝帽子的雪人站在雪地里",
+   "targetCharacters": [
+    "冬",
+    "雪"
+   ],
+   "hotspots": [
+    [
+     "冬天",
+     0.09,
+     0.12
+    ],
+    [
+     "雪",
+     0.12,
+     0.9
+    ],
+    [
+     "雪人",
+     0.7,
+     0.8
+    ],
+    [
+     "小兔子",
+     0.42,
+     0.38
+    ],
+    [
+     "帽子",
+     0.8,
+     0.18
+    ],
+    [
+     "胡萝卜",
+     0.7,
+     0.42
+    ],
+    [
+     "围巾",
+     0.33,
+     0.66
+    ]
+   ]
+  },
+  {
+   "text": "小兔子坐着雪橇滑下山坡。",
+   "pinyin": "Xiǎo tùzi zuòzhe xuěqiāo huá xià shānpō.",
+   "english": "Little Rabbit rides a sled down the hill.",
+   "segments": [
+    "小兔子",
+    "坐着",
+    "雪橇",
+    "滑",
+    "下",
+    "山坡",
+    "。"
+   ],
+   "alt": "小兔子坐着红色雪橇在雪地上滑行",
+   "targetCharacters": [
+    "橇",
+    "滑"
+   ],
+   "hotspots": [
+    [
+     "雪橇",
+     0.57,
+     0.84
+    ],
+    [
+     "滑",
+     0.25,
+     0.75
+    ],
+    [
+     "山坡",
+     0.1,
+     0.6
+    ],
+    [
+     "小兔子",
+     0.47,
+     0.37
+    ],
+    [
+     "围巾",
+     0.38,
+     0.53
+    ],
+    [
+     "耳朵",
+     0.43,
+     0.15
+    ],
+    [
+     "树",
+     0.85,
+     0.18
+    ]
+   ]
+  },
+  {
+   "text": "小兔子想起了这一年的快乐时光。",
+   "pinyin": "Xiǎo tùzi xiǎngqǐ le zhè yì nián de kuàilè shíguāng.",
+   "english": "Little Rabbit remembers the happy times of the year.",
+   "segments": [
+    "小兔子",
+    "想起了",
+    "这",
+    "一年",
+    "的",
+    "快乐",
+    "时光",
+    "。"
+   ],
+   "alt": "小兔子背对我们看着夕阳，周围有四季的景色",
+   "targetCharacters": [
+    "想",
+    "乐"
+   ],
+   "hotspots": [
+    [
+     "一年",
+     0.5,
+     0.12
+    ],
+    [
+     "想起",
+     0.35,
+     0.4
+    ],
+    [
+     "小兔子",
+     0.33,
+     0.78
+    ],
+    [
+     "夕阳",
+     0.64,
+     0.47
+    ],
+    [
+     "山",
+     0.55,
+     0.66
+    ],
+    [
+     "树",
+     0.83,
+     0.22
+    ],
+    [
+     "花",
+     0.1,
+     0.88
+    ]
+   ]
+  },
+  {
+   "text": "春、夏、秋、冬，每个季节都很美！",
+   "pinyin": "Chūn, xià, qiū, dōng, měi ge jìjié dōu hěn měi!",
+   "english": "Spring, summer, autumn, winter—every season is beautiful!",
+   "segments": [
+    "春",
+    "、",
+    "夏",
+    "、",
+    "秋",
+    "、",
+    "冬",
+    "，",
+    "每个",
+    "季节",
+    "都",
+    "很",
+    "美",
+    "！"
+   ],
+   "alt": "小兔子张开双臂，周围有春夏秋冬四季的景物",
+   "targetCharacters": [
+    "季",
+    "美"
+   ],
+   "hotspots": [
+    [
+     "春天",
+     0.22,
+     0.2
+    ],
+    [
+     "向日葵",
+     0.85,
+     0.18
+    ],
+    [
+     "秋",
+     0.08,
+     0.72
+    ],
+    [
+     "冬天",
+     0.95,
+     0.68
+    ],
+    [
+     "小兔子",
+     0.5,
+     0.47
+    ],
+    [
+     "围巾",
+     0.58,
+     0.78
+    ],
+    [
+     "耳朵",
+     0.6,
+     0.12
+    ]
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "春天，小兔子看见了什么",
+   "options": [
+    "蝴蝶",
+    "雪人",
+    "雪橇"
+   ],
+   "answer": "蝴蝶"
+  },
+  {
+   "question": "夏天，小兔子吃什么",
+   "options": [
+    "西瓜",
+    "面包",
+    "米饭"
+   ],
+   "answer": "西瓜"
+  },
+  {
+   "question": "哪个季节下雪了",
+   "options": [
+    "春天",
+    "夏天",
+    "冬天"
+   ],
+   "answer": "冬天"
+  },
+  {
+   "question": "四季的顺序是什么",
+   "options": [
+    "春夏秋冬",
+    "冬夏春秋",
+    "秋春冬夏"
+   ],
+   "answer": "春夏秋冬"
+  }
+ ]
+}
