@@ -32,3 +32,6 @@
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
 @media (max-width:420px){.bk-text{font-size:26px}}
 .bk-punc{font-size:inherit}
+.bk-hot.found{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px 8px}
+.bk-hw{font-size:18px}.bk-hp{font-size:11px;font-weight:400}
+.bk-hot{box-shadow:0 0 0 3px #17394f44}

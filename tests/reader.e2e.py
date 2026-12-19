@@ -14,10 +14,12 @@ def ev(pg): return pg.evaluate("JSON.parse(localStorage.zhBookEvidence||'{\"even
 try:
  with sync_playwright() as p:
     b=p.chromium.launch()
-    def new(w=430,h=900,speech=True,noart=False,hidden=False,prev=False):
+    def new(w=430,h=900,speech=True,noart=False,hidden=False,prev=False,noclips=False):
         ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); pg.errs=[]; pg.on('pageerror',lambda e:pg.errs.append(str(e)))
         if speech: pg.add_init_script(SPEECH)
         else: pg.add_init_script("Object.defineProperty(window,'speechSynthesis',{value:undefined,configurable:true});")
+        pg.add_init_script("window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src);return Promise.resolve()};")
+        if noclips: pg.route('**/audio/*.mp3',lambda r:r.abort()); pg.add_init_script("HTMLMediaElement.prototype.play=function(){var a=this;setTimeout(function(){a.onerror&&a.onerror(new Event('error'))},10);return Promise.resolve()}")
         if noart: pg.route('**/books/fruit-market/images/*.webp',lambda r:r.abort())
         if hidden: pg.route('**/books/catalog.json',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps({**json.loads(open(os.path.join(ROOT,'books/catalog.json')).read()),'books':[{**json.loads(open(os.path.join(ROOT,'books/catalog.json')).read())['books'][0],'status':'awaiting-art'}]})))
         pg.goto(URL+('?preview=1' if prev else '')); pg.click('#tWorld'); pg.wait_for_selector('#world h2'); return pg
@@ -33,20 +35,20 @@ try:
     chk('page image failure → "Artwork pending" with alt text',pg.locator('.bk-missing').count()>=1 and '乐乐和妈妈走在' in pg.inner_text('.bk-stage'))
     pg=new(); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300)
     chk('real art loads on page 1 (naturalWidth 1200)',pg.evaluate("document.querySelector('.bk-img').naturalWidth")==1200 and pg.locator('.bk-missing').count()==0)
-    chk('no autoplay on open',pg.evaluate("__sp.length")==0)
+    chk('no autoplay on open',pg.evaluate("BookEngine.spoken.length")==0)
     chk('text rendered via textContent (sentence + words)','今天，乐乐和妈妈去买水果。' in pg.inner_text('.bk-text').replace('\n','') and pg.locator('.bk-seg').count()==7 and pg.locator('.bk-punc').count()==2)
-    pg.click('.bk-seg >> nth=6'); chk('word speaks 水果 not characters',pg.evaluate("__sp.at(-1)")=='水果')
+    pg.click('.bk-seg >> nth=6'); chk('word speaks 水果 not characters',pg.evaluate("BookEngine.spoken.at(-1)")=='水果')
     chk('pinyin on by default / English off',pg.locator('.bk-py').is_visible() and not pg.locator('.bk-en').is_visible())
     pg.click('text=English'); chk('English toggle',pg.locator('.bk-en').is_visible())
     pg.click('text=拼音'); chk('pinyin toggle',not pg.locator('.bk-py').is_visible())
-    pg.click('text=再听一遍'); chk('replay speaks page text',pg.evaluate("__sp.at(-1)")=='今天，乐乐和妈妈去买水果。')
+    pg.click('text=再听一遍'); chk('replay speaks page text',pg.evaluate("BookEngine.spoken.at(-1)")=='今天，乐乐和妈妈去买水果。')
     pg.keyboard.press('ArrowRight'); chk('arrow key next page','2 / 8' in pg.inner_text('.bk-top'))
     # --- hotspot find-it on p2
-    chk('find prompt without revealing label',('苹果' in pg.inner_text('.bk-find')) and pg.locator('.bk-hot').inner_text()=='')
+    chk('find prompt without revealing label',('苹果' in pg.inner_text('.bk-find')) and pg.locator('.bk-hot').first.inner_text()=='')
     pg.click('.bk-stage',position={'x':5,'y':5}); chk('miss gives gentle hint','再找' in pg.inner_text('.bk-live'))
-    pg.click('.bk-hot'); chk('hotspot reveals + speaks word',pg.locator('.bk-hot').inner_text()=='苹果' and pg.evaluate("__sp.at(-1)")=='苹果')
+    pg.click('.bk-hot >> nth=0'); chk('hotspot reveals + speaks word',pg.locator('.bk-hot').first.inner_text().startswith('苹果') and pg.evaluate("BookEngine.spoken.at(-1)")=='苹果')
     e=[x for x in ev(pg) if x['skill']=='recognition']; chk('hotspot evidence: first attempt flagged incorrect after a miss',len(e)==1 and e[0]['first'] and not e[0]['correct'])
-    pg.keyboard.press('ArrowRight'); pg.wait_for_selector('.bk-find'); pg.click('.bk-hot >> nth=0'); chk('find prompt moves to the next fruit (page 3)','香蕉' in pg.inner_text('.bk-find')); pg.click('.bk-hot >> nth=1'); chk('prompt disappears when all found',pg.locator('.bk-find').count()==0)
+    pg.keyboard.press('ArrowRight'); pg.wait_for_selector('.bk-find'); pg.click('.bk-hot >> nth=0'); chk('find prompt moves to the next fruit (page 3)','香蕉' in pg.inner_text('.bk-find')); pg.click('.bk-hot >> nth=1'); chk('prompt keeps going with the next object',pg.locator('.bk-find').count()==1 and '香蕉' not in pg.inner_text('.bk-find'))
     pg.keyboard.press('ArrowLeft')
     # --- exposure recorded as exposure
     chk('page views are exposure, not assessment',all(x['kind']=='exposure' for x in ev(pg) if x['skill']=='page_view'))
@@ -59,7 +61,7 @@ try:
     e=[x for x in ev(pg) if x['skill']=='sentence_building']; chk('builder evidence once, first attempt incorrect (had a miss)',len(e)==1 and e[0]['first'] and not e[0]['correct'])
     # --- resume after reload
     pg.reload(); pg.click('#tWorld'); pg.wait_for_selector('.bk-card'); chk('resume indicator on card','第 5 页' in pg.inner_text('.bk-card'))
-    pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('resumes on page 5, silent','5 / 8' in pg.inner_text('.bk-top') and pg.evaluate("__sp.length")==0)
+    pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('resumes on page 5, silent','5 / 8' in pg.inner_text('.bk-top') and pg.evaluate("BookEngine.spoken.length")==0)
     n1=len(ev(pg)); pg.reload(); pg.click('#tWorld'); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); chk('reload does not duplicate events',len(ev(pg))==n1)
     # --- quiz
     for _ in range(3): pg.click('text=下一页')
@@ -81,11 +83,22 @@ try:
     chk('no JS errors',not pg.errs); print(pg.errs)
     # --- read-again keeps new run id (no dedupe collision)
     # --- audio fallback
-    pg=new(speech=False); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=再听一遍'); chk('no speechSynthesis → friendly notice, no crash','不能朗读' in pg.inner_text('.bk-live') and not pg.errs)
+    pg=new(speech=False); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=再听一遍'); pg.wait_for_timeout(300); chk('recorded Mandarin clip needs no speechSynthesis',pg.evaluate("window.__played.length")>=1 and '不能朗读' not in pg.inner_text('.bk-live') and not pg.errs)
+    chk('clip URL is the recorded sentence (relative, from manifest)','/books/fruit-market/audio/c' in pg.evaluate("window.__played.at(-1)"))
+    pg=new(speech=False,noclips=True); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=再听一遍'); pg.wait_for_timeout(400); chk('clip fails + no speechSynthesis → friendly notice, no crash','不能朗读' in pg.inner_text('.bk-live') and not pg.errs)
+    pg=new(noclips=True); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=再听一遍'); pg.wait_for_timeout(400); chk('clip fails → falls back to browser voice',pg.evaluate("__sp.at(-1)")=='今天，乐乐和妈妈去买水果。')
+    pg=new(); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage')
+    for i in range(8):
+        chk(f'page {i+1}: sentence builder present, >=5 hotspots' if i in (0,) else f'page {i+1}: builder + hotspots',pg.locator('.bk-tile').count()>=4 and pg.locator('.bk-hot').count()>=5)
+        if i<7: pg.click('text=下一页')
+    pg=new(); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('.bk-hot >> nth=3'); chk('exploring a non-prompted object reveals it but records no evidence',pg.locator('.bk-hot.found').count()==1 and not [x for x in ev(pg) if x['skill']=='recognition'])
+    pg.click('.bk-hot >> nth=0'); chk('hotspot label shows word + pinyin',pg.locator('.bk-hot.found .bk-hp').count()>=1)
+    v=pg.evaluate("BookEngine.pickVoice([{name:'Microsoft Hiujaan Online (Natural) - Chinese (Cantonese, Traditional)',lang:'zh-HK'},{name:'Google 普通话（中国大陆）',lang:'zh-CN'},{name:'Mei-Jia',lang:'zh-TW'}],null).lang")
+    chk('voice picker prefers Mandarin (Mainland) over HK/TW',v=='zh-CN')
     # --- hotspot alignment with a real 4:3 image on 3 viewports
     for w,h in [(360,740),(800,1100),(1280,900)]:
         pg=new(w,h); pg.click('.bk-card'); pg.wait_for_selector('.bk-stage'); pg.click('text=下一页'); pg.wait_for_selector('.bk-hot'); pg.wait_for_timeout(200)
-        s=pg.locator('.bk-stage').bounding_box(); i=pg.locator('.bk-img').bounding_box(); hb=pg.locator('.bk-hot').bounding_box()
+        s=pg.locator('.bk-stage').bounding_box(); i=pg.locator('.bk-img').bounding_box(); hb=pg.locator('.bk-hot').first.bounding_box()
         cx=hb['x']+hb['width']/2; cy=hb['y']+hb['height']/2
         chk(f'hotspot aligns to image box at {w}px',abs(cx-(i['x']+.83*i['width']))<2 and abs(cy-(i['y']+.72*i['height']))<2 and abs(i['width']/i['height']-4/3)<.02)
         chk(f'  no horizontal scroll, 48px targets at {w}px',pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1") and hb['width']>=47 and hb['height']>=47)

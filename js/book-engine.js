@@ -35,6 +35,7 @@
         if (!h || typeof h.x !== 'number' || typeof h.y !== 'number' || !isFinite(h.x) || !isFinite(h.y) || h.x < 0 || h.x > 1 || h.y < 0 || h.y > 1) e.push(w + 'hotspot coordinates must be numbers in [0,1]');
       });
     });
+    if (b.audio != null) { const c = b.audio.clips; if (!c || typeof c !== 'object') e.push('audio.clips must be an object'); else Object.keys(c).forEach(k => { if (!isRel(c[k])) e.push('Audio clip path must be relative: ' + k); }); }
     const acts = b.activities || {};
     Object.keys(acts).forEach(k => {
       if (!ids.has(k)) e.push('Activity refers to unknown page ' + k);
@@ -74,7 +75,8 @@
   }
   function shuffled(a, seed) { a = a.slice(); let s = seed || 1; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  const api = { validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled };
+  const spoken = [];
+  const api = { spoken, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -85,12 +87,19 @@
   };
   const profile = () => { const v = LS.get('zhV2', null); return (v && typeof v.active === 'string' && v.active) || 'default'; };
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  /* Prefer a Mandarin (Mainland China) voice; never pick Cantonese or Taiwan/Hong Kong voices if a better one exists. */
+  function pickVoice(vs, saved) {
+    const bad = /yue|粤|廣東|广东|HK|Hong Kong|香港|TW|Taiwan|台灣|台湾|zh[-_]HK|zh[-_]TW/i;
+    const zh = vs.filter(x => /^zh/i.test(x.lang) || /Mandarin|普通话|中文/i.test(x.name));
+    const score = x => (x.name === saved ? -10 : 0) + (/zh[-_]CN/i.test(x.lang) ? 0 : 4) + (bad.test(x.name + ' ' + x.lang) ? 8 : 0) + (/Google/i.test(x.name) ? 0 : 1) + (/普通话|Mandarin|大陆|Mainland/i.test(x.name) ? 0 : 1);
+    return zh.sort((a, b) => score(a) - score(b))[0] || null;
+  }
   const say = (text) => {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
     try {
       speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.85;
       const saved = localStorage.getItem('zhLessonVoice'); const vs = speechSynthesis.getVoices();
-      const v = vs.find(x => x.name === saved) || vs.find(x => /^zh([-_]CN)?$/i.test(x.lang)); if (v) u.voice = v;
+      const v = pickVoice(vs, saved); if (v) u.voice = v;
       speechSynthesis.speak(u); return true;
     } catch (e) { return false; }
   };
@@ -153,7 +162,18 @@
       aud.onclick = () => { prefs.audio = !prefs.audio; LS.set('zhBookPrefs', prefs); aud.textContent = prefs.audio ? '🔊' : '🔇'; aud.setAttribute('aria-pressed', String(prefs.audio)); if (!prefs.audio) { try { speechSynthesis.cancel(); } catch (e) {} } };
       bar.append(back, Object.assign(el('b', 'bk-ttl'), { textContent: title }), el('span', 'bk-cnt', count), aud); return bar;
     }
-    function speak(t) { if (!prefs.audio) return; if (!say(t)) note('这台设备不能朗读，请看文字。 Audio is not available on this device — please read along.'); }
+    let player = null;
+    function speak(t) {
+      if (!prefs.audio) return; spoken.push(t); if (spoken.length > 80) spoken.shift();
+      const clips = (S && S.book.audio && S.book.audio.clips) || {}, src = clips[t];
+      const fallback = () => { if (!say(t)) note('这台设备不能朗读，请看文字。 Audio is not available on this device — please read along.'); };
+      try { if (player) { player.pause(); player = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      if (!src || typeof Audio === 'undefined') return fallback();
+      try {
+        const a = new Audio(new URL(src, S.mbase).href); player = a; a.onerror = () => { if (player === a) { player = null; fallback(); } };
+        const r = a.play(); if (r && r.catch) r.catch(() => { if (player === a) { player = null; fallback(); } });
+      } catch (e) { fallback(); }
+    }
 
     function renderPage(speakNow) {
       const { book } = S, p = book.pages[S.page]; host.replaceChildren();
@@ -165,10 +185,10 @@
       (p.hotspots || []).forEach(h => {
         const b = el('button', 'bk-hot'); b.type = 'button'; b.style.left = (h.x * 100) + '%'; b.style.top = (h.y * 100) + '%';
         b.setAttribute('data-hot', h.id); b.setAttribute('aria-label', S.found[p.id + h.id] ? h.word : '找一找 Find it');
-        if (S.found[p.id + h.id]) { b.textContent = h.word; b.classList.add('found'); }
+        if (S.found[p.id + h.id]) labelHot(b, h);
         b.onclick = ev => { ev.stopPropagation(); onHot(p, h, b); }; wrap.append(b);
       });
-      wrap.onclick = () => { { if ((p.hotspots || []).some(h => !S.found[p.id + h.id])) { S.tries[p.id] = (S.tries[p.id] || 0) + 1; note('再找找看 Try again'); } } };
+      wrap.onclick = () => { const t = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0]; if (t) { S.tries[p.id + t.id] = (S.tries[p.id + t.id] || 0) + 1; note('再找找看 Try again'); } };
       host.append(wrap);
       const open = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0];
       if (open) { const q = el('div', 'bk-find'); q.append(el('span', '', '找一找：'), Object.assign(el('b'), { textContent: open.word })); const sp = el('button', 'bk-btn', '🔊'); sp.type = 'button'; sp.setAttribute('aria-label', '听词 Hear word'); sp.onclick = () => speak(open.word); q.append(sp); host.append(q); }
@@ -197,11 +217,14 @@
       if (d > 0 && S.page === S.book.pages.length - 1) return startQuiz();
       S.page = Math.max(0, Math.min(S.book.pages.length - 1, S.page + d)); renderPage(true);
     }
+    function labelHot(b, h) { b.classList.add('found'); b.replaceChildren(el('span', 'bk-hw', h.word)); if (h.pinyin) b.append(el('small', 'bk-hp', h.pinyin)); b.setAttribute('aria-label', h.word + (h.english ? ', ' + h.english : '')); }
     function onHot(p, h, b) {
-      const key = p.id + h.id; if (!S.found[key]) {
-        const wrong = S.tries[p.id] || 0; record(p.id + ':' + h.id, 'recognition', 1, wrong === 0, wrong > 1); S.found[key] = 1;
+      const key = p.id + h.id; const target = (p.hotspots || []).filter(x => !S.found[p.id + x.id])[0];
+      if (!S.found[key]) {
+        if (target && target.id === h.id) { const wrong = S.tries[key] || 0; record(p.id + ':' + h.id, 'recognition', 1, wrong === 0, wrong > 1); } // only the asked-for object is evidence; free exploring is not
+        S.found[key] = 1;
       }
-      b.textContent = h.word; b.classList.add('found'); b.setAttribute('aria-label', h.word); speak(h.word); note('找到了！' + h.word);
+      labelHot(b, h); speak(h.word); note('找到了！' + h.word + (h.english ? ' · ' + h.english : ''));
       const bar = host.querySelector('.bk-find'); if (bar) { const nxt = (p.hotspots || []).filter(x => !S.found[p.id + x.id])[0]; if (nxt) { bar.querySelector('b').textContent = nxt.word; bar.querySelector('button').onclick = () => speak(nxt.word); } else bar.remove(); }
     }
     function builder(p, a) {

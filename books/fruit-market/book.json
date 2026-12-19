@@ -61,7 +61,56 @@
     "水",
     "果"
    ],
-   "hotspots": []
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.3,
+     "y": 0.32
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.55,
+     "y": 0.5
+    },
+    {
+     "id": "h04",
+     "word": "市场",
+     "pinyin": "shìchǎng",
+     "english": "market",
+     "x": 0.88,
+     "y": 0.27
+    },
+    {
+     "id": "h02",
+     "word": "包",
+     "pinyin": "bāo",
+     "english": "bag",
+     "x": 0.19,
+     "y": 0.64
+    },
+    {
+     "id": "h03",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flowers",
+     "x": 0.88,
+     "y": 0.66
+    },
+    {
+     "id": "h05",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.55,
+     "y": 0.12
+    }
+   ]
   },
   {
    "id": "p02",
@@ -92,10 +141,44 @@
    ],
    "hotspots": [
     {
-     "id": "apple",
+     "id": "h07",
      "word": "苹果",
+     "pinyin": "píngguǒ",
+     "english": "apple",
      "x": 0.83,
      "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.32,
+     "y": 0.43
+    },
+    {
+     "id": "h06",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.12,
+     "y": 0.75
+    },
+    {
+     "id": "h08",
+     "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
+     "x": 0.9,
+     "y": 0.07
+    },
+    {
+     "id": "h09",
+     "word": "西瓜",
+     "pinyin": "xīguā",
+     "english": "watermelon",
+     "x": 0.83,
+     "y": 0.3
     }
    ]
   },
@@ -128,16 +211,44 @@
    ],
    "hotspots": [
     {
-     "id": "apple",
+     "id": "h07",
      "word": "苹果",
+     "pinyin": "píngguǒ",
+     "english": "apple",
      "x": 0.2,
      "y": 0.82
     },
     {
-     "id": "banana",
+     "id": "h08",
      "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
      "x": 0.78,
      "y": 0.88
+    },
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.4,
+     "y": 0.27
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.77,
+     "y": 0.51
+    },
+    {
+     "id": "h10",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.5,
+     "y": 0.55
     }
    ]
   },
@@ -167,16 +278,44 @@
    ],
    "hotspots": [
     {
-     "id": "banana",
+     "id": "h08",
      "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
      "x": 0.8,
      "y": 0.82
     },
     {
-     "id": "apple",
+     "id": "h07",
      "word": "苹果",
+     "pinyin": "píngguǒ",
+     "english": "apple",
      "x": 0.15,
      "y": 0.82
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.38,
+     "y": 0.4
+    },
+    {
+     "id": "h11",
+     "word": "熊",
+     "pinyin": "xióng",
+     "english": "bear",
+     "x": 0.75,
+     "y": 0.25
+    },
+    {
+     "id": "h10",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.42,
+     "y": 0.63
     }
    ]
   },
@@ -210,16 +349,52 @@
    ],
    "hotspots": [
     {
-     "id": "apple",
+     "id": "h07",
      "word": "苹果",
-     "x": 0.25,
-     "y": 0.65
+     "pinyin": "píngguǒ",
+     "english": "apple",
+     "x": 0.24,
+     "y": 0.63
     },
     {
-     "id": "banana",
+     "id": "h08",
      "word": "香蕉",
-     "x": 0.53,
-     "y": 0.64
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
+     "x": 0.54,
+     "y": 0.58
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.35,
+     "y": 0.4
+    },
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.75,
+     "y": 0.28
+    },
+    {
+     "id": "h06",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.15,
+     "y": 0.85
+    },
+    {
+     "id": "h02",
+     "word": "包",
+     "pinyin": "bāo",
+     "english": "bag",
+     "x": 0.85,
+     "y": 0.78
     }
    ]
   },
@@ -249,10 +424,52 @@
    ],
    "hotspots": [
     {
-     "id": "fruit",
+     "id": "h13",
      "word": "水果",
-     "x": 0.84,
-     "y": 0.76
+     "pinyin": "shuǐguǒ",
+     "english": "fruit",
+     "x": 0.82,
+     "y": 0.67
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.38,
+     "y": 0.47
+    },
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.18,
+     "y": 0.22
+    },
+    {
+     "id": "h11",
+     "word": "熊",
+     "pinyin": "xióng",
+     "english": "bear",
+     "x": 0.87,
+     "y": 0.25
+    },
+    {
+     "id": "h12",
+     "word": "钱",
+     "pinyin": "qián",
+     "english": "money",
+     "x": 0.63,
+     "y": 0.56
+    },
+    {
+     "id": "h14",
+     "word": "篮子",
+     "pinyin": "lánzi",
+     "english": "basket",
+     "x": 0.82,
+     "y": 0.84
     }
    ]
   },
@@ -285,10 +502,52 @@
    ],
    "hotspots": [
     {
-     "id": "rabbit",
+     "id": "h17",
      "word": "小兔子",
-     "x": 0.83,
-     "y": 0.48
+     "pinyin": "xiǎo tùzi",
+     "english": "little rabbit",
+     "x": 0.85,
+     "y": 0.42
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.45,
+     "y": 0.42
+    },
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.24,
+     "y": 0.25
+    },
+    {
+     "id": "h15",
+     "word": "袋子",
+     "pinyin": "dàizi",
+     "english": "bag",
+     "x": 0.18,
+     "y": 0.66
+    },
+    {
+     "id": "h16",
+     "word": "房子",
+     "pinyin": "fángzi",
+     "english": "house",
+     "x": 0.68,
+     "y": 0.2
+    },
+    {
+     "id": "h05",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.1,
+     "y": 0.08
     }
    ]
   },
@@ -324,15 +583,143 @@
    ],
    "hotspots": [
     {
-     "id": "fruit",
+     "id": "h13",
      "word": "水果",
+     "pinyin": "shuǐguǒ",
+     "english": "fruit",
      "x": 0.55,
-     "y": 0.85
+     "y": 0.82
+    },
+    {
+     "id": "h01",
+     "word": "乐乐",
+     "pinyin": "Lèlè",
+     "english": "Lele",
+     "x": 0.3,
+     "y": 0.47
+    },
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.7,
+     "y": 0.27
+    },
+    {
+     "id": "h07",
+     "word": "苹果",
+     "pinyin": "píngguǒ",
+     "english": "apple",
+     "x": 0.88,
+     "y": 0.74
+    },
+    {
+     "id": "h08",
+     "word": "香蕉",
+     "pinyin": "xiāngjiāo",
+     "english": "banana",
+     "x": 0.85,
+     "y": 0.93
+    },
+    {
+     "id": "h18",
+     "word": "椅子",
+     "pinyin": "yǐzi",
+     "english": "chair",
+     "x": 0.12,
+     "y": 0.4
+    },
+    {
+     "id": "h19",
+     "word": "窗户",
+     "pinyin": "chuānghu",
+     "english": "window",
+     "x": 0.3,
+     "y": 0.12
     }
    ]
   }
  ],
  "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "今天",
+    "乐乐",
+    "和",
+    "妈妈",
+    "去",
+    "买",
+    "水果"
+   ],
+   "answer": [
+    "今天",
+    "乐乐",
+    "和",
+    "妈妈",
+    "去",
+    "买",
+    "水果"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "看见",
+    "了",
+    "红红",
+    "的",
+    "苹果"
+   ],
+   "answer": [
+    "乐乐",
+    "看见",
+    "了",
+    "红红",
+    "的",
+    "苹果"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "妈妈",
+    "问",
+    "你",
+    "喜欢",
+    "吃",
+    "什么"
+   ],
+   "answer": [
+    "妈妈",
+    "问",
+    "你",
+    "喜欢",
+    "吃",
+    "什么"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "看见",
+    "了",
+    "黄黄",
+    "的",
+    "香蕉"
+   ],
+   "answer": [
+    "乐乐",
+    "看见",
+    "了",
+    "黄黄",
+    "的",
+    "香蕉"
+   ]
+  },
   "p05": {
    "type": "sentence-builder",
    "tiles": [
@@ -350,6 +737,65 @@
     "苹果",
     "和",
     "香蕉"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "乐乐",
+    "付钱",
+    "买",
+    "水果"
+   ],
+   "answer": [
+    "乐乐",
+    "付钱",
+    "买",
+    "水果"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "回家",
+    "的",
+    "路上",
+    "乐乐",
+    "遇见",
+    "了",
+    "小兔子"
+   ],
+   "answer": [
+    "回家",
+    "的",
+    "路上",
+    "乐乐",
+    "遇见",
+    "了",
+    "小兔子"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "回到",
+    "家",
+    "乐乐",
+    "和",
+    "妈妈",
+    "一起",
+    "吃",
+    "水果"
+   ],
+   "answer": [
+    "回到",
+    "家",
+    "乐乐",
+    "和",
+    "妈妈",
+    "一起",
+    "吃",
+    "水果"
    ]
   }
  },
@@ -387,5 +833,75 @@
    "answer": "黄色",
    "skill": "reading_comprehension"
   }
- ]
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS), generated 19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "今天，乐乐和妈妈去买水果。": "audio/c000.mp3",
+   "今天": "audio/c001.mp3",
+   "乐乐": "audio/c002.mp3",
+   "和": "audio/c003.mp3",
+   "妈妈": "audio/c004.mp3",
+   "去": "audio/c005.mp3",
+   "买": "audio/c006.mp3",
+   "水果": "audio/c007.mp3",
+   "市场": "audio/c008.mp3",
+   "包": "audio/c009.mp3",
+   "花": "audio/c010.mp3",
+   "树": "audio/c011.mp3",
+   "乐乐看见了红红的苹果。": "audio/c012.mp3",
+   "看见": "audio/c013.mp3",
+   "了": "audio/c014.mp3",
+   "红红": "audio/c015.mp3",
+   "的": "audio/c016.mp3",
+   "苹果": "audio/c017.mp3",
+   "书包": "audio/c018.mp3",
+   "香蕉": "audio/c019.mp3",
+   "西瓜": "audio/c020.mp3",
+   "妈妈问：你喜欢吃什么？": "audio/c021.mp3",
+   "问": "audio/c022.mp3",
+   "你": "audio/c023.mp3",
+   "喜欢": "audio/c024.mp3",
+   "吃": "audio/c025.mp3",
+   "什么": "audio/c026.mp3",
+   "手": "audio/c027.mp3",
+   "乐乐看见了黄黄的香蕉。": "audio/c028.mp3",
+   "黄黄": "audio/c029.mp3",
+   "熊": "audio/c030.mp3",
+   "我喜欢吃苹果和香蕉！": "audio/c031.mp3",
+   "我": "audio/c032.mp3",
+   "乐乐付钱买水果。": "audio/c033.mp3",
+   "付钱": "audio/c034.mp3",
+   "钱": "audio/c035.mp3",
+   "篮子": "audio/c036.mp3",
+   "回家的路上，乐乐遇见了小兔子。": "audio/c037.mp3",
+   "回家": "audio/c038.mp3",
+   "路上": "audio/c039.mp3",
+   "遇见": "audio/c040.mp3",
+   "小兔子": "audio/c041.mp3",
+   "袋子": "audio/c042.mp3",
+   "房子": "audio/c043.mp3",
+   "回到家，乐乐和妈妈一起吃水果。": "audio/c044.mp3",
+   "回到": "audio/c045.mp3",
+   "家": "audio/c046.mp3",
+   "一起": "audio/c047.mp3",
+   "椅子": "audio/c048.mp3",
+   "窗户": "audio/c049.mp3",
+   "乐乐和谁去买水果？": "audio/c050.mp3",
+   "爸爸": "audio/c051.mp3",
+   "朋友": "audio/c052.mp3",
+   "乐乐喜欢吃什么？": "audio/c053.mp3",
+   "苹果和香蕉": "audio/c054.mp3",
+   "米饭": "audio/c055.mp3",
+   "面条": "audio/c056.mp3",
+   "香蕉是什么颜色？": "audio/c057.mp3",
+   "红色": "audio/c058.mp3",
+   "黄色": "audio/c059.mp3",
+   "蓝色": "audio/c060.mp3",
+   "乐乐和谁去买水果": "audio/c050.mp3",
+   "乐乐喜欢吃什么": "audio/c053.mp3",
+   "香蕉是什么颜色": "audio/c057.mp3"
+  }
+ }
 }

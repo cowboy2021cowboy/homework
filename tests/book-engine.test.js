@@ -48,4 +48,15 @@ t('exposure and retries never count as mastery evidence', () => {
   const evs = [{ profile: 'a', book: 'b', kind: 'exposure', first: true, correct: true }, { profile: 'a', book: 'b', kind: 'retry', first: false, correct: true }, { profile: 'a', book: 'b', kind: 'assessment', first: true, correct: false }];
   assert.deepStrictEqual(E.summarize(evs, 'a', 'b'), { n: 1, correct: 0 });
 });
+t('every page has a sentence builder made from its own words', () => book.pages.forEach(p => { const a = book.activities[p.id]; assert(a, p.id); assert.strictEqual(a.answer.join(''), p.text.replace(/[，。！？：；、]/g, '')); }));
+t('each page has 5-7 clickable objects with pinyin and English', () => book.pages.forEach(p => { assert(p.hotspots.length >= 5 && p.hotspots.length <= 7, p.id); p.hotspots.forEach(h => assert(h.pinyin && h.english, p.id + h.word)); }));
+t('hotspots do not overlap (>= 12% apart)', () => book.pages.forEach(p => p.hotspots.forEach((a, i) => p.hotspots.slice(i + 1).forEach(b => assert(Math.hypot(a.x - b.x, (a.y - b.y) * 0.75) > 0.12, p.id + ' ' + a.word + '/' + b.word)))));
+t('every spoken text has a recorded clip and the file exists', () => {
+  const clips = book.audio.clips, need = [];
+  book.pages.forEach(p => { need.push(p.text); p.segments.filter(s => !/^[，。！？：；、]+$/.test(s)).forEach(s => need.push(s)); p.hotspots.forEach(h => need.push(h.word)); });
+  book.quiz.forEach(q => { need.push(q.question, q.question + '？'); q.options.forEach(o => need.push(o)); });
+  need.forEach(x => { assert(clips[x], 'no clip for ' + x); const f = path.join(root, 'fruit-market', clips[x]); assert(fs.existsSync(f) && fs.statSync(f).size > 1000, 'bad file ' + clips[x]); });
+});
+t('audio licence note recorded', () => assert(/not licensed/i.test(book.audio.licenseNote)));
+t('clip paths must be relative', () => bad(b => { b.audio.clips['x'] = 'http://evil/x.mp3'; }, 'relative'));
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
