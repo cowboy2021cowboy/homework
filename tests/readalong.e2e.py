@@ -23,6 +23,7 @@ try:
     chk('one word chip per non-punctuation word',pg.locator('.bk-rw').count()==4)
     pg.evaluate("window.__script=[{say:'早上我起床了'}]"); pg.click('.bk-rbtn'); pg.wait_for_timeout(700)
     chk('recogniser started with processLocally=true (on-device only)',pg.evaluate('window.__localSeen').count(True)==pg.evaluate('window.__starts') and pg.evaluate('window.__starts')>=1)
+    chk('ding plays before the first reading, then the happy jingle + 3 stars',pg.evaluate('BookEngine.sfxLog').__getitem__(slice(0,2))==['start','great'] and pg.locator('.bk-rstars').inner_text()=='⭐⭐⭐')
     chk('perfect reading → praise, all words green',('读得真好' in txt(pg)) and pg.locator('.bk-rw.ok').count()==4)
     e=[x for x in ev(pg) if x['skill']=='read_aloud']
     chk('one first-try assessment event, correct, skill read_aloud',len(e)==1 and e[0]['kind']=='assessment' and e[0]['first'] and e[0]['correct'])
@@ -31,6 +32,7 @@ try:
     pg.b.close()
     pg=new(); pg.evaluate("window.__script=[{say:'早上'},{say:'早上我起床了'}]")
     pg.click('.bk-rbtn'); pg.wait_for_timeout(700)
+    chk('partial reading → not-perfect jingle and fewer stars',pg.evaluate('BookEngine.sfxLog')[-1] in ('almost','retry') and pg.locator('.bk-rstars').inner_text() in ('⭐⭐☆','⭐☆☆'))
     chk('partial → encouraged, missed words orange, heard words green',('再试' in txt(pg) or '快对了' in txt(pg)) and pg.locator('.bk-rw.miss').count()>=1 and pg.locator('.bk-rw.ok').count()>=1)
     pg.click('.bk-rbtn'); pg.wait_for_timeout(700)
     e=[x for x in ev(pg) if x['skill']=='read_aloud']; k={x['kind'] for x in e}
@@ -42,6 +44,7 @@ try:
     chk('3 misses → kind message, no crash, mic usable again',('没关系' in txt(pg)) and not pg.errs and pg.locator('.bk-rbtn:not([disabled])').count()==1)
     pg.b.close()
     pg=new(); pg.evaluate("window.__script=[{err:'no-speech'}]"); pg.click('.bk-rbtn'); pg.wait_for_timeout(600)
+    chk('silence → soft cue sound after the ding',pg.evaluate('BookEngine.sfxLog')[-2:]==['start','silent'])
     chk('silence → told to move closer, can tap again',('没听见' in txt(pg)) and pg.locator('.bk-rbtn:not([disabled])').count()==1 and not [x for x in ev(pg) if x['skill']=='read_aloud'])
     pg.b.close()
     pg=new(deny=True); pg.click('.bk-rbtn'); pg.wait_for_timeout(800)

@@ -90,7 +90,8 @@
   }
 
   const spoken = [];
-  const api = { spoken, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled, readScore };
+  const sfxLog = [];
+  const api = { spoken, sfxLog, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled, readScore };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -195,11 +196,25 @@
        Plays nothing by itself: the child taps, reads the page sentence aloud, and sees which words were heard.
        Audio is never stored or uploaded: recognition runs ONLY on-device (processLocally). Without on-device recognition the child can still read aloud and tick "I read it":
        that is recorded as exposure only and never counts as mastery. A read score is browser-guess evidence, so it is one first-try event, nothing more. */
+    /* Sound cues for read-along: a rising "ding" = microphone is open, then a different jingle for each result. Pure WebAudio tones, nothing downloaded. */
+    let actx = null;
+    function sfx(kind) {
+      api.sfxLog.push(kind);
+      try {
+        const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return 0;
+        actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+        const P = { start: [[660, .12, 0], [880, .18, .13]], great: [[523, .12, 0], [659, .12, .12], [784, .12, .24], [1047, .35, .36]], almost: [[523, .14, 0], [659, .24, .15]], retry: [[440, .16, 0], [349, .3, .18]], silent: [[330, .28, 0]] }[kind];
+        const t0 = actx.currentTime;
+        P.forEach(([f, d, st]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + st); g.gain.linearRampToValueAtTime(.3, t0 + st + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + st + d); o.connect(g); g.connect(actx.destination); o.start(t0 + st); o.stop(t0 + st + d + .05); });
+        return Math.max(...P.map(x => x[1] + x[2])) * 1000;
+      } catch (e) { return 0; }
+    }
     function readAlong(p) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const box = el('div', 'bk-read'); box.append(el('div', 'bk-h3', '跟我读 Read with me'));
       const words = el('div', 'bk-rwords'); words.lang = 'zh-CN';
       (p.segments || [p.text]).forEach(w => { if (!/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) words.append(el('span', 'bk-rw', w)); });
+      const stars = el('div', 'bk-rstars'); stars.setAttribute('aria-hidden', 'true');
       const msg = el('div', 'bk-rmsg'); msg.setAttribute('aria-live', 'polite');
       const btn = el('button', 'bk-btn bk-go bk-rbtn'); btn.type = 'button'; btn.textContent = '🎤 我来读';
       const fine = el('div', 'bk-rfine', '声音只在这台设备上识别，不会上传，也不会保存。 Speech is recognised on this device only — never uploaded, never saved.');
@@ -230,6 +245,8 @@
         const sc = readScore(p.text, heard, p.segments); tries++;
         words.querySelectorAll('.bk-rw').forEach((n, i) => { const w = sc.words[i]; n.classList.toggle('ok', !!(w && w.ok)); n.classList.toggle('miss', !!(w && !w.ok)); });
         const good = sc.level === 'great';
+        sfx(good ? 'great' : sc.level === 'almost' ? 'almost' : 'retry');
+        stars.textContent = good ? '⭐⭐⭐' : sc.level === 'almost' ? '⭐⭐☆' : '⭐☆☆'; stars.className = 'bk-rstars ' + (good ? 'g' : sc.level === 'almost' ? 'a' : 'r');
         if (tries === 1) record(p.id + ':read', 'read_aloud', 1, good, false);
         else if (good && !passed) record(p.id + ':read:retry', 'read_aloud', 2, true, false, 'retry');
         if (good) { passed = true; msg.textContent = '⭐ 读得真好！ Great reading!'; }
@@ -247,19 +264,23 @@
         }
         let r; try { r = new SR(); r.lang = 'zh-CN'; r.processLocally = true; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false; } catch (e) { msg.textContent = '不能打开麦克风。 Microphone unavailable.'; return; }
         if (r.processLocally !== true) { selfRead('这个浏览器不能保证声音留在本机。 '); return; } // the browser ignored the flag: never fall through to cloud recognition
-        rec = r; got = false; btn.textContent = '🎧 听着呢…'; btn.classList.add('rec'); btn.disabled = true; msg.textContent = '请读： ' + p.text;
+        rec = r; got = false; stars.textContent = ''; stars.className = 'bk-rstars'; btn.textContent = '🔔 等“叮”…'; btn.classList.add('rec'); btn.disabled = true; msg.textContent = '听到“叮”就开始读： ' + p.text;
         r.onresult = ev => {
           const res = ev.results[ev.results.length - 1], alts = [...res].map(a => a.transcript);
           if (!res.isFinal) { msg.textContent = '🎧 ' + alts[0]; return; }
           got = true; const best = alts.map(a => ({ a, r: readScore(p.text, a, p.segments).ratio })).sort((x, y) => y.r - x.r)[0].a; finishTry(best);
         };
-        r.onerror = ev => { const k = ev.error; if (k === 'no-speech' || k === 'aborted') return; got = true; idle();
+        r.onerror = ev => { const k = ev.error; if (k === 'no-speech' || k === 'aborted') return; got = true; idle(); sfx('silent');
           msg.textContent = (k === 'not-allowed' || k === 'service-not-allowed') ? '麦克风没有打开。请允许“麦克风”后刷新。 Allow the microphone, then reload.' : k === 'language-not-supported' ? '本机没有中文语音包。 No on-device Chinese speech pack.' : '没听清，再试一次。 Could not hear you — try again.'; };
-        r.onend = () => { clearTimeout(timer); if (rec === r) rec = null; if (!got) { idle(); if (/听着|请读|🎧/.test(msg.textContent) || !msg.textContent) msg.textContent = '我没听见。靠近一点，再点一次。 I did not hear you — move closer and tap again.'; } };
-        try { r.start(); timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 10000); } catch (e) { rec = null; idle(); msg.textContent = '不能打开麦克风。 Could not start the microphone.'; }
+        r.onend = () => { clearTimeout(timer); if (rec === r) rec = null; if (!got) { idle(); sfx('silent'); if (/听着|请读|🎧|叮/.test(msg.textContent) || !msg.textContent) msg.textContent = '我没听见。靠近一点，再点一次。 I did not hear you — move closer and tap again.'; } };
+        const wait = sfx('start'); // the ding plays first and the microphone opens after it, so the ding is not "heard" as speech
+        setTimeout(() => {
+          if (rec !== r) return;
+          try { r.start(); btn.textContent = '🎧 请读！'; msg.textContent = '请读： ' + p.text; timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 10000); } catch (e) { rec = null; idle(); msg.textContent = '不能打开麦克风。 Could not start the microphone.'; }
+        }, wait + 150);
       }
       msg.textContent = '点按钮，然后大声读出这句话。 Tap, then read the sentence aloud.'; btn.onclick = prepare;
-      box.append(words, msg, btn, fine); return box;
+      box.append(words, stars, msg, btn, fine); return box;
     }
 
     function renderPage(speakNow) {
