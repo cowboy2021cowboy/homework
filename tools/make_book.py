@@ -7,7 +7,7 @@ Writes book.json next to the spec and audio/cNNN.mp3 (Google Translate zh-CN voi
 import json, os, re, sys, time
 from gtts import gTTS
 spec_path = sys.argv[1]; D = os.path.dirname(spec_path); S = json.load(open(spec_path, encoding='utf8'))
-PUN = re.compile(r'^[，。！？：；、]+$'); dic = S['dict']; ids = {w: 'h%02d' % i for i, w in enumerate(dic)}
+PUN = re.compile(r'^[，。！？：；、“”]+$'); dic = S['dict']; ids = {w: 'h%02d' % i for i, w in enumerate(dic)}
 pages = []; texts = []
 for i, p in enumerate(S['pages']):
     assert ''.join(p['segments']) == p['text'], p['text']

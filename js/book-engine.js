@@ -127,7 +127,8 @@
       list.forEach(b => {
         const card = el('button', 'bk-card'); card.type = 'button';
         const img = el('img', 'bk-cover'); img.alt = ''; img.src = new URL(b.cover, base).href; img.onerror = () => { img.replaceWith(el('div', 'bk-cover bk-missing', '封面待定')); };
-        card.append(img, el('div', 'bk-title', b.title), el('div', 'bk-meta', b.theme + ' · ' + b.level + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
+        let pic = img; if (b.coverTitle) { pic = el('div', 'bk-coverwrap'); const ct = el('div', 'bk-covertitle'); ct.append(el('span', 'bk-ct-zh', b.title)); if (b.subtitle) ct.append(el('span', 'bk-ct-en', b.subtitle)); pic.append(img, ct); }
+        card.append(pic, el('div', 'bk-title', b.title), el('div', 'bk-meta', b.theme + ' · ' + b.level + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
         const r = resume[b.id]; if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
         card.onclick = () => open(b); grid.append(card);
       });
