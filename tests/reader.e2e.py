@@ -28,8 +28,8 @@ try:
     chk('legacy button works → nine legacy books still there',(pg.click('text=旧版画本'),pg.locator('.bk').count())[1]==9)
     pg.click('#tMake'); chk('personal photo maker tab still opens',pg.locator('#file').count()==1 and pg.locator('#maker').is_visible())
     # --- preview + missing art
-    pg=new(hidden=True,prev=True); chk('?preview=1 shows an unpublished book',pg.locator('.bk-card').count()==1)
-    pg=new(); chk('published pilot card shown',pg.locator('.bk-card').count()==3 and pg.locator('.bk-cover.bk-missing').count()==0)
+    pg=new(hidden=True,prev=True); pg.wait_for_timeout(600); chk('?preview=1 shows an unpublished book',pg.locator('.bk-card').count()==1)
+    pg=new(); pg.wait_for_timeout(600); chk('published pilot card shown',pg.locator('.bk-card').count()==3 and pg.locator('.bk-cover.bk-missing').count()==0)
     pg=new(noart=True); pg.wait_for_timeout(500); chk('missing cover → neutral placeholder (no emoji art)',pg.locator('.bk-cover.bk-missing').count()==1)
     pg.click('.bk-card >> nth=0'); pg.wait_for_selector('.bk-stage')
     chk('page image failure → "Artwork pending" with alt text',pg.locator('.bk-missing').count()>=1 and '乐乐和妈妈走在' in pg.inner_text('.bk-stage'))
