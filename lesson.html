@@ -45,6 +45,7 @@ button.b:disabled{opacity:.4;cursor:default}
 #chat .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #chat input{flex:1;min-width:120px;font-size:17px;padding:8px 10px;border:2px solid #a9b9c4;border-radius:12px}
 #chat #mic.rec{background:#ff6b6b;color:#fff;border-color:#ff6b6b;animation:pls 1s infinite}
+#micLvl{height:10px;background:#e6eef3;border-radius:6px;overflow:hidden;margin-top:6px}#micLvl i{display:block;height:100%;width:0;background:#38b26b;transition:width .06s}#chat .chip{font-size:24px;padding:8px 18px}
 footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
 </style></head><body><div class="app">
 <header><a href="chinese.html" class="b" style="text-decoration:none;padding:6px 12px;font-size:14px;border:2px solid #a9b9c4;border-radius:12px;background:#fff;color:#17394f">← 汉字首页</a><h1>🐼 汉字课堂 · Lesson <span style="font-weight:400;font-size:12px;opacity:.65">按 HSK 等级 · 1,092字</span></h1>
@@ -58,7 +59,7 @@ footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
 <div class="en" id="en"></div>
 <div class="controls" id="controls"></div>
 <div class="nav"><button class="b" id="prev">◀ 上一步</button><div class="dots" id="dots"></div><button class="b" id="next">下一步 ▶</button></div>
-<div id="chat"><div id="chatLog"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
+<div id="chat"><div id="chatLog"></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
 <footer>Tap any character, word, or sentence to hear it · Progress is saved on this device</footer>
 </div>
 <script src="lesson-data.js"></script>
@@ -305,11 +306,16 @@ const Chat=(()=>{
   const say=(t,en)=>{add('panda',t,en);return Speech.speak(t,.85)};
   function add(who,t,en){const d=document.createElement('div');d.className='bub '+(who==='me'?'me':'');d.innerHTML=`<div class="av">${who==='me'?'🧒':'🐼'}</div><div class="tx">${t.replace(/</g,'&lt;')}${en?`<small>${en}</small>`:''}</div>`;log.appendChild(d);log.scrollTop=log.scrollHeight;hist.push({who,t})}
   const norm=t=>(t||'').replace(/[\s，。！？、,.!?]/g,'');
+  /* Speech recognisers often return a homophone for a child's single character (e.g. 大 -> 达). Accept any character
+     with the same toneless pinyin as the target, or any word from this lesson, so the child is not marked wrong for the recogniser's guess. */
+  const base=p=>(p||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ü/g,'v').replace(/\s/g,'');
+  let hom=null;
+  function sameSound(ch){if(!hom){hom={};for(const k in DB){const b=base(DB[k].py);(hom[b]=hom[b]||[]).push(k)}}return hom[base(DB[c].py)]||[c]}
   function judge(t){
-    const d=DB[c],w=d.words[0]?d.words[0][0]:c;
-    if(turn===0)return norm(t).includes(c);
-    if(turn===1)return norm(t).includes(c);
-    return norm(t).length>=2;
+    const d=DB[c],n=norm(t);
+    if(turn===0)return n.includes(c)||sameSound().some(h=>n.includes(h));
+    if(turn===1)return n.includes(c)||sameSound().some(h=>n.includes(h))||d.words.some(w=>n.includes(w[0]));
+    return n.length>=2;
   }
   async function ask(){
     const d=DB[c],w=d.words[0]||[c,'',''];
@@ -317,31 +323,81 @@ const Chat=(()=>{
     else if(turn===1)await say(`真棒！你能说一个带“${c}”的词吗？比如：${w[0]}。`,`Can you say a word with ${c}? e.g. ${w[0]} (${w[2]})`);
     else if(turn===2)await say(`“${c}”的意思是 ${d.en}。你可以用“${w[0]}”说一句话吗？`,`${c} means "${d.en}". Make a sentence with ${w[0]}!`);
     else{Progress.mark(c,'talked',true);Evt.push(c,'listening','correct');await say(`太棒了！今天我们学会了“${c}”。下次再聊！`,'Great job! See you next time!');add('panda','⭐⭐⭐');renderChrome&&0;return}
-    busy=false;
+    busy=false;chips();autoListen();
   }
   async function handle(text){
-    if(!on||!text)return;busy=true;add('me',text);
+    if(!on||!text)return;busy=true;try{rec&&rec.abort()}catch(e){}document.getElementById('chatChips').innerHTML='';add('me',text);
     const url=(()=>{try{return localStorage.getItem('zhAiUrl')}catch(e){return null}})();
     if(url){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({char:c,words:DB[c].words,history:hist.slice(-8),text})});const j=await r.json();if(j&&j.reply){await say(j.reply);busy=false;return}}catch(e){note.textContent='(AI server not reachable — using the built-in chat)'}}
     if(judge(text)){tries=0;turn++;await ask()}
     else{tries++;if(tries>=2){tries=0;turn++;await say('没关系，我们继续。','That\u2019s OK, let\u2019s go on.');await ask()}
-      else{await say(turn<2?`再试一次，说：${c}`:'再说一句话试试。',turn<2?`Try once more: ${c}`:'Try one more sentence.');busy=false}}
+      else{await say(turn<2?`再试一次，说：${c}`:'再说一句话试试。',turn<2?`Try once more: ${c}`:'Try one more sentence.');busy=false;chips();autoListen()}}
   }
-  function listen(){
-    if(!SR){note.textContent='This browser has no speech recognition — please type your answer. / 请打字回答';inp.focus();return}
-    if(busy||rec)return;Speech.stop();
-    try{rec=new SR();rec.lang='zh-CN';rec.interimResults=false;rec.maxAlternatives=3;
-      let got=false;
-      rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);const pick=alts.find(a=>judge(a))||alts[0];handle(pick)};
-      rec.onerror=e=>{note.textContent=(e.error==='not-allowed'?'Please allow the microphone. / 请允许使用麦克风':'Could not hear you ('+e.error+'). Try again or type. / 没听清，再试一次或打字')};
-      rec.onend=()=>{mic.classList.remove('rec');rec=null;if(!got&&on&&!note.textContent)note.textContent='没听清 / I did not hear anything'};
-      note.textContent='';mic.classList.add('rec');rec.start()}catch(e){rec=null;note.textContent='Microphone not available. Please type.'}
+  /* ---- hearing the child ---- */
+  const MIC_HELP='麦克风没有打开。请点地址栏左边的锁/设置图标，允许“麦克风”，然后刷新页面。 / Microphone is blocked: allow it in the browser address bar or Settings, then reload.';
+  let lvlStop=null,retried=false,autoOn=true,hearTimer=null;
+  const meter=document.getElementById('micLvl'),meterBar=meter&&meter.firstElementChild;
+  function level(stream){ // live volume bar so the child (and parent) can SEE that the microphone is working
+    try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=512;src.connect(an);
+      const buf=new Uint8Array(an.fftSize);let alive=true,peak=0;meter.hidden=false;
+      (function tick(){if(!alive)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));peak=Math.max(peak,m);meterBar.style.width=Math.min(100,m*2.2)+'%';requestAnimationFrame(tick)})();
+      return ()=>{alive=false;try{stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac.close()}catch(e){}meter.hidden=true;meterBar.style.width='0';return peak}}catch(e){return ()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(_){}return 0}}
   }
-  async function start(){on=true;busy=true;c=cur;turn=0;tries=0;hist=[];log.innerHTML='';note.textContent=SR?'':'This browser has no speech recognition — you can type your answers. / 可以打字回答';box.classList.add('on');box.scrollIntoView({behavior:'smooth',block:'nearest'});await ask()}
-  function stop(){on=false;busy=false;try{rec&&rec.abort()}catch(e){}rec=null;mic.classList.remove('rec');Speech.stop();box.classList.remove('on')}
+  async function micPermission(){ // explicit permission step: gives a clear message instead of a silent failure
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return {ok:true,noApi:true};
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true});return {ok:true,stop:level(st)}}
+    catch(e){return {ok:false,err:e&&e.name}}
+  }
+  function fallbackHelp(msg){note.textContent=msg;chips();inp.focus()}
+  async function listen(auto){
+    if(!on)return;
+    if(!SR){fallbackHelp('这个浏览器不能听声音，请点下面的字回答，或打字。 / This browser cannot hear speech — tap an answer below or type.');return}
+    if(rec){try{rec.abort()}catch(e){}rec=null}
+    if(busy){Speech.stop();busy=false}   // tapping the mic while the panda is talking now interrupts her instead of doing nothing
+    Speech.stop();
+    const pm=await micPermission();
+    if(!pm.ok){fallbackHelp(pm.err==='NotFoundError'?'找不到麦克风。请点下面的字回答，或打字。 / No microphone found — tap an answer or type.':MIC_HELP);return}
+    let got=false,heardSound=false;
+    const done=()=>{clearTimeout(hearTimer);mic.classList.remove('rec');mic.textContent='🎙 说话 / Speak';const pk=pm.stop?pm.stop():0;if(pk>10)heardSound=true;return heardSound};
+    try{rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false}catch(e){rec=null;pm.stop&&pm.stop();fallbackHelp('不能打开麦克风。请点下面的字回答，或打字。 / Microphone unavailable — tap an answer or type.');return}
+    const r=rec;
+    r.onaudiostart=()=>{note.textContent='🎧 我在听… 请说 / Listening — please speak'};
+    r.onresult=e=>{
+      const res=e.results[e.results.length-1];const alts=[...res].map(a=>a.transcript);
+      if(!res.isFinal){note.textContent='🎧 '+alts[0];return}
+      got=true;const pick=alts.find(a=>judge(a))||alts[0];note.textContent='';handle(pick)};
+    r.onerror=e=>{const k=e.error;
+      if(k==='no-speech'||k==='aborted'){return}
+      if(k==='not-allowed'||k==='service-not-allowed'){note.textContent=MIC_HELP;chips()}
+      else if(k==='network'){note.textContent='语音服务连不上网络。请点下面的字回答，或打字。 / Speech service needs the internet — tap an answer or type.';chips()}
+      else if(k==='audio-capture'){note.textContent='没有收到声音，请检查麦克风。 / No audio from the microphone.';chips()}
+      else{note.textContent='没听清（'+k+'），再试一次或点字回答。 / Could not hear you — try again or tap an answer.'}};
+    r.onend=()=>{if(rec===r)rec=null;done();
+      if(!got&&on&&!busy){ // heard nothing: try once more automatically, then hand over to tapping/typing
+        if(!retried){retried=true;note.textContent='我没听见，再说一次吧 / I did not hear you — say it again';setTimeout(()=>on&&!busy&&!rec&&listen(true),400)}
+        else{retried=false;if(!note.textContent||/听/.test(note.textContent))note.textContent=(heardSound?'声音太小或不清楚。':'麦克风没有收到声音。')+'点一下下面的字回答也可以。 / Tap an answer below, or tap the mic to try again.';chips()}}
+      else retried=false};
+    mic.classList.add('rec');mic.textContent='🎧 听着呢…';
+    try{r.start();hearTimer=setTimeout(()=>{try{r.stop()}catch(e){}},9000)}catch(e){rec=null;done();fallbackHelp('不能打开麦克风。 / Could not start the microphone.')}
+  }
+  function autoListen(){if(autoOn&&SR&&on&&!rec)setTimeout(()=>{if(on&&!busy&&!rec)listen(true)},350)}
+  /* one-tap answers: the child can always answer by tapping, so a broken microphone never blocks the lesson */
+  function chips(){
+    const el=document.getElementById('chatChips');if(!el||!on)return;
+    const d=DB[c],opts=turn===0?[c]:turn===1?[c].concat(d.words.slice(0,2).map(w=>w[0])):[d.words[0]?d.words[0][0]:c];
+    el.innerHTML='';opts.forEach(t=>{const b=document.createElement('button');b.className='b chip';b.textContent=t;b.onclick=()=>{if(!busy){Speech.stop();handle(t)}};el.appendChild(b)});
+  }
+  async function testMic(){
+    const pm=await micPermission();
+    if(!pm.ok){note.textContent=MIC_HELP;return}
+    note.textContent='请说“你好”… / Say hello…';await new Promise(r=>setTimeout(r,2500));const pk=pm.stop?pm.stop():0;
+    note.textContent=pk>12?'✅ 麦克风正常，听到了你的声音 / Microphone works':'❌ 没有听到声音，请检查麦克风音量或换一个浏览器 / No sound heard — check volume or try another browser';
+  }
+  async function start(){on=true;busy=true;retried=false;c=cur;turn=0;tries=0;hist=[];log.innerHTML='';note.textContent=SR?'':'This browser has no speech recognition — you can type your answers. / 可以打字回答';box.classList.add('on');box.scrollIntoView({behavior:'smooth',block:'nearest'});await ask()}
+  function stop(){on=false;busy=false;try{rec&&rec.abort()}catch(e){}rec=null;clearTimeout(hearTimer);mic.classList.remove('rec');mic.textContent='🎙 说话 / Speak';Speech.stop();box.classList.remove('on')}
   document.getElementById('chatBtn').onclick=()=>on?stop():(playing=false,start());
   document.getElementById('chatEnd').onclick=stop;
-  mic.onclick=listen;
+  mic.onclick=()=>{retried=false;listen(false)};document.getElementById('micTest').onclick=testMic;document.getElementById('autoMic').onchange=e=>{autoOn=e.target.checked;if(!autoOn&&rec){try{rec.abort()}catch(_){}}};
   const send=()=>{const t=inp.value.trim();inp.value='';if(t&&!busy)handle(t)};
   document.getElementById('chatSend').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};
   return{start,stop,get on(){return on},judge:t=>judge(t),_h:handle};
