@@ -1,0 +1,976 @@
+{
+ "schemaVersion": 1,
+ "id": "find-my-puppy",
+ "title": "我的小狗在哪里？",
+ "titleEnglish": "Where Is My Puppy?",
+ "theme": "pets",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "puppy-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "Photographic-style AI-generated images of fictional people. All images were cropped from a nine-panel sheet and upscaled to 1200x900, so they are softer than native art. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "小狗",
+  "叔叔",
+  "帮忙",
+  "找到"
+ ],
+ "targetCharacters": [
+  "狗",
+  "找",
+  "帮",
+  "谢"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "男孩蹲在公园小路上，陪着棕白色的小狗",
+   "text": "我和小狗去公园玩。",
+   "pinyin": "Wǒ hé xiǎogǒu qù gōngyuán wán.",
+   "english": "My puppy and I go to the park to play.",
+   "segments": [
+    "我",
+    "和",
+    "小狗",
+    "去",
+    "公园",
+    "玩",
+    "。"
+   ],
+   "words": [
+    "我",
+    "和",
+    "小狗",
+    "去",
+    "公园",
+    "玩"
+   ],
+   "targetCharacters": [
+    "园",
+    "狗"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.67,
+     "y": 0.5
+    },
+    {
+     "id": "h01",
+     "word": "公园",
+     "pinyin": "gōngyuán",
+     "english": "park",
+     "x": 0.82,
+     "y": 0.12
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.4,
+     "y": 0.27
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.25,
+     "y": 0.48
+    },
+    {
+     "id": "h04",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.07,
+     "y": 0.35
+    },
+    {
+     "id": "h06",
+     "word": "项圈",
+     "pinyin": "xiàngquān",
+     "english": "collar",
+     "x": 0.62,
+     "y": 0.66
+    },
+    {
+     "id": "h05",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.28,
+     "y": 0.92
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "小狗跑向前方，男孩伸出手",
+   "text": "突然，小狗跑走了！",
+   "pinyin": "Tūrán, xiǎogǒu pǎozǒu le!",
+   "english": "Suddenly, my puppy runs away!",
+   "segments": [
+    "突然",
+    "，",
+    "小狗",
+    "跑走",
+    "了",
+    "！"
+   ],
+   "words": [
+    "突然",
+    "小狗",
+    "跑走",
+    "了"
+   ],
+   "targetCharacters": [
+    "突",
+    "跑"
+   ],
+   "hotspots": [
+    {
+     "id": "h08",
+     "word": "突然",
+     "pinyin": "tūrán",
+     "english": "suddenly",
+     "x": 0.41,
+     "y": 0.37
+    },
+    {
+     "id": "h09",
+     "word": "跑",
+     "pinyin": "pǎo",
+     "english": "run",
+     "x": 0.78,
+     "y": 0.84
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.34,
+     "y": 0.13
+    },
+    {
+     "id": "h00",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.84,
+     "y": 0.66
+    },
+    {
+     "id": "h10",
+     "word": "尾巴",
+     "pinyin": "wěiba",
+     "english": "tail",
+     "x": 0.78,
+     "y": 0.38
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.08,
+     "y": 0.4
+    },
+    {
+     "id": "h11",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.28,
+     "y": 0.62
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "男孩站在小路上，焦急地四处寻找",
+   "text": "小狗在哪里？我好着急。",
+   "pinyin": "Xiǎogǒu zài nǎli? Wǒ hǎo zháojí.",
+   "english": "Where is my puppy? I am worried.",
+   "segments": [
+    "小狗",
+    "在",
+    "哪里",
+    "？",
+    "我",
+    "好",
+    "着急",
+    "。"
+   ],
+   "words": [
+    "小狗",
+    "在",
+    "哪里",
+    "我",
+    "好",
+    "着急"
+   ],
+   "targetCharacters": [
+    "哪",
+    "急"
+   ],
+   "hotspots": [
+    {
+     "id": "h12",
+     "word": "着急",
+     "pinyin": "zháojí",
+     "english": "worried",
+     "x": 0.45,
+     "y": 0.32
+    },
+    {
+     "id": "h13",
+     "word": "哪里",
+     "pinyin": "nǎli",
+     "english": "where",
+     "x": 0.76,
+     "y": 0.78
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.4,
+     "y": 0.1
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.27,
+     "y": 0.62
+    },
+    {
+     "id": "h04",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.05,
+     "y": 0.62
+    },
+    {
+     "id": "h14",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.72,
+     "y": 0.18
+    },
+    {
+     "id": "h15",
+     "word": "衣服",
+     "pinyin": "yīfu",
+     "english": "clothes",
+     "x": 0.43,
+     "y": 0.8
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "男孩向穿制服的公园工作人员求助",
+   "text": "我请公园的叔叔帮忙。",
+   "pinyin": "Wǒ qǐng gōngyuán de shūshu bāngmáng.",
+   "english": "I ask a park worker for help.",
+   "segments": [
+    "我",
+    "请",
+    "公园",
+    "的",
+    "叔叔",
+    "帮忙",
+    "。"
+   ],
+   "words": [
+    "我",
+    "请",
+    "公园",
+    "的",
+    "叔叔",
+    "帮忙"
+   ],
+   "targetCharacters": [
+    "叔",
+    "帮"
+   ],
+   "hotspots": [
+    {
+     "id": "h16",
+     "word": "叔叔",
+     "pinyin": "shūshu",
+     "english": "uncle (park worker)",
+     "x": 0.77,
+     "y": 0.28
+    },
+    {
+     "id": "h17",
+     "word": "帮忙",
+     "pinyin": "bāngmáng",
+     "english": "help",
+     "x": 0.5,
+     "y": 0.42
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.25,
+     "y": 0.15
+    },
+    {
+     "id": "h18",
+     "word": "帽子",
+     "pinyin": "màozi",
+     "english": "cap",
+     "x": 0.82,
+     "y": 0.12
+    },
+    {
+     "id": "h19",
+     "word": "背心",
+     "pinyin": "bèixīn",
+     "english": "vest",
+     "x": 0.88,
+     "y": 0.55
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.06,
+     "y": 0.65
+    },
+    {
+     "id": "h20",
+     "word": "路",
+     "pinyin": "lù",
+     "english": "path",
+     "x": 0.45,
+     "y": 0.88
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "工作人员指向花丛，男孩仔细看",
+   "text": "我们一起找小狗。",
+   "pinyin": "Wǒmen yìqǐ zhǎo xiǎogǒu.",
+   "english": "We look for the puppy together.",
+   "segments": [
+    "我们",
+    "一起",
+    "找",
+    "小狗",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "一起",
+    "找",
+    "小狗"
+   ],
+   "targetCharacters": [
+    "起",
+    "找"
+   ],
+   "hotspots": [
+    {
+     "id": "h22",
+     "word": "找",
+     "pinyin": "zhǎo",
+     "english": "look for",
+     "x": 0.94,
+     "y": 0.38
+    },
+    {
+     "id": "h21",
+     "word": "一起",
+     "pinyin": "yìqǐ",
+     "english": "together",
+     "x": 0.5,
+     "y": 0.45
+    },
+    {
+     "id": "h16",
+     "word": "叔叔",
+     "pinyin": "shūshu",
+     "english": "uncle (park worker)",
+     "x": 0.62,
+     "y": 0.24
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.34,
+     "y": 0.3
+    },
+    {
+     "id": "h18",
+     "word": "帽子",
+     "pinyin": "màozi",
+     "english": "cap",
+     "x": 0.6,
+     "y": 0.07
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.12,
+     "y": 0.58
+    },
+    {
+     "id": "h04",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.84,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "小狗趴在大树下，男孩伸手迎接",
+   "text": "看！小狗在大树下。",
+   "pinyin": "Kàn! Xiǎogǒu zài dà shù xià.",
+   "english": "Look! My puppy is under the big tree.",
+   "segments": [
+    "看",
+    "！",
+    "小狗",
+    "在",
+    "大树",
+    "下",
+    "。"
+   ],
+   "words": [
+    "看",
+    "小狗",
+    "在",
+    "大树",
+    "下"
+   ],
+   "targetCharacters": [
+    "看",
+    "树"
+   ],
+   "hotspots": [
+    {
+     "id": "h23",
+     "word": "大树",
+     "pinyin": "dàshù",
+     "english": "big tree",
+     "x": 0.88,
+     "y": 0.22
+    },
+    {
+     "id": "h24",
+     "word": "下面",
+     "pinyin": "xiàmiàn",
+     "english": "under",
+     "x": 0.86,
+     "y": 0.82
+    },
+    {
+     "id": "h00",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.74,
+     "y": 0.52
+    },
+    {
+     "id": "h05",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.7,
+     "y": 0.9
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.3,
+     "y": 0.22
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.07,
+     "y": 0.58
+    },
+    {
+     "id": "h11",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.38,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "男孩抱着小狗，小狗舔他的脸",
+   "text": "我抱住小狗，真开心！",
+   "pinyin": "Wǒ bàozhù xiǎogǒu, zhēn kāixīn!",
+   "english": "I hug my puppy. I am so happy!",
+   "segments": [
+    "我",
+    "抱住",
+    "小狗",
+    "，",
+    "真",
+    "开心",
+    "！"
+   ],
+   "words": [
+    "我",
+    "抱住",
+    "小狗",
+    "真",
+    "开心"
+   ],
+   "targetCharacters": [
+    "抱",
+    "开"
+   ],
+   "hotspots": [
+    {
+     "id": "h26",
+     "word": "开心",
+     "pinyin": "kāixīn",
+     "english": "happy",
+     "x": 0.66,
+     "y": 0.42
+    },
+    {
+     "id": "h25",
+     "word": "抱",
+     "pinyin": "bào",
+     "english": "hug",
+     "x": 0.2,
+     "y": 0.82
+    },
+    {
+     "id": "h00",
+     "word": "小狗",
+     "pinyin": "xiǎogǒu",
+     "english": "puppy",
+     "x": 0.28,
+     "y": 0.42
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.72,
+     "y": 0.1
+    },
+    {
+     "id": "h27",
+     "word": "爪子",
+     "pinyin": "zhuǎzi",
+     "english": "paw",
+     "x": 0.6,
+     "y": 0.85
+    },
+    {
+     "id": "h11",
+     "word": "外套",
+     "pinyin": "wàitào",
+     "english": "jacket",
+     "x": 0.88,
+     "y": 0.7
+    },
+    {
+     "id": "h28",
+     "word": "耳朵",
+     "pinyin": "ěrduo",
+     "english": "ear",
+     "x": 0.2,
+     "y": 0.55
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "男孩抱着小狗，与工作人员开心地合影",
+   "text": "谢谢叔叔！我们找到小狗了。",
+   "pinyin": "Xièxie shūshu! Wǒmen zhǎodào xiǎogǒu le.",
+   "english": "Thank you! We found my puppy.",
+   "segments": [
+    "谢谢",
+    "叔叔",
+    "！",
+    "我们",
+    "找到",
+    "小狗",
+    "了",
+    "。"
+   ],
+   "words": [
+    "谢谢",
+    "叔叔",
+    "我们",
+    "找到",
+    "小狗",
+    "了"
+   ],
+   "targetCharacters": [
+    "谢",
+    "到"
+   ],
+   "hotspots": [
+    {
+     "id": "h29",
+     "word": "谢谢",
+     "pinyin": "xièxie",
+     "english": "thank you",
+     "x": 0.83,
+     "y": 0.72
+    },
+    {
+     "id": "h30",
+     "word": "找到",
+     "pinyin": "zhǎodào",
+     "english": "found",
+     "x": 0.5,
+     "y": 0.65
+    },
+    {
+     "id": "h16",
+     "word": "叔叔",
+     "pinyin": "shūshu",
+     "english": "uncle (park worker)",
+     "x": 0.78,
+     "y": 0.38
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.38,
+     "y": 0.28
+    },
+    {
+     "id": "h18",
+     "word": "帽子",
+     "pinyin": "màozi",
+     "english": "cap",
+     "x": 0.73,
+     "y": 0.13
+    },
+    {
+     "id": "h03",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.12,
+     "y": 0.8
+    },
+    {
+     "id": "h04",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.1,
+     "y": 0.45
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "和",
+    "小狗",
+    "去",
+    "公园",
+    "玩"
+   ],
+   "answer": [
+    "我",
+    "和",
+    "小狗",
+    "去",
+    "公园",
+    "玩"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "突然",
+    "小狗",
+    "跑走",
+    "了"
+   ],
+   "answer": [
+    "突然",
+    "小狗",
+    "跑走",
+    "了"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小狗",
+    "在",
+    "哪里",
+    "我",
+    "好",
+    "着急"
+   ],
+   "answer": [
+    "小狗",
+    "在",
+    "哪里",
+    "我",
+    "好",
+    "着急"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "请",
+    "公园",
+    "的",
+    "叔叔",
+    "帮忙"
+   ],
+   "answer": [
+    "我",
+    "请",
+    "公园",
+    "的",
+    "叔叔",
+    "帮忙"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "一起",
+    "找",
+    "小狗"
+   ],
+   "answer": [
+    "我们",
+    "一起",
+    "找",
+    "小狗"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "看",
+    "小狗",
+    "在",
+    "大树",
+    "下"
+   ],
+   "answer": [
+    "看",
+    "小狗",
+    "在",
+    "大树",
+    "下"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "抱住",
+    "小狗",
+    "真",
+    "开心"
+   ],
+   "answer": [
+    "我",
+    "抱住",
+    "小狗",
+    "真",
+    "开心"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "谢谢",
+    "叔叔",
+    "我们",
+    "找到",
+    "小狗",
+    "了"
+   ],
+   "answer": [
+    "谢谢",
+    "叔叔",
+    "我们",
+    "找到",
+    "小狗",
+    "了"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "小狗在哪里玩",
+   "options": [
+    "公园",
+    "学校",
+    "厨房"
+   ],
+   "answer": "公园",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "谁帮助我找小狗",
+   "options": [
+    "公园的叔叔",
+    "小猫",
+    "医生"
+   ],
+   "answer": "公园的叔叔",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "在哪里找到小狗",
+   "options": [
+    "大树下",
+    "床上",
+    "车里"
+   ],
+   "answer": "大树下",
+   "skill": "reading_comprehension"
+  }
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS)",
+  "generated": "19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "我和小狗去公园玩。": "audio/c000.mp3",
+   "我": "audio/c001.mp3",
+   "和": "audio/c002.mp3",
+   "小狗": "audio/c003.mp3",
+   "去": "audio/c004.mp3",
+   "公园": "audio/c005.mp3",
+   "玩": "audio/c006.mp3",
+   "男孩": "audio/c007.mp3",
+   "书包": "audio/c008.mp3",
+   "花": "audio/c009.mp3",
+   "项圈": "audio/c010.mp3",
+   "手": "audio/c011.mp3",
+   "突然，小狗跑走了！": "audio/c012.mp3",
+   "突然": "audio/c013.mp3",
+   "跑走": "audio/c014.mp3",
+   "了": "audio/c015.mp3",
+   "跑": "audio/c016.mp3",
+   "尾巴": "audio/c017.mp3",
+   "外套": "audio/c018.mp3",
+   "小狗在哪里？我好着急。": "audio/c019.mp3",
+   "在": "audio/c020.mp3",
+   "哪里": "audio/c021.mp3",
+   "好": "audio/c022.mp3",
+   "着急": "audio/c023.mp3",
+   "树": "audio/c024.mp3",
+   "衣服": "audio/c025.mp3",
+   "我请公园的叔叔帮忙。": "audio/c026.mp3",
+   "请": "audio/c027.mp3",
+   "的": "audio/c028.mp3",
+   "叔叔": "audio/c029.mp3",
+   "帮忙": "audio/c030.mp3",
+   "帽子": "audio/c031.mp3",
+   "背心": "audio/c032.mp3",
+   "路": "audio/c033.mp3",
+   "我们一起找小狗。": "audio/c034.mp3",
+   "我们": "audio/c035.mp3",
+   "一起": "audio/c036.mp3",
+   "找": "audio/c037.mp3",
+   "看！小狗在大树下。": "audio/c038.mp3",
+   "看": "audio/c039.mp3",
+   "大树": "audio/c040.mp3",
+   "下": "audio/c041.mp3",
+   "下面": "audio/c042.mp3",
+   "我抱住小狗，真开心！": "audio/c043.mp3",
+   "抱住": "audio/c044.mp3",
+   "真": "audio/c045.mp3",
+   "开心": "audio/c046.mp3",
+   "抱": "audio/c047.mp3",
+   "爪子": "audio/c048.mp3",
+   "耳朵": "audio/c049.mp3",
+   "谢谢叔叔！我们找到小狗了。": "audio/c050.mp3",
+   "谢谢": "audio/c051.mp3",
+   "找到": "audio/c052.mp3",
+   "小狗在哪里玩？": "audio/c053.mp3",
+   "小狗在哪里玩": "audio/c054.mp3",
+   "学校": "audio/c054.mp3",
+   "厨房": "audio/c055.mp3",
+   "谁帮助我找小狗？": "audio/c056.mp3",
+   "谁帮助我找小狗": "audio/c057.mp3",
+   "公园的叔叔": "audio/c057.mp3",
+   "小猫": "audio/c058.mp3",
+   "医生": "audio/c059.mp3",
+   "在哪里找到小狗？": "audio/c060.mp3",
+   "在哪里找到小狗": "audio/c061.mp3",
+   "大树下": "audio/c061.mp3",
+   "床上": "audio/c062.mp3",
+   "车里": "audio/c063.mp3"
+  }
+ }
+}

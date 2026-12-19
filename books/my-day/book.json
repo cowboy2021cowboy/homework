@@ -1,0 +1,964 @@
+{
+ "schemaVersion": 1,
+ "id": "my-day",
+ "title": "我的一天",
+ "titleEnglish": "My Day",
+ "theme": "daily-life",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.webp",
+ "review": {
+  "pinyin": "from the supplied package, not yet reviewed by a native speaker",
+  "hskLabels": "unverified",
+  "hotspotCoordinates": "measured on a 10% grid over the final 4:3 images, then overlaid and checked; not device-tested",
+  "artwork": "supplied 19 Dec 2026, text-free"
+ },
+ "provenance": {
+  "source": "my-day-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
+  "note": "Photographic-style AI-generated images of a fictional child. Cover and pages 1-6 are 1408x1056 images scaled down; pages 7-8 were cropped from a storyboard and upscaled, so they are softer. The boy's clothes change between pages. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. Cover has no title in the art: it is shown as web text.",
+  "coverTitleAsHtml": true
+ },
+ "targetWords": [
+  "早上",
+  "上学",
+  "学校",
+  "回家"
+ ],
+ "targetCharacters": [
+  "早",
+  "学",
+  "校",
+  "家"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.webp",
+   "alt": "男孩在床上开心地伸懒腰，阳光照进房间",
+   "text": "早上，我起床了。",
+   "pinyin": "Zǎoshang, wǒ qǐchuáng le.",
+   "english": "In the morning, I get up.",
+   "segments": [
+    "早上",
+    "，",
+    "我",
+    "起床",
+    "了",
+    "。"
+   ],
+   "words": [
+    "早上",
+    "我",
+    "起床",
+    "了"
+   ],
+   "targetCharacters": [
+    "早",
+    "起",
+    "床"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "早上",
+     "pinyin": "zǎoshang",
+     "english": "morning",
+     "x": 0.9,
+     "y": 0.28
+    },
+    {
+     "id": "h01",
+     "word": "起床",
+     "pinyin": "qǐchuáng",
+     "english": "get up",
+     "x": 0.72,
+     "y": 0.82
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.4,
+     "y": 0.3
+    },
+    {
+     "id": "h03",
+     "word": "小熊",
+     "pinyin": "xiǎoxióng",
+     "english": "teddy bear",
+     "x": 0.2,
+     "y": 0.72
+    },
+    {
+     "id": "h04",
+     "word": "闹钟",
+     "pinyin": "nàozhōng",
+     "english": "alarm clock",
+     "x": 0.07,
+     "y": 0.62
+    },
+    {
+     "id": "h05",
+     "word": "台灯",
+     "pinyin": "táidēng",
+     "english": "lamp",
+     "x": 0.1,
+     "y": 0.4
+    },
+    {
+     "id": "h06",
+     "word": "窗帘",
+     "pinyin": "chuānglián",
+     "english": "curtain",
+     "x": 0.62,
+     "y": 0.2
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.webp",
+   "alt": "男孩在洗手池旁用蓝色牙刷刷牙",
+   "text": "我认真刷牙。",
+   "pinyin": "Wǒ rènzhēn shuāyá.",
+   "english": "I brush my teeth carefully.",
+   "segments": [
+    "我",
+    "认真",
+    "刷牙",
+    "。"
+   ],
+   "words": [
+    "我",
+    "认真",
+    "刷牙"
+   ],
+   "targetCharacters": [
+    "刷",
+    "牙"
+   ],
+   "hotspots": [
+    {
+     "id": "h07",
+     "word": "刷牙",
+     "pinyin": "shuāyá",
+     "english": "brush teeth",
+     "x": 0.56,
+     "y": 0.31
+    },
+    {
+     "id": "h08",
+     "word": "牙刷",
+     "pinyin": "yáshuā",
+     "english": "toothbrush",
+     "x": 0.43,
+     "y": 0.41
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.4,
+     "y": 0.15
+    },
+    {
+     "id": "h09",
+     "word": "毛巾",
+     "pinyin": "máojīn",
+     "english": "towel",
+     "x": 0.87,
+     "y": 0.44
+    },
+    {
+     "id": "h10",
+     "word": "水杯",
+     "pinyin": "shuǐbēi",
+     "english": "cup",
+     "x": 0.18,
+     "y": 0.59
+    },
+    {
+     "id": "h11",
+     "word": "水龙头",
+     "pinyin": "shuǐlóngtóu",
+     "english": "faucet",
+     "x": 0.1,
+     "y": 0.76
+    },
+    {
+     "id": "h12",
+     "word": "洗手池",
+     "pinyin": "xǐshǒuchí",
+     "english": "sink",
+     "x": 0.52,
+     "y": 0.87
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.webp",
+   "alt": "男孩坐在餐桌前吃麦片，桌上有牛奶和水果",
+   "text": "我吃早餐，喝牛奶。",
+   "pinyin": "Wǒ chī zǎocān, hē niúnǎi.",
+   "english": "I eat breakfast and drink milk.",
+   "segments": [
+    "我",
+    "吃",
+    "早餐",
+    "，",
+    "喝",
+    "牛奶",
+    "。"
+   ],
+   "words": [
+    "我",
+    "吃",
+    "早餐",
+    "喝",
+    "牛奶"
+   ],
+   "targetCharacters": [
+    "吃",
+    "喝",
+    "奶"
+   ],
+   "hotspots": [
+    {
+     "id": "h13",
+     "word": "早餐",
+     "pinyin": "zǎocān",
+     "english": "breakfast",
+     "x": 0.52,
+     "y": 0.7
+    },
+    {
+     "id": "h14",
+     "word": "牛奶",
+     "pinyin": "niúnǎi",
+     "english": "milk",
+     "x": 0.22,
+     "y": 0.66
+    },
+    {
+     "id": "h15",
+     "word": "勺子",
+     "pinyin": "sháozi",
+     "english": "spoon",
+     "x": 0.47,
+     "y": 0.41
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.5,
+     "y": 0.16
+    },
+    {
+     "id": "h16",
+     "word": "水果",
+     "pinyin": "shuǐguǒ",
+     "english": "fruit",
+     "x": 0.93,
+     "y": 0.66
+    },
+    {
+     "id": "h17",
+     "word": "盘子",
+     "pinyin": "pánzi",
+     "english": "plate",
+     "x": 0.3,
+     "y": 0.84
+    },
+    {
+     "id": "h18",
+     "word": "向日葵",
+     "pinyin": "xiàngrìkuí",
+     "english": "sunflower",
+     "x": 0.08,
+     "y": 0.12
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.webp",
+   "alt": "妈妈牵着背书包的男孩走在人行道上",
+   "text": "妈妈送我去上学。",
+   "pinyin": "Māma sòng wǒ qù shàngxué.",
+   "english": "Mom takes me to school.",
+   "segments": [
+    "妈妈",
+    "送",
+    "我",
+    "去",
+    "上学",
+    "。"
+   ],
+   "words": [
+    "妈妈",
+    "送",
+    "我",
+    "去",
+    "上学"
+   ],
+   "targetCharacters": [
+    "送",
+    "学"
+   ],
+   "hotspots": [
+    {
+     "id": "h19",
+     "word": "妈妈",
+     "pinyin": "māma",
+     "english": "mom",
+     "x": 0.64,
+     "y": 0.12
+    },
+    {
+     "id": "h20",
+     "word": "上学",
+     "pinyin": "shàngxué",
+     "english": "go to school",
+     "x": 0.93,
+     "y": 0.28
+    },
+    {
+     "id": "h21",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.3,
+     "y": 0.5
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.38,
+     "y": 0.28
+    },
+    {
+     "id": "h22",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.5,
+     "y": 0.54
+    },
+    {
+     "id": "h23",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.07,
+     "y": 0.2
+    },
+    {
+     "id": "h24",
+     "word": "路",
+     "pinyin": "lù",
+     "english": "path",
+     "x": 0.5,
+     "y": 0.88
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.webp",
+   "alt": "男孩在教室里拿着铅笔，面前有书",
+   "text": "在学校，我读书、写字。",
+   "pinyin": "Zài xuéxiào, wǒ dúshū, xiězì.",
+   "english": "At school, I read and write.",
+   "segments": [
+    "在",
+    "学校",
+    "，",
+    "我",
+    "读书",
+    "、",
+    "写字",
+    "。"
+   ],
+   "words": [
+    "在",
+    "学校",
+    "我",
+    "读书",
+    "写字"
+   ],
+   "targetCharacters": [
+    "读",
+    "写"
+   ],
+   "hotspots": [
+    {
+     "id": "h25",
+     "word": "学校",
+     "pinyin": "xuéxiào",
+     "english": "school",
+     "x": 0.07,
+     "y": 0.42
+    },
+    {
+     "id": "h26",
+     "word": "读书",
+     "pinyin": "dúshū",
+     "english": "read",
+     "x": 0.72,
+     "y": 0.72
+    },
+    {
+     "id": "h27",
+     "word": "写字",
+     "pinyin": "xiězì",
+     "english": "write",
+     "x": 0.43,
+     "y": 0.66
+    },
+    {
+     "id": "h28",
+     "word": "同学",
+     "pinyin": "tóngxué",
+     "english": "classmate",
+     "x": 0.72,
+     "y": 0.3
+    },
+    {
+     "id": "h29",
+     "word": "地球仪",
+     "pinyin": "dìqiúyí",
+     "english": "globe",
+     "x": 0.24,
+     "y": 0.11
+    },
+    {
+     "id": "h30",
+     "word": "铅笔筒",
+     "pinyin": "qiānbǐtǒng",
+     "english": "pencil cup",
+     "x": 0.95,
+     "y": 0.72
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.webp",
+   "alt": "男孩在黄色滑梯上开心地玩耍",
+   "text": "下午，我开心地玩滑梯。",
+   "pinyin": "Xiàwǔ, wǒ kāixīn de wán huátī.",
+   "english": "In the afternoon, I happily play on the slide.",
+   "segments": [
+    "下午",
+    "，",
+    "我",
+    "开心",
+    "地",
+    "玩",
+    "滑梯",
+    "。"
+   ],
+   "words": [
+    "下午",
+    "我",
+    "开心",
+    "地",
+    "玩",
+    "滑梯"
+   ],
+   "targetCharacters": [
+    "午",
+    "玩"
+   ],
+   "hotspots": [
+    {
+     "id": "h32",
+     "word": "滑梯",
+     "pinyin": "huátī",
+     "english": "slide",
+     "x": 0.2,
+     "y": 0.75
+    },
+    {
+     "id": "h31",
+     "word": "下午",
+     "pinyin": "xiàwǔ",
+     "english": "afternoon",
+     "x": 0.1,
+     "y": 0.1
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.45,
+     "y": 0.17
+    },
+    {
+     "id": "h33",
+     "word": "鞋",
+     "pinyin": "xié",
+     "english": "shoe",
+     "x": 0.3,
+     "y": 0.89
+    },
+    {
+     "id": "h22",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.15,
+     "y": 0.44
+    },
+    {
+     "id": "h34",
+     "word": "柱子",
+     "pinyin": "zhùzi",
+     "english": "pole",
+     "x": 0.93,
+     "y": 0.4
+    },
+    {
+     "id": "h35",
+     "word": "短裤",
+     "pinyin": "duǎnkù",
+     "english": "shorts",
+     "x": 0.52,
+     "y": 0.62
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.webp",
+   "alt": "男孩背着书包站在家门口，开心地笑",
+   "text": "放学了，我回家了！",
+   "pinyin": "Fàngxué le, wǒ huí jiā le!",
+   "english": "School is over. I am home!",
+   "segments": [
+    "放学",
+    "了",
+    "，",
+    "我",
+    "回家",
+    "了",
+    "！"
+   ],
+   "words": [
+    "放学",
+    "了",
+    "我",
+    "回家",
+    "了"
+   ],
+   "targetCharacters": [
+    "放",
+    "回"
+   ],
+   "hotspots": [
+    {
+     "id": "h37",
+     "word": "回家",
+     "pinyin": "huíjiā",
+     "english": "go home",
+     "x": 0.1,
+     "y": 0.22
+    },
+    {
+     "id": "h36",
+     "word": "放学",
+     "pinyin": "fàngxué",
+     "english": "school ends",
+     "x": 0.55,
+     "y": 0.58
+    },
+    {
+     "id": "h21",
+     "word": "书包",
+     "pinyin": "shūbāo",
+     "english": "school bag",
+     "x": 0.35,
+     "y": 0.8
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.52,
+     "y": 0.2
+    },
+    {
+     "id": "h38",
+     "word": "门把手",
+     "pinyin": "ménbǎshou",
+     "english": "door handle",
+     "x": 0.27,
+     "y": 0.41
+    },
+    {
+     "id": "h39",
+     "word": "植物",
+     "pinyin": "zhíwù",
+     "english": "plant",
+     "x": 0.06,
+     "y": 0.62
+    },
+    {
+     "id": "h40",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.72,
+     "y": 0.1
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.webp",
+   "alt": "男孩躺在星星图案的床上，抱着玩具熊睡觉",
+   "text": "晚上，我抱着小熊睡觉。",
+   "pinyin": "Wǎnshang, wǒ bàozhe xiǎoxióng shuìjiào.",
+   "english": "At night, I fall asleep hugging my teddy bear.",
+   "segments": [
+    "晚上",
+    "，",
+    "我",
+    "抱着",
+    "小熊",
+    "睡觉",
+    "。"
+   ],
+   "words": [
+    "晚上",
+    "我",
+    "抱着",
+    "小熊",
+    "睡觉"
+   ],
+   "targetCharacters": [
+    "晚",
+    "睡",
+    "抱"
+   ],
+   "hotspots": [
+    {
+     "id": "h41",
+     "word": "睡觉",
+     "pinyin": "shuìjiào",
+     "english": "sleep",
+     "x": 0.42,
+     "y": 0.4
+    },
+    {
+     "id": "h03",
+     "word": "小熊",
+     "pinyin": "xiǎoxióng",
+     "english": "teddy bear",
+     "x": 0.52,
+     "y": 0.72
+    },
+    {
+     "id": "h42",
+     "word": "晚上",
+     "pinyin": "wǎnshang",
+     "english": "night",
+     "x": 0.94,
+     "y": 0.22
+    },
+    {
+     "id": "h43",
+     "word": "枕头",
+     "pinyin": "zhěntou",
+     "english": "pillow",
+     "x": 0.15,
+     "y": 0.62
+    },
+    {
+     "id": "h44",
+     "word": "被子",
+     "pinyin": "bèizi",
+     "english": "blanket",
+     "x": 0.85,
+     "y": 0.85
+    },
+    {
+     "id": "h45",
+     "word": "星星",
+     "pinyin": "xīngxing",
+     "english": "star",
+     "x": 0.15,
+     "y": 0.87
+    },
+    {
+     "id": "h02",
+     "word": "男孩",
+     "pinyin": "nánhái",
+     "english": "boy",
+     "x": 0.55,
+     "y": 0.18
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "早上",
+    "我",
+    "起床",
+    "了"
+   ],
+   "answer": [
+    "早上",
+    "我",
+    "起床",
+    "了"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "认真",
+    "刷牙"
+   ],
+   "answer": [
+    "我",
+    "认真",
+    "刷牙"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "吃",
+    "早餐",
+    "喝",
+    "牛奶"
+   ],
+   "answer": [
+    "我",
+    "吃",
+    "早餐",
+    "喝",
+    "牛奶"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "妈妈",
+    "送",
+    "我",
+    "去",
+    "上学"
+   ],
+   "answer": [
+    "妈妈",
+    "送",
+    "我",
+    "去",
+    "上学"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "在",
+    "学校",
+    "我",
+    "读书",
+    "写字"
+   ],
+   "answer": [
+    "在",
+    "学校",
+    "我",
+    "读书",
+    "写字"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "下午",
+    "我",
+    "开心",
+    "地",
+    "玩",
+    "滑梯"
+   ],
+   "answer": [
+    "下午",
+    "我",
+    "开心",
+    "地",
+    "玩",
+    "滑梯"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "放学",
+    "了",
+    "我",
+    "回家",
+    "了"
+   ],
+   "answer": [
+    "放学",
+    "了",
+    "我",
+    "回家",
+    "了"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "晚上",
+    "我",
+    "抱着",
+    "小熊",
+    "睡觉"
+   ],
+   "answer": [
+    "晚上",
+    "我",
+    "抱着",
+    "小熊",
+    "睡觉"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "早上起床后，我做什么",
+   "options": [
+    "刷牙",
+    "睡觉",
+    "玩滑梯"
+   ],
+   "answer": "刷牙",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "谁送我去上学",
+   "options": [
+    "妈妈",
+    "老师",
+    "小熊"
+   ],
+   "answer": "妈妈",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "晚上，我抱着什么睡觉",
+   "options": [
+    "书包",
+    "小熊",
+    "牙刷"
+   ],
+   "answer": "小熊",
+   "skill": "reading_comprehension"
+  }
+ ],
+ "audio": {
+  "engine": "Google Translate zh-CN voice (gTTS)",
+  "generated": "19 Dec 2026",
+  "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+  "clips": {
+   "早上，我起床了。": "audio/c000.mp3",
+   "早上": "audio/c001.mp3",
+   "我": "audio/c002.mp3",
+   "起床": "audio/c003.mp3",
+   "了": "audio/c004.mp3",
+   "男孩": "audio/c005.mp3",
+   "小熊": "audio/c006.mp3",
+   "闹钟": "audio/c007.mp3",
+   "台灯": "audio/c008.mp3",
+   "窗帘": "audio/c009.mp3",
+   "我认真刷牙。": "audio/c010.mp3",
+   "认真": "audio/c011.mp3",
+   "刷牙": "audio/c012.mp3",
+   "牙刷": "audio/c013.mp3",
+   "毛巾": "audio/c014.mp3",
+   "水杯": "audio/c015.mp3",
+   "水龙头": "audio/c016.mp3",
+   "洗手池": "audio/c017.mp3",
+   "我吃早餐，喝牛奶。": "audio/c018.mp3",
+   "吃": "audio/c019.mp3",
+   "早餐": "audio/c020.mp3",
+   "喝": "audio/c021.mp3",
+   "牛奶": "audio/c022.mp3",
+   "勺子": "audio/c023.mp3",
+   "水果": "audio/c024.mp3",
+   "盘子": "audio/c025.mp3",
+   "向日葵": "audio/c026.mp3",
+   "妈妈送我去上学。": "audio/c027.mp3",
+   "妈妈": "audio/c028.mp3",
+   "送": "audio/c029.mp3",
+   "去": "audio/c030.mp3",
+   "上学": "audio/c031.mp3",
+   "书包": "audio/c032.mp3",
+   "手": "audio/c033.mp3",
+   "花": "audio/c034.mp3",
+   "路": "audio/c035.mp3",
+   "在学校，我读书、写字。": "audio/c036.mp3",
+   "在": "audio/c037.mp3",
+   "学校": "audio/c038.mp3",
+   "读书": "audio/c039.mp3",
+   "写字": "audio/c040.mp3",
+   "同学": "audio/c041.mp3",
+   "地球仪": "audio/c042.mp3",
+   "铅笔筒": "audio/c043.mp3",
+   "下午，我开心地玩滑梯。": "audio/c044.mp3",
+   "下午": "audio/c045.mp3",
+   "开心": "audio/c046.mp3",
+   "地": "audio/c047.mp3",
+   "玩": "audio/c048.mp3",
+   "滑梯": "audio/c049.mp3",
+   "鞋": "audio/c050.mp3",
+   "柱子": "audio/c051.mp3",
+   "短裤": "audio/c052.mp3",
+   "放学了，我回家了！": "audio/c053.mp3",
+   "放学": "audio/c054.mp3",
+   "回家": "audio/c055.mp3",
+   "门把手": "audio/c056.mp3",
+   "植物": "audio/c057.mp3",
+   "树": "audio/c058.mp3",
+   "晚上，我抱着小熊睡觉。": "audio/c059.mp3",
+   "晚上": "audio/c060.mp3",
+   "抱着": "audio/c061.mp3",
+   "睡觉": "audio/c062.mp3",
+   "枕头": "audio/c063.mp3",
+   "被子": "audio/c064.mp3",
+   "星星": "audio/c065.mp3",
+   "早上起床后，我做什么？": "audio/c066.mp3",
+   "早上起床后，我做什么": "audio/c067.mp3",
+   "玩滑梯": "audio/c067.mp3",
+   "谁送我去上学？": "audio/c068.mp3",
+   "谁送我去上学": "audio/c069.mp3",
+   "老师": "audio/c069.mp3",
+   "晚上，我抱着什么睡觉？": "audio/c070.mp3",
+   "晚上，我抱着什么睡觉": "audio/c071.mp3"
+  }
+ }
+}
