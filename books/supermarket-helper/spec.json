@@ -13,7 +13,7 @@
  },
  "provenance": {
   "source": "supermarket-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
-  "note": "Photographic-style AI-generated images of fictional people, cropped from a storyboard and upscaled to 1200x900 (softer than native art). Page 7 shows the boy beside the stove with Mom next to him: the story says an adult handles the hot pan, so please check that image is acceptable for your use. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
+  "note": "Photographic-style AI-generated images of fictional people, cropped from a storyboard and upscaled to 1200x900 (softer than native art). Page 7: at the owner's request the text follows the image (the boy stirs at the stove with Mom right beside him), not the original line 'Mom cooks, I help beside her'. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
   "coverTitleAsHtml": true
  },
  "targetWords": [
@@ -164,6 +164,14 @@
   "盘子": [
    "pánzi",
    "plate"
+  ],
+  "一起": [
+   "yìqǐ",
+   "together"
+  ],
+  "铲子": [
+   "chǎnzi",
+   "spatula"
   ]
  },
  "pages": [
@@ -496,34 +504,27 @@
    ]
   },
   {
-   "text": "妈妈做饭，我在旁边帮忙。",
-   "pinyin": "Māma zuòfàn, wǒ zài pángbiān bāngmáng.",
-   "english": "Mom cooks, and I help beside her.",
+   "text": "我和妈妈一起做饭。",
+   "pinyin": "Wǒ hé māma yìqǐ zuòfàn.",
+   "english": "Mom and I cook together.",
    "segments": [
-    "妈妈",
-    "做饭",
-    "，",
     "我",
-    "在",
-    "旁边",
-    "帮忙",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭",
     "。"
    ],
-   "alt": "妈妈陪在男孩身边，灶台上有一口锅，大人负责炒菜",
+   "alt": "男孩在妈妈身边用木铲翻炒锅里的菜，妈妈笑着在一旁陪着他",
    "targetCharacters": [
     "饭",
-    "旁"
+    "起"
    ],
    "hotspots": [
     [
      "做饭",
      0.55,
      0.87
-    ],
-    [
-     "旁边",
-     0.55,
-     0.47
     ],
     [
      "妈妈",
@@ -536,9 +537,19 @@
      0.33
     ],
     [
+     "一起",
+     0.55,
+     0.47
+    ],
+    [
      "围裙",
      0.17,
      0.88
+    ],
+    [
+     "铲子",
+     0.38,
+     0.78
     ],
     [
      "西红柿",

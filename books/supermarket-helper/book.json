@@ -16,7 +16,7 @@
  },
  "provenance": {
   "source": "supermarket-picture-book.zip supplied by the owner (book.json, INSTRUCTIONS.md, 9 images)",
-  "note": "Photographic-style AI-generated images of fictional people, cropped from a storyboard and upscaled to 1200x900 (softer than native art). Page 7 shows the boy beside the stove with Mom next to him: the story says an adult handles the hot pan, so please check that image is acceptable for your use. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
+  "note": "Photographic-style AI-generated images of fictional people, cropped from a storyboard and upscaled to 1200x900 (softer than native art). Page 7: at the owner's request the text follows the image (the boy stirs at the stove with Mom right beside him), not the original line 'Mom cooks, I help beside her'. Generation tool, date and commercial-use rights are not recorded and must be confirmed before any public release. The cover has no title in the art: it is shown as web text.",
   "coverTitleAsHtml": true
  },
  "targetWords": [
@@ -541,31 +541,28 @@
   {
    "id": "p07",
    "image": "images/07.webp",
-   "alt": "妈妈陪在男孩身边，灶台上有一口锅，大人负责炒菜",
-   "text": "妈妈做饭，我在旁边帮忙。",
-   "pinyin": "Māma zuòfàn, wǒ zài pángbiān bāngmáng.",
-   "english": "Mom cooks, and I help beside her.",
+   "alt": "男孩在妈妈身边用木铲翻炒锅里的菜，妈妈笑着在一旁陪着他",
+   "text": "我和妈妈一起做饭。",
+   "pinyin": "Wǒ hé māma yìqǐ zuòfàn.",
+   "english": "Mom and I cook together.",
    "segments": [
-    "妈妈",
-    "做饭",
-    "，",
     "我",
-    "在",
-    "旁边",
-    "帮忙",
+    "和",
+    "妈妈",
+    "一起",
+    "做饭",
     "。"
    ],
    "words": [
-    "妈妈",
-    "做饭",
     "我",
-    "在",
-    "旁边",
-    "帮忙"
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
    ],
    "targetCharacters": [
     "饭",
-    "旁"
+    "起"
    ],
    "hotspots": [
     {
@@ -575,14 +572,6 @@
      "english": "cook",
      "x": 0.55,
      "y": 0.87
-    },
-    {
-     "id": "h27",
-     "word": "旁边",
-     "pinyin": "pángbiān",
-     "english": "beside",
-     "x": 0.55,
-     "y": 0.47
     },
     {
      "id": "h17",
@@ -601,12 +590,28 @@
      "y": 0.33
     },
     {
+     "id": "h34",
+     "word": "一起",
+     "pinyin": "yìqǐ",
+     "english": "together",
+     "x": 0.55,
+     "y": 0.47
+    },
+    {
      "id": "h28",
      "word": "围裙",
      "pinyin": "wéiqún",
      "english": "apron",
      "x": 0.17,
      "y": 0.88
+    },
+    {
+     "id": "h35",
+     "word": "铲子",
+     "pinyin": "chǎnzi",
+     "english": "spatula",
+     "x": 0.38,
+     "y": 0.78
     },
     {
      "id": "h29",
@@ -815,20 +820,18 @@
   "p07": {
    "type": "sentence-builder",
    "tiles": [
-    "妈妈",
-    "做饭",
     "我",
-    "在",
-    "旁边",
-    "帮忙"
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
    ],
    "answer": [
-    "妈妈",
-    "做饭",
     "我",
-    "在",
-    "旁边",
-    "帮忙"
+    "和",
+    "妈妈",
+    "一起",
+    "做饭"
    ]
   },
   "p08": {
@@ -939,14 +942,14 @@
    "水龙头": "audio/c045.mp3",
    "水槽": "audio/c046.mp3",
    "植物": "audio/c047.mp3",
-   "妈妈做饭，我在旁边帮忙。": "audio/c048.mp3",
-   "做饭": "audio/c049.mp3",
-   "在": "audio/c050.mp3",
-   "旁边": "audio/c051.mp3",
+   "我和妈妈一起做饭。": "audio/c048.mp3",
+   "和": "audio/c049.mp3",
+   "一起": "audio/c050.mp3",
+   "做饭": "audio/c051.mp3",
    "围裙": "audio/c052.mp3",
-   "西红柿": "audio/c053.mp3",
-   "我们一起吃晚饭，真开心！": "audio/c054.mp3",
-   "一起": "audio/c055.mp3",
+   "铲子": "audio/c053.mp3",
+   "西红柿": "audio/c054.mp3",
+   "我们一起吃晚饭，真开心！": "audio/c055.mp3",
    "吃": "audio/c056.mp3",
    "晚饭": "audio/c057.mp3",
    "真": "audio/c058.mp3",
