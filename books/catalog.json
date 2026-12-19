@@ -56,6 +56,30 @@
       "status": "published",
       "coverTitle": true,
       "subtitle": "Where Is My Puppy?"
+    },
+    {
+      "id": "supermarket-helper",
+      "manifest": "supermarket-helper/book.json",
+      "title": "超市小帮手",
+      "theme": "daily-life",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "supermarket-helper/images/cover.webp",
+      "status": "published",
+      "coverTitle": true,
+      "subtitle": "Little Supermarket Helper"
+    },
+    {
+      "id": "rabbit-four-seasons",
+      "manifest": "rabbit-four-seasons/book.json",
+      "title": "小兔子的四季",
+      "theme": "seasons",
+      "level": "beginner",
+      "pages": 8,
+      "cover": "rabbit-four-seasons/images/cover.webp",
+      "status": "published",
+      "coverTitle": true,
+      "subtitle": "Little Rabbit’s Four Seasons"
     }
   ]
 }
