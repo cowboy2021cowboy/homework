@@ -24,6 +24,7 @@ try:
     pg.evaluate("window.__script=[{say:'早上我起床了'}]"); pg.click('.bk-rbtn'); pg.wait_for_timeout(1300)
     chk('recogniser started with processLocally=true (on-device only)',pg.evaluate('window.__localSeen').count(True)==pg.evaluate('window.__starts') and pg.evaluate('window.__starts')>=1)
     chk('ding plays before the first reading, then the happy jingle + 3 stars',pg.evaluate('BookEngine.sfxLog').__getitem__(slice(0,2))==['start','great'] and pg.locator('.bk-rstars').inner_text()=='⭐⭐⭐')
+    pg.wait_for_timeout(1300)
     chk('spoken cue: 请读 before the ding, then spoken praise after the jingle; clips exist',pg.evaluate('BookEngine.voiceLog').__getitem__(slice(0,2))==['start','great'] and all(os.path.getsize(os.path.join(ROOT,'books','_feedback',k+'.mp3'))>1000 for k in ['start','great','almost','retry','silent','done3']))
     chk('perfect reading → praise, all words green',('读得真好' in txt(pg)) and pg.locator('.bk-rw.ok').count()==4)
     e=[x for x in ev(pg) if x['skill']=='read_aloud']
