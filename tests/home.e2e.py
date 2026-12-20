@@ -43,6 +43,7 @@ with sync_playwright() as p:
     pg.click('#phNav >> text=游戏'); pg.wait_for_timeout(700)
     chk('games button reaches the existing games card',pg.is_visible('#gamesCard'))
     chk('home.js wrote nothing to stars/book/game records',all(pg.evaluate(f"localStorage.getItem('{k}')")==v for k,v in before.items() if k!='zhV2'))
+    chk('games area: no Jump Quest / Bubble Pop / level picker, Panda Chef kept',not pg.is_visible('#studyPicker') and 'Jump' not in pg.inner_text('#gamesCard') and 'Bubble' not in pg.inner_text('#gamesCard') and '熊猫小厨师' in pg.inner_text('#gamesCard'))
     # classic toggle
     pg.evaluate('window.scrollTo(0,0)'); pg.click('.ph-classic button'); pg.wait_for_timeout(300)
     chk('classic mode shows old home',pg.is_visible('#menu>.lessonTile') and not pg.is_visible('#premiumHome h1'))
