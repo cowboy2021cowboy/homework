@@ -14,7 +14,7 @@ try:
     chk('page loads, 8 foods, controls disabled before start',pg.locator('.food').count()==8 and pg.locator('#wash').is_disabled())
     pg.click('#start'); pg.wait_for_timeout(300)
     chk('first order shown with pinyin, spoken from a recorded Mandarin clip','苹果' in pg.inner_text('#order') and 'píngguǒ' in pg.inner_text('#pinyin') and any('audio/c' in u for u in pg.evaluate('window.__played')))
-    chk('English hidden until toggled',pg.inner_text('#english')==''); pg.check('#showen'); chk('English toggle works','apple' in pg.inner_text('#english'))
+    chk('English hidden until toggled',pg.inner_text('#english')==''); pg.click('#settings'); pg.check('#showen'); pg.click('#close'); chk('English toggle works','apple' in pg.inner_text('#english'))
     def food(n): pg.locator('.food',has_text=n).click()
     # wrong first (banana for apple), then correct
     food('香蕉'); pg.click('#wash'); pg.click('#prep'); pg.click('#serve'); pg.wait_for_timeout(100)
@@ -40,7 +40,7 @@ try:
     ev=pg.evaluate('window.__ev'); chk('completion event with stars and 6 orders',ev[-1][0]=='c' and ev[-1][1]['orders']==6)
     last=pg.evaluate("JSON.parse(localStorage.zhGameLast||'{}')"); chk('profile-scoped last-session save, no touching other keys',last.get('default',{}).get('panda-chef',{}).get('orders')==6 and pg.evaluate("localStorage.getItem('zhV2')")is None)
     # advanced level
-    pg.select_option('#level','hard'); pg.wait_for_timeout(300); chk('advanced level has 4 orders','/ 4' in pg.inner_text('#round') and '和' in pg.inner_text('#order'))
+    pg.click('#settings'); pg.select_option('#level','hard'); pg.click('#close'); pg.wait_for_timeout(300); chk('advanced level has 4 orders','/ 4' in pg.inner_text('#round') and '和' in pg.inner_text('#order'))
     food('苹果'); food('鸡蛋'); food('鸡蛋'); pg.click('#wash'); pg.click('#prep'); pg.click('#serve'); pg.wait_for_timeout(100)
     chk('two-item order accepted',pg.evaluate('window.__ev')[-1][1]['correct']==True)
     # keyboard on plate items
