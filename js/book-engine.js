@@ -311,7 +311,14 @@
         b.onclick = ev => { ev.stopPropagation(); onHot(p, h, b); }; wrap.append(b);
       });
       wrap.onclick = () => { const t = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0]; if (t) { S.tries[p.id + t.id] = (S.tries[p.id + t.id] || 0) + 1; note('再找找看 Try again'); } };
-      host.append(wrap);
+      const pv = el('button', 'bk-btn', '◀ 上一页'); pv.type = 'button'; pv.disabled = S.page === 0; pv.onclick = () => go(-1);
+      const rp = el('button', 'bk-btn bk-go', '🔊 再听一遍'); rp.type = 'button'; rp.onclick = () => speak(p.text);
+      const nx = el('button', 'bk-btn', S.page === book.pages.length - 1 ? '问答 ▶' : '下一页 ▶'); nx.type = 'button'; nx.onclick = () => go(1);
+      const side = (txt, label, dis, fn) => { const b = el('button', 'bk-side', txt); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = dis; b.onclick = fn; return b; };
+      const row = el('div', 'bk-stagerow'); // big arrows beside the picture (wide screens) + a button row right under it (all screens)
+      row.append(side('‹', '上一页 Previous', S.page === 0, () => go(-1)), wrap, side('›', S.page === book.pages.length - 1 ? '问答 Quiz' : '下一页 Next', false, () => go(1)));
+      const picnav = el('div', 'bk-nav bk-picnav'); picnav.append(pv, rp, nx);
+      host.append(row, picnav);
       const open = (p.hotspots || []).filter(h => !S.found[p.id + h.id])[0];
       if (open) { const q = el('div', 'bk-find'); q.append(el('span', '', '找一找：'), Object.assign(el('b'), { textContent: open.word })); const sp = el('button', 'bk-btn', '🔊'); sp.type = 'button'; sp.setAttribute('aria-label', '听词 Hear word'); sp.onclick = () => speak(open.word); q.append(sp); host.append(q); }
       const tx = el('div', 'bk-text'); tx.lang = 'zh-CN';
@@ -324,11 +331,6 @@
       tg.append(bp, be); host.append(tg);
       const act = (book.activities || {})[p.id]; if (act) host.append(builder(p, act));
       host.append(readAlong(p));
-      const nav = el('div', 'bk-nav');
-      const pv = el('button', 'bk-btn', '◀ 上一页'); pv.type = 'button'; pv.disabled = S.page === 0; pv.onclick = () => go(-1);
-      const rp = el('button', 'bk-btn bk-go', '🔊 再听一遍'); rp.type = 'button'; rp.onclick = () => speak(p.text);
-      const nx = el('button', 'bk-btn', S.page === book.pages.length - 1 ? '问答 ▶' : '下一页 ▶'); nx.type = 'button'; nx.onclick = () => go(1);
-      nav.append(pv, rp, nx); host.append(nav);
       const lv = host.querySelector('.bk-live') || el('div', 'bk-live'); lv.setAttribute('aria-live', 'polite'); lv.setAttribute('data-live', ''); host.append(lv);
       saveResume(false);
       if (!S.seen) S.seen = {}; if (!S.seen[p.id]) { S.seen[p.id] = 1; record(p.id, 'page_view', 1, true, false, 'exposure'); }

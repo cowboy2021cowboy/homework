@@ -141,6 +141,9 @@ try:
         for i,a in enumerate(q):
             pg.click(f'.bk-opt:text-is("{a}")'); pg.click('text=下一题' if i<len(q)-1 else 'text=完成'); pg.wait_for_timeout(100)
         chk(f'{name}: quiz all correct and evidence only for this book',f"{len(q)} / {len(q)}" in pg.inner_text('.bk-done') and len({x['book'] for x in ev(pg)})==1)
+    pg=new(900,900); pg.click('.bk-card >> nth=2'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300)
+    chk('big side arrows + button row sit right around the picture (wide screen)',pg.locator('.bk-side').first.is_visible() and pg.locator('.bk-picnav .bk-btn').count()==3 and pg.locator('.bk-stagerow + .bk-picnav').count()==1)
+    pg.click('.bk-side >> nth=1'); pg.wait_for_timeout(200); chk('side ▶ arrow turns the page, ◀ goes back','2 / 8' in pg.inner_text('.bk-top')); pg.click('.bk-side >> nth=0'); chk('side ◀ works','1 / 8' in pg.inner_text('.bk-top'))
     for w,h in [(360,740),(800,1100)]:
         pg=new(w,h); pg.click('.bk-card >> nth=2'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(200)
         i=pg.locator('.bk-img').bounding_box(); hb=pg.locator('.bk-hot').first.bounding_box(); cx=hb['x']+hb['width']/2; cy=hb['y']+hb['height']/2
