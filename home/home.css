@@ -73,3 +73,15 @@ body.ph-classic-on .ph-back{display:block}
 .ph-nav{gap:0;justify-content:space-between}
 .ph-nav button{flex:1 1 0;min-width:0!important;padding:2px 0!important}
 @media(min-width:900px){.ph-nav{justify-content:center;gap:18px}.ph-nav button{flex:0 0 auto;min-width:64px!important}}
+/* Game Island sub-page */
+body.ph-on #menu>#gamesCard{display:none}
+.ph-backbtn{margin:0 0 12px}
+.ph-gamehero{grid-template-columns:1fr 1fr}
+.ph-gamegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ph-gamecard{display:block;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 5px 16px #234b3e16;transition:transform .15s}
+.ph-gamecard:hover{transform:translateY(-3px)}
+.ph-gamecard img{width:100%;aspect-ratio:1.9;object-fit:cover;display:block}
+.ph-gamecard div{padding:14px;display:grid;gap:6px}
+.ph-gamecard strong{font-size:22px}
+.ph-play{background:#226c49;color:#fff;border-radius:14px;padding:12px;text-align:center;font-size:18px}
+@media(max-width:560px){.ph-gamehero{grid-template-columns:1fr}}

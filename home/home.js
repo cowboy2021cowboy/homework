@@ -8,7 +8,7 @@
   if (!host || !menu) return;
   var LS = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } } };
   var mode = 'premium'; try { if (localStorage.getItem('zhHomeMode') === 'classic') mode = 'classic'; } catch (e) {}
-  var catalog = null;
+  var catalog = null, view = 'home';
 
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null && text !== '') e.textContent = text; if (cls) e.className = cls; return e; }
   function fmt(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -48,10 +48,10 @@
     books: function () { location.href = 'huaben.html'; },
     chef: function () { location.href = 'games/panda-chef/index.html'; },
     daily: function () { if (typeof v2Start === 'function') v2Start(); },
-    games: function () { var g = $('gamesCard'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    games: function () { setView('games', true); },
     video: function () { if (typeof startActivity === 'function') startActivity('vplan'); },
     parent: function () { if (typeof v2OpenParent === 'function') v2OpenParent(); },
-    home: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    home: function () { if (view !== 'home') setView('home', true); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   };
 
   function panel(title, nodes) {
@@ -68,7 +68,7 @@
 
   function setMode(m) {
     mode = m; try { localStorage.setItem('zhHomeMode', m); } catch (e) {}
-    sync(); if (m === 'premium') window.scrollTo(0, 0);
+    sync(); if (m === 'premium') { view = 'home'; draw(); window.scrollTo(0, 0); }
   }
   function sync() {
     var on = mode === 'premium' && menu.classList.contains('active');
@@ -76,11 +76,17 @@
     document.body.classList.toggle('ph-classic-on', mode === 'classic');
   }
 
+  function setView(v, push) {
+    view = v; if (push) { try { history.pushState({ ph: v }, ''); } catch (e) {} }
+    draw(); window.scrollTo(0, 0);
+  }
+  window.addEventListener('popstate', function (e) { if (menu.classList.contains('active')) { view = (e.state && e.state.ph) || 'home'; draw(); } });
+
   // ---------- render ----------
   function task(label, done, fn) { var b = el('button'); b.type = 'button'; b.className = 'ph-task' + (done ? ' done' : ''); b.style.cssText = 'background:none;padding:2px 0;text-align:left;min-height:34px'; var i = el('i', done ? '✓' : ''); b.append(i, el('span', label)); b.onclick = fn; return b; }
   function world(key, zh, en, tone, fn) { var a = el('a', '', 'ph-world'); a.href = '#'; a.style.setProperty('--tone', tone); var im = el('img'); im.src = 'home/assets/' + key + '.webp'; im.alt = zh; im.loading = 'lazy'; var d = el('div'); d.append(el('strong', zh), el('small', en + '  ›')); a.append(im, d); a.onclick = function (e) { e.preventDefault(); fn(); }; return a; }
 
-  function render() {
+  function draw() {
     sync();
     var s = readState(), h = host; h.replaceChildren();
     // header
@@ -89,6 +95,7 @@
     if (s.streak > 0) st.append(el('span', '🔥 连学 ' + s.streak + ' 天'));
     var gear = el('button', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', '家长专区'); gear.onclick = nav.parent; st.append(gear);
     head.append(brand, st);
+    if (view === 'games') { drawGames(h, head, s); return buildChrome(h, s); }
     // hero
     var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/daily.webp'; im.alt = '熊猫探险家与奇幻岛屿';
     var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'DAILY ADVENTURE'), el('h1', (s.name ? s.name + '，' : '') + '今天一起去冒险吧！'));
@@ -116,14 +123,29 @@
     var f = el('a', '', 'ph-feat'); f.href = 'games/panda-chef/index.html'; var fi = el('img'); fi.src = 'home/assets/chef.webp'; fi.alt = '熊猫小厨师'; fi.loading = 'lazy'; f.append(fi, el('strong', '熊猫小厨师 ▶')); a3.append(f);
     rec.append(a1, a2, a3);
     var cls = el('p', '', 'ph-classic'), cb = el('button', '返回旧版主页'); cb.type = 'button'; cb.onclick = function () { setMode('classic'); }; cls.append(cb);
+    h.append(head, hero, wt, wl, rec, cls); buildChrome(h, s);
+    fillBooks(c2);
+  }
+
+  function buildChrome(h, s) {
     var dlg = $('phPanel') || el('dialog'); dlg.id = 'phPanel';
     var navBar = $('phNav') || el('nav'); navBar.id = 'phNav'; navBar.className = 'ph-nav'; navBar.setAttribute('aria-label', '主导航'); navBar.replaceChildren();
     [['⌂', '首页', 'home'], ['★', '冒险', 'daily'], ['汉', '汉字', 'forest'], ['📖', '绘本', 'books'], ['🎮', '游戏', 'games'], ['🎬', '视频', 'video'], ['🏆', '成就', 'ach'], ['👨‍👧', '家长', 'parent']].forEach(function (x) {
       var b = el('button'); b.type = 'button'; b.append(el('b', x[0]), el('span', x[1])); b.firstChild.style.fontWeight = '700';
-      b.onclick = function () { if (x[2] === 'ach') achievements(s); else nav[x[2]](); }; navBar.append(b);
+      b.onclick = function () { if (x[2] === 'ach') achievements(s); else nav[x[2]](); }; if (x[2] === view || (x[2] === 'home' && view === 'home')) b.className = 'on'; navBar.append(b);
     });
-    h.append(head, hero, wt, wl, rec, cls); if (!dlg.parentNode) document.body.append(dlg); if (!navBar.parentNode) document.body.append(navBar);
-    fillBooks(c2);
+    if (!dlg.parentNode) document.body.append(dlg); if (!navBar.parentNode) document.body.append(navBar);
+  }
+  function drawGames(h, head, s) {
+    var back = el('button', '‹ 返回首页', 'ph-backbtn'); back.type = 'button'; back.onclick = function () { setView('home', true); };
+    var ban = el('section', '', 'ph-hero ph-gamehero'), im = el('img'); im.src = 'home/assets/games.webp'; im.alt = '冒险游戏岛';
+    var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'GAME ISLAND'), el('h1', '冒险游戏岛'), el('p', '在游戏里玩中文：听、认、数一数。', 'ph-note'));
+    ban.append(im, cp);
+    var grid = el('section', '', 'ph-gamegrid'), a = el('a', '', 'ph-gamecard'); a.href = 'games/panda-chef/index.html';
+    var gi = el('img'); gi.src = 'home/assets/chef.webp'; gi.alt = '熊猫小厨师'; gi.loading = 'lazy';
+    var gd = el('div'); gd.append(el('strong', '熊猫小厨师'), el('small', 'Panda Chef · 听力 · 词汇 · 数字'), el('span', s.chefStars == null ? '还没玩过，快来试试！' : '上次得了 ' + s.chefStars + ' 颗星', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
+    a.append(gi, gd); grid.append(a);
+    h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
   }
 
   function fillBooks(box) {
@@ -138,9 +160,9 @@
   }
 
   // classic-mode way back to the new home
-  var back = el('p', '', 'ph-back'), bb = el('button', '✨ 试试新版主页'); bb.type = 'button'; bb.onclick = function () { setMode('premium'); render(); }; back.append(bb);
+  var back = el('p', '', 'ph-back'), bb = el('button', '✨ 试试新版主页'); bb.type = 'button'; bb.onclick = function () { setMode('premium'); }; back.append(bb);
   menu.insertBefore(back, menu.firstChild);
   new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
-  window.PremiumHome = { render: render, setMode: setMode, mode: function () { return mode; } };
-  render();
+  window.PremiumHome = { render: function () { view = 'home'; draw(); }, setMode: setMode, mode: function () { return mode; } };
+  draw();
 })();
