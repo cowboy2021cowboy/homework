@@ -63,7 +63,7 @@
   function achievements(s) {
     var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['⏱ 今天学习', s.minutes + ' 分钟'], ['📖 开始读过的绘本', s.books + ' 本'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']];
     panel('我的成就', rows.map(function (r) { var p = el('p'); p.append(el('b', r[0] + '：'), document.createTextNode(String(r[1]))); return p; })
-      .concat([el('p', '星星只由原来的"今日冒险"发放，这里只显示记录。', 'ph-note')]));
+      .concat([el('p', '星星只由汉字森林的今日路线发放，这里只显示记录。', 'ph-note')]));
   }
 
   function setMode(m) {
@@ -107,7 +107,7 @@
   function themeFor(chars) { return loadTargets().then(function (b) { return matchTheme(chars, b); }); }
   function fillTheme(box, s) {
     box.replaceChildren(el('h2', '今日主题'));
-    if (!s.chars.length) { box.append(el('p', '开始冒险后，这里会把今天的汉字和绘本、游戏连起来。', 'ph-note')); return; }
+    if (!s.chars.length) { box.append(el('p', '开始森林路线后，这里会把今天的汉字和绘本、游戏连起来。', 'ph-note')); return; }
     var row = el('p'); row.append(el('b', '汉字：'), document.createTextNode(s.chars.map(function (c) { return c.text; }).join(' '))); box.append(row);
     themeFor(s.chars.map(function (c) { return c.text; })).then(function (t) {
       var r2 = el('p'), a;
@@ -134,26 +134,27 @@
     head.append(brand, st);
     if (view === 'games') { drawGames(h, head, s); return buildChrome(h, s); }
     // hero
-    var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/daily.webp'; im.alt = '熊猫探险家与奇幻岛屿';
-    var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'DAILY ADVENTURE'), el('h1', (s.name ? s.name + '，' : '') + '今天一起去冒险吧！'));
+    var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/forest.webp'; im.alt = '熊猫在汉字森林里写字';
+    var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'CHARACTER FOREST · 汉字森林'), el('h1', (s.name ? s.name + '，' : '') + '今天去汉字森林吧！'));
     var tl = el('div', '', 'ph-tasks'), items = [], n = 0;
-    items.push(task('完成今日冒险（汉字练习）', s.adventure === 'done', nav.daily));
+    items.push(task('走完今天的森林路线（汉字练习）', s.adventure === 'done', nav.daily));
     items.push(task(s.due == null ? '复习汉字' : s.due > 0 ? '复习 ' + s.due + ' 个汉字' : '今天没有要复习的汉字', s.due === 0, nav.daily));
     items.push(task('读一本绘本', s.book, nav.books));
     items.push(task('玩一玩熊猫小厨师', s.game, nav.chef));
     items.forEach(function (t) { if (t.classList.contains('done')) n++; tl.append(t); });
     var pr = el('progress'); pr.max = items.length; pr.value = n;
-    var go = el('button', s.adventure === 'resume' ? '继续今天的冒险 ▶' : s.adventure === 'done' ? '再练一练 ⭐' : '开始今天的冒险 ▶', 'ph-go'); go.type = 'button'; go.onclick = nav.daily;
-    cp.append(tl, pr, go, el('p', '星星只由今日冒险发放；绘本和游戏的对勾只是记录。', 'ph-note'));
+    var go = el('button', s.adventure === 'resume' ? '继续今天的森林路线 ▶' : s.adventure === 'done' ? '再练一练 ⭐' : '开始今天的森林路线 ▶', 'ph-go'); go.type = 'button'; go.onclick = nav.daily;
+    var free = el('button', '自由探索 1,092 个汉字（描红·跟读·和熊猫聊天） ›', 'ph-free'); free.type = 'button'; free.onclick = nav.forest;
+    cp.append(tl, pr, go, free, el('p', '星星只由森林路线发放；绘本和游戏的对勾只是记录。', 'ph-note'));
     hero.append(im, cp);
     // worlds
     var wt = el('h2', '探索中文世界', 'ph-h2'); wt.append(el('small', 'Explore'));
     var wl = el('section', '', 'ph-worlds');
-    wl.append(world('forest', '汉字森林', 'Character Forest', '#397b36', nav.forest), world('books', '绘本王国', 'Story Kingdom', '#70529b', nav.books), world('games', '冒险游戏岛', 'Game Island', '#226f9a', nav.games), world('video', '动画电影院', 'Video Theater', '#a44a38', nav.video));
+    wl.append(world('books', '绘本王国', 'Story Kingdom', '#70529b', nav.books), world('games', '冒险游戏岛', 'Game Island', '#226f9a', nav.games), world('video', '动画电影院', 'Video Theater', '#a44a38', nav.video));
     // recommendations
     var rec = el('section', '', 'ph-rec');
     var a1 = el('article'), c1 = el('div', '', 'ph-chars'); a1.append(el('h2', s.charsLabel));
-    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', c.pinyin)); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '开始冒险后这里会显示今天的汉字。', 'ph-note'));
+    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', c.pinyin)); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '开始森林路线后这里会显示今天的汉字。', 'ph-note'));
     a1.append(c1);
     var a2 = el('article'), c2 = el('div', '', 'ph-books'); a2.append(el('h2', '推荐绘本'), c2);
     var a3 = el('article'); a3.append(el('h2', '精选游戏'));
@@ -168,7 +169,7 @@
   function buildChrome(h, s) {
     var dlg = $('phPanel') || el('dialog'); dlg.id = 'phPanel';
     var navBar = $('phNav') || el('nav'); navBar.id = 'phNav'; navBar.className = 'ph-nav'; navBar.setAttribute('aria-label', '主导航'); navBar.replaceChildren();
-    [['⌂', '首页', 'home'], ['★', '冒险', 'daily'], ['汉', '汉字', 'forest'], ['📖', '绘本', 'books'], ['🎮', '游戏', 'games'], ['🎬', '视频', 'video'], ['🏆', '成就', 'ach'], ['👨‍👧', '家长', 'parent']].forEach(function (x) {
+    [['⌂', '首页', 'home'], ['🌳', '汉字森林', 'daily'], ['📖', '绘本', 'books'], ['🎮', '游戏', 'games'], ['🎬', '视频', 'video'], ['🏆', '成就', 'ach'], ['👨‍👧', '家长', 'parent']].forEach(function (x) {
       var b = el('button'); b.type = 'button'; b.append(el('b', x[0]), el('span', x[1])); b.firstChild.style.fontWeight = '700';
       b.onclick = function () { if (x[2] === 'ach') achievements(s); else nav[x[2]](); }; if (x[2] === view || (x[2] === 'home' && view === 'home')) b.className = 'on'; navBar.append(b);
     });

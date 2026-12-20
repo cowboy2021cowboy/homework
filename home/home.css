@@ -90,3 +90,8 @@ body.ph-on #menu>#gamesCard{display:none}
 .ph-theme{background:#fff7e0;border-radius:20px;padding:14px 18px;margin-top:16px;box-shadow:0 4px 16px #234b3e0d}
 .ph-theme h2{margin:0 0 8px;font-size:19px}
 .ph-theme p{margin:5px 0}
+
+/* forest is now the single character entry */
+.ph-worlds{grid-template-columns:repeat(3,1fr)}
+.ph-free{background:transparent!important;text-decoration:underline;color:#2e6b4a!important;font-weight:650;min-height:40px;text-align:left}
+@media(max-width:560px){.ph-worlds{grid-template-columns:1fr 1fr}}
