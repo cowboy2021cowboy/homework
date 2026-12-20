@@ -90,8 +90,8 @@
   }
 
   const spoken = [];
-  const sfxLog = [];
-  const api = { spoken, sfxLog, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled, readScore };
+  const sfxLog = [], voiceLog = [];
+  const api = { spoken, sfxLog, voiceLog, pickVoice, validateBook, validateCatalog, eventId, addEvents, summarize, isRel, shuffled, readScore };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -209,6 +209,19 @@
         return Math.max(...P.map(x => x[1] + x[2])) * 1000;
       } catch (e) { return 0; }
     }
+    /* Spoken feedback (pre-recorded zh-CN clips in books/_feedback, shared by all books). Resolves when the clip ends (or after 3 s at most). */
+    function voice(key, text) {
+      return new Promise(res => {
+        if (!prefs.audio) return res(); api.voiceLog.push(key);
+        let done = false; const fin = () => { if (!done) { done = true; res(); } }; setTimeout(fin, 3000);
+        const fb = () => { try { say(text) ; } catch (e) {} fin(); };
+        try {
+          if (typeof Audio === 'undefined') return fb();
+          const a = new Audio(new URL('../_feedback/' + key + '.mp3', S.mbase).href); a.onended = fin; a.onerror = fb;
+          const r = a.play(); if (r && r.catch) r.catch(fb);
+        } catch (e) { fb(); }
+      });
+    }
     function readAlong(p) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const box = el('div', 'bk-read'); box.append(el('div', 'bk-h3', '跟我读 Read with me'));
@@ -245,7 +258,7 @@
         const sc = readScore(p.text, heard, p.segments); tries++;
         words.querySelectorAll('.bk-rw').forEach((n, i) => { const w = sc.words[i]; n.classList.toggle('ok', !!(w && w.ok)); n.classList.toggle('miss', !!(w && !w.ok)); });
         const good = sc.level === 'great';
-        sfx(good ? 'great' : sc.level === 'almost' ? 'almost' : 'retry');
+        const lv = good ? 'great' : sc.level === 'almost' ? 'almost' : 'retry', tm = sfx(lv); setTimeout(() => voice(tries >= 3 && !good ? 'done3' : lv, good ? '太棒了！读得真好！' : lv === 'almost' ? '快对了！再读一次。' : tries >= 3 ? '没关系，我们下次再读。' : '再试一次，你可以的！'), tm + 100);
         stars.textContent = good ? '⭐⭐⭐' : sc.level === 'almost' ? '⭐⭐☆' : '⭐☆☆'; stars.className = 'bk-rstars ' + (good ? 'g' : sc.level === 'almost' ? 'a' : 'r');
         if (tries === 1) record(p.id + ':read', 'read_aloud', 1, good, false);
         else if (good && !passed) record(p.id + ':read:retry', 'read_aloud', 2, true, false, 'retry');
@@ -272,8 +285,9 @@
         };
         r.onerror = ev => { const k = ev.error; if (k === 'no-speech' || k === 'aborted') return; got = true; idle(); sfx('silent');
           msg.textContent = (k === 'not-allowed' || k === 'service-not-allowed') ? '麦克风没有打开。请允许“麦克风”后刷新。 Allow the microphone, then reload.' : k === 'language-not-supported' ? '本机没有中文语音包。 No on-device Chinese speech pack.' : '没听清，再试一次。 Could not hear you — try again.'; };
-        r.onend = () => { clearTimeout(timer); if (rec === r) rec = null; if (!got) { idle(); sfx('silent'); if (/听着|请读|🎧|叮/.test(msg.textContent) || !msg.textContent) msg.textContent = '我没听见。靠近一点，再点一次。 I did not hear you — move closer and tap again.'; } };
-        const wait = sfx('start'); // the ding plays first and the microphone opens after it, so the ding is not "heard" as speech
+        r.onend = () => { clearTimeout(timer); if (rec === r) rec = null; if (!got) { idle(); sfx('silent'); setTimeout(() => voice('silent', '我没听见，靠近一点，再试一次。'), 450); if (/听着|请读|🎧|叮/.test(msg.textContent) || !msg.textContent) msg.textContent = '我没听见。靠近一点，再点一次。 I did not hear you — move closer and tap again.'; } };
+        await voice('start', '请读'); // the spoken cue, then the ding, and only then the microphone: none of them can be "heard" as speech
+        if (rec !== r) return; const wait = sfx('start');
         setTimeout(() => {
           if (rec !== r) return;
           try { r.start(); btn.textContent = '🎧 请读！'; msg.textContent = '请读： ' + p.text; timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 10000); } catch (e) { rec = null; idle(); msg.textContent = '不能打开麦克风。 Could not start the microphone.'; }
