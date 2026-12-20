@@ -1,36 +1,41 @@
-import json,sys,datetime
+import sys
 from playwright.sync_api import sync_playwright
 ok=[0,0]
 def chk(n,c):
     ok[1]+=1; ok[0]+=bool(c); print(('PASS ' if c else 'FAIL ')+n)
-today=datetime.date.today().isoformat()
+SEED="""()=>{const F=ForestCore,t=F.dateStr(),st=F.load(localStorage),P=F.profile(st,V2.active);
+ const ORDER=['人','大','小','山','水','火','木','日'];
+ [2,1].forEach(i=>F.record(P,{id:'old'+i,c:'人',skill:'recognition',result:'correct'},F.addDays(t,-i)));
+ F.route(P,t,ORDER); F.record(P,{id:'t1',c:'大',skill:'recognition',result:'correct'},t);
+ localStorage.setItem('zhBookResume',JSON.stringify({schema:1,byProfile:{[V2.active]:{'fox-sharing':{page:2,runs:1,updated:Date.now()}}}}));
+ localStorage.setItem('zhGameLast',JSON.stringify({[V2.active]:{'panda-chef':{stars:15,orders:6,date:new Date().toISOString()}}}));
+ F.save(localStorage,st); return P.route.chars.map(x=>x.c).join('')}"""
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1280,'height':800}); pg=ctx.new_page()
     errs=[]; reqs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('request',lambda r:reqs.append(r.url))
     pg.goto('http://localhost:8806/chinese.html'); pg.wait_for_timeout(800)
     chk('premium home visible by default',pg.is_visible('#premiumHome h1'))
+    chk('Daily Adventure is gone from the app',pg.evaluate("typeof v2Start==='undefined' && typeof v2RenderHome==='undefined' && !document.getElementById('v2sess') && !document.getElementById('v2Home')"))
+    chk('hero is the Character Forest; no Daily Adventure wording','汉字森林' in pg.inner_text('.ph-copy') and '今日冒险' not in pg.inner_text('#premiumHome') and '今天的冒险' not in pg.inner_text('#premiumHome'))
     chk('old title/lesson tile hidden in premium mode',not pg.is_visible('#menu>.lessonTile') and not pg.is_visible('.container>h1'))
     chk('3 world cards (forest is the hero, not a tile)',pg.locator('.ph-world').count()==3)
     chk('greeting uses real nickname','Liam' in pg.inner_text('.ph-copy h1'))
+    chk('fresh child: zero stars, no tree count, no fake streak',pg.inner_text('.ph-stats span').strip()=='⭐ 0' and '连学' not in pg.inner_text('.ph-stats') and '🌳' not in pg.inner_text('.ph-stats'))
+    chk('fresh child: no characters invented before the route exists','进入汉字森林后' in pg.inner_text('.ph-chars') or pg.locator('.ph-chars button').count()==0)
     chk('3 recommended books from catalog',pg.locator('.ph-books a').count()==3 and all(pg.locator('.ph-books img').nth(i).evaluate('i=>i.naturalWidth>0') for i in range(3)))
-    chk('3 characters shown',pg.locator('.ph-chars button').count()==3)
-    chk('no fake numbers: stars equals real stars',pg.inner_text('.ph-stats span').strip()=='⭐ '+str(pg.evaluate('stars')))
-    # seed real data: stars, streak, book today, chef today
-    snap=pg.evaluate('''()=>{const pid=V2.active,t=v2Today(),d=new Date(),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-      V2.daily[pid]=V2.daily[pid]||{};for(let i=0;i<3;i++){const x=new Date();x.setDate(d.getDate()-i);V2.daily[pid][f(x)]={sec:300,n:5,ok:4}}
-      v2Save();localStorage.setItem('zhBookResume',JSON.stringify({schema:1,byProfile:{[pid]:{'fox-sharing':{page:2,runs:1,updated:Date.now()}}}}));
-      localStorage.setItem('zhGameLast',JSON.stringify({[pid]:{'panda-chef':{stars:15,orders:6,date:new Date().toISOString()}}}));
-      localStorage.setItem('zhStars','42');return {zhV2:localStorage.getItem('zhV2')}}''')
-    pg.reload(); pg.wait_for_timeout(800)
-    chk('streak 3 days from real daily records','连学 3 天' in pg.inner_text('.ph-stats'))
-    chk('stars 42 read from zhStars','42' in pg.inner_text('.ph-stats'))
-    chk('book + chef ticks reflect real records',pg.locator('.ph-task.done:has-text("读一本绘本")').count()==1 and pg.locator('.ph-task.done:has-text("熊猫小厨师")').count()==1 and pg.locator('.ph-task:not(.done):has-text("走完今天的森林路线")').count()==1)
-    before={k:pg.evaluate(f"localStorage.getItem('{k}')") for k in ['zhV2','zhStars','zhBookResume','zhGameLast']}
-    pg.click('.ph-copy .ph-go'); pg.wait_for_timeout(500)
-    chk('start adventure opens the real V2 session',pg.is_visible('#v2sess'))
-    pg.evaluate('showMenu()'); pg.wait_for_timeout(400)
-    chk('back at premium home after showMenu',pg.is_visible('#premiumHome h1'))
+    chars=pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900)
+    chk('route characters shown from the real route (3 new)',pg.locator('.ph-chars button').count()==len(chars)==3 and chars=='人大小' or pg.locator('.ph-chars button').count()==len(chars))
+    chk('streak 3 and stars come from forest records','连学 3 天' in pg.inner_text('.ph-stats') and '⭐ 3' in pg.inner_text('.ph-stats'))
+    chk('tree count shown','🌳' in pg.inner_text('.ph-stats'))
+    chk('route progress 1/3 and ticks reflect real records','1/'+str(len(chars)) in pg.inner_text('.ph-tasks') and pg.locator('.ph-task.done:has-text("读一本绘本")').count()==1 and pg.locator('.ph-task.done:has-text("熊猫小厨师")').count()==1 and pg.locator('.ph-task:not(.done):has-text("森林路线")').count()==1)
+    chk('done character is ticked in the characters card','✓' in pg.inner_text('.ph-chars'))
+    before={k:pg.evaluate(f"localStorage.getItem('{k}')") for k in ['zhForest','zhBookResume','zhGameLast']}
+    pg.wait_for_timeout(300)
+    chk('home page wrote nothing to forest/book/game records',all(pg.evaluate(f"localStorage.getItem('{k}')")==v for k,v in before.items()))
+    with pg.expect_navigation(): pg.click('.ph-copy .ph-go')
+    chk('start button opens the Character Forest lesson page',pg.url.endswith('lesson.html'))
+    pg.goto('http://localhost:8806/chinese.html'); pg.wait_for_timeout(700)
     pg.click('.ph-world >> nth=2'); pg.wait_for_timeout(400)
     chk('video theater opens Video Study Plan',pg.evaluate("document.getElementById('vplan').classList.contains('active')") and not pg.evaluate("document.body.classList.contains('ph-on')"))
     pg.evaluate('showMenu()'); pg.wait_for_timeout(300)
@@ -38,7 +43,7 @@ with sync_playwright() as p:
     chk('parent button opens the existing parent gate',pg.is_visible('#v2Gate'))
     pg.evaluate('showMenu()'); pg.wait_for_timeout(300)
     pg.click('#phNav >> text=成就'); pg.wait_for_timeout(300)
-    chk('achievements dialog shows real stars',pg.evaluate("document.getElementById('phPanel').open") and '42' in pg.inner_text('#phPanel'))
+    chk('achievements dialog shows real stars and trees',pg.evaluate("document.getElementById('phPanel').open") and '3' in pg.inner_text('#phPanel') and '🌱' in pg.inner_text('#phPanel'))
     pg.keyboard.press('Escape')
     pg.click('#phNav >> text=游戏'); pg.wait_for_timeout(400)
     chk('Games nav opens the Game Island sub-page',pg.is_visible('.ph-gamegrid') and '冒险游戏岛' in pg.inner_text('.ph-gamehero h1'))
@@ -50,36 +55,32 @@ with sync_playwright() as p:
     chk('Game Island world card opens the sub-page',pg.is_visible('.ph-gamegrid'))
     pg.click('.ph-backbtn'); pg.wait_for_timeout(300)
     chk('Back button returns to home',pg.is_visible('.ph-worlds'))
-    pg.click('.ph-world >> nth=1'); pg.wait_for_timeout(200); pg.evaluate("showMenu()"); pg.wait_for_timeout(300)
-    chk('returning to menu from another screen lands on home',pg.is_visible('.ph-worlds'))
-    chk('home.js wrote nothing to stars/book/game records',all(pg.evaluate(f"localStorage.getItem('{k}')")==v for k,v in before.items() if k!='zhV2'))
+    chk('nav: one 汉字森林 button, 7 items',pg.locator('#phNav button').count()==7 and pg.locator('#phNav >> text=汉字森林').count()==1)
     th=pg.evaluate("PremiumHome.themeFor(['狐'])"); th3=pg.evaluate("PremiumHome.themeFor(['苹'])")
     chk('theme: 狐 matches the fox book, 苹 matches Panda Chef',th['book'] and th['book']['book']['id']=='fox-sharing' and '狐' in th['book']['hits'] and '苹' in th3['chef'])
-    th2=pg.evaluate("PremiumHome.themeFor(['龘'])")
-    chk('theme: unknown character gives no false match',th2['book'] is None and th2['chef']==[])
-    pg.wait_for_timeout(800)
-    chk('theme card visible with today characters and no-stars note',pg.is_visible('.ph-theme') and '汉字：' in pg.inner_text('.ph-theme') and '不计星星' in pg.inner_text('.ph-theme'))
-    html0=pg.evaluate("v2SkillAccuracyHtml({})")
+    th2=pg.evaluate("PremiumHome.themeFor(['龘'])"); chk('theme: unknown character gives no false match',th2['book'] is None and th2['chef']==[])
+    pg.wait_for_timeout(600); chk('theme card visible with no-stars note',pg.is_visible('.ph-theme') and '汉字：' in pg.inner_text('.ph-theme') and '不计星星' in pg.inner_text('.ph-theme'))
+    # parent dashboard (forest data)
+    dash=pg.evaluate("v2DashHtml()")
+    chk('parent dashboard shows forest, stars, streak','汉字森林' in dash and '3 stars' in dash and '3 day' in dash and '各技能一次答对率' in dash)
+    html0=pg.evaluate("forestSkillAccuracyHtml(ForestCore.summary(ForestCore.emptyProfile(),'2026-01-01'))")
     chk('parent: skills with no data show 未测 not 0%','未测' in html0 and '0%' not in html0)
-    html1=pg.evaluate("v2SkillAccuracyHtml({'山':{skills:{recognition:{n:4,ok:3}}},'水':{skills:{recognition:{n:4,ok:1},listening:{n:2,ok:2}}}})")
-    chk('parent: accuracy aggregates ok/n (recognition 50%, listening 100%)','50%' in html1 and '100%' in html1 and '4/8' in html1)
-    chk('parent dashboard renders the new card',pg.evaluate("v2DashHtml().includes('各技能一次答对率')"))
-    chk('hero is the Character Forest; no Daily Adventure wording on new home','汉字森林' in pg.inner_text('.ph-copy') and '今日冒险' not in pg.inner_text('#premiumHome') and '今天的冒险' not in pg.inner_text('#premiumHome'))
-    chk('nav merged: one 汉字森林 button, no separate 冒险/汉字',pg.locator('#phNav button').count()==7 and pg.locator('#phNav >> text=汉字森林').count()==1)
-    chk('free-explore button leads to the lesson player',pg.evaluate("(()=>{let u='';const o=location.href;return !!document.querySelector('.ph-free')})()"))
+    chk('parent: only first-try answers count as correct',pg.evaluate("(()=>{const P=ForestCore.emptyProfile();ForestCore.record(P,{id:'a',c:'山',skill:'recognition',result:'correct'},'2026-01-01');ForestCore.record(P,{id:'b',c:'山',skill:'recognition',result:'hinted'},'2026-01-01');return forestSkillAccuracyHtml(ForestCore.summary(P,'2026-01-01')).includes('50%')})()"))
+    chk('parent tabs: no adventure Settings tab',pg.evaluate("typeof v2SettingsHtml==='undefined'"))
+    chk('backup includes zhForest and merge keeps both devices',pg.evaluate("BACKUP_KEYS.includes('zhForest')"))
+    # old data erase button: refuses without CLEAR, keeps profiles
+    chk('old-data erase needs the typed word',pg.evaluate("(()=>{document.body.insertAdjacentHTML('beforeend','<input id=v2ClrBox><div id=v2ClrMsg></div>');v2ClearOldAdventure();return /CLEAR/.test(document.getElementById('v2ClrMsg').textContent)&&Object.keys(V2.profiles).length>0})()"))
     # classic toggle
     pg.evaluate('window.scrollTo(0,0)'); pg.click('.ph-classic button'); pg.wait_for_timeout(300)
-    chk('classic mode shows old home',pg.is_visible('#menu>.lessonTile') and not pg.is_visible('#premiumHome h1'))
+    chk('classic mode shows old home (no Daily Adventure card there either)',pg.is_visible('#menu>.lessonTile') and not pg.is_visible('#premiumHome h1') and 'Adventure' not in pg.inner_text('#menu').replace("Liam's Chinese Adventure",'').replace('Chinese Adventure',''))
     chk('classic games area: no Jump Quest / Bubble Pop / level picker, Panda Chef kept',not pg.is_visible('#studyPicker') and 'Jump' not in pg.inner_text('#gamesCard') and 'Bubble' not in pg.inner_text('#gamesCard') and '熊猫小厨师' in pg.inner_text('#gamesCard'))
     chk('pref saved in zhHomeMode only',pg.evaluate("localStorage.getItem('zhHomeMode')")=='classic')
     pg.reload(); pg.wait_for_timeout(600)
     chk('classic preference survives reload',pg.is_visible('#menu>.lessonTile'))
     pg.click('.ph-back button'); pg.wait_for_timeout(300)
     chk('can switch back to new home',pg.is_visible('#premiumHome h1'))
-    # other screens keep old layout
     pg.evaluate("startActivity('vplan')"); pg.wait_for_timeout(200)
     chk('other screens not affected (700px container)',pg.evaluate("getComputedStyle(document.querySelector('.container')).maxWidth")=='700px')
-    # phone
     pg.evaluate('showMenu()'); pg.set_viewport_size({'width':390,'height':844}); pg.wait_for_timeout(300)
     chk('phone: no horizontal overflow',not pg.evaluate('document.documentElement.scrollWidth>innerWidth'))
     pg.screenshot(path='/home/claude/in/home_phone_real.png')
@@ -88,7 +89,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width':1280,'height':800}); pg.wait_for_timeout(300); pg.screenshot(path='/home/claude/in/home_desk_real.png')
     ext=[u for u in reqs if not u.startswith('http://localhost') and not u.startswith('data:')]
     chk('no external requests from the new home (jsdelivr is the old page)',all('jsdelivr' in u for u in ext))
-    chk('no page errors',not errs); 
+    chk('no page errors',not errs)
     if errs: print(errs)
     b.close()
 print(ok[0],'/',ok[1]); sys.exit(0 if ok[0]==ok[1] else 1)

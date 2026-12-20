@@ -47,12 +47,18 @@ button.b:disabled{opacity:.4;cursor:default}
 #chat #mic.rec{background:#ff6b6b;color:#fff;border-color:#ff6b6b;animation:pls 1s infinite}
 #micLvl{height:10px;background:#e6eef3;border-radius:6px;overflow:hidden;margin-top:6px}#micLvl i{display:block;height:100%;width:0;background:#38b26b;transition:width .06s}#chat .chip{font-size:24px;padding:8px 18px}
 footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
+#route{background:#f1fbe9;border:2px solid #b9dfa6;border-radius:16px;padding:8px 12px;margin:8px 0;font-size:15px}
+#route .rt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+#route .rc{border:2px solid #b9dfa6;background:#fff;border-radius:12px;padding:4px 10px;font-size:20px;cursor:pointer;color:#17394f}
+#route .rc.on{border-color:#f5a05a;background:#fff4e0}#route .rc.done{opacity:.6}#route .rc small{font-size:11px;display:block;text-align:center}
+#route .sub{font-size:12px;opacity:.7}
 </style></head><body><div class="app">
-<header><a href="chinese.html" class="b" style="text-decoration:none;padding:6px 12px;font-size:14px;border:2px solid #a9b9c4;border-radius:12px;background:#fff;color:#17394f">← 汉字首页</a><h1>🐼 汉字课堂 · Lesson <span style="font-weight:400;font-size:12px;opacity:.65">按 HSK 等级 · 1,092字</span></h1>
+<header><a href="chinese.html" class="b" style="text-decoration:none;padding:6px 12px;font-size:14px;border:2px solid #a9b9c4;border-radius:12px;background:#fff;color:#17394f">← 首页</a><h1>🌳 汉字森林 · Lesson <span style="font-weight:400;font-size:12px;opacity:.65">按 HSK 等级 · 1,092字</span></h1>
 <button class="b go" id="auto">▶ 自动播放</button>
 <a class="b" href="huaben.html" style="text-decoration:none">📖 画本</a>
 <button class="b" id="chatBtn">🎙 和熊猫聊天</button>
 <select id="voice" title="Mandarin voice"></select></header>
+<div id="route"></div>
 <div class="levels" id="levels"></div>
 <details id="pickd" class="pd"><summary id="picksum"></summary><div class="picker" id="picker"></div></details>
 <div class="stage"><svg id="svg" viewBox="0 0 960 540"></svg></div>
@@ -62,6 +68,7 @@ footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
 <div id="chat"><div id="chatLog"></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
 <footer>Tap any character, word, or sentence to hear it · Progress is saved on this device</footer>
 </div>
+<script src="js/forest-core.js"></script>
 <script src="lesson-data.js"></script>
 <script>
 /* ===== 1. CHARACTER DATABASE (characters.js) ===== */
@@ -110,8 +117,23 @@ const Progress=(()=>{
 })();
 
 
-/* shared learning events: the main page (chinese.html) imports these into the Daily Adventure record */
-const Evt={push(c,skill,r){try{const a=JSON.parse(localStorage.getItem('zhLessonEvents')||'[]');a.push({c,s:skill,r,t:Date.now()});localStorage.setItem('zhLessonEvents',JSON.stringify(a.slice(-600)))}catch(e){}}};
+/* ===== Character Forest scoring (js/forest-core.js) =====
+   Trees grow ONLY from independent correct answers. Guided tracing, hints and wrong answers never lower a tree and never give stars. */
+const Forest=(()=>{
+  const F=window.ForestCore;let st=F.load(localStorage);const pid=F.activeProfile(localStorage);
+  const P=()=>F.profile(st,pid),today=()=>F.dateStr(),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const persist=()=>{F.save(localStorage,st)};
+  return{
+    record(c,skill,result){const r=F.record(P(),{id:uid(),c,skill,result},today());persist();return r},
+    route(){const r=F.route(P(),today(),ORDER);persist();return r},
+    tree:c=>P().trees[c]?F.treeStage(P().trees[c]):null,
+    summary:()=>F.summary(P(),today()),
+    /* next character: unfinished route characters first; null when the route is complete */
+    nextInRoute(c){const r=this.route();const n=r.chars.find(x=>x.c!==c&&r.done.indexOf(x.c)<0);return n?n.c:null},
+    routeDone(){const r=this.route();return r.chars.length>0&&r.chars.every(x=>r.done.indexOf(x.c)>=0)}
+  };
+})();
+const Evt={push(c,skill,r){return Forest.record(c,skill,r)}};
 
 /* ===== 4. SVG ANIMATION MODULE ===== */
 const SVGN=(()=>{
@@ -174,17 +196,26 @@ const Quiz=(()=>{
 
 /* ===== 6. UNIVERSAL LESSON ENGINE (engine.js) ===== */
 const svg=document.getElementById('svg'),ctl=document.getElementById('controls'),en=document.getElementById('en');
-let cur=(()=>{try{const s=localStorage.getItem('zhLessonChar');if(s&&DB[s])return s}catch(e){}return ORDER[0]})();
+let cur=(()=>{const q=new URLSearchParams(location.search).get('c');if(q&&DB[q])return q;const r=Forest.route(),n=r.chars.find(x=>r.done.indexOf(x.c)<0);if(n)return n.c;try{const s=localStorage.getItem('zhLessonChar');if(s&&DB[s])return s}catch(e){}return ORDER[0]})();
 let stage=0,quiz=null,token=0,userStep=0,playing=false,seenStages=new Set();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const $=id=>document.getElementById(id);
 function btn(label,fn,cls=''){const b=document.createElement('button');b.className='b '+cls;b.textContent=label;b.onclick=fn;ctl.appendChild(b);return b}
+function renderRoute(){
+  const r=Forest.route(),sm=Forest.summary(),box=$('route'),doneN=r.chars.filter(x=>r.done.indexOf(x.c)>=0).length;
+  const stageTxt=['种子','发芽','小树','大树'];
+  box.innerHTML=`<b>🌳 今日森林路线 ${doneN}/${r.chars.length}</b> · ⭐ ${sm.stars}<span class="sub"> · 今天还能得 ${sm.starsLeft} 颗星</span><div class="rt">`+
+    r.chars.map(x=>{const t=Forest.tree(x.c),d=r.done.indexOf(x.c)>=0;return `<button class="rc ${x.c===cur?'on':''} ${d?'done':''}" data-c="${x.c}">${x.c}${d?' ✓':''}<small>${x.kind==='new'?'新字':'复习'} ${(t||{emoji:'🌰'}).emoji}</small></button>`}).join('')+
+    (r.chars.length?'':'<span class="sub">今天没有安排，去自由探索吧！</span>')+`</div>`+(Forest.routeDone()?'<div style="margin-top:6px"><b>🎉 今天的森林路线完成啦！</b> <a href="chinese.html" style="color:#17394f">回森林首页</a></div>':'');
+  box.querySelectorAll('.rc').forEach(b=>b.onclick=()=>setChar(b.dataset.c));
+}
 function renderChrome(){
+  renderRoute();
   const L=DB[cur].lv;
-  $('levels').innerHTML=LD.levels.map((l,i)=>{const list=LD.order[i];const done=list.filter(c=>Progress.stars(c)>0).length;return `<div class="lvl ${i+1===L?'on':''}" data-lv="${i}"><b>${l.icon} ${l.en}</b><i>${done}/${list.length}</i></div>`}).join('');
+  $('levels').innerHTML=LD.levels.map((l,i)=>{const list=LD.order[i];const done=list.filter(c=>Forest.tree(c)&&Forest.tree(c).stage>0).length;return `<div class="lvl ${i+1===L?'on':''}" data-lv="${i}"><b>${l.icon} ${l.en}</b><i>${done}/${list.length}</i></div>`}).join('');
   setTimeout(()=>{const on=document.querySelector('.lvl.on');if(on&&on.parentNode)on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-24)},0);
   const lst=LD.order[L-1];$('picksum').innerHTML=`🔤 选字 · <b>${cur}</b> <span style="opacity:.65">${lst.indexOf(cur)+1}/${lst.length} · ${DB[cur].n}画</span> <span style="margin-left:auto;opacity:.6">▾</span>`;
-  $('picker').innerHTML=lst.map(c=>`<div class="chip ${c===cur?'on':''}" data-c="${c}"><b>${c}</b><i>${'★'.repeat(Progress.stars(c))||'·'}</i></div>`).join('');
+  $('picker').innerHTML=lst.map(c=>`<div class="chip ${c===cur?'on':''}" data-c="${c}"><b>${c}</b><i>${(Forest.tree(c)||{emoji:'·'}).emoji}</i></div>`).join('');
   $('dots').innerHTML=STAGES.map((s,i)=>`<button class="dot ${i===stage?'on':seenStages.has(i)?'done':''}" data-s="${i}">${i+1} ${s}</button>`).join('');
   $('prev').disabled=stage===0;$('next').disabled=stage===4;
   $('auto').textContent=playing?'⏸ 停止':'▶ 自动播放';
@@ -237,7 +268,7 @@ async function finishTrace(auto){
   Speech.speak(DB[cur].sn[i],.9);
   const el=$('st'+i);if(auto){await SVGN.drawStroke(i,500)}else{el.setAttribute('stroke-dashoffset',0);el.style.stroke=C.navy}
   if(stage!==2||cur!==c0)return;const g=$('gh'+i);if(g)g.setAttribute('fill',C.ghost);$('guide').innerHTML='';TR.on=true;
-  if(i+1>=n){TR.on=false;svg.style.touchAction='';SVGN.layoutLabels(cur,n);en.textContent='🎉 写好了！真棒！';Progress.mark(cur,'wrote',1);Evt.push(cur,'handwriting','correct');await sleep(500);Speech.speak(cur)}
+  if(i+1>=n){TR.on=false;svg.style.touchAction='';SVGN.layoutLabels(cur,n);en.textContent='🎉 写好了！真棒！';Progress.mark(cur,'wrote',1);Evt.push(cur,'handwriting','hinted');await sleep(500);Speech.speak(cur)}
   else traceStep(i+1);
 }
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return SVGN.toData(...(()=>{const q=p.matrixTransform(m.inverse());return[q.x,q.y]})())}
@@ -262,12 +293,14 @@ function answer(i){
   const r=$('tr'+i),g=$('tile'+i);
   if(i===quiz.ans){
     quiz.done=true;r.setAttribute('fill','#c9e8a8');g.classList.add('bounce');
-    const st=Quiz.stars(quiz.tries);Progress.best(cur,st);Progress.mark(cur,'seen',1);Evt.push(cur,'recognition',st>=3?'correct':st===2?'hinted':'incorrect');
+    const st=Quiz.stars(quiz.tries);Progress.best(cur,st);Progress.mark(cur,'seen',1);const fr=Evt.push(cur,'recognition',st>=3?'correct':st===2?'hinted':'incorrect');
     $('prompt').innerHTML=`<text x="480" y="466" text-anchor="middle" dominant-baseline="central" font-size="44" fill="${C.navy}">你真棒! ${'⭐'.repeat(st)}</text>`;
     [0,1,2].forEach(k=>{if(k!==i)$('tile'+k).style.opacity=.35});
-    Speech.speak('你真棒！');renderChrome();
-    ctl.innerHTML='';btn('↻ 再玩一次',()=>enter(4));const idx=ORDER.indexOf(cur);
-    if(idx<ORDER.length-1){const nx=ORDER[idx+1];btn((DB[nx].lv!==DB[cur].lv?'🎉 下一级 → ':'下一个字 → ')+nx,()=>setChar(nx),'go')}
+    Speech.speak('你真棒！');renderChrome();en.textContent=(fr&&fr.stars?'⭐ +1 森林星星  ':'')+(st>=3?'':'（要不看提示一次答对，小树才会长大哦）');
+    ctl.innerHTML='';btn('↻ 再玩一次',()=>enter(4));const idx=ORDER.indexOf(cur),rn=Forest.nextInRoute(cur);
+    if(rn)btn('路线下一个字 → '+rn,()=>setChar(rn),'go');
+    else{if(Forest.routeDone()){const a=document.createElement('a');a.className='b go';a.href='chinese.html';a.textContent='🎉 今日路线完成，回首页';a.style.textDecoration='none';ctl.appendChild(a)}
+    if(idx<ORDER.length-1){const nx=ORDER[idx+1];btn('自由探索 → '+nx,()=>setChar(nx))}}
   }else{quiz.tries++;g.classList.remove('shake');void g.getBBox();g.classList.add('shake');r.setAttribute('fill','#ffe3dc');Speech.speak('再试一次');}
 }
 function setChar(c){if(typeof Chat!=='undefined'&&Chat.on)Chat.stop();cur=c;try{localStorage.setItem('zhLessonChar',c)}catch(e){}seenStages=new Set();enter(0)}
@@ -322,7 +355,7 @@ const Chat=(()=>{
     if(turn===0)await say(`你好！我们来聊聊“${c}”。请你跟我读：${c}。`,`Say it after me: ${c}`);
     else if(turn===1)await say(`真棒！你能说一个带“${c}”的词吗？比如：${w[0]}。`,`Can you say a word with ${c}? e.g. ${w[0]} (${w[2]})`);
     else if(turn===2)await say(`“${c}”的意思是 ${d.en}。你可以用“${w[0]}”说一句话吗？`,`${c} means "${d.en}". Make a sentence with ${w[0]}!`);
-    else{Progress.mark(c,'talked',true);Evt.push(c,'listening','correct');await say(`太棒了！今天我们学会了“${c}”。下次再聊！`,'Great job! See you next time!');add('panda','⭐⭐⭐');renderChrome&&0;return}
+    else{Progress.mark(c,'talked',true);await say(`太棒了！今天我们学会了“${c}”。下次再聊！`,'Great job! See you next time!');add('panda','⭐⭐⭐');renderChrome&&0;return}
     busy=false;chips();autoListen();
   }
   async function handle(text){

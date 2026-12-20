@@ -15,25 +15,20 @@
   function todayStr() { try { return v2Today(); } catch (e) { return fmt(new Date()); } }
   function sameDay(ts) { return ts && fmt(new Date(ts)) === fmt(new Date()); }
 
-  // ---------- real, read-only state ----------
+  // ---------- real, read-only state (Character Forest; this file never saves anything) ----------
   function readState() {
-    var s = { name: '', stars: null, streak: 0, minutes: 0, due: null, adventure: 'start', chars: [], charsLabel: '今日汉字', book: false, game: false, books: 0, chefStars: null, ok: false };
+    var s = { name: '', stars: null, streak: 0, due: null, route: null, adventure: 'start', chars: [], charsLabel: '今日汉字', book: false, game: false, books: 0, chefStars: null, stages: [0, 0, 0, 0], trees: 0, ok: false };
     try {
-      if (typeof V2 === 'undefined' || !V2 || !V2.active) return s;
-      var p = V2.profiles[V2.active], pid = p.id, today = todayStr();
-      s.ok = true; s.name = p.nickname || ''; s.stars = typeof stars === 'number' ? stars : null;
-      var daily = V2.daily[pid] || {}, d = daily[today] || { sec: 0 }; s.minutes = Math.round((d.sec || 0) / 60);
-      var day = new Date(); if (!(daily[fmt(day)] && daily[fmt(day)].sec > 0)) day.setDate(day.getDate() - 1);
-      while (daily[fmt(day)] && daily[fmt(day)].sec > 0) { s.streak++; day.setDate(day.getDate() - 1); }
-      var prog = V2.progress[pid] || {};
-      s.due = V2Core.dueCount(prog, today, p.settings.skills);
-      var sess = Object.keys(V2.sessions).map(function (k) { return V2.sessions[k]; }).filter(function (x) { return x.profileId === pid && x.date === today; });
-      var done = sess.some(function (x) { return x.status === 'done'; }), act = sess.some(function (x) { return x.status === 'active'; });
-      s.adventure = act ? 'resume' : done ? 'done' : 'start';
-      var seen = {}, ids = [];
-      sess.forEach(function (x) { (x.queue || []).forEach(function (t) { if (t && t.id && !seen[t.id] && v2Item(t.id)) { seen[t.id] = 1; ids.push(t.id); } }); });
-      if (!ids.length) { s.charsLabel = '即将学习'; ids = v2CurrItems(p).filter(function (id) { return !prog[id]; }); }
-      s.chars = ids.slice(0, 3).map(function (id) { var it = v2Item(id); return { text: it.text, pinyin: it.p || '' }; });
+      if (typeof V2 === 'undefined' || !V2 || !V2.active || typeof ForestCore === 'undefined') return s;
+      var p = V2.profiles[V2.active], pid = p.id, F = ForestCore, today = F.dateStr(), P = F.profile(F.load(localStorage), pid), sum = F.summary(P, today);
+      s.ok = true; s.name = p.nickname || ''; s.stars = sum.stars; s.streak = sum.streak; s.due = sum.due; s.stages = sum.stages; s.trees = sum.trees;
+      if (P.route && P.route.date === today && P.route.chars.length) {
+        var done = P.route.done.length, total = P.route.chars.length;
+        s.route = { done: done, total: total };
+        s.adventure = done >= total ? 'done' : done > 0 ? 'resume' : 'start';
+        s.chars = P.route.chars.map(function (x) { var t = P.trees[x.c]; return { text: x.c, kind: x.kind, emoji: t ? F.treeStage(t).emoji : '🌰', done: P.route.done.indexOf(x.c) >= 0 }; });
+        s.charsLabel = '今日汉字';
+      }
       var res = LS.get('zhBookResume', { byProfile: {} }).byProfile || {}, mine = res[pid] || {};
       Object.keys(mine).forEach(function (b) { s.books++; if (sameDay(mine[b].updated)) s.book = true; });
       var g = (LS.get('zhGameLast', {})[pid] || {})['panda-chef'];
@@ -47,7 +42,7 @@
     forest: function () { location.href = 'lesson.html'; },
     books: function () { location.href = 'huaben.html'; },
     chef: function () { location.href = 'games/panda-chef/index.html'; },
-    daily: function () { if (typeof v2Start === 'function') v2Start(); },
+    daily: function () { location.href = 'lesson.html'; },
     games: function () { setView('games', true); },
     video: function () { if (typeof startActivity === 'function') startActivity('vplan'); },
     parent: function () { if (typeof v2OpenParent === 'function') v2OpenParent(); },
@@ -61,9 +56,10 @@
     d.append(f, el('h2', title), body); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
   function achievements(s) {
-    var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['⏱ 今天学习', s.minutes + ' 分钟'], ['📖 开始读过的绘本', s.books + ' 本'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']];
+    var T = ['🌰 种子', '🌱 发芽', '🌿 小树', '🌳 大树'];
+    var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['🌳 森林里的汉字', s.trees + ' 个']].concat(T.map(function (t, i) { return [t, s.stages[i] + ' 个']; })).concat([['📖 开始读过的绘本', s.books + ' 本'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']]);
     panel('我的成就', rows.map(function (r) { var p = el('p'); p.append(el('b', r[0] + '：'), document.createTextNode(String(r[1]))); return p; })
-      .concat([el('p', '星星只由汉字森林的今日路线发放，这里只显示记录。', 'ph-note')]));
+      .concat([el('p', '汉字只有不看提示答对才会长大；答错不会掉级。', 'ph-note')]));
   }
 
   function setMode(m) {
@@ -129,6 +125,7 @@
     // header
     var head = el('header', '', 'ph-head'), brand = el('div', '', 'ph-brand'), bt = el('span'); bt.append(document.createTextNode("Liam's Adventure"), el('small', '利亚姆的中文冒险')); brand.append(el('span', '🐼'), bt);
     var st = el('div', '', 'ph-stats'); st.append(el('span', '⭐ ' + (s.stars == null ? '—' : s.stars)));
+    if (s.trees > 0) st.append(el('span', '🌳 ' + s.trees));
     if (s.streak > 0) st.append(el('span', '🔥 连学 ' + s.streak + ' 天'));
     var gear = el('button', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', '家长专区'); gear.onclick = nav.parent; st.append(gear);
     head.append(brand, st);
@@ -137,15 +134,13 @@
     var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/forest.webp'; im.alt = '熊猫在汉字森林里写字';
     var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'CHARACTER FOREST · 汉字森林'), el('h1', (s.name ? s.name + '，' : '') + '今天去汉字森林吧！'));
     var tl = el('div', '', 'ph-tasks'), items = [], n = 0;
-    items.push(task('走完今天的森林路线（汉字练习）', s.adventure === 'done', nav.daily));
-    items.push(task(s.due == null ? '复习汉字' : s.due > 0 ? '复习 ' + s.due + ' 个汉字' : '今天没有要复习的汉字', s.due === 0, nav.daily));
+    items.push(task(s.route ? '走完今天的森林路线 ' + s.route.done + '/' + s.route.total : '走完今天的森林路线（最多 3 个新字 + 5 个复习）', s.adventure === 'done', nav.daily));
     items.push(task('读一本绘本', s.book, nav.books));
     items.push(task('玩一玩熊猫小厨师', s.game, nav.chef));
     items.forEach(function (t) { if (t.classList.contains('done')) n++; tl.append(t); });
     var pr = el('progress'); pr.max = items.length; pr.value = n;
-    var go = el('button', s.adventure === 'resume' ? '继续今天的森林路线 ▶' : s.adventure === 'done' ? '再练一练 ⭐' : '开始今天的森林路线 ▶', 'ph-go'); go.type = 'button'; go.onclick = nav.daily;
-    var free = el('button', '自由探索 1,092 个汉字（描红·跟读·和熊猫聊天） ›', 'ph-free'); free.type = 'button'; free.onclick = nav.forest;
-    cp.append(tl, pr, go, free, el('p', '星星只由森林路线发放；绘本和游戏的对勾只是记录。', 'ph-note'));
+    var go = el('button', s.adventure === 'resume' ? '继续今天的森林路线 ▶' : s.adventure === 'done' ? '再逛逛森林 🌳' : '开始今天的森林路线 ▶', 'ph-go'); go.type = 'button'; go.onclick = nav.daily;
+    cp.append(tl, pr, go, el('p', '星星只在汉字森林里不看提示答对时发放，每天有上限；绘本和游戏的对勾只是记录。', 'ph-note'));
     hero.append(im, cp);
     // worlds
     var wt = el('h2', '探索中文世界', 'ph-h2'); wt.append(el('small', 'Explore'));
@@ -154,7 +149,7 @@
     // recommendations
     var rec = el('section', '', 'ph-rec');
     var a1 = el('article'), c1 = el('div', '', 'ph-chars'); a1.append(el('h2', s.charsLabel));
-    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', c.pinyin)); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '开始森林路线后这里会显示今天的汉字。', 'ph-note'));
+    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', (c.done ? '✓ ' : '') + c.emoji + (c.kind === 'new' ? ' 新字' : ' 复习'))); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '进入汉字森林后，这里会显示今天的汉字。', 'ph-note'));
     a1.append(c1);
     var a2 = el('article'), c2 = el('div', '', 'ph-books'); a2.append(el('h2', '推荐绘本'), c2);
     var a3 = el('article'); a3.append(el('h2', '精选游戏'));
