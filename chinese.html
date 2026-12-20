@@ -4487,6 +4487,17 @@ function v2GateGo() { if (parseInt($('v2Gate').value, 10) === v2GateQ) { v2Unloc
 function v2ProfSelect() { return '<div style="text-align:center;margin:6px 0;"><label><b>Child / 孩子:</b> <select onchange="v2SwitchProfile(this.value)" style="font-size:1em;padding:4px;">' + Object.keys(V2.profiles).map(id => '<option value="' + id + '"' + (id === V2.active ? ' selected' : '') + '>' + v2E(V2.profiles[id].nickname) + ' (' + V2.profiles[id].ageBand + ')</option>').join('') + '</select></label></div>'; }
 function v2SwitchProfile(id) { if (!V2.profiles[id]) return; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
 function v2Pct(x) { return x == null ? '—' : Math.round(x * 100) + '%'; }
+function v2SkillAccuracyHtml(prog) {
+  // Read-only. "First-try correct" = V2's own ok/n counters (hinted and wrong answers count against it). Untested = no attempts yet.
+  const rows = [['recognition', '认读 Recognition'], ['listening', '听力 Listening'], ['handwriting', '描红 Tracing'], ['meaning', '理解 Meaning'], ['speaking', '口语 Speaking']];
+  let h = '<div class="card"><b>🎯 Accuracy by skill / 各技能一次答对率</b>';
+  rows.forEach(r => {
+    let n = 0, ok = 0; Object.keys(prog).forEach(id => { const s = prog[id] && prog[id].skills && prog[id].skills[r[0]]; if (s) { n += s.n || 0; ok += s.ok || 0; } });
+    const val = n ? Math.round(ok / n * 100) + '%  (' + ok + '/' + n + ')' : '未测 not tested';
+    h += '<div style="display:flex;justify-content:space-between;text-align:left;margin:5px 0;"><span>' + r[1] + '</span><b style="color:' + (n ? '#2e7d4f' : '#999') + '">' + val + '</b></div>';
+  });
+  return h + '<div class="counter">Only answers without help count as correct. "Not tested" means no data yet, not zero. / 没有提示时答对才算；"未测"不是不会。</div></div>';
+}
 function v2DashHtml() {
   const p = v2P(), today = v2Today(), prog = v2Prog(), skills = p.settings.skills, ids = v2CurrItems(p);
   const wk = V2Core.weekSummary(V2.daily[p.id], today), max = Math.max(60, ...wk.days.map(d => d.sec));
@@ -4500,6 +4511,7 @@ function v2DashHtml() {
   h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + due.length + ' item' + (due.length === 1 ? '' : 's') + '</div><div class="counter">' + learned + ' words started · ' + inCurr + ' of ' + ids.length + ' in the chosen lessons</div></div>';
   h += '<div class="card"><b>📈 Mastery by skill / 技能掌握</b>' + skills.map(k => { const m = mast[k] || { mastered: 0, learning: 0, total: 0 }, tot = Math.max(1, m.mastered + m.learning); return '<div style="text-align:left;margin:6px 0;"><div style="font-size:.9em;">' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span> — ' + m.mastered + ' mastered · ' + m.learning + ' learning</div><div class="v2bar"><div style="width:' + Math.round(m.mastered / tot * 100) + '%"></div></div></div>'; }).join('') +
     '<div class="counter">Mastered = 3 correct reviews on different days, one at least a week after learning.</div></div>';
+  h += v2SkillAccuracyHtml(prog);
   h += '<div class="card"><b>🌱 Words to practice / 需要加强的词</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => { const d = v2Item(w.id); return d ? '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(d.text).replace(/"/g, '&quot;') + ')"><span class="hz hanzi">' + v2E(d.text) + '</span><small>' + v2E(d.en) + '<br>' + w.ok + '/' + w.n + ' right</small></div>' : ''; }).join('') + '</div>' : '<div class="counter">Nothing stands out yet. Weak words appear after a few tries.</div>') + '</div>';
   h += '<div class="card"><b>🧪 Pilot targets / 试用目标</b><div style="text-align:left;font-size:.95em;">• Sessions this week: <b>' + ss.done + '</b> (aim for 4+)<br>• Completion: <b>' + (ss.started ? Math.round(ss.done / ss.started * 100) + '%' : '—') + '</b> of ' + ss.started + ' started (aim for 70%)<br>• 7-day recall: <b>' + (r7.n ? Math.round(r7.ok / r7.n * 100) + '%' : '—') + '</b> (n = ' + r7.n + ', aim for 75%)</div><div class="counter">Proposed starting targets, not proven benchmarks.</div></div>';
   return h;

@@ -82,6 +82,43 @@
   }
   window.addEventListener('popstate', function (e) { if (menu.classList.contains('active')) { view = (e.state && e.state.ph) || 'home'; draw(); } });
 
+  // ---------- today's theme (read-only recommendation; never grants stars) ----------
+  var CHEF_WORDS = ['苹果', '香蕉', '鸡蛋', '胡萝卜', '西红柿', '西兰花', '米饭', '牛奶']; // mirrors games/panda-chef/data.js
+  var bookTargets = null;
+  function loadTargets() {
+    if (bookTargets) return Promise.resolve(bookTargets);
+    return fetch('books/catalog.json').then(function (r) { return r.json(); }).then(function (c) {
+      var list = (c.books || []).filter(function (b) { return b.status === 'published' && b.manifest; });
+      return Promise.all(list.map(function (b) {
+        return fetch('books/' + b.manifest).then(function (r) { return r.json(); }).then(function (m) {
+          var chars = {}; (m.targetCharacters || []).concat(m.targetWords || []).forEach(function (w) { String(w).split('').forEach(function (ch) { chars[ch] = 1; }); });
+          return { id: b.id, title: b.title, chars: chars };
+        }).catch(function () { return null; });
+      }));
+    }).then(function (all) { bookTargets = all.filter(Boolean); return bookTargets; });
+  }
+  function matchTheme(chars, books) {
+    var uniq = {}; chars.forEach(function (t) { String(t).split('').forEach(function (ch) { uniq[ch] = 1; }); });
+    var best = null;
+    books.forEach(function (b) { var hits = Object.keys(uniq).filter(function (ch) { return b.chars[ch]; }); if (hits.length && (!best || hits.length > best.hits.length)) best = { book: b, hits: hits }; });
+    var chef = Object.keys(uniq).filter(function (ch) { return CHEF_WORDS.some(function (w) { return w.indexOf(ch) >= 0; }); });
+    return { book: best, chef: chef };
+  }
+  function themeFor(chars) { return loadTargets().then(function (b) { return matchTheme(chars, b); }); }
+  function fillTheme(box, s) {
+    box.replaceChildren(el('h2', '今日主题'));
+    if (!s.chars.length) { box.append(el('p', '开始冒险后，这里会把今天的汉字和绘本、游戏连起来。', 'ph-note')); return; }
+    var row = el('p'); row.append(el('b', '汉字：'), document.createTextNode(s.chars.map(function (c) { return c.text; }).join(' '))); box.append(row);
+    themeFor(s.chars.map(function (c) { return c.text; })).then(function (t) {
+      var r2 = el('p'), a;
+      if (t.book) { a = el('a', '《' + t.book.book.title + '》'); a.href = 'huaben.html'; a.style.textDecoration = 'underline'; r2.append(el('b', '绘本：'), a, document.createTextNode('（里面有：' + t.book.hits.join(' ') + '）')); }
+      else r2.append(el('b', '绘本：'), document.createTextNode('今天的字还没有配套绘本'));
+      box.append(r2);
+      if (t.chef.length) { var r3 = el('p'), g = el('a', '熊猫小厨师'); g.href = 'games/panda-chef/index.html'; g.style.textDecoration = 'underline'; r3.append(el('b', '游戏：'), g, document.createTextNode('（食物名字里有：' + t.chef.join(' ') + '）')); box.append(r3); }
+      box.append(el('p', '这是推荐，不计星星。', 'ph-note'));
+    }).catch(function () {});
+  }
+
   // ---------- render ----------
   function task(label, done, fn) { var b = el('button'); b.type = 'button'; b.className = 'ph-task' + (done ? ' done' : ''); b.style.cssText = 'background:none;padding:2px 0;text-align:left;min-height:34px'; var i = el('i', done ? '✓' : ''); b.append(i, el('span', label)); b.onclick = fn; return b; }
   function world(key, zh, en, tone, fn) { var a = el('a', '', 'ph-world'); a.href = '#'; a.style.setProperty('--tone', tone); var im = el('img'); im.src = 'home/assets/' + key + '.webp'; im.alt = zh; im.loading = 'lazy'; var d = el('div'); d.append(el('strong', zh), el('small', en + '  ›')); a.append(im, d); a.onclick = function (e) { e.preventDefault(); fn(); }; return a; }
@@ -123,7 +160,8 @@
     var f = el('a', '', 'ph-feat'); f.href = 'games/panda-chef/index.html'; var fi = el('img'); fi.src = 'home/assets/chef.webp'; fi.alt = '熊猫小厨师'; fi.loading = 'lazy'; f.append(fi, el('strong', '熊猫小厨师 ▶')); a3.append(f);
     rec.append(a1, a2, a3);
     var cls = el('p', '', 'ph-classic'), cb = el('button', '返回旧版主页'); cb.type = 'button'; cb.onclick = function () { setMode('classic'); }; cls.append(cb);
-    h.append(head, hero, wt, wl, rec, cls); buildChrome(h, s);
+    var th = el('section', '', 'ph-theme'); fillTheme(th, s);
+    h.append(head, hero, th, wt, wl, rec, cls); buildChrome(h, s);
     fillBooks(c2);
   }
 
@@ -163,6 +201,6 @@
   var back = el('p', '', 'ph-back'), bb = el('button', '✨ 试试新版主页'); bb.type = 'button'; bb.onclick = function () { setMode('premium'); }; back.append(bb);
   menu.insertBefore(back, menu.firstChild);
   new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
-  window.PremiumHome = { render: function () { view = 'home'; draw(); }, setMode: setMode, mode: function () { return mode; } };
+  window.PremiumHome = { themeFor: themeFor, matchTheme: matchTheme, render: function () { view = 'home'; draw(); }, setMode: setMode, mode: function () { return mode; } };
   draw();
 })();
