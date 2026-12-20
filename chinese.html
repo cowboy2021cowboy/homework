@@ -222,6 +222,7 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
+<link rel="stylesheet" href="home/home.css?v=4.0">
 </head>
 <body>
 <div class="container">
@@ -231,6 +232,7 @@
 
   <!-- Menu -->
   <div class="activity active" id="menu">
+    <div id="premiumHome"></div>
     <a class="lessonTile" href="lesson.html">
       <span class="lt-big">🐼 汉字课堂</span>
       <span class="lt-en">Lesson Player</span>
@@ -3347,6 +3349,7 @@ function renderMenu() {
   const top = $('menuTop'), sub = $('menuSub');
   sub.style.display = 'none'; top.style.display = '';
   if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
+  if (window.PremiumHome) { try { PremiumHome.render(); } catch (e) { console.warn('home', e); } }
   top.innerHTML = '<div class="tiles">' +
     '<button class="green" onclick="startGame(\'jump\')"><span class="big">🐼</span>Jump Quest<br><span class="zh">跳跳冒险</span></button>' +
     '<button class="blue" onclick="startActivity(\'bubbles\')"><span class="big">🫧</span>Bubble Pop<br><span class="zh">戳泡泡</span></button>' +
@@ -4600,5 +4603,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
+<script src="home/home.js?v=4.0"></script>
 </body>
 </html>
