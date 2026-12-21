@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('request',lambda r:reqs.append(r.url))
     pg.goto('http://localhost:8806/chinese.html'); pg.wait_for_timeout(800)
     chk('premium home visible by default',pg.is_visible('#premiumHome h1'))
-    chk('Daily Adventure is gone from the app',pg.evaluate("typeof v2Start==='undefined' && typeof v2RenderHome==='undefined' && !document.getElementById('v2sess') && !document.getElementById('v2Home')"))
+    chk('Daily Adventure is gone from the app',pg.evaluate("/lesson\.html/.test(String(v2Start)) && typeof v2RenderHome==='undefined' && !document.getElementById('v2sess') && !document.getElementById('v2Home')"))
     chk('hero is the Character Forest; no Daily Adventure wording','汉字森林' in pg.inner_text('.ph-copy') and '今日冒险' not in pg.inner_text('#premiumHome') and '今天的冒险' not in pg.inner_text('#premiumHome'))
     chk('old title/lesson tile hidden in premium mode',not pg.is_visible('#menu>.lessonTile') and not pg.is_visible('.container>h1'))
     chk('3 world cards (forest is the hero, not a tile)',pg.locator('.ph-world').count()==3)
@@ -70,6 +70,15 @@ with sync_playwright() as p:
     chk('backup includes zhForest and merge keeps both devices',pg.evaluate("BACKUP_KEYS.includes('zhForest')"))
     # old data erase button: refuses without CLEAR, keeps profiles
     chk('old-data erase needs the typed word',pg.evaluate("(()=>{document.body.insertAdjacentHTML('beforeend','<input id=v2ClrBox><div id=v2ClrMsg></div>');v2ClearOldAdventure();return /CLEAR/.test(document.getElementById('v2ClrMsg').textContent)&&Object.keys(V2.profiles).length>0})()"))
+    # stale cache: an OLD cached home.js (v4.x) must still reach the forest instead of doing nothing
+    pg2=ctx.new_page(); old=open('/tmp/old_home.js',encoding='utf-8').read()
+    pg2.route('**/home/home.js*',lambda r:r.fulfill(status=200,content_type='application/javascript',body=old))
+    pg2.goto('http://localhost:8806/chinese.html'); pg2.wait_for_timeout(900)
+    btn=pg2.locator('.ph-go').first
+    chk('stale home.js still renders a start button',btn.count()==1)
+    with pg2.expect_navigation(): btn.click()
+    chk('stale home.js button leads to the Character Forest (not a dead click)',pg2.url.endswith('lesson.html'))
+    pg2.close()
     # classic toggle
     pg.evaluate('window.scrollTo(0,0)'); pg.click('.ph-classic button'); pg.wait_for_timeout(300)
     chk('classic mode shows old home (no Daily Adventure card there either)',pg.is_visible('#menu>.lessonTile') and not pg.is_visible('#premiumHome h1') and 'Adventure' not in pg.inner_text('#menu').replace("Liam's Chinese Adventure",'').replace('Chinese Adventure',''))
