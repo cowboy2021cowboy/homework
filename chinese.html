@@ -222,7 +222,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=4.0">
+<link rel="stylesheet" href="home/home.css?v=5.0">
+<script src="js/forest-core.js"></script>
 </head>
 <body>
 <div class="container">
@@ -243,7 +244,6 @@
       <span class="lt-en">Picture Books</span>
       <span class="lt-sub">读图画书 · 点词听音 · 用照片做自己的画本<br>Read picture books by HSK level · make your own from photos</span>
     </a>
-    <div id="v2Home"></div>
     <div class="card" id="gamesCard">
       <h2 style="margin:0 0 4px;">🎮 Games<br><span class="zh">游戏</span></h2>
       <p class="sub" style="display:none;">Games use the level you pick here (following the official HSK levels)<br><span class="zh">游戏会用你选的等级（对照 HSK 标准）</span></p>
@@ -286,11 +286,6 @@
   </div>
 
   <!-- V2: daily adventure + parent area -->
-  <div class="activity" id="v2sess">
-    <h2>🌟 Today’s Adventure<br><span class="zh">今日冒险</span></h2>
-    <div class="card" id="v2card"></div>
-    <div class="nav-buttons"><button class="secondary" onclick="v2Pause()">⏸ Stop for now / 先休息</button></div>
-  </div>
   <div class="activity" id="v2parent">
     <h2>👨‍👧 Parent area<br><span class="zh">家长专区</span></h2>
     <div id="v2pBody"></div>
@@ -2628,7 +2623,6 @@ function renderReadEnd() {
     '<div class="chrow">' + known.map(ch => '<div class="chbox" style="cursor:pointer;border-color:#f39c12;" onclick="openLearnChar(\'' + ch + '\')"><span class="hz hanzi" style="color:' + TONE_COLORS[CH[ch].t] + '">' + ch + '</span><small>' + CH[ch].p + '</small></div>').join('') + '</div>' +
     '<button onclick="openBook(' + rBook + ')">🔄 Read again <span class="zh">再读一遍</span></button>' +
     (nxt ? '<button class="green" onclick="openBook(' + nextIdx + ')">➡️ Next story <span class="zh">下一本</span></button>' : '') +
-    (v2StoryReturn ? '<button class="green" onclick="v2StoryDone()">✅ Back to my adventure <span class="zh">回到冒险</span></button>' : '') +
     '';
   if (first) { rDone[b.id] = 1; try { localStorage.setItem('zhRead', JSON.stringify(rDone)); } catch (e) {} addStars(3); bigCelebrate('📖 You read a whole story!<br>你读完了一本书！'); }
   speakZh('完');
@@ -3188,7 +3182,7 @@ function vSave() {
 }
 
 // ===== BACKUP / RESTORE (progress lives in this browser only) =====
-const BACKUP_KEYS = ['zhV2', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
+const BACKUP_KEYS = ['zhV2', 'zhForest', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
 function backupMake() {
   const data = {};
   BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
@@ -3227,13 +3221,14 @@ function mergeIncoming(d) {
   ['zhStory', 'zhRead'].forEach(k => { const o = inc(k); if (o) lsPut(k, Object.assign({}, lsGet(k) || {}, o)); });
   const v2in = V2Core.sanitize(inc('zhV2'));                      // V2 learning progress: validated, then merged (nothing is lost)
   if (v2in) { const mine = V2Core.sanitize(lsGet('zhV2')); lsPut('zhV2', mine ? V2Core.merge(mine, v2in) : v2in); }
+  if (inc('zhForest')) { try { lsPut('zhForest', ForestCore.merge(ForestCore.load(localStorage), inc('zhForest'))); } catch (e) {} }   // Character Forest: validated, then merged
   const st = parseInt(d.zhStars, 10) || 0, mine = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; if (st > mine) lsPut('zhStars', String(st));
   ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) lsPut(k, d[k]); });
   return { added, plans: Array.isArray(plans) ? plans.length : 0 };
 }
 // Re-read saved data into the running page (no reload, so a child mid-game isn't interrupted)
 function applyLocalState() {
-  if (typeof v2Load === 'function') { const sid = v2Sess && v2Sess.id; v2Load(); v2Sess = sid && V2.sessions[sid] ? V2.sessions[sid] : null; if ($('v2parent').classList.contains('active')) v2ParentRender(); }
+  if (typeof v2Load === 'function') { v2Load(); if ($('v2parent').classList.contains('active')) v2ParentRender(); }
   VSETS = lsGet('zhVSets') || []; VSETS.forEach(pl => { if (!pl.videos) pl.videos = [{ id: 'a', title: pl.title, url: pl.url || '', chars: pl.chars, watched: false }]; });
   stars = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; $('starCount').textContent = stars;
   sDone = lsGet('zhStory') || {}; rDone = lsGet('zhRead') || {};
@@ -3348,7 +3343,6 @@ let menuSub = null;
 function renderMenu() {
   const top = $('menuTop'), sub = $('menuSub');
   sub.style.display = 'none'; top.style.display = '';
-  if ($('v2Home')) { $('v2Home').style.display = ''; v2RenderHome(); }
   if (window.PremiumHome) { try { PremiumHome.render(); } catch (e) { console.warn('home', e); } }
   top.innerHTML = '<div class="tiles">' +
     '<button class="orange wide" style="min-height:64px;" onclick="location.href=\'games/panda-chef/index.html\'"><span class="big">🐼</span>Panda Chef <span class="zh">熊猫小厨师</span></button>' +
@@ -3361,7 +3355,7 @@ function setSet(id) {
   loadGroupState(); renderSets();
 }
 function showMenu() {
-  soloChar = null; rBook = null; v2StoryReturn = false;
+  soloChar = null; rBook = null;
   stopGame();
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
@@ -4203,7 +4197,7 @@ try { const s = localStorage.getItem('zhSet'); if (s && (SETS.some(x => x.id ===
 
 // ===== V2: DAILY ADVENTURE · SPACED REVIEW · PARENT AREA =====
 // Learning logic lives in V2Core (pure, tested). This block is the screens + storage.
-let V2 = null, v2Sess = null, v2Cur = null, v2Last = Date.now(), v2Unlocked = 0, v2StoryReturn = false, v2Tab = 'dash', v2GateQ = null, v2Timer = null, v2Writers = [], v2WToken = 0, v2Saved = 0;
+let V2 = null, v2Unlocked = 0, v2Tab = 'dash', v2GateQ = null, v2Saved = 0;
 const V2_SK = { recognition: ['Recognition', '认字'], listening: ['Listening', '听力'], handwriting: ['Handwriting', '书写'], meaning: ['Word meaning', '词义'] };
 const v2Today = () => V2Core.dateStr();
 const v2P = () => V2.profiles[V2.active];
@@ -4258,215 +4252,6 @@ function v2CurrItems(p) {
   v2CurrKeys(p).forEach(k => { let list = []; if (k.indexOf('v:') === 0) { const pl = getV(k.slice(2)); if (pl) list = vChars(pl); } else if (k.indexOf('b:') === 0) list = CHARS.filter(c => c.set === k.slice(2)); list.forEach(c => { if (!seen[c.c]) { seen[c.c] = 1; out.push(c.c); } }); });
   return out;
 }
-function v2PickStory() {
-  const age = v2P().ageBand, order = STORYBOOKS.map((b, i) => i).filter(i => age !== '3-4' || (STORYBOOKS[i].lv || 1) <= 1).sort((a, b) => (STORYBOOKS[a].lv || 1) - (STORYBOOKS[b].lv || 1));
-  const unread = order.filter(i => !rDone[STORYBOOKS[i].id]), pool = unread.length ? unread : order;
-  return { i: unread.length ? pool[0] : pool[Math.floor(Date.now() / 864e5) % pool.length] };
-}
-function v2ActiveSession() { return Object.keys(V2.sessions).map(k => V2.sessions[k]).find(x => x.profileId === V2.active && x.status === 'active') || null; }
-function v2TrimSessions() { const ks = Object.keys(V2.sessions).sort((a, b) => V2.sessions[a].updated - V2.sessions[b].updated); ks.slice(0, Math.max(0, ks.length - 40)).forEach(k => delete V2.sessions[k]); }
-function v2NewSession() {
-  const p = v2P(), prog = v2Prog(), today = v2Today();
-  const learnedToday = Object.keys(prog).filter(id => prog[id].first === today).length;
-  const q = V2Core.buildQueue({ settings: p.settings, progress: prog, curriculum: v2CurrItems(p), today, learnedToday, story: v2PickStory(), shuffle });
-  const tasks = q.tasks.filter(t => t.t === 'story' || v2Item(t.id));
-  const id = 's' + Date.now().toString(36);
-  const s = { id, profileId: p.id, date: today, queue: tasks, currentIndex: 0, activeSeconds: 0, status: 'active', updated: Date.now(), practiced: [], limitShown: false };
-  V2.sessions[id] = s; v2TrimSessions(); v2Save(); return s;
-}
-function v2Start() {
-  getAudio(); let s = v2ActiveSession();
-  if (s && s.date !== v2Today()) { s.status = 'abandoned'; s.updated = Date.now(); s = null; }
-  v2Sess = s || v2NewSession(); v2Show();
-}
-function v2Show() { startActivity('v2sess'); v2Last = Date.now(); v2Render(); }
-function v2Pause() { clearTimeout(v2Cur && v2Cur.timer); v2WToken++; if (v2Sess) { v2Sess.updated = Date.now(); } v2Save(); showMenu(); }
-
-// ---------- home card ----------
-function v2RenderHome() {
-  const box = $('v2Home'); if (!box) return;
-  const p = v2P(), today = v2Today(), s = v2ActiveSession(), resume = s && s.date === today;
-  const doneToday = Object.keys(V2.sessions).some(k => { const x = V2.sessions[k]; return x.profileId === p.id && x.date === today && x.status === 'done'; });
-  const d = ((V2.daily[p.id] || {})[today]) || { sec: 0, n: 0, ok: 0 };
-  const due = V2Core.dueCount(v2Prog(), today, p.settings.skills);
-  const label = resume ? '▶️ Continue today’s adventure<br><span class="zh">继续今天的冒险</span>' : doneToday ? '⭐ Bonus practice<br><span class="zh">再练一练</span>' : '▶️ Start today’s adventure<br><span class="zh">开始今天的冒险</span>';
-  box.innerHTML = '<div class="card" style="text-align:center;">' +
-    '<div style="font-size:1.4em;font-weight:bold;">Hi, ' + v2E(p.nickname) + '! 👋 <span class="zh">你好！</span></div>' +
-    '<div class="counter" style="margin:6px 0;">' + (doneToday ? '✅ Today’s adventure done · ' : '') + '⏱ ' + Math.round(d.sec / 60) + ' min today · 🔔 ' + due + ' to review</div>' +
-    '<button class="green" style="width:100%;max-width:380px;font-size:1.3em;padding:16px;" onclick="v2Start()">' + label + '</button>' +
-    '<div style="margin-top:8px;"><button class="chip" onclick="v2OpenParent()">👨‍👧 Parent / 家长</button></div></div>';
-}
-
-// ---------- session screen ----------
-function v2ProgHtml() {
-  const s = v2Sess, n = s.queue.length, i = Math.min(s.currentIndex, n);
-  return '<div class="counter">Step ' + Math.min(i + 1, n) + ' of ' + n + '</div><div class="v2bar"><div style="width:' + (n ? Math.round(i / n * 100) : 0) + '%"></div></div>';
-}
-function v2Render() {
-  clearTimeout(v2Cur && v2Cur.timer); v2WToken++;
-  const s = v2Sess, card = $('v2card');
-  if (s.currentIndex >= s.queue.length) { v2Complete(); return; }
-  const t = s.queue[s.currentIndex]; v2Cur = { t, answered: false, hint: false, timer: null };
-  const p = v2P(), it = t.t === 'story' ? null : v2Item(t.id);
-  if (t.t !== 'story' && !it) { v2Advance(); return; }
-  if (t.t === 'intro') { v2EnsureItem(t.id); v2Intro(t, it, p); }
-  else if (t.t === 'q') v2Question(t, it, p);
-  else if (t.t === 'trace') v2Trace(t, it, p);
-  else v2StoryCard(t);
-  window.scrollTo(0, 0);
-}
-function v2Advance() {
-  const s = v2Sess; s.currentIndex++; s.updated = Date.now(); v2Save();
-  const left = s.queue.length - s.currentIndex, limit = v2P().settings.maxMinutes * 60;
-  if (left > 0 && !s.limitShown && s.activeSeconds >= limit) { v2LimitCard(); return; }
-  v2Render();
-}
-function v2LimitCard() {
-  $('v2card').innerHTML = '<div class="emoji-big">🌟</div><h3>You worked hard today!<br><span class="zh">今天很努力！</span></h3><p>Want to stop here, or keep going?<br><span class="zh">要休息了，还是继续？</span></p>' +
-    '<button class="green" onclick="v2FinishEarly()">🏁 Finish for today<br><span class="zh">今天就到这里</span></button><button onclick="v2KeepGoing()">▶️ Keep going<br><span class="zh">继续</span></button>';
-}
-function v2KeepGoing() { v2Sess.limitShown = true; v2Save(); v2Render(); }
-function v2FinishEarly() { v2Sess.limitShown = true; v2Sess.queue = v2Sess.queue.slice(0, v2Sess.currentIndex); v2Save(); v2Render(); }
-function v2Hear(txt) { speakZh(txt); }
-function v2SpeakBtn(id) { const it = v2Item(id); return '<button class="blue" onclick="v2Hear(' + JSON.stringify(it.text).replace(/"/g, '&quot;') + ')">🔊 Hear it<br><span class="zh">听一听</span></button>'; }
-function v2WordFont(text) { return (4.2 * hzFit(Array.from(text).length)).toFixed(2) + 'em'; }
-function v2EnsureItem(id) {
-  const prog = v2Prog(), today = v2Today(), p = v2P(); let it = prog[id];
-  if (!it) it = prog[id] = { first: today, skills: {} };
-  p.settings.skills.forEach(k => { if (!it.skills[k]) { const s = V2Core.newSkill(today); if (k === 'meaning') s.due = V2Core.addDays(today, 1); it.skills[k] = s; } });
-  v2Save();
-}
-function v2Intro(t, it, p) {
-  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">✨ A new one! / 新朋友！</div><div class="emoji-big">' + it.e + '</div>' +
-    '<div class="hanzi" style="font-size:' + v2WordFont(it.text) + ';font-weight:bold;">' + v2E(it.text) + '</div>' +
-    (p.settings.showPinyin ? '<div><span class="pinyin" style="color:' + (TONE_COLORS[toneOfPinyin(it.p)] || '#555') + '">' + v2E(it.p) + '</span></div>' : '') +
-    (p.settings.showEnglish ? '<div class="meaning">' + v2E(it.en) + '</div>' : '') +
-    '<div style="margin-top:10px;">' + v2SpeakBtn(it.id) + '<button class="green" onclick="v2Record(v2Cur.t,\'skipped\',true);v2Advance()">✅ I got it! / 学会啦<br><span class="zh">下一步</span></button></div>';
-  if (p.settings.autoplay) setTimeout(() => speakZh(it.text), 250);
-}
-function v2Options(it, n, forMeaning) {
-  const prog = v2Prog(), ids = Object.keys(prog).concat(v2CurrItems(v2P())), seen = { [it.id]: 1 }, cands = [];
-  ids.forEach(id => { if (seen[id]) return; seen[id] = 1; const d = v2Item(id); if (d && d.text !== it.text && (!forMeaning || (d.e !== it.e && d.e !== '🔤' && d.en !== it.en))) cands.push(d); });
-  if (cands.length < n - 1) CHARS.forEach(c => { if (!seen[c.c] && cands.length < 30 && (!forMeaning || c.e !== it.e)) { seen[c.c] = 1; cands.push({ id: c.c, text: c.c, p: c.p, en: c.en, e: c.e }); } });
-  const len = Array.from(it.text).length;
-  const near = shuffle(cands).sort((a, b) => Math.abs(Array.from(a.text).length - len) - Math.abs(Array.from(b.text).length - len)).slice(0, Math.max(n - 1, 5));
-  return shuffle([it].concat(shuffle(near).slice(0, n - 1)));
-}
-function v2Question(t, it, p) {
-  const skill = t.skill, forMeaning = skill === 'meaning', opts = v2Options(it, 4, forMeaning);
-  const useEmoji = forMeaning && opts.every(o => o.e && o.e !== '🔤') && new Set(opts.map(o => o.e)).size === opts.length;
-  let prompt;
-  if (skill === 'listening') prompt = '<div class="emoji-big">👂</div><p>Listen, then tap what you heard!<br><span class="zh">听一听，点出你听到的！</span></p><button class="blue" onclick="v2Hear(' + JSON.stringify(it.text).replace(/"/g, '&quot;') + ')">🔊 Play again<br><span class="zh">再听一次</span></button>';
-  else if (skill === 'meaning') prompt = '<div class="hanzi" style="font-size:' + v2WordFont(it.text) + ';font-weight:bold;">' + v2E(it.text) + '</div>' + (p.settings.showPinyin ? '<div class="pinyin">' + v2E(it.p) + '</div>' : '') + '<p>What does it mean?<br><span class="zh">它是什么意思？</span></p>' + v2SpeakBtn(it.id);
-  else prompt = (it.e && it.e !== '🔤' ? '<div class="emoji-big">' + it.e + '</div>' : '') + ((p.settings.showEnglish || it.e === '🔤') ? '<div class="meaning">' + v2E(it.en) + '</div>' : '') + '<p>Which one is it?<br><span class="zh">哪个是它？</span></p>' + v2SpeakBtn(it.id);
-  const tag = t.kind === 'review' ? '🔁 Review / 复习' : t.kind === 'extra' ? '💪 Extra practice / 加练' : '🎯 Practice / 练习';
-  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">' + tag + (t.retry ? ' · try again / 再试一次' : '') + '</div>' + prompt + '<div class="choices" id="v2Choices"></div><div class="feedback" id="v2Fb"></div>' +
-    '<div><button class="secondary" id="v2HintBtn" onclick="v2Hint()">💡 Hint / 提示</button> <button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button></div>';
-  const box = $('v2Choices');
-  opts.forEach(o => {
-    const b = document.createElement('button'); b.className = 'choice' + (useEmoji || !forMeaning ? ' hanzi' : ''); b.dataset.id = o.id;
-    if (forMeaning) { b.textContent = useEmoji ? o.e : o.en; if (!useEmoji) b.style.fontSize = '1.3em'; } else { b.textContent = o.text; if (Array.from(o.text).length > 1) b.style.fontSize = (3 * hzFit(Array.from(o.text).length)).toFixed(2) + 'em'; }
-    b.onclick = () => v2Answer(b, o.id); box.appendChild(b);
-  });
-  if (skill === 'listening' && p.settings.autoplay) setTimeout(() => speakZh(it.text), 300);
-}
-function v2Hint() {
-  if (v2Cur.answered || v2Cur.hint) return; v2Cur.hint = true;
-  const wrong = [].filter.call($('v2Choices').children, b => b.dataset.id !== v2Cur.t.id); shuffle(wrong).slice(0, 2).forEach(b => { b.disabled = true; b.style.opacity = '.25'; });
-  $('v2HintBtn').disabled = true;
-}
-function v2Skip() { if (v2Cur.answered) return; v2Cur.answered = true; v2Record(v2Cur.t, 'skipped'); v2Advance(); }
-function v2Answer(btn, id) {
-  if (v2Cur.answered) return; v2Cur.answered = true;
-  const t = v2Cur.t, it = v2Item(t.id), ok = id === t.id, fb = $('v2Fb');
-  v2Record(t, ok ? (v2Cur.hint ? 'hinted' : 'correct') : 'incorrect');
-  const info = '<span class="hanzi">' + v2E(it.text) + '</span> <span style="color:' + (TONE_COLORS[toneOfPinyin(it.p)] || '#555') + '">' + v2E(it.p) + '</span> — ' + v2E(it.en);
-  if (ok) {
-    btn.classList.add('right'); fb.innerHTML = '🌟 ' + (v2Cur.hint ? 'Good thinking!' : 'Great!') + ' ' + info; fb.className = 'feedback correct'; reward(); addStars(1);
-    setTimeout(() => speakZh(it.text), 400); v2Cur.timer = setTimeout(v2Advance, 1900);
-  } else {
-    btn.classList.add('wrong'); [].forEach.call($('v2Choices').children, b => { if (b.dataset.id === t.id) b.classList.add('right'); });
-    fb.innerHTML = '💛 Nice try! It was ' + info; fb.className = 'feedback try-again'; wrongAnswer(); setTimeout(() => speakZh(it.text), 500);
-    $('v2Choices').insertAdjacentHTML('afterend', '<button class="green" onclick="v2Advance()">Next ➡️<br><span class="zh">下一个</span></button>');
-  }
-  [].forEach.call($('v2Choices').children, b => { b.disabled = true; });
-}
-
-// ---------- tracing / recalling a word ----------
-function v2Trace(t, it, p) {
-  const prog = v2Prog(), sk = prog[t.id] && prog[t.id].skills.handwriting, mode = (t.kind === 'new' || !sk || sk.stage <= 1) ? 'trace' : 'memory';
-  const head = v2ProgHtml() + '<div class="counter">✏️ ' + (mode === 'trace' ? 'Trace it / 描一描' : 'Write it from memory / 默写') + (t.retry ? ' · try again / 再试一次' : '') + '</div>' +
-    (it.e && it.e !== '🔤' ? '<div class="emoji-big" style="font-size:2.4em;">' + it.e + '</div>' : '') + (p.settings.showPinyin ? '<div class="pinyin">' + v2E(it.p) + '</div>' : '') + (p.settings.showEnglish ? '<div class="meaning">' + v2E(it.en) + '</div>' : '');
-  if (typeof HanziWriter === 'undefined') {
-    $('v2card').innerHTML = head + '<p style="padding:14px;">Writing practice needs internet to load.<br><span class="zh">书写练习需要联网。</span></p><button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button>'; return;
-  }
-  $('v2card').innerHTML = head + '<div id="v2WBox" class="hanzi" style="display:flex;flex-wrap:wrap;justify-content:center;margin:8px auto;"></div><div class="feedback" id="v2Fb"></div>' +
-    '<div><button class="blue" onclick="v2Watch()">👀 Watch strokes<br><span class="zh">看笔顺</span></button> <button class="secondary" onclick="v2Skip()">⏭ Skip / 跳过</button></div>';
-  const chars = Array.from(it.text), N = chars.length, size = N === 1 ? 260 : N === 2 ? 150 : N === 3 ? 100 : 74, box = $('v2WBox'), token = ++v2WToken;
-  v2Writers = chars.map((ch, i) => { const d = document.createElement('div'); d.id = 'v2w' + i; box.appendChild(d); return HanziWriter.create(d.id, ch, { width: size, height: size, padding: N === 1 ? 15 : 5, showOutline: mode !== 'memory', showCharacter: false, strokeColor: '#333', outlineColor: '#e6d5b8', drawingColor: '#ff6b6b', highlightColor: '#4ecdc4', showHintAfterMisses: 2, delayBetweenStrokes: 250 }); });
-  let mistakes = 0;
-  const go = i => {
-    if (token !== v2WToken) return;
-    if (i >= v2Writers.length) {
-      const result = mistakes === 0 ? 'correct' : mistakes <= 2 ? 'hinted' : 'incorrect', fb = $('v2Fb'); v2Cur.answered = true; v2Record(t, result);
-      fb.innerHTML = result === 'correct' ? '🌟 Perfect! / 完美！' : result === 'hinted' ? '🌟 You wrote it! / 你写出来了！' : '💛 Nice try! We will practice it again. / 再练一练！'; fb.className = 'feedback ' + (result === 'incorrect' ? 'try-again' : 'correct');
-      if (result !== 'incorrect') { reward(); addStars(result === 'correct' ? 2 : 1); } else wrongAnswer();
-      speakZh(it.text); v2Cur.timer = setTimeout(v2Advance, result === 'incorrect' ? 2600 : 1900); return;
-    }
-    if (N > 1) $('v2Fb').textContent = 'Write ' + chars[i] + ' (' + (i + 1) + '/' + N + ') / 写“' + chars[i] + '”';
-    v2Writers[i].quiz({ onCorrectStroke: () => playDing(), onMistake: () => { mistakes++; playWrongSound(); }, onComplete: () => go(i + 1) });
-  };
-  go(0);
-}
-function v2Watch() { v2WToken++; const seq = i => { if (i >= v2Writers.length) return; try { v2Writers[i].animateCharacter({ onComplete: () => setTimeout(() => seq(i + 1), 250) }); } catch (e) {} }; v2Writers.forEach(w => { try { w.cancelQuiz(); } catch (e) {} }); seq(0); }
-
-// ---------- story ----------
-function v2StoryCard(t) {
-  const b = STORYBOOKS[t.i] || STORYBOOKS[0];
-  $('v2card').innerHTML = v2ProgHtml() + '<div class="counter">📖 Story time / 故事时间</div><div class="emoji-big">' + b.icon + '</div><h3>' + v2E(b.en) + '<br><span class="zh">' + v2E(b.zh) + '</span></h3>' +
-    '<button class="green" onclick="v2StoryGo(' + t.i + ')">📖 Read it<br><span class="zh">读一读</span></button> <button class="secondary" onclick="v2Advance()">⏭ Skip / 跳过</button>';
-}
-function v2StoryGo(i) { v2StoryReturn = true; v2Last = Date.now(); startActivity('reader'); openBook(i); }
-function v2StoryDone() { v2StoryReturn = false; v2Sess.queue[v2Sess.currentIndex].done = true; startActivity('v2sess'); v2Advance(); }
-
-// ---------- recording results ----------
-function v2Record(t, result, noAttempt) {
-  if (noAttempt) { v2Sess.practiced.indexOf(t.id) < 0 && v2Sess.practiced.push(t.id); return; }
-  const today = v2Today(), now = Date.now(), prog = v2Prog(), pid = V2.active;
-  const it = prog[t.id] || (prog[t.id] = { first: today, skills: {} });
-  let sk = it.skills[t.skill] || V2Core.newSkill(today);
-  const gap = sk.lastDate ? V2Core.diffDays(today, sk.lastDate) : null;
-  if (!t.retry) { const sched = !t.extra && sk.due <= today; sk = V2Core.apply(sk, result, today, now, sched); it.skills[t.skill] = sk; }
-  V2.attempts.push({ t: now, p: pid, i: t.id, s: t.skill, r: { correct: 'c', hinted: 'h', incorrect: 'i', skipped: 's' }[result], f: t.retry ? 0 : 1, g: t.retry ? null : gap, x: v2Sess.id });
-  if (V2.attempts.length > V2Core.MAX_ATTEMPTS) V2.attempts = V2.attempts.slice(-V2Core.MAX_ATTEMPTS);
-  if (!t.retry && result !== 'skipped') { const d = ((V2.daily[pid] = V2.daily[pid] || {})[today] = V2.daily[pid][today] || { sec: 0, n: 0, ok: 0 }); d.n++; if (result === 'correct') d.ok++; }
-  t.done = true; if (v2Sess.practiced.indexOf(t.id) < 0) v2Sess.practiced.push(t.id);
-  if (result === 'incorrect' && !t.retry) {                       // gentle retry once, a few steps later (not scored)
-    const q = v2Sess.queue, storyAt = q.findIndex(x => x.t === 'story'), at = Math.min(v2Sess.currentIndex + 4, storyAt >= 0 ? storyAt : q.length);
-    q.splice(at, 0, { t: t.t, id: t.id, skill: t.skill, kind: t.kind, retry: true });
-  }
-  v2Sess.updated = now; v2Save();
-}
-
-// ---------- completion ----------
-function v2Complete() {
-  const s = v2Sess, first = s.status !== 'done'; s.status = 'done'; s.updated = Date.now(); v2Save();
-  const items = s.practiced.map(v2Item).filter(Boolean);
-  $('v2card').innerHTML = '<div class="emoji-big">🏆</div><h3>Great job, ' + v2E(v2P().nickname) + '! 太棒了！</h3><p>You practiced <b>' + items.length + '</b> ' + (items.length === 1 ? 'word' : 'words') + ' today ⭐<br><span class="zh">今天练习了 ' + items.length + ' 个</span></p>' +
-    '<div class="chrow">' + items.map(i => '<div class="chbox"><span class="hz hanzi" style="font-size:1.4em;">' + v2E(i.text) + '</span><small>' + v2E(i.en) + '</small></div>').join('') + '</div>' +
-    '<p class="counter">Your progress is saved. / 进度已保存。</p><button class="green" onclick="showMenu()">🎮 Free play / 自由玩<br><span class="zh">玩游戏、看故事</span></button> <button onclick="showMenu()">🏠 Home / 回家</button>';
-  if (first) { bigCelebrate('🏆 Adventure complete! 太棒了！🌟'); addStars(3); }
-}
-
-// ---------- study-time tracking: only counts while the tab is visible and the child is interacting ----------
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { v2Last = Date.now(); }, { passive: true }));
-setInterval(() => {
-  if (!V2 || !v2Sess || v2Sess.status !== 'active' || document.hidden || Date.now() - v2Last > 45000) return;
-  const onSess = $('v2sess').classList.contains('active'), onStory = v2StoryReturn && $('reader').classList.contains('active'); if (!onSess && !onStory) return;
-  const pid = V2.active, today = v2Today(), d = ((V2.daily[pid] = V2.daily[pid] || {})[today] = V2.daily[pid][today] || { sec: 0, n: 0, ok: 0 });
-  v2Sess.activeSeconds++; d.sec++; if (++v2Saved % 10 === 0) v2Save();
-}, 1000);
-window.addEventListener('pagehide', () => { if (V2) v2Save(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && V2) v2Save(); });
 
 // ---------- parent area ----------
@@ -4478,55 +4263,39 @@ function v2ParentRender() {
     box.innerHTML = '<div class="card"><div class="emoji-big">🔒</div><h3>Grown-ups only<br><span class="zh">家长专区</span></h3><p>What is <b>' + a + ' × ' + b + '</b>?</p><input id="v2Gate" inputmode="numeric" style="font-size:1.4em;width:5em;text-align:center;padding:6px;" onkeydown="if(event.key===\'Enter\')v2GateGo()"> <button class="green" onclick="v2GateGo()">Open / 打开</button><div class="feedback" id="v2GateMsg"></div><p class="counter">A simple gate to keep little fingers out — not a security lock.</p></div>';
     return;
   }
-  const tabs = [['dash', '📊 Dashboard'], ['set', '⚙️ Settings'], ['prof', '👤 Profiles'], ['data', '💾 Data']];
+  const tabs = [['dash', '📊 Dashboard'], ['prof', '👤 Profiles'], ['data', '💾 Data']];
   let h = '<div style="text-align:center;margin-bottom:8px;">' + tabs.map(t => '<button class="chip' + (v2Tab === t[0] ? ' selected' : '') + '" onclick="v2Tab=\'' + t[0] + '\';v2ParentRender()">' + t[1] + '</button>').join(' ') + '</div>';
-  h += v2Tab === 'dash' ? v2DashHtml() : v2Tab === 'set' ? v2SettingsHtml() : v2Tab === 'prof' ? v2ProfilesHtml() : v2DataHtml();
+  h += v2Tab === 'dash' ? v2DashHtml() : v2Tab === 'prof' ? v2ProfilesHtml() : v2DataHtml();
   box.innerHTML = h;
 }
 function v2GateGo() { if (parseInt($('v2Gate').value, 10) === v2GateQ) { v2Unlocked = Date.now() + 10 * 60 * 1000; v2ParentRender(); } else { $('v2GateMsg').textContent = 'Not quite — try again. / 再试一次。'; $('v2GateMsg').className = 'feedback try-again'; } }
 function v2ProfSelect() { return '<div style="text-align:center;margin:6px 0;"><label><b>Child / 孩子:</b> <select onchange="v2SwitchProfile(this.value)" style="font-size:1em;padding:4px;">' + Object.keys(V2.profiles).map(id => '<option value="' + id + '"' + (id === V2.active ? ' selected' : '') + '>' + v2E(V2.profiles[id].nickname) + ' (' + V2.profiles[id].ageBand + ')</option>').join('') + '</select></label></div>'; }
-function v2SwitchProfile(id) { if (!V2.profiles[id]) return; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
+function v2SwitchProfile(id) { if (!V2.profiles[id]) return; V2.active = id; v2Save(); v2ParentRender(); }
 function v2Pct(x) { return x == null ? '—' : Math.round(x * 100) + '%'; }
+// ---------- Character Forest dashboard (read-only view of zhForest) ----------
+function forestP() { const st = ForestCore.load(localStorage); return ForestCore.profile(st, V2.active); }
+function forestDeleteProfile(id) { try { const st = ForestCore.load(localStorage); delete st.byProfile[id]; ForestCore.save(localStorage, st); } catch (e) {} }
+function forestSkillAccuracyHtml(sum) {
+  // "First-try correct" = answers with no hint and no mistake. Untested = no data yet, which is not the same as zero.
+  const rows = [['recognition', '认读 Recognition'], ['listening', '听力 Listening'], ['handwriting', '描红 Tracing (guided)'], ['meaning', '理解 Meaning'], ['speaking', '口语 Speaking']];
+  let h = '<div class="card"><b>🎯 Accuracy by skill / 各技能一次答对率</b>';
+  rows.forEach(r => { const a = sum.acc[r[0]], n = a ? a.n : 0, ok = a ? a.ok : 0, val = n ? Math.round(ok / n * 100) + '%  (' + ok + '/' + n + ')' : '未测 not tested';
+    h += '<div style="display:flex;justify-content:space-between;text-align:left;margin:5px 0;"><span>' + r[1] + '</span><b style="color:' + (n ? '#2e7d4f' : '#999') + '">' + val + '</b></div>'; });
+  return h + '<div class="counter">Only answers without help count as correct. Guided tracing is practice, so it is never scored as correct. "Not tested" means no data yet, not zero. / 没有提示时答对才算；描红是练习，不计对错；"未测"不是不会。</div></div>';
+}
 function v2DashHtml() {
-  const p = v2P(), today = v2Today(), prog = v2Prog(), skills = p.settings.skills, ids = v2CurrItems(p);
-  const wk = V2Core.weekSummary(V2.daily[p.id], today), max = Math.max(60, ...wk.days.map(d => d.sec));
-  const due = V2Core.dueList(prog, today, skills), mast = V2Core.skillMastery(prog, skills, Object.keys(prog)), weak = V2Core.weakItems(prog, skills, 8), ss = V2Core.sessionStats(V2.sessions, p.id, today), r7 = V2Core.recall7(V2.attempts, p.id);
-  const learned = Object.keys(prog).length, inCurr = ids.filter(id => prog[id]).length;
+  const p = v2P(), today = ForestCore.dateStr(), P = forestP(), sum = ForestCore.summary(P, today), T = ForestCore.TREE;
+  const weak = Object.keys(P.trees).map(c => { let n = 0, ok = 0; Object.keys(P.trees[c].skills).forEach(k => { n += P.trees[c].skills[k].n; ok += P.trees[c].skills[k].ok; }); return { c, n, ok }; }).filter(x => x.n >= 2 && x.ok / x.n < 0.7).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 8);
   let h = v2ProfSelect();
-  h += '<div class="card"><b>⏱ Study time this week / 本周学习时间</b><div style="font-size:1.8em;font-weight:bold;">' + Math.round(wk.sec / 60) + ' min</div>' +
-    '<div style="display:flex;gap:4px;align-items:flex-end;height:80px;margin:6px 0;">' + wk.days.map(d => '<div style="flex:1;text-align:center;font-size:.7em;"><div title="' + d.date + ': ' + Math.round(d.sec / 60) + ' min" style="background:#4f94d8;border-radius:4px 4px 0 0;height:' + Math.max(2, Math.round(d.sec / max * 60)) + 'px;"></div>' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'][V2Core.parseDate(d.date).getDay()] + '</div>').join('') + '</div>' +
-    '<div class="counter">Counts active time only, not idle tabs. / 只计算实际学习时间。</div></div>';
-  h += '<div class="card"><b>🎯 Accuracy this week / 本周正确率</b><div style="font-size:1.8em;font-weight:bold;">' + v2Pct(V2Core.accuracy(wk.n, wk.ok)) + '</div><div class="counter">' + wk.ok + ' of ' + wk.n + ' first tries correct without help' + (wk.n < 10 ? ' · <i>small sample, read with care</i>' : '') + '</div></div>';
-  h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + due.length + ' item' + (due.length === 1 ? '' : 's') + '</div><div class="counter">' + learned + ' words started · ' + inCurr + ' of ' + ids.length + ' in the chosen lessons</div></div>';
-  h += '<div class="card"><b>📈 Mastery by skill / 技能掌握</b>' + skills.map(k => { const m = mast[k] || { mastered: 0, learning: 0, total: 0 }, tot = Math.max(1, m.mastered + m.learning); return '<div style="text-align:left;margin:6px 0;"><div style="font-size:.9em;">' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span> — ' + m.mastered + ' mastered · ' + m.learning + ' learning</div><div class="v2bar"><div style="width:' + Math.round(m.mastered / tot * 100) + '%"></div></div></div>'; }).join('') +
-    '<div class="counter">Mastered = 3 correct reviews on different days, one at least a week after learning.</div></div>';
-  h += '<div class="card"><b>🌱 Words to practice / 需要加强的词</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => { const d = v2Item(w.id); return d ? '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(d.text).replace(/"/g, '&quot;') + ')"><span class="hz hanzi">' + v2E(d.text) + '</span><small>' + v2E(d.en) + '<br>' + w.ok + '/' + w.n + ' right</small></div>' : ''; }).join('') + '</div>' : '<div class="counter">Nothing stands out yet. Weak words appear after a few tries.</div>') + '</div>';
-  h += '<div class="card"><b>🧪 Pilot targets / 试用目标</b><div style="text-align:left;font-size:.95em;">• Sessions this week: <b>' + ss.done + '</b> (aim for 4+)<br>• Completion: <b>' + (ss.started ? Math.round(ss.done / ss.started * 100) + '%' : '—') + '</b> of ' + ss.started + ' started (aim for 70%)<br>• 7-day recall: <b>' + (r7.n ? Math.round(r7.ok / r7.n * 100) + '%' : '—') + '</b> (n = ' + r7.n + ', aim for 75%)</div><div class="counter">Proposed starting targets, not proven benchmarks.</div></div>';
+  h += '<div class="card"><b>🌳 Character Forest / 汉字森林</b><div style="font-size:1.8em;font-weight:bold;">' + sum.trees + ' characters planted</div>' +
+    '<div style="display:flex;justify-content:space-around;margin:8px 0;">' + T.map((t, i) => '<div><div style="font-size:1.6em">' + t.emoji + '</div><b>' + sum.stages[i] + '</b><div class="counter">' + t.label + '</div></div>').join('') + '</div>' +
+    '<div class="counter">A tree grows only from answers with no help: 1 day = sprout, 2 days = small tree, 3 days with one at least a week later = big tree. Mistakes never lower a tree. / 只有不看提示答对才会长大；答错不会掉级。</div></div>';
+  h += '<div class="card"><b>⭐ Stars &amp; streak / 星星与连续学习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.stars + ' stars</div><div class="counter">Today ' + sum.todayStars + ' of ' + ForestCore.STAR_CAP + ' · 🔥 ' + sum.streak + ' day' + (sum.streak === 1 ? '' : 's') + ' in a row · this week ' + sum.week.ok + ' of ' + sum.week.n + ' first tries correct</div></div>';
+  h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.due + ' character' + (sum.due === 1 ? '' : 's') + '</div><div class="counter">Today the forest route offers up to ' + ForestCore.MAX_DUE + ' reviews and ' + ForestCore.MAX_NEW + ' new characters. / 每天最多 ' + ForestCore.MAX_DUE + ' 个复习、' + ForestCore.MAX_NEW + ' 个新字。</div></div>';
+  h += forestSkillAccuracyHtml(sum);
+  h += '<div class="card"><b>🌱 Characters to practise / 需要加强的字</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(w.c).replace(/"/g, '&quot;') + ')"><div class="hanzi" style="font-size:2em">' + v2E(w.c) + '</div><div class="counter">' + w.ok + '/' + w.n + '</div></div>').join('') + '</div>' : '<div class="counter">Nothing yet. / 暂时没有。</div>') + '</div>';
   return h;
 }
-function v2SettingsHtml() {
-  const p = v2P(), st = p.settings, num = (k, lo, hi, label) => '<label style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;"><span>' + label + '</span><input type="number" min="' + lo + '" max="' + hi + '" value="' + st[k] + '" style="width:4.5em;font-size:1em;" onchange="v2Set(\'' + k + '\',this.value)"></label>';
-  const chk = (k, label) => '<label style="display:flex;gap:8px;margin:6px 0;"><input type="checkbox" ' + (st[k] ? 'checked' : '') + ' onchange="v2Set(\'' + k + '\',this.checked)"> ' + label + '</label>';
-  const keys = v2CurrKeys(p);
-  let h = v2ProfSelect() + '<div class="card" style="text-align:left;"><b>Daily limits / 每日目标</b>' + num('reviewCap', 1, 15, 'Review items per day / 复习上限') + num('newPerDay', 0, 5, 'New words per day / 新词数') + num('maxMinutes', 3, 60, 'Gentle time limit (minutes) / 时间提醒') + '</div>';
-  h += '<div class="card" style="text-align:left;"><b>What the child sees / 显示设置</b>' + chk('showPinyin', 'Show pinyin') + chk('showEnglish', 'Show English') + chk('autoplay', 'Play audio automatically') + (p.ageBand === '5-6' ? chk('handwriting', 'Include writing practice') : '<div class="counter">Writing practice is off for ages 3–4.</div>') + '</div>';
-  h += '<div class="card" style="text-align:left;"><b>Skills that count for mastery / 掌握的技能</b>' + V2Core.SKILLS.map(k => '<label style="display:flex;gap:8px;margin:6px 0;"><input type="checkbox" ' + (st.skills.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetSkill(\'' + k + '\',this.checked)"> ' + V2_SK[k][0] + ' <span class="zh">' + V2_SK[k][1] + '</span></label>').join('') + '<div class="counter">Recognition and listening are always practised; writing needs ages 5–6.</div></div>';
-  h += '<div class="card" style="text-align:left;"><b>Lessons / 学习内容</b><div class="counter">' + (st.sets ? 'Chosen by you.' : 'Automatic: your video plans first, then the starter sets and Levels 1–12 in order.') + ' New words come from these, in order.</div><div style="max-height:280px;overflow:auto;border:1px solid #eee;border-radius:8px;padding:4px 8px;">' +
-    SETS.map(s => { const k = 'b:' + s.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> ' + s.icon + ' ' + v2E(s.en) + ' <span class="zh">' + v2E(s.zh) + '</span> (' + s.chars.length + ')</label>'; }).join('') +
-    VSETS.map(v => { const k = 'v:' + v.id; return '<label style="display:flex;gap:8px;margin:4px 0;"><input type="checkbox" ' + (keys.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="v2SetCurr(\'' + k + '\',this.checked)"> 🎬 ' + v2E(v.title) + ' (' + v.chars.length + ')</label>'; }).join('') +
-    '</div>' + (st.sets ? '<button class="chip" style="margin-top:6px;" onclick="v2Set(\'sets\',null)">↩️ Back to automatic</button>' : '') + '</div>';
-  return h;
-}
-function v2Set(k, v) {
-  const p = v2P(), st = Object.assign({}, p.settings);
-  st[k] = (k === 'reviewCap' || k === 'newPerDay' || k === 'maxMinutes') ? parseInt(v, 10) : v; p.settings = V2Core.cleanSettings(st, p.ageBand); p.updated = Date.now(); v2Sess = null; v2Save(); v2ParentRender();
-}
-function v2SetSkill(k, on) {
-  const p = v2P(), cur = p.settings.skills.slice(), i = cur.indexOf(k); if (on && i < 0) cur.push(k); if (!on && i >= 0) cur.splice(i, 1);
-  if (k === 'handwriting' && on && p.ageBand === '3-4') { v2ParentRender(); return; }
-  ['recognition', 'listening'].forEach(s => { if (cur.indexOf(s) < 0 && !cur.length) cur.push(s); }); v2Set('skills', cur);
-}
-function v2SetCurr(key, on) { const cur = v2CurrKeys(v2P()).slice(), i = cur.indexOf(key); if (on && i < 0) cur.push(key); if (!on && i >= 0) cur.splice(i, 1); v2Set('sets', cur.length ? cur : null); }
 function v2ProfilesHtml() {
   const ids = Object.keys(V2.profiles), p = v2P();
   let h = '<div class="card" style="text-align:left;"><b>Rename / age — ' + v2E(p.nickname) + '</b><div style="margin:6px 0;"><input id="v2Nick" value="' + v2E(p.nickname) + '" maxlength="20" style="font-size:1em;padding:6px;width:9em;"> <select id="v2Age" style="font-size:1em;padding:6px;"><option value="3-4"' + (p.ageBand === '3-4' ? ' selected' : '') + '>Ages 3–4</option><option value="5-6"' + (p.ageBand === '5-6' ? ' selected' : '') + '>Ages 5–6</option></select> <button class="chip" onclick="v2SaveProfile()">Save</button></div><div class="counter">Use a nickname, not a full name. Changing the age band resets this child’s settings to that age’s defaults.</div></div>';
@@ -4538,18 +4307,26 @@ function v2SaveProfile() { const p = v2P(), nick = V2Core.cleanStr($('v2Nick').v
 function v2AddProfile() { const nick = V2Core.cleanStr($('v2NewNick').value, 20).trim(); if (!nick) return; const id = 'p' + Date.now().toString(36), age = $('v2NewAge').value === '3-4' ? '3-4' : '5-6'; V2.profiles[id] = { id, nickname: nick, ageBand: age, updated: Date.now(), settings: V2Core.defaultSettings(age) }; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
 function v2ResetProgress() {
   if ($('v2Reset').value.trim() !== 'RESET') { $('v2PMsg').textContent = 'Type RESET (capitals) to confirm.'; $('v2PMsg').className = 'feedback try-again'; return; }
-  const id = V2.active; delete V2.progress[id]; delete V2.daily[id]; V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; }); v2Sess = null; v2Save(); v2ParentRender();
+  const id = V2.active; delete V2.progress[id]; delete V2.daily[id]; V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; }); forestDeleteProfile(id); v2Save(); v2ParentRender();
   $('v2PMsg') && ($('v2PMsg').textContent = '✅ Progress reset.');
 }
 function v2DeleteProfile() {
   const id = V2.active, ids = Object.keys(V2.profiles); if (ids.length < 2 || !confirm('Remove ' + V2.profiles[id].nickname + ' and all of their progress? / 确定删除？')) return;
   delete V2.profiles[id]; delete V2.progress[id]; delete V2.daily[id]; V2.deleted[id] = Date.now(); V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; });
-  V2.active = Object.keys(V2.profiles)[0]; v2Sess = null; v2Save(); v2ParentRender();
+  V2.active = Object.keys(V2.profiles)[0]; forestDeleteProfile(id); v2Save(); v2ParentRender();
 }
 function v2DataHtml() {
   return '<div class="card" style="text-align:left;"><b>Export / import progress / 导出与导入</b><p class="counter">A versioned JSON file of the learning progress for all children. Importing <i>merges</i> with what is here — nothing is deleted. Your plans and sync are separate (see Sync &amp; backup on the home screen).</p>' +
     '<button class="blue" onclick="v2Export()">⬇️ Download progress file</button> <button class="blue" onclick="v2ExportCopy()">📋 Copy</button> <label class="chip" style="display:inline-block;cursor:pointer;">📂 Import file<input type="file" accept=".json,application/json" style="display:none" onchange="v2ImportFile(this)"></label>' +
-    '<textarea id="v2ImpBox" rows="3" placeholder="…or paste exported text here" style="width:100%;box-sizing:border-box;margin-top:8px;font-size:.9em;"></textarea><button class="green" onclick="v2Import($(\'v2ImpBox\').value)">⬆️ Import pasted text</button><div class="feedback" id="v2DMsg"></div></div>';
+    '<textarea id="v2ImpBox" rows="3" placeholder="…or paste exported text here" style="width:100%;box-sizing:border-box;margin-top:8px;font-size:.9em;"></textarea><button class="green" onclick="v2Import($(\'v2ImpBox\').value)">⬆️ Import pasted text</button><div class="feedback" id="v2DMsg"></div></div>' +
+    '<div class="card" style="text-align:left;"><b>🧹 Old Daily Adventure data / 旧版每日冒险数据</b><p class="counter">The Character Forest keeps its own records and starts from zero. The old Daily Adventure progress (reviews, old stars) is no longer used. You can erase it here. A backup file is downloaded first, and you must type <b>CLEAR</b>.</p><input id="v2ClrBox" placeholder="type CLEAR" style="width:8em;"> <button class="secondary" onclick="v2ClearOldAdventure()">Erase old data</button><div class="feedback" id="v2ClrMsg"></div></div>';
+}
+function v2ClearOldAdventure() {
+  const m = $('v2ClrMsg'); if (($('v2ClrBox').value || '').trim() !== 'CLEAR') { m.textContent = 'Type CLEAR (capitals) to confirm.'; m.className = 'feedback try-again'; return; }
+  v2Export();                                                    // backup first
+  Object.keys(V2.profiles).forEach(id => { delete V2.progress[id]; delete V2.daily[id]; }); V2.attempts = []; V2.sessions = {};
+  try { localStorage.removeItem('zhStars'); localStorage.removeItem('zhLessonEvents'); localStorage.removeItem('zhLesson'); } catch (e) {}
+  v2Save(); m.textContent = '✅ Old data erased (a backup file was downloaded). Profiles are kept.'; m.className = 'feedback correct';
 }
 function v2ExportText() { return JSON.stringify({ format: 'liam-chinese-v2', version: 1, exportedAt: new Date().toISOString(), data: V2 }); }
 function v2DMsg(t, bad) { const m = $('v2DMsg'); if (m) { m.textContent = t; m.className = 'feedback ' + (bad ? 'try-again' : 'correct'); } }
@@ -4560,32 +4337,11 @@ function v2Import(text) {
   let o; try { o = JSON.parse(String(text).trim()); } catch (e) { v2DMsg('❌ That is not a valid progress file.', true); return; }
   if (!o || o.format !== 'liam-chinese-v2' || o.version !== 1) { v2DMsg('❌ This file is not from this app, or is a newer version.', true); return; }
   const clean = V2Core.sanitize(o.data); if (!clean) { v2DMsg('❌ The file’s contents did not pass the safety check.', true); return; }
-  const active = V2.active; V2 = V2Core.merge(V2, clean); if (V2.profiles[active]) V2.active = active; v2Sess = null; v2Save(); v2RenderHome(); v2DMsg('✅ Imported and merged: ' + Object.keys(clean.profiles).length + ' child profile(s).'); v2ParentRender();
+  const active = V2.active; V2 = V2Core.merge(V2, clean); if (V2.profiles[active]) V2.active = active; v2Save(); v2DMsg('✅ Imported and merged: ' + Object.keys(clean.profiles).length + ' child profile(s).'); v2ParentRender();
 }
 // ---------- results from the Lesson Player (lesson.html) feed the same learning record ----------
-function v2ImportLesson() {
-  let ev; try { ev = JSON.parse(localStorage.getItem('zhLessonEvents') || '[]'); } catch (e) { return 0; }
-  if (!Array.isArray(ev) || !ev.length) return 0;
-  const p = v2P(), prog = v2Prog(), today = v2Today(), pid = V2.active; let n = 0;
-  ev.slice(-600).forEach(e => {
-    if (!e || typeof e.c !== 'string' || !CH[e.c] || p.settings.skills.indexOf(e.s) < 0 || ['correct', 'hinted', 'incorrect'].indexOf(e.r) < 0) return;
-    const day = V2Core.dateStr(new Date(+e.t || Date.now())), now = +e.t || Date.now();
-    const it = prog[e.c] || (prog[e.c] = { first: day, skills: {} });
-    let sk = it.skills[e.s] || V2Core.newSkill(day);
-    const gap = sk.lastDate ? V2Core.diffDays(day, sk.lastDate) : null;
-    sk = V2Core.apply(sk, e.r, day, now, sk.due <= day); it.skills[e.s] = sk;
-    V2.attempts.push({ t: now, p: pid, i: e.c, s: e.s, r: { correct: 'c', hinted: 'h', incorrect: 'i' }[e.r], f: 1, g: gap, x: 'lesson' });
-    const d = ((V2.daily[pid] = V2.daily[pid] || {})[day] = V2.daily[pid][day] || { sec: 0, n: 0, ok: 0 }); d.n++; if (e.r === 'correct') d.ok++;
-    n++;
-  });
-  if (V2.attempts.length > V2Core.MAX_ATTEMPTS) V2.attempts = V2.attempts.slice(-V2Core.MAX_ATTEMPTS);
-  try { localStorage.removeItem('zhLessonEvents'); } catch (e) {}
-  if (n) v2Save();
-  return n;
-}
+
 v2Load();
-try { v2ImportLesson(); } catch (e) {}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { if (v2ImportLesson() && typeof v2RenderHome === 'function') v2RenderHome(); } catch (e) {} } });
 
 loadGroupState();
 renderSets();
