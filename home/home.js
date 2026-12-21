@@ -134,7 +134,7 @@
     var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/forest.webp'; im.alt = '熊猫在汉字森林里写字';
     var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'CHARACTER FOREST · 汉字森林'), el('h1', (s.name ? s.name + '，' : '') + '今天去汉字森林吧！'));
     var tl = el('div', '', 'ph-tasks'), items = [], n = 0;
-    items.push(task(s.route ? '走完今天的森林路线 ' + s.route.done + '/' + s.route.total : '走完今天的森林路线（最多 3 个新字 + 5 个复习）', s.adventure === 'done', nav.daily));
+    items.push(task(s.route ? '走完今天的森林路线 ' + s.route.done + '/' + s.route.total : '走完今天的森林路线（5–10 个新字 + 最多 5 个复习）', s.adventure === 'done', nav.daily));
     items.push(task('读一本绘本', s.book, nav.books));
     items.push(task('玩一玩熊猫小厨师', s.game, nav.chef));
     items.forEach(function (t) { if (t.classList.contains('done')) n++; tl.append(t); });

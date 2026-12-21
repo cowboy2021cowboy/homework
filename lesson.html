@@ -68,7 +68,7 @@ footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
 <div id="chat"><div id="chatLog"></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
 <footer>Tap any character, word, or sentence to hear it · Progress is saved on this device</footer>
 </div>
-<script src="js/forest-core.js?v=5.1"></script>
+<script src="js/forest-core.js?v=5.2"></script>
 <script src="lesson-data.js"></script>
 <script>
 /* ===== 1. CHARACTER DATABASE (characters.js) ===== */
@@ -130,7 +130,9 @@ const Forest=(()=>{
     summary:()=>F.summary(P(),today()),
     /* next character: unfinished route characters first; null when the route is complete */
     nextInRoute(c){const r=this.route();const n=r.chars.find(x=>x.c!==c&&r.done.indexOf(x.c)<0);return n?n.c:null},
-    routeDone(){const r=this.route();return r.chars.length>0&&r.chars.every(x=>r.done.indexOf(x.c)>=0)}
+    routeDone(){const r=this.route();return r.chars.length>0&&r.chars.every(x=>r.done.indexOf(x.c)>=0)},
+    canExtend(){return F.canExtend(P(),today())},
+    extend(){const k=F.extend(P(),today(),ORDER);persist();return k}
   };
 })();
 const Evt={push(c,skill,r){return Forest.record(c,skill,r)}};
@@ -206,8 +208,9 @@ function renderRoute(){
   const stageTxt=['种子','发芽','小树','大树'];
   box.innerHTML=`<b>🌳 今日森林路线 ${doneN}/${r.chars.length}</b> · ⭐ ${sm.stars}<span class="sub"> · 今天还能得 ${sm.starsLeft} 颗星</span><div class="rt">`+
     r.chars.map(x=>{const t=Forest.tree(x.c),d=r.done.indexOf(x.c)>=0;return `<button class="rc ${x.c===cur?'on':''} ${d?'done':''}" data-c="${x.c}">${x.c}${d?' ✓':''}<small>${x.kind==='new'?'新字':'复习'} ${(t||{emoji:'🌰'}).emoji}</small></button>`}).join('')+
-    (r.chars.length?'':'<span class="sub">今天没有安排，去自由探索吧！</span>')+`</div>`+(Forest.routeDone()?'<div style="margin-top:6px"><b>🎉 今天的森林路线完成啦！</b> <a href="chinese.html" style="color:#17394f">回森林首页</a></div>':'');
-  box.querySelectorAll('.rc').forEach(b=>b.onclick=()=>setChar(b.dataset.c));
+    (r.chars.length?'':'<span class="sub">今天没有安排，去自由探索吧！</span>')+`</div>`+(Forest.routeDone()?'<div style="margin-top:6px"><b>🎉 今天的森林路线完成啦！</b> <a href="chinese.html" style="color:#17394f">回森林首页</a>'+(Forest.canExtend()?` <button id="moreChars" class="rc on" style="font-size:15px">再学 ${Forest.canExtend()} 个新字 ➕</button>`:'')+'</div>':'');
+  box.querySelectorAll('.rc[data-c]').forEach(b=>b.onclick=()=>setChar(b.dataset.c));
+  const more=$('moreChars');if(more)more.onclick=()=>{if(Forest.extend()>0){const rr=Forest.route(),n=rr.chars.find(x=>rr.done.indexOf(x.c)<0);if(n)setChar(n.c);else renderRoute()}};
 }
 function renderChrome(){
   renderRoute();

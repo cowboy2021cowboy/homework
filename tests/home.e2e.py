@@ -25,7 +25,7 @@ with sync_playwright() as p:
     chk('fresh child: no characters invented before the route exists','进入汉字森林后' in pg.inner_text('.ph-chars') or pg.locator('.ph-chars button').count()==0)
     chk('3 recommended books from catalog',pg.locator('.ph-books a').count()==3 and all(pg.locator('.ph-books img').nth(i).evaluate('i=>i.naturalWidth>0') for i in range(3)))
     chars=pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900)
-    chk('route characters shown from the real route (3 new)',pg.locator('.ph-chars button').count()==len(chars)==3 and chars=='人大小' or pg.locator('.ph-chars button').count()==len(chars))
+    chk('route characters shown from the real route (5 new)',pg.locator('.ph-chars button').count()==len(chars)==5)
     chk('streak 3 and stars come from forest records','连学 3 天' in pg.inner_text('.ph-stats') and '⭐ 3' in pg.inner_text('.ph-stats'))
     chk('tree count shown','🌳' in pg.inner_text('.ph-stats'))
     chk('route progress 1/3 and ticks reflect real records','1/'+str(len(chars)) in pg.inner_text('.ph-tasks') and pg.locator('.ph-task.done:has-text("读一本绘本")').count()==1 and pg.locator('.ph-task.done:has-text("熊猫小厨师")').count()==1 and pg.locator('.ph-task:not(.done):has-text("森林路线")').count()==1)

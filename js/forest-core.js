@@ -4,7 +4,7 @@
    State lives under the NEW key `zhForest` (per child profile). Nothing here touches zhV2 / zhStars. */
 (function (g) {
   'use strict';
-  var KEY = 'zhForest', INTERVALS = [1, 3, 7, 14, 30], STAR_CAP = 10, MAX_NEW = 3, MAX_DUE = 5, MAX_IDS = 1500;
+  var KEY = 'zhForest', INTERVALS = [1, 3, 7, 14, 30], STAR_CAP = 20, MAX_NEW = 5, NEW_CAP = 10, MAX_DUE = 5, MAX_IDS = 1500;
   var SKILLS = ['recognition', 'listening', 'handwriting'];
   var RESULTS = ['correct', 'hinted', 'incorrect'];
   var TREE = [{ stage: 0, emoji: '🌰', label: '种子' }, { stage: 1, emoji: '🌱', label: '发芽' }, { stage: 2, emoji: '🌿', label: '小树' }, { stage: 3, emoji: '🌳', label: '大树' }];
@@ -75,14 +75,34 @@
     var list = []; Object.keys(P.trees).forEach(function (c) { var due = null; Object.keys(P.trees[c].skills).forEach(function (k) { var s = P.trees[c].skills[k]; if (s.due <= today && (due === null || s.due < due)) due = s.due; }); if (due !== null) list.push({ c: c, due: due }); });
     list.sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; }); return list.map(function (x) { return x.c; });
   }
-  /* Today's route: up to MAX_DUE reviews first, then up to MAX_NEW new characters (curriculum order). Fixed for the day once built. */
+  /* How many new characters today: at least 5; 7 or 10 when the last 7 days show the child is coping well
+   (first-try correct >= 80% over >= 10 answers -> 7; >= 90% over >= 20 answers -> 10). */
+  function newTarget(P, today) {
+    var n = 0, ok = 0; for (var i = 0; i < 7; i++) { var w = P.daily[addDays(today, -i)]; if (w) { n += w.n; ok += w.ok; } }
+    return n >= 20 && ok / n >= 0.9 ? NEW_CAP : n >= 10 && ok / n >= 0.8 ? 7 : MAX_NEW;
+  }
+  /* Today's route: up to MAX_DUE reviews first, then 5-10 new characters (curriculum order). Fixed for the day once built. */
   function route(P, today, order, opts) {
     opts = opts || {};
     if (P.route && P.route.date === today) return P.route;
     var due = dueChars(P, today).slice(0, opts.maxDue || MAX_DUE), have = {}; due.forEach(function (c) { have[c] = 1; });
-    var fresh = (order || []).filter(function (c) { return !P.trees[c] && !have[c]; }).slice(0, opts.maxNew || MAX_NEW);
+    var fresh = (order || []).filter(function (c) { return !P.trees[c] && !have[c]; }).slice(0, opts.maxNew || newTarget(P, today));
     P.route = { date: today, chars: due.map(function (c) { return { c: c, kind: 'due' }; }).concat(fresh.map(function (c) { return { c: c, kind: 'new' }; })), done: [] };
     return P.route;
+  }
+  /* Extra characters today: once the whole route is done and today's first-try accuracy is >= 80% (>= 5 answers),
+     add up to 5 more new characters, never more than NEW_CAP new characters in one day. Returns how many were added. */
+  function canExtend(P, today) {
+    var r = P.route; if (!r || r.date !== today || !r.chars.length) return 0;
+    var newN = r.chars.filter(function (x) { return x.kind === 'new'; }).length; if (newN >= NEW_CAP) return 0;
+    if (!r.chars.every(function (x) { return r.done.indexOf(x.c) >= 0; })) return 0;
+    var d = P.daily[today] || { n: 0, ok: 0 }; if (d.n < 5 || d.ok / d.n < 0.8) return 0;
+    return Math.min(5, NEW_CAP - newN);
+  }
+  function extend(P, today, order) {
+    var k = canExtend(P, today); if (!k) return 0; var have = {}; P.route.chars.forEach(function (x) { have[x.c] = 1; });
+    var fresh = (order || []).filter(function (c) { return !P.trees[c] && !have[c]; }).slice(0, k);
+    fresh.forEach(function (c) { P.route.chars.push({ c: c, kind: 'new' }); }); return fresh.length;
   }
   function summary(P, today) {
     var stages = [0, 0, 0, 0], acc = {}, streak = 0, week = { stars: 0, n: 0, ok: 0 };
@@ -109,6 +129,6 @@
     return out;
   }
 
-  var api = { KEY: KEY, INTERVALS: INTERVALS, STAR_CAP: STAR_CAP, MAX_NEW: MAX_NEW, MAX_DUE: MAX_DUE, SKILLS: SKILLS, TREE: TREE, dateStr: dateStr, addDays: addDays, diffDays: diffDays, emptyProfile: emptyProfile, emptyState: emptyState, sanitize: sanitize, load: load, save: save, activeProfile: activeProfile, profile: profile, record: record, treeStage: treeStage, dueChars: dueChars, route: route, summary: summary, merge: merge };
+  var api = { KEY: KEY, INTERVALS: INTERVALS, STAR_CAP: STAR_CAP, MAX_NEW: MAX_NEW, NEW_CAP: NEW_CAP, newTarget: newTarget, canExtend: canExtend, extend: extend, MAX_DUE: MAX_DUE, SKILLS: SKILLS, TREE: TREE, dateStr: dateStr, addDays: addDays, diffDays: diffDays, emptyProfile: emptyProfile, emptyState: emptyState, sanitize: sanitize, load: load, save: save, activeProfile: activeProfile, profile: profile, record: record, treeStage: treeStage, dueChars: dueChars, route: route, summary: summary, merge: merge };
   g.ForestCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

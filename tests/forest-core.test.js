@@ -22,17 +22,33 @@ rec(p, '木', 'recognition', 'correct', '2026-01-04'); ok('3 days within a week 
 rec(p, '木', 'recognition', 'correct', '2026-01-09'); ok('big tree: 3+ days and ≥7 days after first', F.treeStage(p.trees['木']).stage === 3);
 rec(p, '木', 'recognition', 'correct', '2026-01-09'); ok('same day twice counts one day', p.trees['木'].skills.recognition.days.filter(d => d === '2026-01-09').length === 1);
 // star cap
-p = P(); for (let i = 0; i < 15; i++) rec(p, 'c' + i, 'recognition', 'correct', '2026-02-01'); ok('stars capped at ' + F.STAR_CAP + '/day', p.stars === F.STAR_CAP && F.summary(p, '2026-02-01').starsLeft === 0);
+p = P(); for (let i = 0; i < 25; i++) rec(p, 'c' + i, 'recognition', 'correct', '2026-02-01'); ok('stars capped at ' + F.STAR_CAP + '/day', p.stars === F.STAR_CAP && F.summary(p, '2026-02-01').starsLeft === 0);
 rec(p, 'z', 'recognition', 'correct', '2026-02-02'); ok('cap resets next day', p.stars === F.STAR_CAP + 1);
 // route
-const ORDER = ['人', '大', '小', '山', '水', '火'];
-p = P(); let rt = F.route(p, '2026-03-01', ORDER); ok('fresh profile: 3 new characters in order', rt.chars.length === 3 && rt.chars.map(x => x.c).join('') === '人大小' && rt.chars.every(x => x.kind === 'new'));
-rec(p, '人', 'recognition', 'correct', '2026-03-01'); ok('route stays fixed for the day', F.route(p, '2026-03-01', ORDER).chars.map(x => x.c).join('') === '人大小');
+const ORDER = ['人', '大', '小', '山', '水', '火', '木', '日', '月', '口', '手', '田', '目', '耳', '心'];
+p = P(); let rt = F.route(p, '2026-03-01', ORDER); ok('fresh profile: 5 new characters in order', rt.chars.length === 5 && rt.chars.map(x => x.c).join('') === '人大小山水' && rt.chars.every(x => x.kind === 'new'));
+rec(p, '人', 'recognition', 'correct', '2026-03-01'); ok('route stays fixed for the day', F.route(p, '2026-03-01', ORDER).chars.map(x => x.c).join('') === '人大小山水');
 ok('quiz event marks route char done', p.route.done.join('') === '人');
 rec(p, '大', 'recognition', 'incorrect', '2026-03-01'); ok('any finished recognition marks done (even after a mistake)', p.route.done.indexOf('大') >= 0);
-rt = F.route(p, '2026-03-02', ORDER); ok('next day: due reviews first, then new', rt.chars[0].kind === 'due' && rt.chars.filter(x => x.kind === 'new').length === 3 && rt.chars.some(x => x.c === '山'));
+rt = F.route(p, '2026-03-02', ORDER); ok('next day: due reviews first, then new', rt.chars[0].kind === 'due' && rt.chars.filter(x => x.kind === 'new').length === 5 && rt.chars.some(x => x.c === '山'));
 ok('no character is both due and new', new Set(rt.chars.map(x => x.c)).size === rt.chars.length);
 p = P(); for (let i = 0; i < 9; i++) rec(p, 'd' + i, 'recognition', 'incorrect', '2026-04-01'); rt = F.route(p, '2026-04-02', ORDER); ok('at most 5 due', rt.chars.filter(x => x.kind === 'due').length === 5);
+
+// bigger route: 5 baseline, 7 / 10 only when the last week shows ability
+p = P(); ok('no history: 5 new', F.newTarget(p, '2026-09-10') === 5);
+for (let i = 0; i < 12; i++) rec(p, 'a' + i, 'recognition', i < 10 ? 'correct' : 'incorrect', '2026-09-08'); ok('12 answers at 83%: 7 new', F.newTarget(p, '2026-09-10') === 7);
+p = P(); for (let i = 0; i < 12; i++) rec(p, 'a' + i, 'recognition', i < 7 ? 'correct' : 'incorrect', '2026-09-08'); ok('12 answers at 58%: stays 5', F.newTarget(p, '2026-09-10') === 5);
+p = P(); for (let i = 0; i < 22; i++) rec(p, 'a' + i, 'recognition', 'correct', '2026-09-08'); ok('22 answers all correct: 10 new', F.newTarget(p, '2026-09-10') === 10);
+p = P(); for (let i = 0; i < 10; i++) rec(p, 'b' + i, 'recognition', 'correct', '2026-09-01'); ok('old history (outside 7 days) is ignored', F.newTarget(p, '2026-09-10') === 5);
+const BIG = Array.from({ length: 40 }, (_, i) => 'z' + i);
+p = P(); rt = F.route(p, '2026-10-01', BIG); ok('route has 5 new', rt.chars.length === 5);
+ok('cannot extend before the route is finished', F.canExtend(p, '2026-10-01') === 0);
+rt.chars.forEach(x => rec(p, x.c, 'recognition', 'correct', '2026-10-01')); ok('route finished + 100% today: can add 5 more', F.canExtend(p, '2026-10-01') === 5);
+ok('extend adds exactly 5 new, none duplicated', F.extend(p, '2026-10-01', BIG) === 5 && p.route.chars.length === 10 && new Set(p.route.chars.map(x => x.c)).size === 10);
+ok('after extending, route is unfinished again', F.canExtend(p, '2026-10-01') === 0);
+p.route.chars.slice(5).forEach(x => rec(p, x.c, 'recognition', 'correct', '2026-10-01')); ok('10 new is the daily maximum', F.canExtend(p, '2026-10-01') === 0 && F.extend(p, '2026-10-01', BIG) === 0);
+p = P(); rt = F.route(p, '2026-10-02', BIG); rt.chars.forEach((x, i) => rec(p, x.c, 'recognition', i < 2 ? 'correct' : 'incorrect', '2026-10-02')); ok('route finished but accuracy low: no extension', F.canExtend(p, '2026-10-02') === 0);
+p = P(); for (let i = 0; i < 22; i++) rec(p, 'a' + i, 'recognition', 'correct', '2026-11-01'); rt = F.route(p, '2026-11-02', BIG); ok('able child: route of 10 new plus due reviews, reviews first', rt.chars.filter(x => x.kind === 'new').length === 10 && rt.chars.filter(x => x.kind === 'due').length === 5 && rt.chars[0].kind === 'due');
 // summary: untested vs zero, accuracy independent only
 p = P(); rec(p, '山', 'recognition', 'correct', '2026-05-01'); rec(p, '山', 'recognition', 'hinted', '2026-05-01'); let s = F.summary(p, '2026-05-01');
 ok('accuracy counts only independent correct over all tries', s.acc.recognition.n === 2 && s.acc.recognition.ok === 1); ok('untested skill is absent (not 0)', s.acc.listening === undefined);
