@@ -222,8 +222,10 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=5.0">
-<script src="js/forest-core.js"></script>
+<link rel="stylesheet" href="home/home.css?v=5.1">
+<script src="js/forest-core.js?v=5.1"></script>
+<script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
+function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
 <body>
 <div class="container">
@@ -4357,6 +4359,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=4.0"></script>
+<script src="home/home.js?v=5.1"></script>
 </body>
 </html>
