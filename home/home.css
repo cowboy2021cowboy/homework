@@ -95,3 +95,4 @@ body.ph-on #menu>#gamesCard{display:none}
 .ph-worlds{grid-template-columns:repeat(3,1fr)}
 .ph-free{background:transparent!important;text-decoration:underline;color:#2e6b4a!important;font-weight:650;min-height:40px;text-align:left}
 @media(max-width:560px){.ph-worlds{grid-template-columns:1fr 1fr}}
+.ph-gamecard .ph-emoji{aspect-ratio:1.9;font-size:72px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#56b9ec,#e7f8d8);padding:0}
