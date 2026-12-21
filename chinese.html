@@ -222,8 +222,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=5.1">
-<script src="js/forest-core.js?v=5.1"></script>
+<link rel="stylesheet" href="home/home.css?v=5.3">
+<script src="js/forest-core.js?v=5.3"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4293,7 +4293,7 @@ function v2DashHtml() {
     '<div style="display:flex;justify-content:space-around;margin:8px 0;">' + T.map((t, i) => '<div><div style="font-size:1.6em">' + t.emoji + '</div><b>' + sum.stages[i] + '</b><div class="counter">' + t.label + '</div></div>').join('') + '</div>' +
     '<div class="counter">A tree grows only from answers with no help: 1 day = sprout, 2 days = small tree, 3 days with one at least a week later = big tree. Mistakes never lower a tree. / 只有不看提示答对才会长大；答错不会掉级。</div></div>';
   h += '<div class="card"><b>⭐ Stars &amp; streak / 星星与连续学习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.stars + ' stars</div><div class="counter">Today ' + sum.todayStars + ' of ' + ForestCore.STAR_CAP + ' · 🔥 ' + sum.streak + ' day' + (sum.streak === 1 ? '' : 's') + ' in a row · this week ' + sum.week.ok + ' of ' + sum.week.n + ' first tries correct</div></div>';
-  h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.due + ' character' + (sum.due === 1 ? '' : 's') + '</div><div class="counter">Today the forest route offers up to ' + ForestCore.MAX_DUE + ' reviews and ' + ForestCore.MAX_NEW + ' new characters. / 每天最多 ' + ForestCore.MAX_DUE + ' 个复习、' + ForestCore.MAX_NEW + ' 个新字。</div></div>';
+  h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.due + ' character' + (sum.due === 1 ? '' : 's') + '</div><div class="counter">Up to ' + ForestCore.MAX_DUE + ' reviews a day, and ' + P.goal + ' new characters (the child can choose ' + ForestCore.MAX_NEW + '–' + ForestCore.NEW_CAP + ' in the forest). Anything not finished carries over to the next day. / 每天最多 ' + ForestCore.MAX_DUE + ' 个复习，新字目标 ' + P.goal + ' 个（孩子可在森林里选 ' + ForestCore.MAX_NEW + '–' + ForestCore.NEW_CAP + '）；没学完的明天继续。</div></div>';
   h += forestSkillAccuracyHtml(sum);
   h += '<div class="card"><b>🌱 Characters to practise / 需要加强的字</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(w.c).replace(/"/g, '&quot;') + ')"><div class="hanzi" style="font-size:2em">' + v2E(w.c) + '</div><div class="counter">' + w.ok + '/' + w.n + '</div></div>').join('') + '</div>' : '<div class="counter">Nothing yet. / 暂时没有。</div>') + '</div>';
   return h;
@@ -4359,6 +4359,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=5.1"></script>
+<script src="home/home.js?v=5.3"></script>
 </body>
 </html>
