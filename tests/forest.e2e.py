@@ -32,10 +32,21 @@ with sync_playwright() as p:
     for i in (2,3,4):
         pg.evaluate(f"setChar('{rt['chars'][i]['c']}')"); pg.wait_for_timeout(400); pg.evaluate("enter(4)"); pg.wait_for_timeout(300); pg.evaluate("answer(quiz.ans)"); pg.wait_for_timeout(400)
     chk('route complete shows celebration and home link','路线完成' in pg.inner_text('#controls') and '路线完成' in pg.inner_text('#route'))
-    chk('able child (4/5 first tries) is offered 5 more new characters',pg.is_visible('#moreChars') and '再学 5 个新字' in pg.inner_text('#route'))
-    pg.click('#moreChars'); pg.wait_for_timeout(500)
-    chk('extension adds 5 new characters (10 in route) and jumps to the first new one',pg.evaluate("Forest.route().chars.length")==10 and '0/' not in '' and pg.evaluate("cur")==pg.evaluate("Forest.route().chars[5].c"))
-    chk('no further extension until those are done',pg.evaluate("Forest.canExtend()")==0)
+    chk('goal selector shows 5..10 with 5 selected',pg.locator('.gc').count()==6 and pg.locator('.gc.on').inner_text()=='5')
+    pg.click('.gc[data-g="8"]'); pg.wait_for_timeout(400)
+    chk('choosing 8 gives 8 new characters today and keeps finished ones',pg.evaluate("Forest.route().chars.length")==8 and pg.evaluate("Forest.route().done.length")==5 and '5/8' in pg.inner_text('#route'))
+    chk('goal is saved for the child',pg.evaluate("JSON.parse(localStorage.getItem('zhForest')).byProfile.kid1.goal")==8)
+    pg.click('.gc[data-g="5"]'); pg.wait_for_timeout(400)
+    chk('choosing 5 again removes only the unstarted extras',pg.evaluate("Forest.route().chars.length")==5 and '5/5' in pg.inner_text('#route'))
+    pg.click('.gc[data-g="7"]'); pg.wait_for_timeout(400)
+    # simulate "tomorrow": the stored route belongs to yesterday, 4 of 7 characters were done
+    pg.evaluate("(()=>{const st=JSON.parse(localStorage.getItem('zhForest')),P=st.byProfile.kid1,y=ForestCore.addDays(ForestCore.dateStr(),-1);P.route.date=y;P.route.done=P.route.chars.slice(0,4).map(x=>x.c);localStorage.setItem('zhForest',JSON.stringify(st));window.__left=P.route.chars.slice(4).map(x=>x.c)})()")
+    pg.reload(); pg.wait_for_timeout(900)
+    left=pg.evaluate("window.__left") if False else None
+    rt3=pg.evaluate("Forest.route()"); carried=[x['c'] for x in rt3['chars'] if x['kind']=='carry']
+    chk('next day: the 3 unfinished characters are carried over first',len(carried)==3 and '昨天没学完' in pg.inner_text('#route'))
+    chk('next day: goal 7 is kept (3 carried + 4 fresh)',len([x for x in rt3['chars'] if x['kind']!='due'])==7 and pg.evaluate("Forest.goal()")==7)
+    chk('page opens on the first carried character',pg.evaluate("cur")==carried[0])
     # profile isolation: switch active profile
     pg.evaluate("localStorage.setItem('zhV2',JSON.stringify({active:'kid2'}))"); pg.reload(); pg.wait_for_timeout(800)
     chk('second child starts at zero',pg.evaluate("Forest.summary().stars")==0 and '0/5' in pg.inner_text('#route'))

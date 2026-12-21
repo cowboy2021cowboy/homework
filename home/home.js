@@ -134,13 +134,13 @@
     var hero = el('section', '', 'ph-hero'), im = el('img'); im.src = 'home/assets/forest.webp'; im.alt = '熊猫在汉字森林里写字';
     var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'CHARACTER FOREST · 汉字森林'), el('h1', (s.name ? s.name + '，' : '') + '今天去汉字森林吧！'));
     var tl = el('div', '', 'ph-tasks'), items = [], n = 0;
-    items.push(task(s.route ? '走完今天的森林路线 ' + s.route.done + '/' + s.route.total : '走完今天的森林路线（5–10 个新字 + 最多 5 个复习）', s.adventure === 'done', nav.daily));
+    items.push(task(s.route ? '走完今天的森林路线 ' + s.route.done + '/' + s.route.total : '走完今天的森林路线（新字 5–10 个，可以自己选 + 最多 5 个复习）', s.adventure === 'done', nav.daily));
     items.push(task('读一本绘本', s.book, nav.books));
     items.push(task('玩一玩熊猫小厨师', s.game, nav.chef));
     items.forEach(function (t) { if (t.classList.contains('done')) n++; tl.append(t); });
     var pr = el('progress'); pr.max = items.length; pr.value = n;
     var go = el('button', s.adventure === 'resume' ? '继续今天的森林路线 ▶' : s.adventure === 'done' ? '再逛逛森林 🌳' : '开始今天的森林路线 ▶', 'ph-go'); go.type = 'button'; go.onclick = nav.daily;
-    cp.append(tl, pr, go, el('p', '星星只在汉字森林里不看提示答对时发放，每天有上限；绘本和游戏的对勾只是记录。', 'ph-note'));
+    cp.append(tl, pr, go, el('p', '随时可以停，没学完的明天继续。星星只在汉字森林里不看提示答对时发放，每天有上限；绘本和游戏的对勾只是记录。', 'ph-note'));
     hero.append(im, cp);
     // worlds
     var wt = el('h2', '探索中文世界', 'ph-h2'); wt.append(el('small', 'Explore'));
@@ -149,7 +149,7 @@
     // recommendations
     var rec = el('section', '', 'ph-rec');
     var a1 = el('article'), c1 = el('div', '', 'ph-chars'); a1.append(el('h2', s.charsLabel));
-    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', (c.done ? '✓ ' : '') + c.emoji + (c.kind === 'new' ? ' 新字' : ' 复习'))); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '进入汉字森林后，这里会显示今天的汉字。', 'ph-note'));
+    if (s.chars.length) s.chars.forEach(function (c) { var b = el('button'); b.type = 'button'; b.append(el('b', c.text), el('small', (c.done ? '✓ ' : '') + c.emoji + (c.kind === 'new' ? ' 新字' : c.kind === 'carry' ? ' 昨天没学完' : ' 复习'))); b.onclick = function () { if (typeof speakZh === 'function') speakZh(c.text); }; c1.append(b); }); else c1.append(el('p', '进入汉字森林后，这里会显示今天的汉字。', 'ph-note'));
     a1.append(c1);
     var a2 = el('article'), c2 = el('div', '', 'ph-books'); a2.append(el('h2', '推荐绘本'), c2);
     var a3 = el('article'); a3.append(el('h2', '精选游戏'));
