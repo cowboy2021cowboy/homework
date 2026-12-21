@@ -1,5 +1,5 @@
 const fs = require('fs'); let fail = 0; const v = JSON.parse(fs.readFileSync('version.json', 'utf8')).v;
-for (const f of ['chinese.html', 'lesson.html', 'huaben.html', 'games/panda-chef/index.html']) {
+for (const f of ['chinese.html', 'lesson.html', 'huaben.html', 'games/panda-chef/index.html', 'games/voice-dragon/index.html']) {
   const s = fs.readFileSync(f, 'utf8'), m = s.match(/var V = '([^']+)'/);
   if (!m || m[1] !== v) { console.log('FAIL', f, 'embedded', m && m[1], 'vs version.json', v); fail++; }
   const old = (s.match(/\?v=[0-9][0-9.]*/g) || []).filter(x => x !== '?v=' + v);

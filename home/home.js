@@ -179,6 +179,9 @@
     var gi = el('img'); gi.src = 'home/assets/chef.webp'; gi.alt = '熊猫小厨师'; gi.loading = 'lazy';
     var gd = el('div'); gd.append(el('strong', '熊猫小厨师'), el('small', 'Panda Chef · 听力 · 词汇 · 数字'), el('span', s.chefStars == null ? '还没玩过，快来试试！' : '上次得了 ' + s.chefStars + ' 颗星', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
     a.append(gi, gd); grid.append(a);
+    var a2 = el('a', '', 'ph-gamecard'); a2.href = 'games/voice-dragon/index.html';
+    var gi2 = el('div', '🐲', 'ph-emoji'); var gd2 = el('div'); gd2.append(el('strong', '声音小飞龙'), el('small', 'Voice Dragon · 听指令 · 上下左右'), el('span', '听一听，选一选，带小飞龙去冒险', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
+    a2.append(gi2, gd2); grid.append(a2);
     h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
   }
 
