@@ -1,7 +1,7 @@
 # Loads every entry page in real, UNSTUBBED headless Chromium (native SpeechRecognition present) and fails if a tab crashes or throws on load.
 import sys
 from playwright.sync_api import sync_playwright
-PAGES=['index.html','chinese.html','lesson.html','huaben.html','voice-check.html','games/panda-chef/index.html','games/voice-dragon/index.html','games/hanzi-kart/index.html','cartoons/panda-supermarket/index.html','cartoons/supermarket-motion-demo/index.html','cartoons/supermarket-motion-premium/index.html']
+PAGES=['index.html','chinese.html','lesson.html','huaben.html','voice-check.html','games/panda-chef/index.html','games/voice-dragon/index.html','games/hanzi-kart/index.html','games/hanzi-treasure/index.html','cartoons/panda-supermarket/index.html','cartoons/supermarket-motion-demo/index.html','cartoons/supermarket-motion-premium/index.html']
 bad=0
 with sync_playwright() as p:
     b=p.chromium.launch()
