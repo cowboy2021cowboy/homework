@@ -69,6 +69,20 @@ with sync_playwright() as p:
     chk('processLocally true and denial message',pg.evaluate("window.__started")==True and '按钮' in pg.inner_text('#feedback')); ctx.close()
     nolocal="""window.SpeechRecognition=function(){};window.SpeechRecognition.available=function(){return Promise.resolve('downloadable')};"""
     ctx,pg,errs,ext=start(b,init=nolocal); chk('on-device not installed: mic hidden',pg.is_hidden('#mic')); ctx.close()
+    # 7 recorded voice
+    PL="window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.getAttribute('src'));return Promise.resolve()};window.__tts=0;if(window.speechSynthesis){speechSynthesis.speak=function(){window.__tts++};}"
+    ctx,pg,errs,ext=start(b,init=PL); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.wait_for_timeout(200)
+    t=pg.evaluate("task[3]"); clips=pg.evaluate("window.DRAGON_CLIPS")
+    chk('9 clips registered',len(clips)==9)
+    chk('prompt plays its recorded clip, not device TTS',pg.evaluate("window.__played")[-1]==clips[t] and pg.evaluate("window.__tts")==0)
+    w=[x for x in WORDS if x!=target(pg)][0]; pg.click('#controls button:has-text("%s")'%w); pg.wait_for_timeout(500)
+    chk('wrong answer says 再试一次 (recorded)',pg.evaluate("window.__played")[-1]==clips['再试一次！'])
+    import urllib.request
+    chk('all clip files served',all(urllib.request.urlopen('http://localhost:8808/games/voice-dragon/'+f).status==200 for f in clips.values()))
+    ctx.close()
+    ctx,pg,errs,ext=start(b,init=PL+"window.DRAGON_CLIPS_OFF=1;"); pg.route('**/clips.js*',lambda r:r.fulfill(body='',content_type='application/javascript')); pg.reload(); pg.evaluate("document.querySelector('details').open=true")
+    pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.wait_for_timeout(200)
+    chk('no clips -> falls back to device voice',pg.evaluate("window.__tts")>=1 or pg.evaluate("!('speechSynthesis' in window)")); ctx.close()
     # 5 mobile layout
     ctx,pg,errs,ext=start(b,w=375,h=700)
     chk('mobile: no horizontal scroll',pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
