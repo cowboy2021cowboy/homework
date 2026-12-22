@@ -1,0 +1,1 @@
+window.DRAGON_CLIPS={"向上飞": "audio/c00.mp3", "向下飞": "audio/c01.mp3", "向左飞": "audio/c02.mp3", "向右飞": "audio/c03.mp3", "飞起来": "audio/c04.mp3", "停下来": "audio/c05.mp3", "太棒了！": "audio/c06.mp3", "再试一次！": "audio/c07.mp3", "太棒了！冒险完成！": "audio/c08.mp3"};
