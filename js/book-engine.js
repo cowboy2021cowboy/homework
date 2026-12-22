@@ -223,7 +223,8 @@
       });
     }
     function readAlong(p) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      /* On phones/tablets the on-device recogniser check has crashed the whole browser tab (Samsung Internet), so listening is simply not offered there: self-read button instead. */
+      const SR = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
       const box = el('div', 'bk-read'); box.append(el('div', 'bk-h3', '跟我读 Read with me'));
       const words = el('div', 'bk-rwords'); words.lang = 'zh-CN';
       (p.segments || [p.text]).forEach(w => { if (!/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) words.append(el('span', 'bk-rw', w)); });

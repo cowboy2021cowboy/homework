@@ -25,7 +25,8 @@ function next(){if(round>=8){active=false;task=null;$('prompt').textContent='太
 function answer(w,source){if(!active||!task)return;attempt++;let correct=w===task[0];event('attempt',{eventId:session+'-'+round+'-'+attempt,sessionId:session,character:task[0],skill:source==='voice'?'speaking':'listening',correct,hinted:hinted||attempt>1,source,assessmentEligible:source==='touch'&&!hinted&&attempt===1});if(!correct){$('feedback').textContent='再试一次！';tone(220);setTimeout(()=>speak('再试一次！'),250);return;}stars++;$('score').textContent='⭐ '+stars;$('feedback').textContent='太棒了！';tone(880);if(w==='上')ty=95;if(w==='下')ty=315;if(w==='左')tx=110;if(w==='右')tx=650;if(w==='飞'){tx=480;ty=125;flight=true}if(w==='停'){tx=x;ty=y;flight=false}for(let i=0;i<25;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:1});round++;active=false;const my=gen;setTimeout(()=>{if(!task||my!==gen)return;active=true;next()},850)}
 $('start').onclick=()=>{gen++;if(recognition){try{recognition.abort()}catch(e){}recognition=null}session=Date.now().toString(36);round=stars=0;active=true;x=tx=180;y=ty=210;$('score').textContent='⭐ 0';tone();next()};$('hear').onclick=()=>{if(task)speak(task[3])};$('show').onchange=()=>{$('hint').textContent=task&&hinted&&$('show').checked?task[1]+' · '+task[2]:''};$('mode').onchange=()=>{if(task){hinted=true;$('prompt').textContent=task[3]}};
 words.forEach(w=>{let b=document.createElement('button');b.textContent=w[0];b.setAttribute('aria-label',w[0]+' '+w[2]);b.onclick=()=>answer(w[0],'touch');$('controls').append(b)});
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* Phones/tablets: speech recognition is not offered (the on-device check crashed the tab on Samsung Internet). Buttons only. */
+const SRC=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 /* The child's voice must never leave the device. The mic button only exists when the browser proves on-device zh-CN recognition is installed. */
 $('mic').hidden=true;
 /* NEVER call SpeechRecognition.available() on page load: on some Android Chromium browsers (Samsung Internet) and in headless Chromium it can crash the tab.
@@ -33,7 +34,7 @@ $('mic').hidden=true;
 let micReady=false,micAsked=false;
 $('mic').hidden=!(SRC&&typeof SRC.available==='function');
 if($('mic').hidden)$('micnote').hidden=false;
-function micOff(){$('mic').hidden=true;$('micnote').hidden=false;$('feedback').textContent='这个设备没有本机语音识别，请用按钮。'}
+function micOff(){$('mic').hidden=true;$('micnote').hidden=false;$('feedback').textContent='这个设备不能在本机识别语音，请用按钮。'}
 async function micCheck(){if(micAsked)return micReady;micAsked=true;$('feedback').textContent='检查本机语音…';
 let st;try{st=await SRC.available({langs:['zh-CN'],processLocally:true})}catch(e){st='unavailable'}
 if(st==='available'){micReady=true;$('feedback').textContent='';return true}
