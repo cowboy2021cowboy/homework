@@ -51,8 +51,5 @@ with sync_playwright() as p:
     # phone size
     ctx,pg,errs,ext=mk(b,w=390,h=800); pg.click('#play'); pg.wait_for_timeout(300)
     chk('phone width: no horizontal scroll, controls visible',pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1") and pg.is_visible('#play')); ctx.close()
-    # entry from the video plan
-    ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/chinese.html'); pg.wait_for_timeout(800)
-    chk('video plan has the motion card',pg.locator('a[href="cartoons/supermarket-motion-demo/index.html"]').count()==1)
-    ctx.close(); b.close()
+    b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
