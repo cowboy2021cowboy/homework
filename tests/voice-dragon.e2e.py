@@ -122,6 +122,29 @@ window.SpeechRecognition.available=function(){window.__availCalls++;return Promi
     pg.evaluate("task=words[5];$('prompt').textContent='停'"); say(pg,['停下来']); chk('停下来 -> 停',pg.inner_text('#score')=='⭐ 1'); ctx.close()
     ctx,pg,errs,ext=vstart(); pg.click('#start'); pg.wait_for_function("active&&task")
     pg.evaluate("task=words[1]"); say(pg,['停下来']); chk('停下来 is not accepted as 下',pg.inner_text('#score')=='⭐ 0' and '我听到' in pg.inner_text('#feedback')); ctx.close()
+    # 9 crash recovery / light mode
+    def fresh(init='',url=URL):
+        c=b.new_context(viewport={'width':390,'height':800}); g=c.new_page(); e=[]; g.on('pageerror',lambda x:e.append(str(x)))
+        g.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"+init); g.goto(url); g.evaluate("document.querySelector('details').open=true"); g.wait_for_timeout(300); return c,g,e
+    ctx,pg,errs=fresh(url=URL+'?light=1')
+    chk('?light=1: canvas hidden, light stage shown',pg.is_hidden('#world') and pg.is_visible('#lightstage') and pg.is_visible('#lightnote'))
+    pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task")
+    l0=pg.evaluate("document.getElementById('ld').style.left")
+    for r in range(8):
+        pg.wait_for_function("active&&task"); pg.click('#controls button:has-text("%s")'%target(pg)); pg.wait_for_timeout(1000)
+    chk('light mode plays all 8 rounds with the same scoring',pg.inner_text('#prompt').startswith('太棒了') and pg.inner_text('#score')=='⭐ 8')
+    chk('light dragon is positioned by the game',pg.evaluate("document.getElementById('ld').style.top")!='' )
+    chk('light mode: no draw loop (no rAF-driven canvas work)',pg.evaluate("typeof LIGHT!=='undefined' && LIGHT===true"))
+    chk('no page errors (light)',not errs); ctx.close()
+    ctx,pg,errs=fresh("localStorage.getItem('zhDragonFails')||(localStorage.setItem('zhDragonFails','1'),localStorage.setItem('zhDragonBoot','1'));")
+    chk('two failed boots in a row -> light mode automatically',pg.evaluate("LIGHT")==True and pg.is_hidden('#world')); ctx.close()
+    ctx,pg,errs=fresh("localStorage.getItem('zhDragonFails')||(localStorage.setItem('zhDragonFails','0'),localStorage.setItem('zhDragonBoot','1'));")
+    chk('one early exit alone does not switch modes',pg.evaluate("LIGHT")==False and pg.is_visible('#world')); ctx.close()
+    ctx,pg,errs=fresh("window.DRAGON_BOOT_MS=150;localStorage.getItem('zhDragonFails')||localStorage.setItem('zhDragonFails','1');")
+    pg.wait_for_timeout(600)
+    chk('healthy boot clears the flag and the counter',pg.evaluate("localStorage.getItem('zhDragonBoot')")is None and pg.evaluate("localStorage.getItem('zhDragonFails')")=='0'); ctx.close()
+    ctx,pg,errs=fresh("localStorage.setItem('zhDragonFails','5');",url=URL+'?light=0'); chk('?light=0 forces the animation',pg.evaluate("LIGHT")==False and pg.is_visible('#world')); ctx.close()
+    ctx,pg,errs=fresh(); pg.click('#lightbtn'); pg.wait_for_timeout(600); chk('toggle button switches to light mode','light=1' in pg.url and pg.is_hidden('#world')); pg.evaluate("document.querySelector('details').open=true"); pg.click('#lightbtn'); pg.wait_for_timeout(600); chk('and back to animation','light=0' in pg.url and pg.is_visible('#world')); ctx.close()
     # 5 mobile layout
     ctx,pg,errs,ext=start(b,w=375,h=700)
     chk('mobile: no horizontal scroll',pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
