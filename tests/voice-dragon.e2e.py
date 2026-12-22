@@ -66,7 +66,7 @@ with sync_playwright() as p:
     local="""window.SpeechRecognition=function(){var s=this;this.start=function(){window.__started=s.processLocally;setTimeout(function(){s.onerror&&s.onerror({error:'not-allowed'})},50)};this.abort=function(){}};window.__availCalls=0;window.SpeechRecognition.available=function(){window.__availCalls++;return Promise.resolve('available')};"""
     ctx,pg,errs,ext=start(b,init=local); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task")
     chk('on-device SR: mic shown, available() not yet called',pg.is_visible('#mic') and pg.evaluate('window.__availCalls')==0); pg.click('#mic'); pg.wait_for_timeout(500); chk('available() called only after tap',pg.evaluate('window.__availCalls')==1)
-    chk('processLocally true and denial message',pg.evaluate("window.__started")==True and '按钮' in pg.inner_text('#feedback')); ctx.close()
+    chk('processLocally true and denial message',pg.evaluate("window.__started")==True and '允许' in pg.inner_text('#feedback')); ctx.close()
     nolocal="""window.SpeechRecognition=function(){};window.SpeechRecognition.available=function(){return Promise.resolve('downloadable')};"""
     nolocal=nolocal.replace("Promise.resolve('downloadable')","Promise.resolve('downloadable')")+"window.SpeechRecognition.install=function(){return Promise.resolve(true)};"
     ctx,pg,errs,ext=start(b,init=nolocal); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.click('#mic'); pg.wait_for_timeout(400)
@@ -92,6 +92,36 @@ with sync_playwright() as p:
     ctx,pg,errs,ext=start(b,init=PL+"window.DRAGON_CLIPS_OFF=1;"); pg.route('**/clips.js*',lambda r:r.fulfill(body='',content_type='application/javascript')); pg.reload(); pg.evaluate("document.querySelector('details').open=true")
     pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.wait_for_timeout(200)
     chk('no clips -> falls back to device voice',pg.evaluate("window.__tts")>=1 or pg.evaluate("!('speechSynthesis' in window)")); ctx.close()
+    # 8 voice control behaviour (simulated recogniser; not a real microphone)
+    VOICE="""window.__availCalls=0;window.__pauses=0;var _p=HTMLMediaElement.prototype.pause;HTMLMediaElement.prototype.pause=function(){window.__pauses++;return _p.call(this)};HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+window.SpeechRecognition=function(){var s=this,pl;Object.defineProperty(this,'processLocally',{get:function(){return pl},set:function(v){pl=v}});this.start=function(){setTimeout(function(){var m=window.__say;if(m&&m.error){s.onerror&&s.onerror({error:m.error})}else if(m){var r=m.map(function(t){return {transcript:t,confidence:.9}});r.isFinal=true;s.onresult&&s.onresult({results:[r]})}s.onend&&s.onend()},40)};this.stop=function(){};this.abort=function(){}};
+window.SpeechRecognition.available=function(){window.__availCalls++;return Promise.resolve('available')};"""
+    def vstart():
+        c,g,e,x=start(b,init=VOICE); g.select_option('#mode','listen'); return c,g,e,x
+    def say(g,alts):
+        g.evaluate("a=>{window.__say=a}",alts); g.click('#mic'); g.wait_for_timeout(500)
+    ctx,pg,errs,ext=vstart()
+    pg.click('#mic'); pg.wait_for_timeout(200); chk('mic before start: tells child to press start','先点' in pg.inner_text('#feedback'))
+    pg.click('#start'); pg.wait_for_function("active&&task")
+    t=target(pg); full={'上':'向上飞','下':'向下飞','左':'向左飞','右':'向右飞','飞':'飞起来','停':'停下来'}[t]
+    before=pg.evaluate("window.__pauses"); say(pg,[full]); 
+    chk('full phrase answers the round by voice (star)',pg.inner_text('#score')=='⭐ 1')
+    chk('dragon voice paused when mic opens',pg.evaluate("window.__pauses")>before)
+    pg.wait_for_function("active&&task"); t=target(pg)
+    H={'上':'尚','下':'夏','左':'做','右':'有','飞':'非','停':'婷'}[t]
+    say(pg,['啊',H]); chk('homophone from the 2nd alternative accepted',pg.inner_text('#score')=='⭐ 2')
+    pg.wait_for_function("active&&task"); t=target(pg); other=[x for x in WORDS if x!=t and x!='停'][0]
+    say(pg,[other]); chk('wrong command: says what it heard, no star','我听到' in pg.inner_text('#feedback') and pg.inner_text('#score')=='⭐ 2')
+    say(pg,['今天天气']); chk('no command: shows what it heard','没听清' in pg.inner_text('#feedback'))
+    say(pg,{'error':'no-speech'}); chk('no-speech has its own message','没听到声音' in pg.inner_text('#feedback'))
+    say(pg,{'error':'not-allowed'}); chk('permission message','允许' in pg.inner_text('#feedback'))
+    chk('voice answers never reach the Forest',pg.evaluate("(()=>{const f=JSON.parse(localStorage.getItem('zhForest')||'null');return !f||Object.values(f.byProfile.kid1.trees||{}).every(t=>!t.skills.listening)})()"))
+    chk('no page errors (voice)',not errs); ctx.close()
+    # 停下来 must mean 停, not 下
+    ctx,pg,errs,ext=vstart(); pg.click('#start'); pg.wait_for_function("active&&task")
+    pg.evaluate("task=words[5];$('prompt').textContent='停'"); say(pg,['停下来']); chk('停下来 -> 停',pg.inner_text('#score')=='⭐ 1'); ctx.close()
+    ctx,pg,errs,ext=vstart(); pg.click('#start'); pg.wait_for_function("active&&task")
+    pg.evaluate("task=words[1]"); say(pg,['停下来']); chk('停下来 is not accepted as 下',pg.inner_text('#score')=='⭐ 0' and '我听到' in pg.inner_text('#feedback')); ctx.close()
     # 5 mobile layout
     ctx,pg,errs,ext=start(b,w=375,h=700)
     chk('mobile: no horizontal scroll',pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
