@@ -1,0 +1,2 @@
+# Web Bot 集成
+部署到 games/hanzi-treasure/，独立预览，不覆盖现有游戏。打开 index.html 即可运行。无需依赖。监听 window 的 hanzi-treasure:attempt / hanzi-treasure:complete；同源 iframe 也可接收 postMessage，必须检查 origin 和 source，避免重复处理。detail 包含 gameId、sessionId、eventId、word、skill、correct、hinted、task 或 tasksCompleted。接入当前 Profile 时由宿主补充真实用户 ID，按 eventId 去重。comprehension 为句子理解，不能直接计为单字掌握；提示后不计独立正确。完成事件只表示任务完成。不要清空原数据。测试触屏、键盘、语音、六关、重置、难度切换及事件。语音依赖浏览器，音乐为原创简易合成音。当前为 Canvas 2.5D 程序美术，无外部图片，未进行真实浏览器测试。

@@ -154,6 +154,6 @@ window.SpeechRecognition.available=function(){window.__availCalls++;return Promi
     ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script('window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;'); pg.goto('http://localhost:8808/chinese.html'); pg.wait_for_timeout(800)
     pg.evaluate("setView&&0") if False else None
     pg.click('#phNav >> text=游戏')
-    pg.wait_for_timeout(500); chk('game island has dragon card',pg.locator('a[href="games/voice-dragon/index.html"]').count()==1 and pg.locator('.ph-gamecard').count()==3); pg.click('a[href="games/voice-dragon/index.html"]'); pg.wait_for_timeout(500); chk('card opens the game',pg.url.endswith('games/voice-dragon/index.html') and pg.is_visible('#start')); ctx.close()
+    pg.wait_for_timeout(500); chk('game island has dragon card',pg.locator('a[href="games/voice-dragon/index.html"]').count()==1 and pg.locator('.ph-gamecard').count()==4); pg.click('a[href="games/voice-dragon/index.html"]'); pg.wait_for_timeout(500); chk('card opens the game',pg.url.endswith('games/voice-dragon/index.html') and pg.is_visible('#start')); ctx.close()
     b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
