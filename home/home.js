@@ -199,6 +199,9 @@
     var a2 = el('a', '', 'ph-gamecard'); a2.href = 'games/voice-dragon/index.html';
     var gi2 = el('div', '🐲', 'ph-emoji'); var gd2 = el('div'); gd2.append(el('strong', '声音小飞龙'), el('small', 'Voice Dragon · 听指令 · 上下左右'), el('span', '听一听，选一选，带小飞龙去冒险', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
     a2.append(gi2, gd2); grid.append(a2);
+    var a3 = el('a', '', 'ph-gamecard'); a3.href = 'games/hanzi-kart/index.html';
+    var gi3 = el('div', '🏎️', 'ph-emoji'); var gd3 = el('div'); gd3.append(el('strong', '汉字赛车'), el('small', 'Chinese Kart Racing · 听汉字 · 选车道'), el('span', '听声音，选对车道，冲刺！', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
+    a3.append(gi3, gd3); grid.append(a3);
     h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
   }
 
