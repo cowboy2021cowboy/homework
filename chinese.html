@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '6.6'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '6.7'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=6.6">
-<script src="js/voice-pref.js?v=6.6"></script><script src="js/forest-core.js?v=6.6"></script>
+<link rel="stylesheet" href="home/home.css?v=6.7">
+<script src="js/voice-pref.js?v=6.7"></script><script src="js/forest-core.js?v=6.7"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -449,6 +449,10 @@ function v2Start() { location.href = 'lesson.html'; }</script>
     <a href="cartoons/panda-supermarket/index.html" class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px;margin-bottom:10px;border:3px solid #ffd9a8;">
       <img src="cartoons/panda-supermarket/assets/scene1.webp" alt="" style="width:120px;border-radius:12px;aspect-ratio:16/7;object-fit:cover;">
       <span><b>🐼 熊猫去超市 · EP01</b><br><span class="counter">Panda goes to the supermarket · 2分34秒动画，4道小问题 / 2:34 cartoon with 4 questions</span></span>
+    </a>
+    <a href="cartoons/supermarket-motion-demo/index.html" class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px;margin-bottom:10px;border:3px solid #cfe8c8;">
+      <img src="cartoons/panda-supermarket/assets/scene2.webp" alt="" style="width:120px;border-radius:12px;aspect-ratio:16/7;object-fit:cover;">
+      <span><b>🛒 熊猫去超市 · 动作版</b><br><span class="counter">Panda moves, picks apples &amp; shops · 约40秒动作动画，2道数量/价格小问题 / ~40s moving cartoon, 2 questions</span></span>
     </a>
     <div class="card" style="padding:10px;">
       <div style="text-align:center;">
@@ -4375,6 +4379,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=6.6"></script>
+<script src="home/home.js?v=6.7"></script>
 </body>
 </html>
