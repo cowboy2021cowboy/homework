@@ -4,7 +4,7 @@
 .bk-btn[aria-pressed=true]{background:#ffe9a8;border-color:#e0b800}.bk-btn:disabled{opacity:.4}
 .bk-go{background:#ff8a3d;border-color:#ff8a3d;color:#fff;font-weight:600}
 .bk-btn:focus-visible,.bk-card:focus-visible,.bk-seg:focus-visible,.bk-hot:focus-visible,.bk-opt:focus-visible,.bk-tile:focus-visible{outline:4px solid #1b6fd1;outline-offset:2px}
-.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
 .bk-card{font:inherit;text-align:left;background:#fff;border:3px solid #ffd9a8;border-radius:18px;padding:8px;cursor:pointer;color:inherit}
 .bk-cover{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#f0e6d2}
 .bk-title{font-size:22px;font-weight:700;margin-top:6px}.bk-meta{font-size:13px;opacity:.7}.bk-resume{margin-top:4px;color:#2e7d4f;font-size:14px}
