@@ -1,10 +1,10 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>语音检测 Voice check</title>
-<script>/* auto-update */(function () { var V = '5.8'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();</script>
+<script>/* auto-update */(function () { var V = '5.9'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();</script>
 <style>body{font:17px system-ui,sans-serif;background:#f5f4e9;color:#214b42;margin:0}header{background:#164f43;color:#fff;padding:14px 5%}header a{color:#fff;text-decoration:none}main{max-width:760px;margin:auto;padding:14px}section{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 14px #234b4314}h2{margin:.2em 0 .5em;font-size:1.1em}button{border:0;border-radius:12px;background:#23795d;color:#fff;font:inherit;font-weight:bold;padding:12px 16px;min-height:48px;margin:4px 6px 4px 0;cursor:pointer}button:disabled{opacity:.5}table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top}td:first-child{width:46%}.ok{color:#17803d;font-weight:bold}.no{color:#b3261e;font-weight:bold}.mid{color:#a56a00;font-weight:bold}#bar{height:16px;background:#e6efe9;border-radius:8px;overflow:hidden;margin:8px 0}#bar i{display:block;height:100%;width:0;background:#23795d}#log{white-space:pre-wrap;background:#f0f6f2;border-radius:10px;padding:10px;min-height:48px;font-size:15px}label{display:block;margin:8px 0}small{opacity:.75}</style></head><body>
 <header><a href="chinese.html">‹ 返回</a> &nbsp; <strong>🔧 语音检测 Voice check</strong></header><main>
 <section><h2>1 · 这台设备能做什么</h2><table id="env"></table><p id="verdict"></p></section>
 <section><h2>2 · 麦克风有没有声音（只在本机显示音量，不录音、不上传）</h2><button id="mic">测试麦克风</button><div id="bar"><i></i></div><div id="micres"></div></section>
-<section><h2>3 · 本机语音识别（声音不离开设备）</h2><p>点按钮，然后清楚地说“你好”或“上”。</p><button id="local">测试本机识别</button><button id="install" hidden>⬇ 下载中文离线语音</button><div id="log"></div></section>
+<section><h2>3 · 本机语音识别（声音不离开设备）</h2><p>点按钮，然后清楚地说“你好”或“上”。</p><button id="chk">检查本机语音包</button><button id="local">测试本机识别</button><button id="install" hidden>⬇ 下载中文离线语音</button><div id="log"></div></section>
 <section><h2>4 · 朗读测试（听小朋友能不能听到声音）</h2><button id="speak">🔊 播放“你好，我是熊猫”</button><div id="voices"></div></section>
 <section><h2>5 · 在线识别（只用于检查；声音会发给浏览器厂商的服务器）</h2><p><small>熊猫聊天目前用的是这种方式。只有大人同意才测试。</small></p><label><input type="checkbox" id="okcloud"> 大人已同意：本次测试可以把声音发给浏览器厂商</label><button id="cloud" disabled>测试在线识别</button><div id="clog"></div></section>
 </main>
@@ -14,16 +14,19 @@ const rows=[];function row(k,v,c){rows.push(`<tr><td>${k}</td><td class="${c||''
 const hasAvail=!!(SR&&typeof SR.available==='function'),hasInstall=!!(SR&&typeof SR.install==='function');
 let local='未检查';
 async function env(){
+  rows.length=0;
   row('浏览器',navigator.userAgent.replace(/\)\s.*/,')').slice(0,60));
   row('安全连接 (https)',isSecureContext?'是':'否 — 麦克风无法使用',isSecureContext?'ok':'no');
   row('有语音识别 (SpeechRecognition)',SR?'有':'没有 — 网站无法听你说话',SR?'ok':'no');
   row('支持“本机识别”检查',hasAvail?'支持':'不支持 — 为保护隐私，书和游戏会改成“自己读”',hasAvail?'ok':'mid');
-  if(hasAvail){try{local=await SR.available({langs:['zh-CN'],processLocally:true})}catch(e){local='error: '+(e&&e.name)}}
-  row('中文本机语音包',{available:'已安装，可用',downloadable:'可下载（点下面“下载”）',downloading:'下载中',unavailable:'这台设备没有'}[local]||local,local==='available'?'ok':local==='downloadable'?'mid':'no');
+  if(!hasAvail)local='unavailable';
+  if(hasAvail&&window.__askLocal){try{local=await SR.available({langs:['zh-CN'],processLocally:true})}catch(e){local='error: '+(e&&e.name)}}
+  row('中文本机语音包',!window.__askLocal&&hasAvail?'还没检查（点第 3 步的“检查本机语音包”）':{available:'已安装，可用',downloadable:'可下载（点下面“下载”）',downloading:'下载中',unavailable:'这台设备没有'}[local]||local,local==='available'?'ok':(local==='downloadable'||local==='未检查')?'mid':'no');
   row('朗读 (speechSynthesis)','speechSynthesis' in window?'有':'没有','speechSynthesis' in window?'ok':'no');
   let n=0;try{n=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang)).length}catch(e){}row('中文朗读声音',n?n+' 个':'暂时 0 个（iPad 可能要先下载中文声音）',n?'ok':'mid');
   $('env').innerHTML=rows.join('');
-  let v;if(!SR)v='❌ 这个浏览器没有语音识别：请改用 Chrome（Mac / Windows / Android）。iPad 上网站只能用按钮回答。';
+  let v;if(SR&&hasAvail&&local==='未检查')v='👉 先点第 3 步的“检查本机语音包”。（为避免个别手机浏览器崩溃，这一步不会自动执行。）';
+  else if(!SR)v='❌ 这个浏览器没有语音识别：请改用 Chrome（Mac / Windows / Android）。iPad 上网站只能用按钮回答。';
   else if(local==='available')v='✅ 可以：读绘本、声音小飞龙都能在本机听你说话。';
   else if(local==='downloadable')v='⬇ 还差一步：点第 3 步的“下载中文离线语音”，下载一次后就能用。';
   else v='⚠ 这台设备没有本机中文识别，所以读绘本和小飞龙会改成“自己读 / 按钮”，不会听你说话。这是为了不上传孩子的声音。';
@@ -47,6 +50,7 @@ function listen(opts,out){
   r.onend=()=>L('结束（'+(lines.some(l=>/最终/.test(l))?'识别到了':'没有识别结果')+'）');
   try{r.start();L('请现在说话…');setTimeout(()=>{try{r.stop()}catch(e){}},8000)}catch(e){L('不能开始：'+e.message)}
 }
+$('chk').onclick=()=>{window.__askLocal=true;$('chk').disabled=true;env()};
 $('local').onclick=()=>listen({local:true},$('log'));
 $('install').onclick=async()=>{$('install').disabled=true;$('install').textContent='下载中…';let ok=false;try{ok=await SR.install({langs:['zh-CN'],processLocally:true})}catch(e){}$('install').textContent=ok?'✅ 已下载，请刷新本页':'下载失败';};
 $('okcloud').onchange=()=>$('cloud').disabled=!$('okcloud').checked;

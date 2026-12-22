@@ -63,12 +63,21 @@ with sync_playwright() as p:
     # 4 microphone: cloud-only SR must stay hidden; on-device SR available shows it and sets processLocally; denial handled
     cloud="window.SpeechRecognition=function(){this.start=function(){window.__cloudStarted=1}};"
     ctx,pg,errs,ext=start(b,init=cloud); chk('cloud-only SR: mic hidden, never started',pg.is_hidden('#mic') and not pg.evaluate("window.__cloudStarted")); ctx.close()
-    local="""window.SpeechRecognition=function(){var s=this;this.start=function(){window.__started=s.processLocally;setTimeout(function(){s.onerror&&s.onerror({error:'not-allowed'})},50)};this.abort=function(){}};window.SpeechRecognition.available=function(){return Promise.resolve('available')};"""
+    local="""window.SpeechRecognition=function(){var s=this;this.start=function(){window.__started=s.processLocally;setTimeout(function(){s.onerror&&s.onerror({error:'not-allowed'})},50)};this.abort=function(){}};window.__availCalls=0;window.SpeechRecognition.available=function(){window.__availCalls++;return Promise.resolve('available')};"""
     ctx,pg,errs,ext=start(b,init=local); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task")
-    chk('on-device SR: mic shown',pg.is_visible('#mic')); pg.click('#mic'); pg.wait_for_timeout(300)
+    chk('on-device SR: mic shown, available() not yet called',pg.is_visible('#mic') and pg.evaluate('window.__availCalls')==0); pg.click('#mic'); pg.wait_for_timeout(500); chk('available() called only after tap',pg.evaluate('window.__availCalls')==1)
     chk('processLocally true and denial message',pg.evaluate("window.__started")==True and '按钮' in pg.inner_text('#feedback')); ctx.close()
     nolocal="""window.SpeechRecognition=function(){};window.SpeechRecognition.available=function(){return Promise.resolve('downloadable')};"""
-    ctx,pg,errs,ext=start(b,init=nolocal); chk('on-device not installed: mic hidden',pg.is_hidden('#mic')); ctx.close()
+    nolocal=nolocal.replace("Promise.resolve('downloadable')","Promise.resolve('downloadable')")+"window.SpeechRecognition.install=function(){return Promise.resolve(true)};"
+    ctx,pg,errs,ext=start(b,init=nolocal); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.click('#mic'); pg.wait_for_timeout(400)
+    chk('pack downloadable: offers one-time download','下载' in pg.inner_text('#mic')); pg.click('#mic'); pg.wait_for_timeout(400); chk('after install: ready message','好了' in pg.inner_text('#feedback')); ctx.close()
+    gone="window.SpeechRecognition=function(){};window.SpeechRecognition.available=function(){return Promise.resolve('unavailable')};"
+    ctx,pg,errs,ext=start(b,init=gone); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.click('#mic'); pg.wait_for_timeout(400)
+    chk('unavailable pack: mic hidden after tap + privacy note',pg.is_hidden('#mic') and pg.is_visible('#micnote')); ctx.close()
+    ctx=b.new_context(); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    try: pg.goto(URL); pg.wait_for_timeout(600); chk('real Chromium (no stub): game loads without crashing',pg.is_visible('#start') and not errs)
+    except Exception as e: chk('real Chromium (no stub): game loads without crashing',False)
+    ctx.close()
     # 7 recorded voice
     PL="window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.getAttribute('src'));return Promise.resolve()};window.__tts=0;if(window.speechSynthesis){speechSynthesis.speak=function(){window.__tts++};}"
     ctx,pg,errs,ext=start(b,init=PL); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task"); pg.wait_for_timeout(200)
