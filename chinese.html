@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '6.2'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '6.3'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=6.2">
-<script src="js/forest-core.js?v=6.2"></script>
+<link rel="stylesheet" href="home/home.css?v=6.3">
+<script src="js/voice-pref.js?v=6.3"></script><script src="js/forest-core.js?v=6.3"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4325,8 +4325,12 @@ function v2DeleteProfile() {
   delete V2.profiles[id]; delete V2.progress[id]; delete V2.daily[id]; V2.deleted[id] = Date.now(); V2.attempts = V2.attempts.filter(a => a.p !== id); Object.keys(V2.sessions).forEach(k => { if (V2.sessions[k].profileId === id) delete V2.sessions[k]; });
   V2.active = Object.keys(V2.profiles)[0]; forestDeleteProfile(id); v2Save(); v2ParentRender();
 }
+function v2VoiceCardHtml() {
+  return '<div class="card" style="text-align:left;"><b>🎤 Voice recognition / 语音识别（这台设备）</b><p class="counter">默认：孩子的声音只在本机识别、不上传。手机和 iPad 的浏览器不能保证这一点，所以默认用按钮。打开下面的开关后，绘本“我来读”和声音小飞龙会使用浏览器的在线识别：<b>声音会由浏览器发给 Google 或 Apple</b>，本网站不录音、不保存。只影响这一台设备。</p>' +
+    '<label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="vpCloud" ' + (window.VoicePref && VoicePref.cloudAllowed() ? 'checked' : '') + ' onchange="VoicePref.setCloud(this.checked)"> 允许在线语音识别（声音会发给浏览器厂商）</label></div>';
+}
 function v2DataHtml() {
-  return '<div class="card" style="text-align:left;"><b>Export / import progress / 导出与导入</b><p class="counter">A versioned JSON file of the learning progress for all children. Importing <i>merges</i> with what is here — nothing is deleted. Your plans and sync are separate (see Sync &amp; backup on the home screen).</p>' +
+  return v2VoiceCardHtml() + '<div class="card" style="text-align:left;"><b>Export / import progress / 导出与导入</b><p class="counter">A versioned JSON file of the learning progress for all children. Importing <i>merges</i> with what is here — nothing is deleted. Your plans and sync are separate (see Sync &amp; backup on the home screen).</p>' +
     '<button class="blue" onclick="v2Export()">⬇️ Download progress file</button> <button class="blue" onclick="v2ExportCopy()">📋 Copy</button> <label class="chip" style="display:inline-block;cursor:pointer;">📂 Import file<input type="file" accept=".json,application/json" style="display:none" onchange="v2ImportFile(this)"></label>' +
     '<textarea id="v2ImpBox" rows="3" placeholder="…or paste exported text here" style="width:100%;box-sizing:border-box;margin-top:8px;font-size:.9em;"></textarea><button class="green" onclick="v2Import($(\'v2ImpBox\').value)">⬆️ Import pasted text</button><div class="feedback" id="v2DMsg"></div></div>' +
     '<div class="card" style="text-align:left;"><b>🧹 Old Daily Adventure data / 旧版每日冒险数据</b><p class="counter">The Character Forest keeps its own records and starts from zero. The old Daily Adventure progress (reviews, old stars) is no longer used. You can erase it here. A backup file is downloaded first, and you must type <b>CLEAR</b>.</p><input id="v2ClrBox" placeholder="type CLEAR" style="width:8em;"> <button class="secondary" onclick="v2ClearOldAdventure()">Erase old data</button><div class="feedback" id="v2ClrMsg"></div></div>';
@@ -4367,6 +4371,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=6.2"></script>
+<script src="home/home.js?v=6.3"></script>
 </body>
 </html>

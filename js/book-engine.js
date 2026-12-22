@@ -224,14 +224,18 @@
     }
     function readAlong(p) {
       /* On phones/tablets the on-device recogniser check has crashed the whole browser tab (Samsung Internet), so listening is simply not offered there: self-read button instead. */
-      const SR = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+      const VP = window.VoicePref || { isPhone: () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), cloudAllowed: () => false };
+      const PHONE = VP.isPhone(), CLOUD_OK = VP.cloudAllowed();
+      const SR = (PHONE && !CLOUD_OK) ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+      let cloudMode = false;
       const box = el('div', 'bk-read'); box.append(el('div', 'bk-h3', '跟我读 Read with me'));
       const words = el('div', 'bk-rwords'); words.lang = 'zh-CN';
       (p.segments || [p.text]).forEach(w => { if (!/^[，。！？：；、“”,.!?:;\s]+$/.test(w)) words.append(el('span', 'bk-rw', w)); });
       const stars = el('div', 'bk-rstars'); stars.setAttribute('aria-hidden', 'true');
       const msg = el('div', 'bk-rmsg'); msg.setAttribute('aria-live', 'polite');
       const btn = el('button', 'bk-btn bk-go bk-rbtn'); btn.type = 'button'; btn.textContent = '🎤 我来读';
-      const fine = el('div', 'bk-rfine', '声音只在这台设备上识别，不会上传，也不会保存。 Speech is recognised on this device only — never uploaded, never saved.');
+      const LOCAL_NOTE = '声音只在这台设备上识别，不会上传，也不会保存。 Speech is recognised on this device only — never uploaded, never saved.', CLOUD_NOTE = '🌐 家长已开启在线识别：声音由浏览器发给 Google / Apple 来识别，我们不保存。 Online recognition is ON (parent setting): the browser sends the voice to its vendor; this app stores nothing.';
+      const fine = el('div', 'bk-rfine', (PHONE && CLOUD_OK) ? CLOUD_NOTE : LOCAL_NOTE);
       let tries = 0, rec = null, timer = null, passed = false, got = false, ready = false;
       /* PRIVACY RULE: the child's voice must stay on the device. Recognition is used ONLY when the browser can prove it runs on-device
          (SpeechRecognition.available({processLocally:true}) and a recogniser that accepts processLocally). Otherwise cloud recognition is never started:
@@ -244,6 +248,8 @@
       const LANGS = ['zh-CN'];
       async function prepare() { // runs on the first tap only: the on-device check is a native browser call, so it never runs just by opening a page
         btn.disabled = true; msg.textContent = '检查本机语音… Checking on-device speech…';
+        if (SR && PHONE) { cloudMode = true; fine.textContent = CLOUD_NOTE; ready = true; btn.onclick = start; return start(); } // phones: the on-device check is never called
+        if (SR && typeof SR.available !== 'function' && CLOUD_OK) { cloudMode = true; fine.textContent = CLOUD_NOTE; ready = true; btn.onclick = start; return start(); }
         if (!SR || typeof SR.available !== 'function') return selfRead('这个浏览器不能在本机听你读（为了保护隐私，不会上传声音）。 This browser cannot listen on-device, so nothing is sent anywhere. ');
         let st; try { st = await SR.available({ langs: LANGS, processLocally: true }); } catch (e) { st = 'unavailable'; }
         if (st === 'available') { ready = true; btn.onclick = start; return start(); }
@@ -253,6 +259,7 @@
             if (ok) { ready = true; idle(); msg.textContent = '好了！点按钮开始读。 Ready — tap to read.'; btn.onclick = start; } else selfRead('语音包没下载成功。 The speech pack could not be downloaded. '); };
           return;
         }
+        if (CLOUD_OK) { cloudMode = true; fine.textContent = CLOUD_NOTE; ready = true; btn.onclick = start; return start(); }
         selfRead('这台设备没有本机中文语音识别（为了保护隐私，不会上传声音）。 No on-device Chinese recogniser here, so nothing is sent anywhere. ');
       }
       function finishTry(heard) {
@@ -276,8 +283,8 @@
           try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); }
           catch (e) { msg.textContent = (e && e.name === 'NotFoundError') ? '找不到麦克风。 No microphone found.' : '麦克风没有打开。请在浏览器地址栏或设置里允许“麦克风”，然后刷新。 Microphone is blocked: allow it in the browser settings, then reload.'; return; }
         }
-        let r; try { r = new SR(); r.lang = 'zh-CN'; r.processLocally = true; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false; } catch (e) { msg.textContent = '不能打开麦克风。 Microphone unavailable.'; return; }
-        if (r.processLocally !== true) { selfRead('这个浏览器不能保证声音留在本机。 '); return; } // the browser ignored the flag: never fall through to cloud recognition
+        let r; try { r = new SR(); r.lang = 'zh-CN'; if (!cloudMode) r.processLocally = true; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false; } catch (e) { msg.textContent = '不能打开麦克风。 Microphone unavailable.'; return; }
+        if (!cloudMode && r.processLocally !== true) { selfRead('这个浏览器不能保证声音留在本机。 '); return; } // the browser ignored the flag: never fall through to cloud recognition
         rec = r; got = false; stars.textContent = ''; stars.className = 'bk-rstars'; btn.textContent = '🔔 等“叮”…'; btn.classList.add('rec'); btn.disabled = true; msg.textContent = '听到“叮”就开始读： ' + p.text;
         r.onresult = ev => {
           const res = ev.results[ev.results.length - 1], alts = [...res].map(a => a.transcript);

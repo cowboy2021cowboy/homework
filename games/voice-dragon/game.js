@@ -26,18 +26,21 @@ function answer(w,source){if(!active||!task)return;attempt++;let correct=w===tas
 $('start').onclick=()=>{gen++;if(recognition){try{recognition.abort()}catch(e){}recognition=null}session=Date.now().toString(36);round=stars=0;active=true;x=tx=180;y=ty=210;$('score').textContent='⭐ 0';tone();next()};$('hear').onclick=()=>{if(task)speak(task[3])};$('show').onchange=()=>{$('hint').textContent=task&&hinted&&$('show').checked?task[1]+' · '+task[2]:''};$('mode').onchange=()=>{if(task){hinted=true;$('prompt').textContent=task[3]}};
 words.forEach(w=>{let b=document.createElement('button');b.textContent=w[0];b.setAttribute('aria-label',w[0]+' '+w[2]);b.onclick=()=>answer(w[0],'touch');$('controls').append(b)});
 /* Phones/tablets: speech recognition is not offered (the on-device check crashed the tab on Samsung Internet). Buttons only. */
-const SRC=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
+const VP=window.VoicePref||{isPhone:()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent),cloudAllowed:()=>false},PHONE=VP.isPhone(),CLOUD_OK=VP.cloudAllowed();
+const SRC=(PHONE&&!CLOUD_OK)?null:(window.SpeechRecognition||window.webkitSpeechRecognition);let cloudMode=false;
 /* The child's voice must never leave the device. The mic button only exists when the browser proves on-device zh-CN recognition is installed. */
 $('mic').hidden=true;
 /* NEVER call SpeechRecognition.available() on page load: on some Android Chromium browsers (Samsung Internet) and in headless Chromium it can crash the tab.
    It runs only after the person taps the mic button. Until then the button is shown only if the API merely exists (no call is made). */
 let micReady=false,micAsked=false;
-$('mic').hidden=!(SRC&&typeof SRC.available==='function');
+$('mic').hidden=!(SRC&&(PHONE||typeof SRC.available==='function'||CLOUD_OK));
+if(!$('mic').hidden&&(PHONE||typeof SRC.available!=='function')){cloudMode=true;micReady=true;$('micnote2').hidden=false}
 if($('mic').hidden)$('micnote').hidden=false;
 function micOff(){$('mic').hidden=true;$('micnote').hidden=false;$('feedback').textContent='这个设备不能在本机识别语音，请用按钮。'}
-async function micCheck(){if(micAsked)return micReady;micAsked=true;$('feedback').textContent='检查本机语音…';
+async function micCheck(){if(micAsked||cloudMode)return micReady;micAsked=true;$('feedback').textContent='检查本机语音…';
 let st;try{st=await SRC.available({langs:['zh-CN'],processLocally:true})}catch(e){st='unavailable'}
 if(st==='available'){micReady=true;$('feedback').textContent='';return true}
+if(CLOUD_OK&&!((st==='downloadable'||st==='downloading')&&typeof SRC.install==='function')){cloudMode=true;micReady=true;$('micnote2').hidden=false;$('feedback').textContent='';return true}
 if((st==='downloadable'||st==='downloading')&&typeof SRC.install==='function'){$('mic').textContent='⬇ 下载中文离线语音（一次）';$('feedback').textContent='下载一次后，声音只在本机处理。';micAsked=false;micReady='install';return false}
 micOff();return false}
 /* Which of the six commands did the recogniser hear? It often returns homophones or longer phrases (尚/夏/做/有/非/婷, 向上飞, 左边, 停下来). Priority: 停, then 上下左右, then 飞 (so 向上飞 = 上 and 停下来 = 停). */
@@ -52,7 +55,7 @@ if(micReady!==true&&!(await micCheck()))return;
 try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
 try{if(player)player.pause()}catch(e){}   /* the dragon's own voice must not be heard by the microphone */
 let r,got=false;
-try{r=recognition=new SRC();r.lang='zh-CN';r.processLocally=true;if(r.processLocally!==true){recognition=null;$('feedback').textContent='这个浏览器不能保证声音留在本机，请使用按钮。';return}
+try{r=recognition=new SRC();r.lang='zh-CN';if(!cloudMode)r.processLocally=true;if(!cloudMode&&r.processLocally!==true){recognition=null;$('feedback').textContent='这个浏览器不能保证声音留在本机，请使用按钮。';return}
 r.interimResults=false;r.maxAlternatives=5;r.continuous=false}catch(e){recognition=null;$('feedback').textContent='请使用按钮。';return}
 const want=task[0],done=()=>{$('mic').classList.remove('rec');$('mic').textContent='🎤 声音回答';if(recognition===r)recognition=null;clearTimeout(tm)};
 r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript),found=alts.map(cmd).filter(Boolean);
@@ -62,7 +65,7 @@ r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript),found=
 r.onerror=e=>{got=true;const k=e.error;$('feedback').textContent=k==='no-speech'?'没听到声音，靠近一点再说，或点按钮。':k==='not-allowed'||k==='service-not-allowed'?'麦克风没有打开：请在浏览器里允许“麦克风”后刷新。':k==='audio-capture'?'没有收到麦克风的声音，请检查麦克风。':k==='language-not-supported'?'这台设备没有中文语音包。':k==='aborted'?'':'没听清，请再试一次或点按钮。'};
 r.onend=()=>{const was=got;done();if(!was&&!$('feedback').textContent.startsWith('我听到'))$('feedback').textContent='没听到声音，靠近一点再说，或点按钮。'};
 let tm=setTimeout(()=>{try{r.stop()}catch(e){}},8000);
-try{r.start();$('mic').classList.add('rec');$('mic').textContent='🎧 请说：'+task[3];$('feedback').textContent='🎧 请说“'+task[3]+'”（声音只在本机处理）'}catch(e){done();$('feedback').textContent='不能打开麦克风，请用按钮。'}
+try{r.start();$('mic').classList.add('rec');$('mic').textContent='🎧 请说：'+task[3];$('feedback').textContent='🎧 请说“'+task[3]+'”'+(cloudMode?'（在线识别）':'（声音只在本机处理）')}catch(e){done();$('feedback').textContent='不能打开麦克风，请用按钮。'}
 };
 function ellipse(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
 function star(x,y,r){g.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.closePath();g.fillStyle='#ffdc55';g.fill();g.strokeStyle='#e9a12e';g.lineWidth=2;g.stroke()}
