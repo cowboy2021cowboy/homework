@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '5.7'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '5.8'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=5.7">
-<script src="js/forest-core.js?v=5.7"></script>
+<link rel="stylesheet" href="home/home.css?v=5.8">
+<script src="js/forest-core.js?v=5.8"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4277,6 +4277,10 @@ function v2ParentRender() {
 function v2GateGo() { if (parseInt($('v2Gate').value, 10) === v2GateQ) { v2Unlocked = Date.now() + 10 * 60 * 1000; v2ParentRender(); } else { $('v2GateMsg').textContent = 'Not quite — try again. / 再试一次。'; $('v2GateMsg').className = 'feedback try-again'; } }
 function v2ProfSelect() { return '<div style="text-align:center;margin:6px 0;"><label><b>Child / 孩子:</b> <select onchange="v2SwitchProfile(this.value)" style="font-size:1em;padding:4px;">' + Object.keys(V2.profiles).map(id => '<option value="' + id + '"' + (id === V2.active ? ' selected' : '') + '>' + v2E(V2.profiles[id].nickname) + ' (' + V2.profiles[id].ageBand + ')</option>').join('') + '</select></label></div>'; }
 function v2SwitchProfile(id) { if (!V2.profiles[id]) return; V2.active = id; v2Save(); v2ParentRender(); }
+// ---------- Student switcher for the Premium Home (switch / add only; rename and remove stay in the Parent zone) ----------
+function v2HomeProfiles() { return { active: V2.active, list: Object.keys(V2.profiles).map(function (id) { return { id: id, nickname: V2.profiles[id].nickname }; }) }; }
+function v2HomeSwitch(id) { if (!V2.profiles[id]) return false; V2.active = id; v2Sess = null; v2Save(); if (window.PremiumHome) PremiumHome.render(); return true; }
+function v2HomeAdd(name) { const nick = V2Core.cleanStr(name || '', 20).trim(); if (!nick || Object.keys(V2.profiles).length >= 6) return false; const id = 'p' + Date.now().toString(36); V2.profiles[id] = { id, nickname: nick, ageBand: '5-6', updated: Date.now(), settings: V2Core.defaultSettings('5-6') }; V2.active = id; v2Sess = null; v2Save(); if (window.PremiumHome) PremiumHome.render(); return true; }
 function v2Pct(x) { return x == null ? '—' : Math.round(x * 100) + '%'; }
 // ---------- Character Forest dashboard (read-only view of zhForest) ----------
 function forestP() { const st = ForestCore.load(localStorage); return ForestCore.profile(st, V2.active); }
@@ -4363,6 +4367,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=5.7"></script>
+<script src="home/home.js?v=5.8"></script>
 </body>
 </html>

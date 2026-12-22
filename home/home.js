@@ -55,6 +55,22 @@
     var body = el('div', '', 'ph-body'); nodes.forEach(function (n) { body.append(n); });
     d.append(f, el('h2', title), body); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
+  function students() {
+    var P = window.v2HomeProfiles(), nodes = [], list = el('div', '', 'ph-students');
+    P.list.forEach(function (p) {
+      var b = el('button', (p.id === P.active ? '✅ ' : '👤 ') + p.nickname, p.id === P.active ? 'on' : ''); b.type = 'button';
+      b.onclick = function () { $('phPanel').close(); window.v2HomeSwitch(p.id); }; list.append(b);
+    });
+    nodes.push(list);
+    if (P.list.length < 6) {
+      var f = el('form', '', 'ph-addstu'), inp = el('input'); inp.placeholder = '新学生的名字'; inp.maxLength = 20; inp.setAttribute('aria-label', '新学生的名字');
+      var go = el('button', '➕ 添加学生'); go.type = 'submit'; f.method = 'post';
+      f.onsubmit = function (e) { e.preventDefault(); if (!inp.value.trim()) { inp.focus(); return; } $('phPanel').close(); window.v2HomeAdd(inp.value); };
+      f.append(inp, go); nodes.push(f);
+    }
+    nodes.push(el('p', '每个学生有自己的星星、汉字森林和进度。改名字或删除学生在“家长专区”。', 'ph-note'));
+    panel('切换学生', nodes);
+  }
   function achievements(s) {
     var T = ['🌰 种子', '🌱 发芽', '🌿 小树', '🌳 大树'];
     var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['🌳 森林里的汉字', s.trees + ' 个']].concat(T.map(function (t, i) { return [t, s.stages[i] + ' 个']; })).concat([['📖 开始读过的绘本', s.books + ' 本'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']]);
@@ -123,10 +139,11 @@
     sync();
     var s = readState(), h = host; h.replaceChildren();
     // header
-    var head = el('header', '', 'ph-head'), brand = el('div', '', 'ph-brand'), bt = el('span'); bt.append(document.createTextNode("Liam's Adventure"), el('small', '利亚姆的中文冒险')); brand.append(el('span', '🐼'), bt);
+    var head = el('header', '', 'ph-head'), brand = el('div', '', 'ph-brand'), bt = el('span'); bt.append(document.createTextNode((s.name || 'My') + "'s Adventure"), el('small', (s.name ? s.name + ' 的' : '') + '中文冒险')); brand.append(el('span', '🐼'), bt);
     var st = el('div', '', 'ph-stats'); st.append(el('span', '⭐ ' + (s.stars == null ? '—' : s.stars)));
     if (s.trees > 0) st.append(el('span', '🌳 ' + s.trees));
     if (s.streak > 0) st.append(el('span', '🔥 连学 ' + s.streak + ' 天'));
+    if (window.v2HomeProfiles) { var who = el('button', '👤 ' + (s.name || '学生') + ' ▾', 'ph-who'); who.type = 'button'; who.setAttribute('aria-label', '切换学生'); who.onclick = students; st.insertBefore(who, st.firstChild); }
     var gear = el('button', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', '家长专区'); gear.onclick = nav.parent; st.append(gear);
     head.append(brand, st);
     if (view === 'games') { drawGames(h, head, s); return buildChrome(h, s); }
