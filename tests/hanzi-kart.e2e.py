@@ -68,5 +68,11 @@ with sync_playwright() as p:
     # entry from Game Island
     ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/chinese.html'); pg.wait_for_timeout(800); pg.click('#phNav >> text=游戏'); pg.wait_for_timeout(400)
     chk('game island has the kart card',pg.locator('a[href="games/hanzi-kart/index.html"]').count()==1); pg.click('a[href="games/hanzi-kart/index.html"]'); pg.wait_for_timeout(500); chk('card opens the game',pg.url.endswith('hanzi-kart/index.html') and pg.is_visible('#start')); ctx.close()
+    # v6.6 forward-motion regression: no mark may advance >= half its spacing per frame (that looked like rolling backwards)
+    ctx,pg,errs,ext=mk(b); pg.select_option('#mode','learn'); pg.click('#start'); pg.wait_for_function("active&&target&&!locked"); t=pg.evaluate("target[0]"); lane_for(pg,t); pg.click('#start')
+    st=pg.evaluate("new Promise(r=>{let a=[],p=phase,n=0;function f(){let d=(phase-p+1)%1;a.push(d);p=phase;if(++n<40)requestAnimationFrame(f);else r(a.slice(1))}requestAnimationFrame(f)})")
+    chk('boost: max per-frame advance < half of the 30-dash spacing (%.4f)'%max(st),max(st)<0.5/30)
+    chk('boost: kart always moves forward (phase never steps back)',all(d<.5 for d in st))
+    chk('speed lines / gates drawn without page errors',not errs); ctx.close()
     b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
