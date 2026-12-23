@@ -16,6 +16,7 @@ import { createLocalNet } from './systems/net.js';
 import { createLearn } from './systems/learn.js';
 import { buildLearn } from './zones/learn.js';
 import { buildDecor } from './zones/decor.js';
+import { createPlay } from './systems/play.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -60,7 +61,7 @@ const clouds = []; for (let i = 0; i < 9; i++) { const n = kit.node('cl', null, 
 const me = newBody(W.spawn.x, 0, W.spawn.z); let yaw = 0, emote = null, dancing = false, avState = 'idle';
 const av = createAvatar(kit, { outfit: st.outfit, hat: st.hat }); av.noBlob = !!shadows;
 function cpPos(id) { if (id === 'spawn') return { x: W.spawn.x, y: 0, z: W.spawn.z }; const c = W.checkpoints.find(c => c.id === id); return c ? { x: c.x, y: c.y + .05, z: c.z } : { x: W.spawn.x, y: 0, z: W.spawn.z }; }
-function respawn(toast = true) { const p = cpPos(st.cp); Object.assign(me, { x: p.x, y: p.y + .3, z: p.z, vx: 0, vy: 0, vz: 0, knocked: false }); camera.snap(p.x, p.y, p.z); flash(); audio.boing(); if (toast) say('没关系，再来一次！'); }
+function respawn(toast = true) { const p = cpPos(st.cp); Object.assign(me, { x: p.x, y: p.y + .3, z: p.z, vx: 0, vy: 0, vz: 0, knocked: false, launch: 0, slip: 0, gscale: 1 }); camera.snap(p.x, p.y, p.z); flash(); audio.boing(); if (toast) say('没关系，再来一次！'); }
 respawn(false);
 
 /* ---- pets ---- */
@@ -83,6 +84,7 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 /* ---- HUD ---- */
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
+const play = createPlay({ kit, phys, W, audio, fx, say, low: LOW });
 function flash() { const f = $('fade'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function hud() { $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
 hud();
@@ -155,6 +157,7 @@ function step(dt) {
   if (driving) { cars.step(dt, driving, I); me.x = driving.body.x; me.y = driving.body.y; me.z = driving.body.z; me.vx = me.vz = 0; }
   else {
     cars.step(dt, null, I);
+    { const o = play.update(dt, me, yaw, buildOn); if (o.yaw !== undefined) yaw = o.yaw; }
     const spd = I.run ? RUN : WALK;   /* full stick = walk (precise for platforms); the run button is the boost */
     ev = stepCharacter(phys, me, dt, mag > 0.05 ? wx / mag * Math.min(1, mag) : 0, mag > 0.05 ? wz / mag * Math.min(1, mag) : 0, mag > .05 ? spd : 0, J, I.jumpHeld);
     if (mag > .1) { const ty = Math.atan2(wx, wz); let d = ty - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; yaw += d * Math.min(1, dt * 14); dancing = false; emote = emote && emote.s === 'wave' ? null : emote; }
@@ -187,9 +190,9 @@ function render(alpha, d) {
   const hideAv = camera.fp; if (av.hidden !== hideAv) av.setVisible(!hideAv);
   /* avatar pose */
   const sp = Math.hypot(me.vx, me.vz); let s = 'idle';
-  if (driving) s = 'sit'; else if (!me.grounded) s = me.vy > 0 ? 'jump' : 'fall'; else if (sp > 7.2) s = 'run'; else if (sp > .6) s = 'walk'; else if (emote) { s = emote.s; emote.t -= dt; if (emote.t <= 0) emote = null; } else if (dancing) s = 'dance';
+  if (driving) s = 'sit'; else if (!me.grounded) s = me.vy > 0 ? 'jump' : 'fall'; else if (sp > 7.2) s = 'run'; else if (sp > .6) s = 'walk'; else if (play.pose) s = play.pose; else if (emote) { s = emote.s; emote.t -= dt; if (emote.t <= 0) emote = null; } else if (dancing) s = 'dance';
   if (driving) { const c = driving; av.root.scaling.setAll(.75); av.update(dt, 'sit'); av.place(c.body.x - Math.sin(c.yaw) * .2, c.body.y + .5, c.body.z - Math.cos(c.yaw) * .2, c.yaw, c.body.y); }
-  else { av.root.scaling.setAll(1); av.update(dt, s, sp); const gy = phys.groundBelow(me.x, me.z, me.y); av.place(me.x, me.y, me.z, yaw, gy); }
+  else { av.root.scaling.setAll(1); av.update(dt, s, sp); const gy = phys.groundBelow(me.x, me.z, me.y); av.place(me.x, me.y, me.z, yaw + play.spin, gy); }
   for (const p of pets) { p.update(dt, p.moving); const gy = phys.groundBelow(p.x, 50, 50) === -Infinity ? 0 : 0; void gy; p.place(p.x, Math.max(0, phys.groundBelow(p.x, p.z, 4)), p.z, p.yaw); }
   for (const f of net.friends()) { const a = friendAv.get(f.id); a.update(dt, f.state); a.place(f.x, 0, f.z, f.yaw, 0); const bub = bubbles.get(f.id);
     if (f.sayNew && f.say) { f.sayNew = false; const g = bub.tex.getContext(); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#3b82f6'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242); g.fillStyle = '#234b40'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 120px system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'; g.fillText(f.say[0], 256, 100); g.font = '58px system-ui'; g.fillStyle = '#3b82f6'; g.fillText(f.say[1], 256, 205); bub.tex.update(); if (Math.hypot(f.x - me.x, f.z - me.z) < 9) audio.clip(f.say[0]); }
@@ -213,7 +216,7 @@ function render(alpha, d) {
   $('wardrobeBtn').hidden = !(Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
   /* adaptive resolution: if the device is slow, render fewer pixels (the game itself is unchanged) */
   slow += dt; if (slow > 3 && frames > 120) { const fps = engine.getFps(); if (fps && fps < 40 && scale < 2.2) { scale += .25; engine.setHardwareScalingLevel(scale); } slow = 0; }
-  W.tick && W.tick(T); decorTick(T); W.learnTick && W.learnTick(T); if (!camera.fp && !driving) av.root.setEnabled((camera.cd || 9) > 3);
+  W.tick && W.tick(T); decorTick(T); play.render(T, dt); W.learnTick && W.learnTick(T); if (!camera.fp && !driving) av.root.setEnabled((camera.cd || 9) > 3);
   scene.render();
 }
 const loop = createLoop(step, render, 60, readInput);
@@ -222,4 +225,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

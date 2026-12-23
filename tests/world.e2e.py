@@ -252,6 +252,29 @@ with sync_playwright() as p:
     pg.evaluate("__world.tp(0,3,0);__world.step(30)"); chk('the fountain rim is solid and can be stood on (%.2f)'%pg.evaluate("__world.me.y"),0.6<pg.evaluate("__world.me.y")<0.8)
     pg.evaluate("__world.step(600)"); chk('animated decor (butterflies, birds, windmill, fountain) runs 10 s without errors',not errs)
     chk('scene stays light for tablets (<=1600 meshes incl. instances, <=450 drawn per view)',pg.evaluate("__world.scene.meshes.length")<=1600 and pg.evaluate("__world.scene.getActiveMeshes().length")<=450); ctx.close()
+    # ---- v8.0: playground ----
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    E("__world.tp(10,0,-25);__world.step(2)"); chk('cannon launches the panda',E("__world.me.vy")>14 and E("__world.me.launch")>0)
+    E("__world.step(75)"); chk('cannon lands on the target ring (%.1f,%.1f)'%(E("__world.me.x"),E("__world.me.z")),abs(E("__world.me.x")-16)<2.5 and abs(E("__world.me.z")+14)<2.5 and E("__world.me.grounded"))
+    E("__world.tp(14,0,-8);__world.camera.yaw=Math.PI/2;window.__intent={mx:0,my:-1,run:true};__world.step(60);window.__intent=null;__world.step(160)")
+    chk('bowling: the pushed ball knocks pins down (%d)'%E("__world.play.stations.bowl.toys.filter(t=>t.kind=='pin'&&!t.asleep).length"),E("__world.play.stations.bowl.toys.filter(t=>t.kind=='pin'&&!t.asleep).length")>=3)
+    E("__world.step(900)"); chk('bowling resets by itself',E("__world.play.stations.bowl.toys.every(t=>t.asleep)"))
+    E("__world.tp(22,0,-20);__world.camera.yaw=0;window.__intent={mx:0,my:-1,run:true};__world.step(30);window.__intent=null;__world.step(100)")
+    chk('block tower topples when run into (%d of 12 moving)'%E("__world.play.stations.tower.toys.filter(t=>!t.asleep).length"),E("__world.play.stations.tower.toys.filter(t=>!t.asleep).length")>=6)
+    E("__world.step(1200)"); chk('block tower rebuilds itself',E("__world.play.stations.tower.toys.every(t=>t.asleep&&t.y>.4)"))
+    E("__world.tp(26.7,0,-12.6);__world.step(2)"); chk('banana peel makes the panda slip',E("__world.me.slip")>.5 and E("__world.me.vy")>3); E("__world.step(150)"); chk('slip ends, control returns',E("__world.me.slip")<=0)
+    def jump(t):
+        E("__world.tp(%s);__world.step(40)"%t); h=0; E("window.__intent={jumpPressed:true,jumpHeld:true};__world.step(1);window.__intent={jumpHeld:true}")
+        for i in range(70): E("__world.step(1)"); h=max(h,E("__world.me.y"))
+        E("window.__intent=null"); return h
+    hn=jump('40,0,0'); hm=jump('18,0,-22'); chk('moon zone: jumps are much higher (%.1f vs %.1f m)'%(hm,hn),hm>hn*2.5)
+    E("__world.tp(40,0,0);__world.step(60)"); chk('gravity back to normal outside the zone',E("__world.me.gscale")==1)
+    E("__world.tp(19.6,3.8,4.2);__world.step(14)"); chk('slide: panda glides down',E("!!(__world.me.on&&__world.me.on.slide)")); E("__world.step(100)"); chk('slide ends at the bottom',E("__world.me.z")<-5 and E("__world.me.grounded"))
+    E("__world.tp(16.9,0,-3.5);window.__intent={mx:0,my:-1};__world.camera.yaw=0;"); my=0
+    for i in range(40): E("__world.step(5)"); my=max(my,E("__world.me.y"))
+    E("window.__intent=null"); chk('the stairs can be climbed to the slide platform (%.2f m)'%my,my>3.9)
+    chk('playground words are exposure signs (6 new)',E("__world.W.signs.filter(s=>'球塔炮月蕉滑'.includes(s.word)).length")==6)
+    chk('playground ran without errors',not errs); ctx.close()
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
