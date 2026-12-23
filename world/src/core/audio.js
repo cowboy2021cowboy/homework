@@ -9,7 +9,11 @@ export function createAudio() {
     boing: () => tone(200, .4, 'sine', .15, 0, 620), bump: () => tone(110, .12, 'sawtooth', .08, 0, 70), place: () => tone(220, .1, 'triangle', .14, 0, 160), remove: () => tone(300, .1, 'triangle', .1, 0, 120),
     check: () => [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .1, i * .09)), win: () => [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, .22, 'triangle', .12, i * .12)), honk: () => { tone(330, .28, 'square', .07); tone(415, .28, 'square', .07); },
     pet: () => [660, 880, 1100].forEach((f, i) => tone(f, .12, 'sine', .1, i * .07)), pop: () => tone(520, .08, 'sine', .1, 0, 900),
-    say(text) { if (!on) return; try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = .8; const v = speechSynthesis.getVoices().find(v => /^zh[-_]CN/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch { } },
+    /* play a recorded clip; resolves true only if the sound really started (used to decide whether a listening answer counts) */
+    play(url) { if (!on || !url) return Promise.resolve(false); try { const el = (A._el = A._el || new Audio()); el.pause(); el.src = url; el.currentTime = 0; const p = el.play(); return p && p.then ? p.then(() => true).catch(() => false) : Promise.resolve(true); } catch { return Promise.resolve(false); } },
+    clip(text) { const m = (window.WORLD_CLIPS || {})[text]; if (m) return A.play(m); const k = (window.KART_CLIPS || {})[text]; return k ? A.play('../games/hanzi-kart/' + k) : A.say(text); },
+    hasZhVoice() { try { return speechSynthesis.getVoices().some(v => /^zh/i.test(v.lang)); } catch { return false; } },
+    say(text) { if (!on) return Promise.resolve(false); try { if (!('speechSynthesis' in window)) return Promise.resolve(false); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = .8; const v = speechSynthesis.getVoices().find(v => /^zh[-_]CN/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); return Promise.resolve(!!v); } catch { return Promise.resolve(false); } },
   };
   return A;
 }

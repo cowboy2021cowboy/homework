@@ -31,6 +31,7 @@ window.bot=function(target,maxSec){ // run toward target, jump at edges, wait fo
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     def mk(pid='kid1',init='',w=1024,h=640,url=URL+'?mute=1'):
+        if init.startswith('HTMLMediaElement') and 'mute=1' in url: url=URL+'?t=1'
         ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); errs=[]; ext=[]
         pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and '404' not in m.text else 0)
         pg.on('request',lambda r: ext.append(r.url) if not r.url.startswith(('http://localhost','data:','blob:')) else None)
@@ -177,6 +178,73 @@ with sync_playwright() as p:
     # car in first person
     ctx,pg,errs,ext=mk(); pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1};__world.step(40)")
     chk('first person while driving: camera sits in the car, no errors',pg.evaluate("Math.hypot(__world.scene.activeCamera.position.x-__world.cars.cars[0].body.x,__world.scene.activeCamera.position.z-__world.cars.cars[0].body.z)")<1.2 and not errs); ctx.close()
+    # ---- v7.7: learning content ----
+    OK_PLAY="HTMLMediaElement.prototype.play=function(){return Promise.resolve()};"
+    NO_PLAY="HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('blocked'))};try{Object.defineProperty(window,'speechSynthesis',{value:undefined})}catch(e){}"
+    FOREST="JSON.parse(localStorage.getItem('zhForest')||'null')"
+    def chars_rec(pg,pid='kid1'):
+        f=pg.evaluate(FOREST); 
+        if not f: return {}
+        P=f['byProfile'].get(pid,{}); return {c:t['skills'] for c,t in P.get('trees',{}).items()}
+    def go_pad(pg):
+        pg.evaluate("__world.tp(0,0,17);window.__intent=null;__world.step(4)"); pg.evaluate("window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail));addEventListener('liam-world:complete',e=>__ev.push({done:e.detail}))")
+    def pick(pg,which):   # walk onto the plaque with the target character ('right') or a different one ('wrong')
+        info=pg.evaluate("(()=>{const L=__world.learn,t=L.token.target;return L.toks.map(k=>({ch:k.ch,x:k.x,z:k.z,dead:k.dead})).concat([{target:t}])})()")
+        tg=info[-1]['target']; toks=info[:-1]; r=[k for k in toks if (k['ch']==tg)==(which=='right')][0]
+        pg.evaluate("__world.tp(%f,0,%f);__world.step(2)"%(r['x'],r['z'])); pg.evaluate("__world.tp(0,0,17);__world.step(2)"); return tg
+    ctx,pg,errs,ext=mk(init=OK_PLAY); go_pad(pg)
+    pg.evaluate("__world.step(2)"); chk('stepping on the 字亭 pad starts a round',pg.evaluate("__world.learn.active")==True)
+    chk('4 plaques with 4 different single characters, one is the target',pg.evaluate("(()=>{const L=__world.learn,c=L.toks.map(k=>k.ch);return new Set(c).size===4&&c.includes(L.token.target)&&c.every(x=>x.length===1)})()"))
+    pg.wait_for_timeout(300); chk('the target voice played (clip started) so the answer can count',pg.evaluate("__world.learn.token.heard")==True)
+    chk('HUD shows the round bar (replay button + 5 dots)',pg.evaluate("!document.getElementById('round').hidden")and pg.evaluate("document.getElementById('rDots').textContent.split(' ').length")==5)
+    tg=pick(pg,'right'); ev=pg.evaluate("__ev"); a=[e for e in ev if 'character' in e]
+    chk('right first-try answer emits ONE independent listening event',len(a)==1 and a[0]['character']==tg and a[0]['skill']=='listening' and a[0]['correct']==True and a[0]['assisted']==False and a[0]['profileId']=='kid1')
+    rec=chars_rec(pg); chk('Forest got that single character as listening (correct)',tg in rec and rec[tg]['listening']['n']==1 and rec[tg]['listening']['ok']==1)
+    chk('the character is pinned to the 字墙 (saved)',pg.evaluate("__world.st.chars")==[tg])
+    pg.wait_for_timeout(1400); chk('next round starts automatically',pg.evaluate("__world.learn.round")==1 and pg.evaluate("__world.learn.token&&!__world.learn.token.done"))
+    # wrong first, then right: wrong is honest evidence (heard), the later right answer is assisted and never scored
+    tg2=pick(pg,'wrong'); a=[e for e in pg.evaluate("__ev") if 'character' in e]; chk('wrong first answer emits one incorrect, unassisted event',len(a)==2 and a[1]['correct']==False and a[1]['assisted']==False)
+    pg.wait_for_timeout(700); pick(pg,'right'); a=[e for e in pg.evaluate("__ev") if 'character' in e]
+    chk('later right answer is assisted (not scored)',len(a)==3 and a[2]['correct']==True and a[2]['assisted']==True)
+    rec=chars_rec(pg); chk('Forest: wrong-then-right char recorded once as incorrect only',tg2 in rec and rec[tg2]['listening']['n']==1 and rec[tg2]['listening']['ok']==0)
+    chk('assisted success is NOT added to the 字墙',tg2 not in pg.evaluate("__world.st.chars"))
+    # replay is harmless
+    pg.wait_for_timeout(1400); n0=len([e for e in pg.evaluate("__ev") if 'character' in e]); pg.evaluate("document.getElementById('rReplay').click()"); pg.wait_for_timeout(200); chk('replay button does not score anything',len([e for e in pg.evaluate("__ev") if 'character' in e])==n0)
+    # finish the 5 rounds quickly
+    for i in range(3):
+        pick(pg,'right'); pg.wait_for_timeout(1400)
+    done=[e for e in pg.evaluate("__ev") if 'done' in e]; chk('5 rounds end with one complete event',len(done)==1 and done[0]['done']['rounds']==5 and done[0]['done']['profileId']=='kid1')
+    chk('round bar hidden again, plaques removed',pg.evaluate("document.getElementById('round').hidden") and pg.evaluate("__world.learn.toks.every(k=>k.n.position.y<-40)"))
+    g=pg.evaluate("JSON.parse(localStorage.getItem('zhGameLast')||'{}')"); chk('last result stored in zhGameLast for this profile',g.get('kid1',{}).get('liam-world',{}).get('rounds')==5)
+    pg.evaluate("window.dispatchEvent(new CustomEvent('liam-world:attempt',{detail:{eventId:'x1',gameId:'liam-world',profileId:'someoneElse',character:'山',skill:'listening',correct:true,assisted:False}}))".replace('False','false'))
+    chk('events for another profile are ignored',chars_rec(pg,'someoneElse')=={})
+    pg.evaluate("window.dispatchEvent(new CustomEvent('liam-world:attempt',{detail:{eventId:'x2',gameId:'liam-world',profileId:'kid1',character:'山水',skill:'listening',correct:true,assisted:false}}))"); chk('multi-character answers are never recorded',all(len(c)==1 for c in chars_rec(pg)))
+    keys=pg.evaluate("Object.keys(localStorage).sort()"); chk('only expected storage keys %s'%keys,set(keys)<= {'zhV2','zhForest','zhGameLast','liam-world-v7:kid1','liam-world-boot'})
+    chk('no page errors (learning)',not errs); ctx.close()
+    # no sound -> nothing scored, target highlighted
+    ctx,pg,errs,ext=mk(init=NO_PLAY); go_pad(pg); pg.evaluate("__world.step(2)"); pg.wait_for_timeout(500)
+    chk('no sound: round is marked assisted and the target ring is shown',pg.evaluate("__world.learn.token.assisted")==True and pg.evaluate("__world.learn.toks.some(k=>k.ring.isEnabled())"))
+    pick(pg,'right'); a=[e for e in pg.evaluate("__ev") if 'character' in e]; chk('no sound: right answer is assisted, Forest stays empty, no wall entry',a[0]['assisted']==True and chars_rec(pg)=={} and pg.evaluate("__world.st.chars.length")==0); ctx.close()
+    # leaving the pad cancels; driving cannot start a round
+    ctx,pg,errs,ext=mk(init=OK_PLAY); go_pad(pg); pg.evaluate("__world.step(2)"); pg.evaluate("__world.tp(0,0,2);__world.step(3)"); chk('walking away cancels the round without scoring',pg.evaluate("!__world.learn.active")and not [e for e in pg.evaluate("__ev") if 'character' in e]); ctx.close()
+    # quests
+    ctx,pg,errs,ext=mk(init=OK_PLAY); q0=pg.evaluate("document.getElementById('qZh').textContent"); chk('first quest is shown with pinyin: 找到小猫',q0=='找到小猫' and 'zhǎo' in pg.evaluate("document.getElementById('qPy').textContent"))
+    sp=pg.evaluate("({x:__world.W.petSpots[0].x,z:__world.W.petSpots[0].z})"); pg.evaluate("__world.tp(%f,0,%f);__world.step(30)"%(sp['x'],sp['z'])); chk('quest 1 completes by adopting the cat and the next one appears',pg.evaluate("__world.st.quests.includes('pet')") and pg.evaluate("document.getElementById('qZh').textContent")=='开一辆车')
+    pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent=null;__world.step(30)"); chk('quest 2 completes by driving',pg.evaluate("__world.st.quests.includes('car')"))
+    pg.evaluate("window.__intent={act:true};__world.step(1);window.__intent=null;__world.tp(100.5,4.1,0);__world.step(30)"); chk('quest 3 completes by using the trampoline',pg.evaluate("__world.st.quests.includes('jump')"))
+    chk('quests are saved',pg.evaluate("__world.persist(),JSON.parse(localStorage.getItem('liam-world-v7:kid1')).quests.length")>=3)
+    chk('quest chip speaks when tapped (no error)',pg.evaluate("document.getElementById('quest').click(),true") and not errs); ctx.close()
+    # wall + NPC bubble + clips
+    ctx,pg,errs,ext=mk(init="localStorage.setItem('liam-world-v7:kid1',JSON.stringify({version:2,chars:['山','水','猫','x','火火']}))"); chk('字墙 shows saved characters (sanitised to single characters)',pg.evaluate("__world.st.chars")==['山','水','猫'] and pg.evaluate("document.getElementById('chars').textContent")=='字 3'); ctx.close()
+    ctx,pg,errs,ext=mk(init=OK_PLAY); bot=pg.evaluate("({x:__world.W.spawn.x,z:__world.W.spawn.z})"); pg.evaluate("(()=>{const f=__world.net.friends()[0];__world.tp(f.x+2,0,f.z);})()"); pg.evaluate("__world.step(60)")
+    chk('a friendly bot greets in Chinese with a speech bubble',pg.evaluate("__world.net.friends().some(f=>f.say&&f.say[0].length>=2)") or pg.evaluate("__world.scene.meshes.some(m=>m.name==='lab'&&m.isEnabled()&&m.billboardMode===7)")); ctx.close()
+    import urllib.request
+    missing=[]; 
+    for t in ['跑','跳','家','车','建','你好','你好呀','欢迎','加油','太棒了','谢谢','找到小猫','开一辆车','跳一跳','盖一个家','收集十个金币','过一关']:
+        m=__import__('re').search(r'"%s": "([^"]+)"'%t,urllib.request.urlopen('http://localhost:%s/world/clips.js'%PORT).read().decode())
+        if not m: missing.append(t); continue
+        if urllib.request.urlopen('http://localhost:%s/world/%s'%(PORT,m.group(1))).status!=200: missing.append(t)
+    chk('recorded clips exist for every word, phrase and quest sentence',not missing)
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")

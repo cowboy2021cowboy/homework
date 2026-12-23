@@ -32,6 +32,13 @@ tests/world.e2e.py             browser tests (real WebGL2): autopilot finishes t
 * **First person is the default** (drag to look, finger right = look right, finger up = look up; paws swing in view; crosshair for building); the 👁/🎥 button (key V) switches to third person. The choice is saved in the child's save.
 * Picture: MSAA, native pixel resolution (3x phones render at 1.5x), real-time soft shadows that follow the player, ACES tone mapping + contrast + vignette, gradient sky dome with sun, procedural grass and animated sea textures, smoother avatar geometry. If a device is slow the resolution drops step by step (never the game logic). `?low=1` or two failed starts = low mode (no shadows/MSAA/tone mapping).
 
+## Learning content (v7.7)
+* **听字找字 at the 字亭** (plaza, south): the voice says a character (recorded clip), four plaques stand around the pad, walk to the right one; 5 rounds. Only a *first answer the child really heard* is independent evidence (single character, skill `listening`, deduplicated, to the Forest of the active profile through `world/adapter.js`). Replays, retries, wrong-then-right and rounds with no sound are assisted and never scored; if the sound cannot play the target is ringed and the round says so.
+* **字墙** inside the house: every character found on the first try is pinned (saved in the child's world save).
+* **6 quests** (找到小猫 开一辆车 跳一跳 盖一个家 收集十个金币 过一关) shown as Chinese + pinyin + 🔊: word/sentence level, never scored.
+* **Friendly bots greet in Chinese** (你好 欢迎 加油 谢谢) with a speech bubble and voice; signs (跑 跳 家 车 建) speak when you get close.
+* Voice: recorded clips (`world/audio`, text->file map in `clips.js`; characters reuse the Hanzi Kart clips); gTTS voice is family-use only (see credits.html). No microphone is used anywhere in the world.
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
