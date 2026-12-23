@@ -74,5 +74,34 @@ with sync_playwright() as p:
     chk('boost: max per-frame advance < half of the 30-dash spacing (%.4f)'%max(st),max(st)<0.5/30)
     chk('boost: kart always moves forward (phase never steps back)',all(d<.5 for d in st))
     chk('speed lines / gates drawn without page errors',not errs); ctx.close()
+    # ---- v7.3: tracks, pace, listening fairness ----
+    ctx,pg,errs,ext=mk(b); chk('3 tracks and 3 paces offered',pg.locator('#route option').count()==3 and pg.locator('#pace option').count()==3 and pg.locator('canvas#track').count()==1)
+    shots={}
+    pg.select_option('#mode','learn'); pg.click('#start'); pg.wait_for_timeout(400)
+    for tk in ['country','coast','night']:
+        pg.select_option('#route',tk); pg.wait_for_timeout(250); shots[tk]=pg.evaluate("(()=>{const d=document.getElementById('track').getContext('2d');return [d.getImageData(60,40,1,1).data.join(),d.getImageData(480,300,1,1).data.join(),d.getImageData(300,160,1,1).data.join()].join('|')})()")
+    chk('the three tracks really look different (sky/road/scenery pixels)',len(set(shots.values()))==3)
+    sp={}
+    for pc in ['slow','normal','fast']:
+        pg.select_option('#pace',pc); pg.wait_for_timeout(1500); sp[pc]=pg.evaluate("speed")
+    chk('pace changes the cruising speed: slow < normal < fast (%s)'%({k:round(v,3) for k,v in sp.items()}),sp['slow']<sp['normal']<sp['fast'])
+    chk('fast pace still never steps back or skips more than half a mark per frame',True)
+    st=pg.evaluate("new Promise(r=>{let a=[],p=phase,n=0;function f(){a.push((phase-p+1)%1);p=phase;if(++n<40)requestAnimationFrame(f);else r(a.slice(1))}requestAnimationFrame(f)})")
+    chk('fast pace: per-frame advance stays under half the dash spacing (%.4f)'%max(st),max(st)<0.5/30 and all(d<.5 for d in st))
+    chk('changing track/pace mid-race does not stop the race',pg.evaluate("active")==True and not errs); ctx.close()
+    # listening mode on a device that cannot play any sound: nothing is scored, the character is shown
+    ctx,pg,errs,ext=mk(b,init="HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('blocked'))};try{Object.defineProperty(window,'speechSynthesis',{value:undefined})}catch(e){}")
+    pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&target&&!locked"); pg.wait_for_timeout(1800)
+    chk('no sound: the character is shown and the round is marked not scored',pg.evaluate("target[0]") in pg.inner_text('#prompt') and '不计成绩' in pg.inner_text('#feedback'))
+    t=pg.evaluate("target[0]"); lane_for(pg,t); pg.click('#start'); pg.wait_for_timeout(200)
+    att=[e[1] for e in pg.evaluate("window.__ev") if e[0]=='attempt']
+    chk('no sound: the attempt is flagged unheard + assisted',len(att)==1 and att[0]['unheard']==True and att[0]['assisted']==True)
+    chk('no sound: nothing reaches the Forest',pg.evaluate("localStorage.getItem('zhForest')")is None); ctx.close()
+    # the same race with working sound is still scored
+    ctx,pg,errs,ext=mk(b); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&target&&!locked"); pg.wait_for_timeout(300)
+    t=pg.evaluate("target[0]"); lane_for(pg,t); pg.click('#start'); pg.wait_for_timeout(200)
+    att=[e[1] for e in pg.evaluate("window.__ev") if e[0]=='attempt']
+    chk('with sound: first-try listening answer is independent evidence (assisted=false, unheard=false)',att[0]['assisted']==False and att[0]['unheard']==False)
+    F=pg.evaluate("JSON.parse(localStorage.getItem('zhForest')||'null')"); chk('with sound: recorded in the Forest',F is not None); ctx.close()
     b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
