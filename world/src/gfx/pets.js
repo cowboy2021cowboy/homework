@@ -9,7 +9,7 @@ export function createPet(kit, kind) {
   if (kind === 2) for (const s of [-1, 1]) kit.ball(.14, c.color, head, s * .1, .3, -.02, .6, 2.2, .6);
   const tail = kit.ball(kind === 2 ? .2 : .14, kind === 2 ? '#fff' : c.color, b, 0, .06, -.34, kind === 2 ? 1 : .6, kind === 2 ? 1 : .6, kind === 2 ? 1 : 2.4);
   const legs = []; for (const [x, z] of [[-.16, .2], [.16, .2], [-.16, -.2], [.16, -.2]]) { const l = kit.node('pl', b, x, -.12, z); kit.cyl(.1, .12, .24, c.color, l, 0, -.1, 0, 6); legs.push(l); }
-  const shadow = kit.disc(.4, '#000000', null, 0, .03, 0, { alpha: .2 });
+  const shadow = kit.disc(.4, '#000000', null, 0, .03, 0, { alpha: .2, noShadow: true });
   const p = { root, shadow, kind, phase: 0, t: 0 };
   p.update = (dt, moving) => { p.t += dt; if (moving) p.phase += dt * 14; legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(p.phase + (i % 2 ? Math.PI : 0)) * .7 : 0; }); b.position.y = .34 + (moving ? Math.abs(Math.sin(p.phase)) * .08 : Math.sin(p.t * 2) * .012); tail.rotation.y = Math.sin(p.t * 9) * .5; };
   p.place = (x, y, z, yaw) => { root.position.set(x, y, z); root.rotation.y = yaw; shadow.position.set(x, y + .03, z); };

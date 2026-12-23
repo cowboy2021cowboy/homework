@@ -13,3 +13,7 @@ export { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTextur
 import '@babylonjs/core/Meshes/instancedMesh.js';
 import '@babylonjs/core/Rendering/edgesRenderer.js';
 export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
+export { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator.js';
+import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js';
+export { ImageProcessingConfiguration } from '@babylonjs/core/Materials/imageProcessingConfiguration.js';
+export { Texture } from '@babylonjs/core/Materials/Textures/texture.js';

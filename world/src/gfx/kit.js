@@ -9,16 +9,16 @@ export function createKit(scene) {
     m.diffuseColor = c; m.specularColor = Color3.Black(); m.emissiveColor = c.scale(o.glow ?? 0.1); m.freeze && 0;
     if (o.alpha) { m.alpha = o.alpha; } cache.set(k, m); return m;
   };
-  const place = (m, parent, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); if (parent) m.parent = parent; return m; };
+  const place = (m, parent, x = 0, y = 0, z = 0, kind = 'solid', o) => { m.position.set(x, y, z); if (parent) m.parent = parent; if (kit.hook && !(o && o.noShadow)) kit.hook(m, kind); return m; };
   const kit = {
     scene, mat,
     node(name, parent, x = 0, y = 0, z = 0) { const n = new TransformNode(name, scene); n.position.set(x, y, z); if (parent) n.parent = parent; return n; },
-    box(w, h, d, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateBox('b', { width: w, height: h, depth: d }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z); },
-    ball(d, hex, parent, x, y, z, sx = 1, sy = 1, sz = 1, o) { const m = MeshBuilder.CreateSphere('s', { diameter: d, segments: 10 }, scene); m.material = mat(hex, o); m.scaling.set(sx, sy, sz); return place(m, parent, x, y, z); },
-    cyl(dTop, dBot, h, hex, parent, x, y, z, seg = 14, o) { const m = MeshBuilder.CreateCylinder('c', { diameterTop: dTop, diameterBottom: dBot, height: h, tessellation: seg }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z); },
-    capsule(r, h, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateCapsule('cap', { radius: r, height: h, tessellation: 10, subdivisions: 2 }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z); },
-    torus(d, th, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateTorus('t', { diameter: d, thickness: th, tessellation: 16 }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z); },
-    disc(r, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateDisc('d', { radius: r, tessellation: 48 }, scene); m.rotation.x = Math.PI / 2; m.material = mat(hex, o); return place(m, parent, x, y, z); },
+    box(w, h, d, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateBox('b', { width: w, height: h, depth: d }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z, 'solid', o); },
+    ball(d, hex, parent, x, y, z, sx = 1, sy = 1, sz = 1, o) { const m = MeshBuilder.CreateSphere('s', { diameter: d, segments: 16 }, scene); m.material = mat(hex, o); m.scaling.set(sx, sy, sz); return place(m, parent, x, y, z); },
+    cyl(dTop, dBot, h, hex, parent, x, y, z, seg = 14, o) { const m = MeshBuilder.CreateCylinder('c', { diameterTop: dTop, diameterBottom: dBot, height: h, tessellation: seg }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z, 'solid', o); },
+    capsule(r, h, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateCapsule('cap', { radius: r, height: h, tessellation: 14, subdivisions: 3 }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z, 'solid', o); },
+    torus(d, th, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateTorus('t', { diameter: d, thickness: th, tessellation: 16 }, scene); m.material = mat(hex, o); return place(m, parent, x, y, z, 'solid', o); },
+    disc(r, hex, parent, x, y, z, o) { const m = MeshBuilder.CreateDisc('d', { radius: r, tessellation: 48 }, scene); m.rotation.x = Math.PI / 2; m.material = mat(hex, o); return place(m, parent, x, y, z, 'flat', o); },
     prism(w, h, d, hex, parent, x, y, z) { /* triangular roof prism, ridge along z, base on y=0 */
       const a = w / 2, l = d / 2, P = [], I = [];
       const face = (...v) => { const s = P.length / 3; for (const q of v) P.push(...q); for (let i = 1; i < v.length - 1; i++) I.push(s, s + i, s + i + 1); };

@@ -13,3 +13,4 @@ dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:24px;background
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#fade.go{animation:fl .6s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#b9e4ef;font:800 26px system-ui;color:#234b40}[hidden]{display:none!important}
 @media (max-height:520px){#joy{width:116px;height:116px;bottom:14px}#joy i{left:30px;top:30px;width:56px;height:56px}#jumpBtn{width:84px;height:84px}#actions{bottom:14px}#side{top:56px}#side button{width:46px;height:46px}}
+#cross{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ffffffcc;box-shadow:0 0 0 2px #0006;pointer-events:none}.big{width:auto;padding:12px 28px;background:#7ac36a;color:#fff;font-size:22px}

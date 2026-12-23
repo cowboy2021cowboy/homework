@@ -155,6 +155,28 @@ with sync_playwright() as p:
     ctx.close()
     # 8 camera drag
     ctx,pg,errs,ext=mk(); pg.evaluate("__world.loop.start()"); y0=pg.evaluate("__world.camera.yaw"); pg.mouse.move(500,300); pg.mouse.down(); pg.mouse.move(650,300,steps=5); pg.mouse.up(); pg.wait_for_timeout(200); chk('dragging the scene orbits the camera',abs(pg.evaluate("__world.camera.yaw")-y0)>.5); ctx.close()
+    # ---- v7.6: first person + picture quality ----
+    ctx,pg,errs,ext=mk(); 
+    chk('first person is the default view',pg.evaluate("__world.camera.fp")==True and pg.evaluate("__world.st.view")=='first')
+    chk('first person: own avatar hidden, paws shown, crosshair shown',pg.evaluate("__world.av.hidden")==True and pg.evaluate("__world.paws.every(p=>p.isEnabled())") and pg.evaluate("!document.getElementById('cross').hidden"))
+    pg.evaluate("__world.tp(0,0,7);__world.step(40)"); eye=pg.evaluate("__world.scene.activeCamera.position.y"); chk('eye is at head height (%.2f m)'%eye,1.4<eye<1.7)
+    pg.evaluate("__world.camera.yaw=1;__world.camera.fpPitch=0;__world.step(2)"); d=pg.evaluate("(()=>{const c=__world.scene.activeCamera,t=c.getTarget();return Math.atan2(t.x-c.position.x,t.z-c.position.z)})()"); chk('camera looks along the look direction',abs(d-1)<.05)
+    pg.evaluate("window.__intent={mx:0,my:-1,run:false}"); xx=pg.evaluate("__world.me.x"); pg.evaluate("__world.step(30)"); chk('forward moves where you look (first person)',pg.evaluate("__world.me.x")-xx>2.5)
+    chk('avatar faces the look direction in first person',abs(pg.evaluate("__world.getYaw()")-pg.evaluate("__world.camera.yaw"))<.01); pg.evaluate("window.__intent=null")
+    pg.evaluate("document.getElementById('viewBtn').click()"); pg.evaluate("__world.step(5)")
+    chk('view button switches to third person: avatar visible, paws/crosshair hidden',pg.evaluate("__world.camera.fp")==False and pg.evaluate("__world.av.hidden")==False and pg.evaluate("__world.paws.every(p=>!p.isEnabled())") and pg.evaluate("document.getElementById('cross').hidden"))
+    pg.evaluate("__world.persist()"); chk('choice saved in the child save',pg.evaluate("JSON.parse(localStorage.getItem('liam-world-v7:kid1')).view")=='third')
+    pg.reload(); pg.wait_for_function("window.__world"); chk('view restored after reload',pg.evaluate("__world.camera.fp")==False); pg.evaluate("__world.loop.stop()")
+    ctx.close()
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.loop.start()"); y0=pg.evaluate("[__world.camera.yaw,__world.camera.fpPitch]"); pg.mouse.move(500,300); pg.mouse.down(); pg.mouse.move(600,250,steps=5); pg.mouse.up(); pg.wait_for_timeout(200); y1=pg.evaluate("[__world.camera.yaw,__world.camera.fpPitch]")
+    chk('first person drag: finger right turns right, finger up looks up',y1[0]>y0[0]+.3 and y1[1]>y0[1]+.15); ctx.close()
+    ctx,pg,errs,ext=mk(); chk('real-time shadows on (high quality)',pg.evaluate("!!__world.shadows")); chk('anti-aliased + native-resolution render',pg.evaluate("__world.engine.getCreationOptions().antialias")==True and pg.evaluate("__world.BASE_SCALE")<=1.5)
+    chk('tone mapping on',pg.evaluate("__world.scene.imageProcessingConfiguration.toneMappingEnabled")==True)
+    chk('sky dome and sea present',pg.evaluate("!!__world.scene.getMeshByName('sky')")); ctx.close()
+    ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode: no shadows, no MSAA, game still runs',pg.evaluate("!__world.shadows")and pg.evaluate("__world.engine.getCreationOptions().antialias")==False); pg.evaluate("__world.step(60)"); chk('low mode: no errors',not errs); ctx.close()
+    # car in first person
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1};__world.step(40)")
+    chk('first person while driving: camera sits in the car, no errors',pg.evaluate("Math.hypot(__world.scene.activeCamera.position.x-__world.cars.cars[0].body.x,__world.scene.activeCamera.position.z-__world.cars.cars[0].body.z)")<1.2 and not errs); ctx.close()
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
