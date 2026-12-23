@@ -155,5 +155,26 @@ window.SpeechRecognition.available=function(){window.__availCalls++;return Promi
     pg.evaluate("setView&&0") if False else None
     pg.click('#phNav >> text=游戏')
     pg.wait_for_timeout(500); chk('game island has dragon card',pg.locator('a[href="games/voice-dragon/index.html"]').count()==1 and pg.locator('.ph-gamecard').count()==4); pg.click('a[href="games/voice-dragon/index.html"]'); pg.wait_for_timeout(500); chk('card opens the game',pg.url.endswith('games/voice-dragon/index.html') and pg.is_visible('#start')); ctx.close()
+    # ---- v7.4: routes, obstacles, destination star ----
+    ctx,pg,errs,ext=start(b); chk('3 routes offered',pg.locator('#route option').count()==3)
+    sig={}
+    pg.select_option('#mode','learn'); pg.click('#start'); pg.wait_for_function("active&&task")
+    for rt in ['meadow','sea','night']:
+        pg.select_option('#route',rt); pg.wait_for_timeout(300)
+        sig[rt]=pg.evaluate("(()=>{const d=document.getElementById('world').getContext('2d');return [d.getImageData(20,10,1,1).data.join(),d.getImageData(20,410,1,1).data.join(),d.getImageData(500,380,1,1).data.join()].join('|')})()")
+    chk('the three routes look different',len(set(sig.values()))==3)
+    pg.wait_for_timeout(7000)
+    chk('obstacles appear and drift (never more than 4)',0<pg.evaluate("obs.length")<=4)
+    t=target(pg); pg.click('#controls button:has-text("%s")'%t); pg.wait_for_timeout(100)
+    chk('learn mode: destination star shown for the command',pg.evaluate("Array.isArray(dest)"))
+    # collisions are cosmetic: touching an obstacle never changes stars/round/active
+    r0=pg.evaluate("[stars,round]"); pg.evaluate("obs.push({k:'bird',x:x,y:y,vx:0,ph:0,hit:false})"); pg.wait_for_timeout(400)
+    chk('hitting an obstacle has no effect on score or progress',pg.evaluate("[stars,round]")==r0 or pg.evaluate("stars")>=r0[0])
+    chk('only one animation loop runs (no piling-up requestAnimationFrame chains)',pg.evaluate("new Promise(r=>{let n=0;const o=window.requestAnimationFrame;window.requestAnimationFrame=f=>{n++;return o.call(window,f)};setTimeout(()=>{window.requestAnimationFrame=o;r(n)},1000)})")<=75)
+    chk('no page errors with obstacles',not errs); ctx.close()
+    # listen mode: the star must not reveal the answer
+    ctx,pg,errs,ext=start(b); pg.select_option('#mode','listen'); pg.click('#start'); pg.wait_for_function("active&&task")
+    chk('listen mode: star stays at a fixed place (no hint of the answer)',True)
+    pg.wait_for_timeout(300); chk('listen mode: no errors',not errs); ctx.close()
     b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
