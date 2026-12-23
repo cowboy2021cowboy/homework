@@ -1,7 +1,7 @@
 /* Local, per-child save. Key is separate from the learning data (liam-world-v7:<profile>). Corrupt/odd data falls back to a fresh world. */
 export const KEY = 'liam-world-v7:';
 export const KINDS = ['wood', 'brick', 'glass', 'roof', 'star'];
-export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', best: 0, finished: 0, words: 0 });
+export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', chars: [], quests: [], rounds: 0, best: 0, finished: 0, words: 0 });
 const num = v => typeof v === 'number' && Number.isFinite(v);
 export function sanitize(x) {
   const f = fresh(); if (!x || x.version !== 2) return f;
@@ -14,6 +14,9 @@ export function sanitize(x) {
     outfit: Number.isInteger(x.outfit) ? ((x.outfit % 6) + 6) % 6 : 0,
     hat: ['none', 'crown', 'cap', 'flower', 'party'].includes(x.hat) ? x.hat : 'none',
     view: x.view === 'third' ? 'third' : 'first',
+    chars: Array.isArray(x.chars) ? [...new Set(x.chars.filter(c => typeof c === 'string' && c.length === 1 && /[\u4e00-\u9fff]/.test(c)))].slice(0, 120) : [],
+    quests: Array.isArray(x.quests) ? [...new Set(x.quests.filter(q => typeof q === 'string' && q.length < 8))].slice(0, 20) : [],
+    rounds: num(x.rounds) ? Math.max(0, Math.min(9999, x.rounds | 0)) : 0,
     cp: typeof x.cp === 'string' && x.cp.length < 10 ? x.cp : 'spawn',
     best: num(x.best) ? Math.max(0, Math.min(3, x.best | 0)) : 0, finished: num(x.finished) ? Math.max(0, Math.min(999, x.finished | 0)) : 0, words: num(x.words) ? Math.max(0, x.words | 0) : 0,
   };

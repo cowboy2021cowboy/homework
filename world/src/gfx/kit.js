@@ -29,7 +29,7 @@ export function createKit(scene) {
     label(text, hex, w = 3, h = 1.2, bg = '#fff9e9', fg = '#234b40', fontPx = 160) {
       const tex = new DynamicTexture('lbl', { width: 512, height: Math.round(512 * h / w) }, scene, false); const ctx = tex.getContext();
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512); ctx.fillStyle = fg; ctx.font = `bold ${fontPx}px system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, Math.round(256 * h / w)); tex.update();
-      const m = MeshBuilder.CreatePlane('lab', { width: w, height: h }, scene); const mm = new StandardMaterial('lm', scene); mm.diffuseTexture = tex; mm.emissiveTexture = tex; mm.specularColor = Color3.Black(); mm.disableLighting = true; m.material = mm; return m;
+      const m = MeshBuilder.CreatePlane('lab', { width: w, height: h }, scene); const mm = new StandardMaterial('lm', scene); mm.diffuseTexture = tex; mm.emissiveTexture = tex; mm.specularColor = Color3.Black(); mm.disableLighting = true; mm.backFaceCulling = false; m.material = mm; m.tex = tex; return m;
     },
     shade(mesh) { mesh.freezeWorldMatrix(); mesh.isPickable = false; return mesh; },
     V: Vector3,

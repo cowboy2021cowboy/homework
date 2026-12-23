@@ -13,6 +13,8 @@ import { buildWorld, WORDS, TILE_CYCLE, TILE_SOLID, TILE_WARN } from './zones/wo
 import { createCars } from './systems/vehicle.js';
 import { createBuild, BLOCK_NAMES } from './systems/build.js';
 import { createLocalNet } from './systems/net.js';
+import { createLearn } from './systems/learn.js';
+import { buildLearn } from './zones/learn.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -41,7 +43,7 @@ if (!LOW) {
 const cam = new FreeCamera('cam', new Vector3(0, 6, -10), scene); cam.minZ = .3; cam.maxZ = 600; cam.fov = .95;
 const kit = createKit(scene);
 if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCaster(m); m.receiveShadows = true; };
-const phys = createPhysics(), W = buildWorld(kit, phys), fx = createFx(kit, LOW ? 24 : 60);
+const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
 if (shadows) { for (const m of scene.meshes) if (m.sourceMesh && m.name === 't') shadows.addShadowCaster(m); }   /* tree instances */
 /* sky dome (vertical gradient) + sun */
@@ -65,8 +67,8 @@ const petBy = k => pets.find(p => p.kind === k);
 for (const p of pets) p.lab.setEnabled(!st.pets.includes(p.kind));
 
 /* ---- friends (LocalNet) ---- */
-const net = createLocalNet(), friendAv = new Map();
-for (const f of net.friends()) { const a = createAvatar(kit, { outfit: f.outfit, hat: f.hat, fur: '#f1eadb' }); a.noBlob = !!shadows; friendAv.set(f.id, a); }
+const net = createLocalNet(), friendAv = new Map(), bubbles = new Map();
+for (const f of net.friends()) { const a = createAvatar(kit, { outfit: f.outfit, hat: f.hat, fur: '#f1eadb' }); a.noBlob = !!shadows; friendAv.set(f.id, a); const bb = kit.label('', '', 2.6, 1.3, '#fff', '#234b40', 100); bb.billboardMode = 7; bb.setEnabled(false); bubbles.set(f.id, bb); }
 
 /* ---- systems ---- */
 const cars = createCars(kit, phys, W.carSpawns); if (shadows) { for (const c of cars.cars) c.shadow.setEnabled(false); for (const p of pets) p.shadow.setEnabled(false); }
@@ -80,14 +82,20 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
 function flash() { const f = $('fade'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
-function hud() { $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; }
+function hud() { $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
 hud();
+/* ---- learning: hear-and-find station, quests, wall of characters ---- */
+function learnHud() { const q = learn.current(); $('quest').hidden = !q || learn.active; if (q) { $('qIcon').textContent = q.icon; $('qZh').textContent = q.zh; $('qPy').textContent = q.py; } $('round').hidden = !learn.active; if (learn.active) $('rDots').textContent = [0, 1, 2, 3, 4].map(i => i < learn.round ? '●' : '○').join(' '); hud(); }
+const learn = createLearn(kit, audio, st, fx, { profile, toast: (t, ms) => say(t, ms), touch: () => touch(), persist: () => persist(), wall: () => W.drawWall(st.chars), hud: () => learnHud() });
+W.drawWall(st.chars);
+$('quest').onclick = () => { const q = learn.current(); if (q) learn.say(q.zh); }; $('rReplay').onclick = () => learn.replay(); $('rQuit').onclick = () => { learn.cancel(); learn.cool = true; };
+learnHud();
 let dirty = false; const persist = () => { st.blocks = build.serialize(); if (save(localStorage, profile, st)) dirty = false; }; const touch = () => { dirty = true; };
 setInterval(() => { if (dirty) persist(); }, 15000); addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
 /* ---- word signs: exposure only (never a right/wrong answer) ---- */
-const seen = new Map();
-function exposure(word) { const now = performance.now(); if (now - (seen.get(word) || -1e9) < 90000) return; seen.set(word, now); st.words++; touch(); const d = exposureEvent(word, profile); window.dispatchEvent(new CustomEvent('liam-world:exposure', { detail: d })); say(word + '  ' + WORDS[word][0], 2600); audio.say(word); }
+const seen = new Map(); let qTick = 0;
+function exposure(word) { const now = performance.now(); if (now - (seen.get(word) || -1e9) < 90000) return; seen.set(word, now); st.words++; touch(); const d = exposureEvent(word, profile); window.dispatchEvent(new CustomEvent('liam-world:exposure', { detail: d })); say(word + '  ' + WORDS[word][0], 2600); audio.clip(word); }
 
 /* ---- UI wiring ---- */
 $('sound').onclick = () => { audio.on = !audio.on; $('sound').textContent = audio.on ? '🔊' : '🔇'; };
@@ -119,7 +127,7 @@ $('viewBtn').onclick = () => setView(camera.fp ? 'third' : 'first');
 setView(st.view, true);
 document.querySelectorAll('#build [data-block]').forEach(b => { b.title = BLOCK_NAMES[b.dataset.block]; });
 
-function enterCar(c) { driving = c; c.driven = true; av.setVisible(true); audio.honk(); say('开车！摇杆控制方向', 2500); }
+function enterCar(c) { learn.flags.drove = true; driving = c; c.driven = true; av.setVisible(true); audio.honk(); say('开车！摇杆控制方向', 2500); }
 function exitCar() { const c = driving; if (!c) return; c.driven = false; driving = null; me.x = c.body.x + Math.cos(c.yaw) * 2.3; me.z = c.body.z - Math.sin(c.yaw) * 2.3; me.y = Math.max(c.body.y, phys.groundBelow(me.x, me.z, c.body.y + 1) || 0); me.vx = me.vz = me.vy = 0; c.speed = 0; }
 
 /* ---- the step ---- */
@@ -148,7 +156,7 @@ function step(dt) {
     const spd = I.run ? RUN : WALK;   /* full stick = walk (precise for platforms); the run button is the boost */
     ev = stepCharacter(phys, me, dt, mag > 0.05 ? wx / mag * Math.min(1, mag) : 0, mag > 0.05 ? wz / mag * Math.min(1, mag) : 0, mag > .05 ? spd : 0, J, I.jumpHeld);
     if (mag > .1) { const ty = Math.atan2(wx, wz); let d = ty - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; yaw += d * Math.min(1, dt * 14); dancing = false; emote = emote && emote.s === 'wave' ? null : emote; }
-    if (ev.jumped) audio.jump(); if (ev.landed) audio.land(); if (ev.bounced) { audio.boing(); camera.shake = .15; fx.burst(me.x, me.y + .3, me.z, 10, 3); }
+    if (ev.jumped) audio.jump(); if (ev.landed) audio.land(); if (ev.bounced) { learn.flags.bounced = true; audio.boing(); camera.shake = .15; fx.burst(me.x, me.y + .3, me.z, 10, 3); }
     if (me.bonked) { me.bonked = false; audio.bump(); camera.shake = .25; say('哎呀，弹开啦！', 1200); }
     if (camera.fp) yaw = camera.yaw;
     if (me.y < W.killY) respawn();
@@ -167,6 +175,8 @@ function step(dt) {
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); p.moving = d > .5; if (p.moving) { const k = Math.min(d, spd * dt); p.x += dx / d * k; p.z += dz / d * k; p.yaw = Math.atan2(dx, dz); }
   }
   net.update(dt, me);
+  learn.update(dt, me, !!driving || buildOn);
+  if (++qTick % 20 === 0) { const q = learn.check({ cat: st.pets.includes(0), drove: learn.flags.drove, bounced: learn.flags.bounced, blocks: build.count(), coins: st.coins.length, best: st.best }); if (q) { audio.win(); fx.burst(me.x, me.y + 1.5, me.z, 36, 7); say('✅ ' + q.zh + '！', 2800); learn.say(q.zh); learnHud(); persist(); } }
   fx.update(dt);
   build.update(buildOn, me.x, me.z, yaw);
 }
@@ -179,7 +189,9 @@ function render(alpha, d) {
   if (driving) { const c = driving; av.root.scaling.setAll(.75); av.update(dt, 'sit'); av.place(c.body.x - Math.sin(c.yaw) * .2, c.body.y + .5, c.body.z - Math.cos(c.yaw) * .2, c.yaw, c.body.y); }
   else { av.root.scaling.setAll(1); av.update(dt, s, sp); const gy = phys.groundBelow(me.x, me.z, me.y); av.place(me.x, me.y, me.z, yaw, gy); }
   for (const p of pets) { p.update(dt, p.moving); const gy = phys.groundBelow(p.x, 50, 50) === -Infinity ? 0 : 0; void gy; p.place(p.x, Math.max(0, phys.groundBelow(p.x, p.z, 4)), p.z, p.yaw); }
-  for (const f of net.friends()) { const a = friendAv.get(f.id); a.update(dt, f.state); a.place(f.x, 0, f.z, f.yaw, 0); }
+  for (const f of net.friends()) { const a = friendAv.get(f.id); a.update(dt, f.state); a.place(f.x, 0, f.z, f.yaw, 0); const bub = bubbles.get(f.id);
+    if (f.sayNew && f.say) { f.sayNew = false; const g = bub.tex.getContext(); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#3b82f6'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242); g.fillStyle = '#234b40'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 120px system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'; g.fillText(f.say[0], 256, 100); g.font = '58px system-ui'; g.fillStyle = '#3b82f6'; g.fillText(f.say[1], 256, 205); bub.tex.update(); if (Math.hypot(f.x - me.x, f.z - me.z) < 9) audio.clip(f.say[0]); }
+    bub.setEnabled(!!f.say); bub.position.set(f.x, 2.9, f.z); }
   for (const t of W.tiles) { t.m.setEnabled(t.b.solid || (T + t.phase) % TILE_CYCLE > TILE_CYCLE - .35); t.m.position.y = 8.0 + (t.warn ? Math.sin(T * 40) * .06 : 0); }
   for (const a of W.animated) if (a.kind === 'mover') a.m.position.set((a.b.minx + a.b.maxx) / 2, a.b.miny + .4, (a.b.minz + a.b.maxz) / 2);
   for (const b of W.bars) { b.m.rotation.y = -b.bar.angle; }
@@ -208,4 +220,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
