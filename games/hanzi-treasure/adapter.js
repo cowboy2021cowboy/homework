@@ -7,6 +7,6 @@
   window.addEventListener('hanzi-treasure:complete', e => {
     const d = e.detail || {}, p = pid();
     if (!p || d.profileId !== p || d.gameId !== 'hanzi-treasure') return;
-    try { const all = JSON.parse(localStorage.getItem('zhGameLast') || '{}'); (all[p] = all[p] || {})['hanzi-treasure'] = { done: true, tasks: d.tasksCompleted, date: new Date().toISOString() }; localStorage.setItem('zhGameLast', JSON.stringify(all)); } catch (x) {}
+    try { const all = JSON.parse(localStorage.getItem('zhGameLast') || '{}'); (all[p] = all[p] || {})['hanzi-treasure'] = { done: true, tasks: d.tasksCompleted, gems: d.gems || 0, date: new Date().toISOString() }; localStorage.setItem('zhGameLast', JSON.stringify(all)); } catch (x) {}
   });
 })();

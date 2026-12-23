@@ -3,3 +3,5 @@
 .back{font-weight:700;text-decoration:none;color:#244d39;background:#fff8dc;border-radius:14px;padding:8px 14px;box-shadow:0 3px 0 #c9b77e;margin-right:12px;white-space:nowrap}
 header{gap:8px}
 [hidden]{display:none!important}
+
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#173f35;color:#fff8dc;padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px #0004;z-index:20}
