@@ -1,4 +1,4 @@
-import { Engine, Scene, Vector3, Color3, Color4, FreeCamera, HemisphericLight, DirectionalLight, Mesh } from './bjs.js';
+import { Engine, Scene, Vector3, Color3, Color4, FreeCamera, HemisphericLight, DirectionalLight, Mesh, MeshBuilder, StandardMaterial, DynamicTexture, Texture, ShadowGenerator, ImageProcessingConfiguration } from './bjs.js';
 import { createLoop } from './core/loop.js';
 import { createPhysics, newBody, stepCharacter, WALK, RUN } from './core/physics.js';
 import { createInput } from './core/input.js';
@@ -24,21 +24,37 @@ setTimeout(() => { try { localStorage.setItem(BOOT, JSON.stringify({ open: 0, fa
 
 let st = load(localStorage, profile);
 const audio = createAudio(); audio.on = !(Q.get('mute') === '1');
-const engine = new Engine(canvas, false, { stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }, true);
-let scale = LOW ? 2 : Math.max(1, (window.devicePixelRatio || 1) / 1.5); engine.setHardwareScalingLevel(scale);
+const engine = new Engine(canvas, !LOW, { stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }, true);
+let scale = LOW ? 2 : Math.max(1, (window.devicePixelRatio || 1) / 2); const BASE_SCALE = scale; engine.setHardwareScalingLevel(scale);   /* native pixels (3x phones render at 1.5x), anti-aliased */
 const scene = new Scene(engine); scene.clearColor = new Color4(.62, .84, .96, 1); scene.fogMode = Scene.FOGMODE_LINEAR; scene.fogStart = 70; scene.fogEnd = 190; scene.fogColor = new Color3(.74, .9, .98);
 scene.skipPointerMovePicking = true; scene.autoClearDepthAndStencil = true;
-new HemisphericLight('sky', new Vector3(.2, 1, .1), scene).intensity = .8; const sun = new DirectionalLight('sun', new Vector3(-.5, -1, -.35), scene); sun.intensity = .45;
+const hemi = new HemisphericLight('sky', new Vector3(.2, 1, .1), scene); hemi.intensity = .72; hemi.diffuse = new Color3(1, .98, .94); hemi.groundColor = new Color3(.42, .5, .36);
+const SUN_DIR = new Vector3(-.5, -1, -.38).normalize(), sun = new DirectionalLight('sun', SUN_DIR.clone(), scene); sun.intensity = .78; sun.diffuse = new Color3(1, .95, .82);
+/* image processing: filmic tone mapping + a little contrast + soft vignette */
+const ip = scene.imageProcessingConfiguration; ip.toneMappingEnabled = !LOW; ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES; ip.exposure = 1.0; ip.contrast = 1.18; ip.vignetteEnabled = !LOW; ip.vignetteWeight = 1.6; ip.vignetteStretch = .4; ip.vignetteColor = new Color4(0, 0, 0, 0);
+/* real-time shadows that follow the player (shadow map covers 2 x 34 m around the camera target) */
+let shadows = null;
+if (!LOW) {
+  sun.autoUpdateExtends = false; sun.autoCalcShadowZBounds = false; sun.shadowMinZ = 1; sun.shadowMaxZ = 130; sun.orthoLeft = -34; sun.orthoRight = 34; sun.orthoTop = 34; sun.orthoBottom = -34;
+  shadows = new ShadowGenerator(Q.get('sm') === '2048' ? 2048 : 1024, sun); shadows.usePercentageCloserFiltering = true; shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM; shadows.bias = .0007; shadows.normalBias = .03; shadows.setDarkness(.42);
+}
 const cam = new FreeCamera('cam', new Vector3(0, 6, -10), scene); cam.minZ = .3; cam.maxZ = 600; cam.fov = .95;
-const kit = createKit(scene), phys = createPhysics(), W = buildWorld(kit, phys), fx = createFx(kit, LOW ? 24 : 60);
+const kit = createKit(scene);
+if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCaster(m); m.receiveShadows = true; };
+const phys = createPhysics(), W = buildWorld(kit, phys), fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
+if (shadows) { for (const m of scene.meshes) if (m.sourceMesh && m.name === 't') shadows.addShadowCaster(m); }   /* tree instances */
+/* sky dome (vertical gradient) + sun */
+{ const tex = new DynamicTexture('skyT', { width: 8, height: 256 }, scene, false), g = tex.getContext(), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#1b66d0'); gr.addColorStop(.4, '#4aa8f0'); gr.addColorStop(.5, '#bfe6fa'); gr.addColorStop(1, '#e4f4ec'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); tex.update();
+  const dome = MeshBuilder.CreateSphere('sky', { diameter: 900, segments: 16, sideOrientation: Mesh.BACKSIDE }, scene), dm = new StandardMaterial('skyM', scene); dm.emissiveTexture = tex; dm.disableLighting = true; dm.fogEnabled = false; dm.backFaceCulling = false; dome.material = dm; dome.infiniteDistance = true; dome.isPickable = false; dome.renderingGroupId = 0; dome.applyFog = false;
+  const sunM = MeshBuilder.CreateSphere('sunball', { diameter: 70, segments: 12 }, scene), sm = new StandardMaterial('sunM', scene); sm.emissiveColor = new Color3(1, .97, .8); sm.disableLighting = true; sm.fogEnabled = false; sunM.material = sm; sunM.position = SUN_DIR.scale(-380); sunM.infiniteDistance = false; sunM.isPickable = false; }
 
 /* ---- clouds ---- */
 const clouds = []; for (let i = 0; i < 9; i++) { const n = kit.node('cl', null, (i * 53) % 300 - 150, 36 + (i % 3) * 7, (i * 97) % 260 - 130); for (const [x, y, z, d] of [[0, 0, 0, 9], [-5, -1, 1, 6], [5, -1, 0, 7]]) kit.ball(d, '#ffffff', n, x, y, z, 1.4, .55, 1, { glow: .6 }); clouds.push(n); }
 
 /* ---- player ---- */
 const me = newBody(W.spawn.x, 0, W.spawn.z); let yaw = 0, emote = null, dancing = false, avState = 'idle';
-const av = createAvatar(kit, { outfit: st.outfit, hat: st.hat });
+const av = createAvatar(kit, { outfit: st.outfit, hat: st.hat }); av.noBlob = !!shadows;
 function cpPos(id) { if (id === 'spawn') return { x: W.spawn.x, y: 0, z: W.spawn.z }; const c = W.checkpoints.find(c => c.id === id); return c ? { x: c.x, y: c.y + .05, z: c.z } : { x: W.spawn.x, y: 0, z: W.spawn.z }; }
 function respawn(toast = true) { const p = cpPos(st.cp); Object.assign(me, { x: p.x, y: p.y + .3, z: p.z, vx: 0, vy: 0, vz: 0, knocked: false }); camera.snap(p.x, p.y, p.z); flash(); audio.boing(); if (toast) say('没关系，再来一次！'); }
 respawn(false);
@@ -50,10 +66,11 @@ for (const p of pets) p.lab.setEnabled(!st.pets.includes(p.kind));
 
 /* ---- friends (LocalNet) ---- */
 const net = createLocalNet(), friendAv = new Map();
-for (const f of net.friends()) { const a = createAvatar(kit, { outfit: f.outfit, hat: f.hat, fur: '#f1eadb' }); friendAv.set(f.id, a); }
+for (const f of net.friends()) { const a = createAvatar(kit, { outfit: f.outfit, hat: f.hat, fur: '#f1eadb' }); a.noBlob = !!shadows; friendAv.set(f.id, a); }
 
 /* ---- systems ---- */
-const cars = createCars(kit, phys, W.carSpawns), build = createBuild(kit, phys, W.buildPad, st); build.restore(st.blocks);
+const cars = createCars(kit, phys, W.carSpawns); if (shadows) { for (const c of cars.cars) c.shadow.setEnabled(false); for (const p of pets) p.shadow.setEnabled(false); }
+const build = createBuild(kit, phys, W.buildPad, st); build.restore(st.blocks);
 cars.onBump = () => { audio.bump(); camera.shake = .2; }; cars.onFall = () => say('小车回到路上了');
 let driving = null, buildOn = false;
 const input = createInput(document);
@@ -94,6 +111,12 @@ OUTFITS.forEach((c, i) => { const b = document.createElement('button'); b.style.
 const HAT_ICON = { none: '🚫', crown: '👑', cap: '🧢', flower: '🌸', party: '🎉' };
 HATS.forEach(h => { const b = document.createElement('button'); b.textContent = HAT_ICON[h]; b.onclick = () => { st.hat = h; av.setHat(h); audio.pop(); touch(); }; hs.append(b); });
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+/* ---- first / third person ---- */
+const paws = [-1, 1].map(s => { const p = kit.ball(.12, '#2b2b33', null, 0, 0, 0, 1, 1.3, 1, { noShadow: true }); p.parent = cam; p.position.set(s * .2, -.24, .5); p.renderingGroupId = 1; p.isPickable = false; p.receiveShadows = false; const pad = kit.ball(.06, '#ff9aa8', null, 0, 0, 0, 1, .8, .5, { noShadow: true }); pad.parent = p; pad.position.set(0, .03, .06); pad.renderingGroupId = 1; return p; });
+scene.setRenderingAutoClearDepthStencil(1, true, true, true);
+function setView(v, quiet) { st.view = v; camera.fp = v === 'first'; if (camera.fp) { camera.fpPitch = -.08; } else { camera.pitch = .42; } cam.minZ = camera.fp ? .08 : .3; $('viewBtn').classList.toggle('on', camera.fp); $('viewBtn').textContent = camera.fp ? '👁' : '🎥'; $('cross').hidden = !camera.fp; for (const p of paws) p.setEnabled(camera.fp); if (!quiet) { say(camera.fp ? '第一人称：拖动屏幕看四周' : '第三人称视角', 2000); touch(); } }
+$('viewBtn').onclick = () => setView(camera.fp ? 'third' : 'first');
+setView(st.view, true);
 document.querySelectorAll('#build [data-block]').forEach(b => { b.title = BLOCK_NAMES[b.dataset.block]; });
 
 function enterCar(c) { driving = c; c.driven = true; av.setVisible(true); audio.honk(); say('开车！摇杆控制方向', 2500); }
@@ -109,7 +132,7 @@ function step(dt) {
   for (const t of W.tiles) { const ph = (T + t.phase) % TILE_CYCLE, solid = ph < TILE_SOLID; t.b.solid = solid; t.warn = ph > TILE_WARN && ph < TILE_SOLID; }
   /* keyboard build shortcuts */
   if (P.has('KeyB')) $('buildBtn').onclick(); if (buildOn) { if (P.has('KeyF') || (A && !driving)) placeBlock(); if (P.has('KeyX')) $('bDel').click(); if (P.has('KeyZ')) $('bUndo').click(); if (P.has('KeyR')) $('bRot').click(); }
-  if (P.has('KeyQ')) $('emoteWave').onclick(); if (P.has('KeyC')) $('emoteDance').onclick();
+  if (P.has('KeyV')) $('viewBtn').onclick(); if (P.has('KeyQ')) $('emoteWave').onclick(); if (P.has('KeyC')) $('emoteDance').onclick();
   /* act button */
   if (A && !buildOn) {
     if (driving) { exitCar(); } else { const c = cars.nearest(me.x, me.z); if (c) enterCar(c); else if (Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2) $('wardrobe').hidden = false; else { emote = { s: 'wave', t: 2 }; dancing = false; audio.pop(); } }
@@ -127,6 +150,7 @@ function step(dt) {
     if (mag > .1) { const ty = Math.atan2(wx, wz); let d = ty - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; yaw += d * Math.min(1, dt * 14); dancing = false; emote = emote && emote.s === 'wave' ? null : emote; }
     if (ev.jumped) audio.jump(); if (ev.landed) audio.land(); if (ev.bounced) { audio.boing(); camera.shake = .15; fx.burst(me.x, me.y + .3, me.z, 10, 3); }
     if (me.bonked) { me.bonked = false; audio.bump(); camera.shake = .25; say('哎呀，弹开啦！', 1200); }
+    if (camera.fp) yaw = camera.yaw;
     if (me.y < W.killY) respawn();
   }
   /* checkpoints, finish, coins, pets, signs */
@@ -148,6 +172,7 @@ function step(dt) {
 }
 function render(alpha, d) {
   frames++; const dt = d || 1 / 60;
+  const hideAv = camera.fp; if (av.hidden !== hideAv) av.setVisible(!hideAv);
   /* avatar pose */
   const sp = Math.hypot(me.vx, me.vz); let s = 'idle';
   if (driving) s = 'sit'; else if (!me.grounded) s = me.vy > 0 ? 'jump' : 'fall'; else if (sp > 7.2) s = 'run'; else if (sp > .6) s = 'walk'; else if (emote) { s = emote.s; emote.t -= dt; if (emote.t <= 0) emote = null; } else if (dancing) s = 'dance';
@@ -161,14 +186,20 @@ function render(alpha, d) {
   for (const p of W.pickups) if (!p.got) { p.m.rotation.y = T * 2.6; p.m.position.y = p.y + Math.sin(T * 3 + p.x) * .12; }
   for (const c of clouds) { c.position.x += dt * .8; if (c.position.x > 170) c.position.x = -170; }
   /* camera */
-  if (driving) camera.update(dt, { x: driving.body.x, y: driving.body.y, z: driving.body.z }, I.drag, driving.yaw, 13); else camera.update(dt, { x: me.x, y: me.y, z: me.z }, I.drag, null, buildOn ? 11 : 9);
+  if (camera.fp) {
+    if (driving) camera.updateFP(dt, { x: driving.body.x - Math.sin(driving.yaw) * .3, y: driving.body.y + 1.3, z: driving.body.z - Math.cos(driving.yaw) * .3 }, I.drag, driving.yaw); else camera.updateFP(dt, { x: me.x, y: me.y + 1.55, z: me.z }, I.drag, null);
+    const w = Math.min(1, Math.hypot(me.vx, me.vz) / 6), sw = Math.sin(T * 9) * .04 * w, up = me.grounded ? 0 : .12;
+    paws[0].position.set(-.2, -.24 + sw + up, .5 + sw); paws[1].position.set(.2, -.24 - sw + up, .5 - sw); for (const p of paws) p.setEnabled(!driving);
+  } else if (driving) camera.update(dt, { x: driving.body.x, y: driving.body.y, z: driving.body.z }, I.drag, driving.yaw, 13); else camera.update(dt, { x: me.x, y: me.y, z: me.z }, I.drag, null, buildOn ? 11 : 9);
+  if (shadows) sun.position.set(camera.tx - SUN_DIR.x * 70, camera.ty - SUN_DIR.y * 70, camera.tz - SUN_DIR.z * 70);
   /* HUD */
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.classList.remove('on'); }
   const lab = buildOn ? '放' : driving ? '下车' : cars.nearest(me.x, me.z) ? '上车' : Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2 ? '衣柜' : '👋';
   if ($('actLabel').textContent !== lab) $('actLabel').textContent = lab;
   $('wardrobeBtn').hidden = !(Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
   /* adaptive resolution: if the device is slow, render fewer pixels (the game itself is unchanged) */
-  slow += dt; if (slow > 3) { const fps = engine.getFps(); if (fps && fps < 24 && scale < 2.4) { scale += .3; engine.setHardwareScalingLevel(scale); } slow = 0; }
+  slow += dt; if (slow > 3 && frames > 120) { const fps = engine.getFps(); if (fps && fps < 40 && scale < 2.2) { scale += .25; engine.setHardwareScalingLevel(scale); } slow = 0; }
+  W.tick && W.tick(T);
   scene.render();
 }
 const loop = createLoop(step, render, 60, readInput);
@@ -177,4 +208,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

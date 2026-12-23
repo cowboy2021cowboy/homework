@@ -1,5 +1,13 @@
 /* Builds the whole world: plaza island, home, build pad, roads, the 3-stage Obby in the sea, coins, pets, signs. Returns everything the systems need. */
-import { Mesh } from '../bjs.js';
+import { Mesh, DynamicTexture, StandardMaterial, Color3 } from '../bjs.js';
+/* small procedural textures (no image files): grass blades and sea ripples, tiled across the ground */
+function procTex(scene, size, base, marks, seed) {
+  const t = new DynamicTexture('pt', { width: size, height: size }, scene, true), g = t.getContext(); let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = base; g.fillRect(0, 0, size, size);
+  for (const [color, n, len, wd] of marks) { g.strokeStyle = color; g.lineWidth = wd; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const x = r() * size, y = r() * size, a = (r() - .5) * 1.2 - 1.57; for (const [ox, oy] of [[0, 0], [-size, 0], [size, 0], [0, -size], [0, size]]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * len, y + oy + Math.sin(a) * len); g.stroke(); } } }
+  t.update(); return t;
+}
+function texMat(scene, tex, u, v, glow = .12) { const m = new StandardMaterial('tm', scene); tex.uScale = u; tex.vScale = v; m.diffuseTexture = tex; m.specularColor = Color3.Black(); m.emissiveColor = new Color3(glow, glow, glow); return m; }
 export const WORDS = { 跑: ['pǎo', 'run'], 跳: ['tiào', 'jump'], 家: ['jiā', 'home'], 车: ['chē', 'car'], 建: ['jiàn', 'build'] };
 export const R_ISLAND = 36;
 export const TILE_CYCLE = 4.5, TILE_SOLID = 3.8, TILE_WARN = 3.0, TILE_STAGGER = .5;   /* blinking tiles: solid 3.8 s of every 4.5 s (gone only 0.7 s, wobbling for 0.8 s first), each tile 0.5 s behind the previous */
@@ -7,9 +15,11 @@ export function buildWorld(kit, phys) {
   const W = { pads: [], checkpoints: [], pickups: [], signs: [], carSpawns: [], petSpots: [], bars: [], tiles: [], finish: null, buildPad: { x0: -6, x1: 6, z0: -21, z1: -9 }, wardrobe: { x: -18.2, z: 3.6 }, spawn: { x: 0, y: 0, z: 7 }, killY: -9, animated: [] };
   const { box, ball, cyl, disc, mat } = kit, scene = kit.scene;
   /* ---- sea, island ---- */
-  const sea = disc(500, '#3f8fd6', null, 0, -3, 0, { glow: .25 }); kit.shade(sea);
+  const seaTex = procTex(scene, 256, '#3b86d0', [['#5aa6e8', 140, 18, 3], ['#2f6fb8', 90, 14, 3], ['#ffffff55', 40, 8, 2]], 11), sea = disc(500, '#3f8fd6', null, 0, -3, 0, { noShadow: true }); sea.material = texMat(scene, seaTex, 90, 90, .22); kit.shade(sea);
+  W.tick = t => { seaTex.uOffset = t * .004; seaTex.vOffset = Math.sin(t * .13) * .02; };
   kit.shade(cyl(R_ISLAND * 2 - 4, R_ISLAND * 2 - 10, 4, '#9b7a5a', null, 0, -2, 0, 48));
   kit.shade(cyl(R_ISLAND * 2, R_ISLAND * 2, .3, '#7ac36a', null, 0, -.15, 0, 48, { glow: .35 }));
+  const grassTex = procTex(scene, 512, '#74bd62', [['#8ad06f', 900, 9, 2], ['#5fa653', 700, 8, 2], ['#a6dc7a', 160, 7, 2], ['#ffe9a8', 30, 3, 3]], 5), gd = disc(R_ISLAND, '#7ac36a', null, 0, .008, 0, { noShadow: true }); gd.material = texMat(scene, grassTex, 26, 26, .1); kit.shade(gd);
   phys.addIsland(0, 0, R_ISLAND, 0);
   kit.shade(disc(9, '#eadcb6', null, 0, .03, 0)); kit.shade(disc(6.2, '#f6ecd0', null, 0, .045, 0));
   kit.shade(disc(31, '#6b7280', null, 0, .02, 0)); kit.shade(disc(23.2, '#7ac36a', null, 0, .035, 0, { glow: .35 }));

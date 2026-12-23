@@ -1,4 +1,4 @@
-# Liam's World (熊猫乐园) — architecture (v7.5)
+# Liam's World (熊猫乐园) — architecture (v7.6)
 
 Goal: a free-play 3D playground a 5-year-old who plays Roblox actually wants to come back to: **move, jump, collect, race, build, dress up, find pets** — with Chinese words appearing naturally in the world (exposure only, never a quiz).
 
@@ -28,12 +28,16 @@ tests/world.e2e.py             browser tests (real WebGL2): autopilot finishes t
 * **Always something to do**: coins, 3 obby stages, trampolines, moving platforms, blinking tiles, 2 cars, 3 pets to find, wardrobe, block building, emotes, friendly bots.
 * **Learning stays out of the way**: standing near a sign (跑 跳 家 车 建) speaks the word and emits `liam-world:exposure`. It is exposure, not a right/wrong answer, never recorded in the Forest.
 
+## View and picture quality (v7.6)
+* **First person is the default** (drag to look, finger right = look right, finger up = look up; paws swing in view; crosshair for building); the 👁/🎥 button (key V) switches to third person. The choice is saved in the child's save.
+* Picture: MSAA, native pixel resolution (3x phones render at 1.5x), real-time soft shadows that follow the player, ACES tone mapping + contrast + vignette, gradient sky dome with sun, procedural grass and animated sea textures, smoother avatar geometry. If a device is slow the resolution drops step by step (never the game logic). `?low=1` or two failed starts = low mode (no shadows/MSAA/tone mapping).
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
 
 ## Rebuild
-`cd world && npm install && sh build.sh` (Babylon.js is bundled and tree-shaken, ~1.7 MB, no CDN).
+`cd world && npm install && sh build.sh` (Babylon.js is bundled and tree-shaken, ~1.9 MB, no CDN).
 
 ## Not done (honest list)
 Real multiplayer (needs a backend + parent approval; `net.js` is the seam), glTF models / skeletal animation, Havok physics, real-device tests (iPad/iPhone/Fire), frame-rate measurement on a real iPad.

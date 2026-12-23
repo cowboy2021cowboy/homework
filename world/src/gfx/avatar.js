@@ -23,7 +23,7 @@ export function createAvatar(kit, o = {}) {
   const leg = (sx) => { const p = kit.node('leg', body, sx * .26, -.42, 0); kit.capsule(.2, .5, dark, p, 0, -.18, 0); return p; };
   const armL = arm(-1), armR = arm(1), legL = leg(-1), legR = leg(1);
   kit.ball(.45, dark, body, 0, -.1, -.5, 1, 1, 1).scaling.set(.5, .5, .5);   /* tail */
-  const shadow = kit.disc(.6, '#000000', null, 0, .03, 0, { alpha: .22 }); shadow.parent = null;
+  const shadow = kit.disc(.6, '#000000', null, 0, .03, 0, { alpha: .22, noShadow: true }); shadow.parent = null;
   const av = { root, shadow, state: 'idle', phase: 0, t: 0, hat: 'none', hidden: false };
   const cur = { aL: 0, aR: 0, lL: 0, lR: 0, bob: 0, lean: 0, spin: 0, armZ: 0, bodyY: 0.62, roll: 0 };
   av.setOutfit = i => { scarf.material = kit.mat(OUTFITS[((i % 6) + 6) % 6]); av.outfit = i; };
@@ -53,7 +53,7 @@ export function createAvatar(kit, o = {}) {
     body.position.y = cur.bodyY + cur.bob; body.rotation.x = cur.lean; body.rotation.z = cur.roll; body.rotation.y = state === 'dance' ? spin : k(body.rotation.y, 0, f);
     head.rotation.x = -cur.lean * .6; mouth.scaling.y = state === 'jump' || state === 'dance' ? .9 : .5;
   };
-  av.place = (x, y, z, yaw, gy = y) => { root.position.set(x, y, z); root.rotation.y = yaw; const hgt = Math.max(0, y - gy), sc = Math.max(.4, 1 - hgt * .08); shadow.position.set(x, gy + 0.03, z); shadow.scaling.set(sc, sc, sc); shadow.setEnabled(!av.hidden && gy > -50); };
+  av.place = (x, y, z, yaw, gy = y) => { root.position.set(x, y, z); root.rotation.y = yaw; const hgt = Math.max(0, y - gy), sc = Math.max(.4, 1 - hgt * .08); shadow.position.set(x, gy + 0.03, z); shadow.scaling.set(sc, sc, sc); shadow.setEnabled(!av.noBlob && !av.hidden && gy > -50); };
   av.setVisible = v => { av.hidden = !v; root.setEnabled(v); shadow.setEnabled(v); };
   return av;
 }
