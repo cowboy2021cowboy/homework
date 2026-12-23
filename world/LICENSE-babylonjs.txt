@@ -1,0 +1,4 @@
+Babylon.js (@babylonjs/core 9.40.0) is bundled, tree-shaken, into world.js.
+Copyright (c) Babylon.js contributors. Licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+Source: https://github.com/BabylonJS/Babylon.js

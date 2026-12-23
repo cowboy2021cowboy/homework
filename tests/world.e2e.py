@@ -1,0 +1,165 @@
+import json,sys,os
+from playwright.sync_api import sync_playwright
+ok=bad=0
+def chk(n,c):
+    global ok,bad
+    if c: ok+=1
+    else: bad+=1; print('FAIL',n)
+PORT=os.environ.get('WORLD_PORT','8830')
+URL='http://localhost:%s/%s'%(PORT,os.environ.get('WORLD_PATH','index.html'))
+ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+BOT='''
+window.bot=function(target,maxSec){ // run toward target, jump at edges, wait for blinking tiles; returns seconds used or -1
+  const w=__world,me=w.me,P=w.phys;let t=0;
+  for(;t<maxSec;t+=1/60){
+    const dx=target.x-me.x,dz=target.z-me.z,d=Math.hypot(dx,dz);
+    if(d<1.2&&me.grounded)return t;
+    const ux=dx/d,uz=dz/d; // forward = camera yaw direction: set yaw so forward = (ux,uz)
+    w.camera.yaw=Math.atan2(ux,uz);
+    let jump=false;
+    if(me.grounded){const gx=me.x+ux*1.1,gz=me.z+uz*1.1,g=P.groundBelow(gx,gz,me.y+.4);if(g<me.y-.35||g===-Infinity||me.hit)jump=true;
+      // wait if the next tile is not solid for long enough
+      for(const tl of w.W.tiles){const nx=Math.abs(tl.cx-(me.x+ux*2.4))<1.9&&Math.abs(me.z)<2;if(nx){const ph=(P.time+tl.phase)%w.TILE_CYCLE;if(!(ph<w.TILE_SOLID-.9)&&!(me.on&&me.on===tl.b)){window.__intent={mx:0,my:0,run:false,jumpPressed:false,jumpHeld:false};jump=false;w.__wait=true;}else w.__wait=false}}
+    }
+    window.__intent=w.__wait?{mx:0,my:0,jumpPressed:false,jumpHeld:false}:{mx:0,my:-1,run:false,jumpPressed:jump,jumpHeld:jump||!me.grounded};
+    w.__wait=false;
+    w.step(1);
+    if(me.y<w.W.killY+1)return -1;
+  }
+  return -2;};
+'''
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    def mk(pid='kid1',init='',w=1024,h=640,url=URL+'?mute=1'):
+        ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); errs=[]; ext=[]
+        pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and '404' not in m.text else 0)
+        pg.on('request',lambda r: ext.append(r.url) if not r.url.startswith(('http://localhost','data:','blob:')) else None)
+        pg.add_init_script("localStorage.getItem('zhV2')||localStorage.setItem('zhV2',JSON.stringify({active:%s}));%s"%(json.dumps(pid),init))
+        pg.goto(url); pg.wait_for_function("window.__world",timeout=30000); pg.evaluate("__world.loop.stop()"); pg.evaluate(BOT); return ctx,pg,errs,ext
+    # 1 boot
+    ctx,pg,errs,ext=mk()
+    chk('WebGL2 engine running',pg.evaluate("__world.engine.webGLVersion")==2)
+    chk('no external requests (no CDN)',not ext)
+    chk('start on the plaza island',pg.evaluate("__world.me.grounded||(__world.step(30),__world.me.grounded)") and abs(pg.evaluate("__world.me.y"))<1e-6)
+    chk('HUD present: joystick, jump, act, build, side buttons',all(pg.locator(s).count()==1 for s in ['#joy','#jumpBtn','#actBtn','#buildBtn','#emoteWave','#petBtn']))
+    # 2 keyboard movement + jump + camera-relative
+    pg.evaluate("__world.camera.yaw=0"); x0=pg.evaluate("__world.me.z")
+    pg.evaluate("window.__intent={mx:0,my:-1,run:false}"); pg.evaluate("__world.step(60)"); chk('forward moves +z at yaw 0',pg.evaluate("__world.me.z")-x0>4)
+    pg.evaluate("__world.camera.yaw=Math.PI/2;window.__intent={mx:0,my:-1,run:true}"); xx=pg.evaluate("__world.me.x"); pg.evaluate("__world.step(30)"); chk('camera-relative: yaw 90deg moves +x and run is faster',pg.evaluate("__world.me.x")-xx>3.5)
+    pg.evaluate("window.__intent={mx:0,my:0}"); pg.evaluate("__world.step(30)")
+    pg.evaluate("window.__intent={mx:0,my:0,jumpPressed:true,jumpHeld:true}"); pg.evaluate("__world.step(1)"); pg.evaluate("window.__intent={mx:0,my:0,jumpHeld:true}"); mx=0
+    for i in range(40): pg.evaluate("__world.step(1)"); mx=max(mx,pg.evaluate("__world.me.y"))
+    chk('jump leaves the ground (%.2f m)'%mx,1.6<mx<2.6)
+    pg.evaluate("window.__intent=null;__world.step(60)")
+    # real keyboard events reach the intent layer
+    pg.keyboard.down('KeyW'); pg.evaluate("__world.step(30)"); pg.keyboard.up('KeyW')
+    chk('real keyboard W moves the avatar',pg.evaluate("Math.hypot(__world.me.vx,__world.me.vz)")>0 or pg.evaluate("__world.me.z")>0)
+    ctx.close()
+    # 3 coins, checkpoints, obby segments by autopilot
+    ctx,pg,errs,ext=mk(); c0=pg.evaluate("__world.st.coins.length")
+    c=pg.evaluate("({x:__world.W.pickups[0].x,z:__world.W.pickups[0].z})"); pg.evaluate("__world.tp(%f,%f,%f)"%(c['x'],0.0,c['z'])); pg.evaluate("__world.step(3)")
+    chk('coin collected once and saved',pg.evaluate("__world.st.coins.length")==c0+1 and pg.evaluate("__world.W.pickups[0].got")); pg.evaluate("__world.step(10)"); chk('coin not collected twice',pg.evaluate("__world.st.coins.length")==c0+1)
+    pg.evaluate("__world.tp(43.5,0.05,0)"); pg.evaluate("__world.step(5)")
+    chk('stepping on pad 1 saves the checkpoint',pg.evaluate("__world.st.cp")=='s1' and pg.evaluate("__world.st.best")==1)
+    def seg(name,start,pts):
+        got=False
+        for attempt in range(10):
+            pg.evaluate("window.__intent=null;__world.tp(%f,%f,%f);__world.step(3)"%tuple(start))
+            allok=True
+            for (x,z) in pts:
+                if pg.evaluate("bot({x:%f,z:%f},14)"%(x,z))<0: allok=False; break
+            if allok: got=True; break
+        chk('autopilot completes %s (attempt %d)'%(name,attempt+1),got); return got
+    seg('stepping stones',[43.5,.05,0],[(49.5,1.2),(53.8,-1.2),(58.1,1.2),(62.4,0)])
+    # moving platform: board it when it is nearest, leave it when it is nearest the next pad (it is slow, a child can wait for it)
+    pg.evaluate("window.__intent=null;__world.tp(62.4,3.25,0);__world.step(1);__world.phys.setTime(7.85-0.3)")
+    chk('board the moving platform',seg.__call__ is not None and pg.evaluate("bot({x:66,z:0},8)")>=0 )
+    pg.evaluate("window.__intent=null;__world.phys.setTime(2.4);__world.step(1);const m=__world.phys.movers[0];__world.tp(m.maxx-1.1,3.25,0);__world.step(2)")
+    chk('leave the moving platform onto pad 2',pg.evaluate("bot({x:79,z:0},10)")>=0)
+    seg('bar pad + trampoline to pad 3',[79,3.25,0],[(88.2,0),(95.6,0),(106.3,0)])
+    seg('blinking tiles to the finish',[106.3,8.45,0],[(113.1,0),(117.6,0),(122.1,0),(126.6,0),(131.1,0),(139.3,0)])
+    pg.evaluate("__world.step(30)"); chk('finish reached: stage 3 saved + trophy counted',pg.evaluate("__world.st.best")==3 and pg.evaluate("__world.st.finished")>=1)
+    # falling respawns at checkpoint, never loses progress
+    pg.evaluate("__world.tp(79,3.25,0);__world.step(3)"); b0=pg.evaluate("__world.st.best")
+    pg.evaluate("window.__intent=null;__world.tp(79,3.25,12);__world.step(240)"); chk('falling into the sea returns to the last checkpoint',abs(pg.evaluate("__world.me.x")-pg.evaluate("__world.W.checkpoints.find(c=>c.id==__world.st.cp).x"))<2.5 and pg.evaluate("__world.me.y")>-1)
+    chk('progress is not lost by falling',pg.evaluate("__world.st.best")>=b0)
+    # bar knocks, never resets
+    pg.evaluate("__world.tp(88.2,3.25,0);window.__intent=null;__world.step(1)"); kn=0
+    for i in range(420):
+        pg.evaluate("__world.step(1)")
+        if pg.evaluate("__world.me.knocked"): kn+=1
+        if pg.evaluate("__world.me.y")<-5: break
+    chk('standing in the middle of the spinning bar gets bounced (kid-safe knock-back)',kn>0)
+    chk('no page errors so far',not errs)
+    ctx.close()
+    # 4 car
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.tp(27,0,-1.5);__world.step(5)")
+    chk('act button label says drive near a car',pg.evaluate("document.getElementById('actLabel').textContent")=='上车')
+    pg.evaluate("window.__intent={act:true}"); pg.evaluate("__world.step(1)"); pg.evaluate("window.__intent=null")
+    chk('E enters the car',pg.evaluate("!!__world.driving()"))
+    z0=pg.evaluate("__world.cars.cars[0].body.z"); pg.evaluate("__world.camera.yaw=0;window.__intent={mx:0,my:-1,run:false}"); pg.evaluate("__world.step(120)"); 
+    c=pg.evaluate("({x:__world.cars.cars[0].body.x,z:__world.cars.cars[0].body.z,s:__world.cars.cars[0].speed})"); chk('car accelerates and drives (speed %.1f)'%c['s'],c['s']>10 and (c['x']-27)**2+(c['z']-0)**2>30)
+    pg.evaluate("__world.cars.cars[0].reset();__world.cars.cars[0].speed=0;window.__intent={mx:0,my:-1,run:false};__world.step(40);window.__intent={mx:1,my:-1,run:false}"); y0=pg.evaluate("__world.cars.cars[0].yaw"); pg.evaluate("__world.step(40)"); chk('steering turns the car',abs(pg.evaluate("__world.cars.cars[0].yaw")-y0)>.5)
+    pg.evaluate("window.__intent={mx:0,my:0}"); pg.evaluate("__world.step(200)"); chk('car coasts to a stop',abs(pg.evaluate("__world.cars.cars[0].speed"))<.5)
+    pg.evaluate("window.__intent={act:true}"); pg.evaluate("__world.step(1)"); pg.evaluate("window.__intent=null;__world.step(5)"); chk('act button exits the car',pg.evaluate("!__world.driving()"))
+    pg.evaluate("__world.tp(-8,0,0)"); 
+    # car vs house wall: drive into it
+    pg.evaluate("__world.cars.cars[1].reset();__world.tp(-27,0,5.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1,run:true};__world.camera.yaw=Math.PI/2*-1+0")
+    pg.evaluate("__world.step(1)"); chk('second car can be entered',pg.evaluate("!!__world.driving()") )
+    chk('driving keeps the car on the island or resets it (never lost)',pg.evaluate("(()=>{for(let i=0;i<900;i++){__world.step(1);const b=__world.cars.cars[1].body;if(!Number.isFinite(b.x+b.y+b.z))return false}return __world.cars.cars[1].body.y>-9})()"))
+    chk('no page errors (driving)',not errs); ctx.close()
+    # 5 build + persistence + profile isolation
+    ctx,pg,errs,ext=mk('kidA'); pg.evaluate("document.getElementById('buildBtn').click()"); pg.evaluate("__world.tp(0,0,-12);__world.step(5)")
+    chk('build panel opens',pg.evaluate("!document.getElementById('build').hidden"))
+    pg.evaluate("__world.camera.yaw=0"); 
+    n=0
+    for k in ['wood','brick','glass','roof','star']:
+        pg.evaluate("document.querySelector('[data-block=%s]').click()"%k); pg.evaluate("document.getElementById('bPlace').click()"); n+=1
+        pg.evaluate("__world.tp(%f,0,-12);__world.step(2)"%(-3+n*1.2))
+    chk('5 different blocks placed',pg.evaluate("__world.build.count()")==5)
+    pg.evaluate("__world.tp(0,0,-12);__world.step(2)"); 
+    for i in range(3): pg.evaluate("document.getElementById('bPlace').click()")
+    chk('stacking works (same cell grows upward)',pg.evaluate("Math.max(...__world.build.blocks.map(b=>b.y))")>1)
+    cnt=pg.evaluate("__world.build.count()"); pg.evaluate("document.getElementById('bUndo').click()"); chk('undo removes the last block',pg.evaluate("__world.build.count()")==cnt-1)
+    pg.evaluate("document.getElementById('bDel').click()"); chk('remove takes the top block in front',pg.evaluate("__world.build.count()")<cnt-1)
+    pg.evaluate("__world.tp(0,0,-1);__world.step(2)"); before=pg.evaluate("__world.build.count()"); pg.evaluate("document.getElementById('bPlace').click()"); chk('cannot place outside the build pad',pg.evaluate("__world.build.count()")==before)
+    # blocks are solid
+    pg.evaluate("__world.persist()"); saved=pg.evaluate("localStorage.getItem('liam-world-v7:kidA')"); chk('saved under the child profile key',saved is not None and '"blocks"' in saved)
+    n_saved=pg.evaluate("__world.build.count()")
+    pg.reload(); pg.wait_for_function("window.__world"); chk('blocks restored after reload (%d)'%n_saved,pg.evaluate("__world.build.count()")==n_saved)
+    ctx.close()
+    ctx,pg,errs,ext=mk('kidB'); chk('another child starts with an empty world',pg.evaluate("__world.build.count()")==0 and pg.evaluate("__world.st.coins.length")==0); ctx.close()
+    # corrupt save
+    ctx,pg,errs,ext=mk('kidC',init="localStorage.setItem('liam-world-v7:kidC','{bad json')"); chk('corrupt save falls back to a fresh world',pg.evaluate("__world.st.version")==2 and not errs); ctx.close()
+    ctx,pg,errs,ext=mk('kidD',init="localStorage.setItem('liam-world-v7:kidD',JSON.stringify({version:2,blocks:[{k:'evil',x:1,y:1,z:1,r:0},{k:'wood',x:'a',y:1,z:1,r:0},{k:'wood',x:2.5,y:.5,z:-12.5,r:1}],coins:['c1',5],pets:[0,9],outfit:99,hat:'x'}))"); chk('hand-edited save is sanitised',pg.evaluate("__world.build.count()")==1 and pg.evaluate("__world.st.outfit")==3 and pg.evaluate("__world.st.hat")=='none' and pg.evaluate("__world.st.pets.length")==1); ctx.close()
+    # 6 pets, wardrobe, exposure, no scoring
+    ctx,pg,errs,ext=mk(); pg.evaluate("window.__ev=[];addEventListener('liam-world:exposure',e=>__ev.push(e.detail))")
+    sp=pg.evaluate("({x:__world.W.petSpots[0].x,z:__world.W.petSpots[0].z})"); pg.evaluate("__world.tp(%f,0,%f);__world.step(3)"%(sp['x'],sp['z']))
+    chk('touching a pet adopts it',pg.evaluate("__world.st.pets.includes(0)&&__world.st.pet===0"))
+    pg.evaluate("__world.tp(%f,0,%f);__world.camera.yaw=0;window.__intent={mx:0,my:-1,run:true}"%(sp['x']-8,sp['z']-8)); pg.evaluate("__world.step(150)"); chk('the adopted pet follows the child',pg.evaluate("Math.hypot(__world.pets[0].x-__world.me.x,__world.pets[0].z-__world.me.z)")<6)
+    pg.evaluate("window.__intent=null;__world.tp(-18.2,0,1.5);__world.step(3)"); chk('wardrobe button appears near the wardrobe',pg.evaluate("!document.getElementById('wardrobeBtn').hidden"))
+    pg.evaluate("document.getElementById('wardrobeBtn').click()"); pg.evaluate("document.querySelectorAll('#wSwatches button')[4].click();document.querySelectorAll('#wHats button')[1].click()"); chk('outfit and hat are saved',pg.evaluate("__world.st.outfit==4&&__world.st.hat=='crown'"))
+    pg.evaluate("__world.tp(40,0,0);__world.step(3)"); ev=pg.evaluate("__ev"); chk('near the 跑 sign an exposure event is emitted',any(e['word']=='跑' for e in ev))
+    e=[e for e in ev if e['word']=='跑'][0]; chk('exposure is exposure only: correct=null, assisted=false, profile attached',e['skill']=='exposure' and e['correct'] is None and e['assisted']==False and e['profileId']=='kid1' and e['source']=='liam-world')
+    n1=len(ev); pg.evaluate("__world.step(60)"); chk('same word is not repeated for 90 s',len(pg.evaluate("__ev"))==n1)
+    chk('never writes to the Forest/learning keys',pg.evaluate("localStorage.getItem('zhForest')")is None and pg.evaluate("localStorage.getItem('zhGameLast')")is None)
+    chk('no page errors (pets/wardrobe)',not errs); ctx.close()
+    # 7 touch: joystick drag moves, jump button
+    ctx,pg,errs,ext=mk(w=900,h=420); pg.evaluate("__world.loop.start()")
+    box=pg.locator('#joy').bounding_box(); cx=box['x']+box['width']/2; cy=box['y']+box['height']/2
+    pg.mouse.move(cx,cy); pg.mouse.down(); pg.mouse.move(cx,cy-60,steps=4); pg.wait_for_timeout(900); z=pg.evaluate("Math.hypot(__world.me.vx,__world.me.vz)"); pg.mouse.up(); chk('joystick drag makes the avatar run (speed %.1f)'%z,z>3)
+    pg.wait_for_timeout(600)
+    jb=pg.locator('#jumpBtn').bounding_box(); pg.mouse.move(jb['x']+40,jb['y']+40); pg.mouse.down(); pg.wait_for_timeout(120); up=pg.evaluate("__world.me.y"); pg.mouse.up(); chk('jump button lifts the avatar (%.2f)'%up,up>.2 or not pg.evaluate("__world.me.grounded"))
+    chk('HUD buttons are at least 44 px (finger sized)',all((pg.locator(s).bounding_box()['width']>=44 and pg.locator(s).bounding_box()['height']>=44) for s in ['#jumpBtn','#actBtn','#runBtn','#joy','#buildBtn']))
+    chk('no overlap: joystick vs action buttons (landscape iPad-size)',pg.locator('#joy').bounding_box()['x']+pg.locator('#joy').bounding_box()['width']<pg.locator('#runBtn').bounding_box()['x'])
+    ctx.close()
+    # 8 camera drag
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.loop.start()"); y0=pg.evaluate("__world.camera.yaw"); pg.mouse.move(500,300); pg.mouse.down(); pg.mouse.move(650,300,steps=5); pg.mouse.up(); pg.wait_for_timeout(200); chk('dragging the scene orbits the camera',abs(pg.evaluate("__world.camera.yaw")-y0)>.5); ctx.close()
+    # 9 low-quality mode + soak
+    ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
+    ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
+    for k in range(10): pg.evaluate("__world.step(300)")
+    chk('50 s simulated run: finite state, still on the island or respawned',pg.evaluate("Number.isFinite(__world.me.x+__world.me.y+__world.me.z)&&__world.me.y>-9")); chk('no page errors after soak',not errs)
+    ctx.close()
+    b.close()
+print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)

@@ -1,0 +1,39 @@
+# Liam's World (熊猫乐园) — architecture (v7.5)
+
+Goal: a free-play 3D playground a 5-year-old who plays Roblox actually wants to come back to: **move, jump, collect, race, build, dress up, find pets** — with Chinese words appearing naturally in the world (exposure only, never a quiz).
+
+```
+world/
+  index.html  style.css  world.js     <- what GitHub Pages serves (world.js is built)
+  src/
+    main.js                 wiring only: creates systems, runs the loop
+    bjs.js                  the ONLY file that imports Babylon.js (swap renderer here)
+    core/   loop.js         fixed 60 Hz timestep; physics never depends on frame rate
+            physics.js      PURE logic (no renderer): boxes, islands, movers, spinning bars, trampolines, character controller
+            input.js        keyboard + touch joystick + buttons + camera drag -> one intent object
+            camera.js       smooth 3rd-person / car-chase camera
+            audio.js        WebAudio sfx, device TTS for words
+            save.js         per-child save (liam-world-v7:<profile>), sanitising, exposure event
+    gfx/    kit.js          cached flat materials + primitives     avatar.js  panda + animation state machine
+            pets.js  fx.js  confetti pool
+    zones/  world.js        plaza island, home, build pad, roads, 3-stage obby in the sea, coins, signs
+    systems/ vehicle.js build.js net.js(LocalNet: friendly bots; the seam for a future family room)
+tests/world-physics.test.mjs   16 pure physics tests (node)
+tests/world.e2e.py             browser tests (real WebGL2): autopilot finishes the whole obby, car, build, save, touch ...
+```
+
+## Why it feels different from the old games
+* **Fixed-step physics + coyote time + jump buffer + variable jump height + step-up** – the same "feel" ingredients Roblox characters have.
+* **Nothing punishes**: falling = bounce back to the last checkpoint (never loses progress); spinning bars knock you back, never reset; the car bumps softly and returns to the road.
+* **Always something to do**: coins, 3 obby stages, trampolines, moving platforms, blinking tiles, 2 cars, 3 pets to find, wardrobe, block building, emotes, friendly bots.
+* **Learning stays out of the way**: standing near a sign (跑 跳 家 车 建) speaks the word and emits `liam-world:exposure`. It is exposure, not a right/wrong answer, never recorded in the Forest.
+
+## Data
+* Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
+* Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
+
+## Rebuild
+`cd world && npm install && sh build.sh` (Babylon.js is bundled and tree-shaken, ~1.7 MB, no CDN).
+
+## Not done (honest list)
+Real multiplayer (needs a backend + parent approval; `net.js` is the seam), glTF models / skeletal animation, Havok physics, real-device tests (iPad/iPhone/Fire), frame-rate measurement on a real iPad.

@@ -1,0 +1,2 @@
+{ "name": "liam-world", "private": true, "type": "module", "description": "Source for world.js. Only needed to rebuild: npm install && sh build.sh",
+  "devDependencies": { "@babylonjs/core": "9.40.0", "esbuild": "0.28.2" } }
