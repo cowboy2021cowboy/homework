@@ -6,3 +6,6 @@ Audit current repository first. Copy folder to games/panda-chef/ and add a link 
 
 ## Files
 index.html, style.css, game.js, data.js, assets/*.svg. Data is a plain JS object so file:// works. Add orders in data.js using exact ingredient IDs and matching Mandarin, pinyin, English. All assets are bundled. No real cooking or heat instructions; preparation is simulated.
+
+## v7.2 changes
+Orders are now random every game (easy: 6 different foods x 1 or 2; advanced: 4 of 14 two-food orders) and all 38 possible sentences have recorded Mandarin clips. `?classic=1` (or `window.PANDA_FIXED`) restores the old fixed order list. After washing, the child chops (5 taps on the knife button or the food) when something choppable is on the plate and stirs (5 taps) when something needs cooking; milk-only orders skip both. Serve unlocks only when every needed step is done. The attempt/complete event shapes are unchanged.
