@@ -39,6 +39,9 @@ tests/world.e2e.py             browser tests (real WebGL2): autopilot finishes t
 * **Friendly bots greet in Chinese** (你好 欢迎 加油 谢谢) with a speech bubble and voice; signs (跑 跳 家 车 建) speak when you get close.
 * Voice: recorded clips (`world/audio`, text->file map in `clips.js`; characters reuse the Hanzi Kart clips); gTTS voice is family-use only (see credits.html). No microphone is used anywhere in the world.
 
+## Polish (v7.8)
+Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks, ~100 flowers, balloons, shoreline foam, butterflies and birds (`zones/decor.js`; repeated items are instances); panda cheeks and eye shine; house door/windows with flower boxes; glowing pad inlays; camera pulls in when a wall is behind the child; glassy HUD and a loading splash.
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.

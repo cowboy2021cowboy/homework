@@ -15,6 +15,7 @@ import { createBuild, BLOCK_NAMES } from './systems/build.js';
 import { createLocalNet } from './systems/net.js';
 import { createLearn } from './systems/learn.js';
 import { buildLearn } from './zones/learn.js';
+import { buildDecor } from './zones/decor.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -43,8 +44,9 @@ if (!LOW) {
 const cam = new FreeCamera('cam', new Vector3(0, 6, -10), scene); cam.minZ = .3; cam.maxZ = 600; cam.fov = .95;
 const kit = createKit(scene);
 if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCaster(m); m.receiveShadows = true; };
-const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const fx = createFx(kit, LOW ? 24 : 60);
+const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const decorTick = buildDecor(kit, W, phys, LOW); const fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
+camera.collide = (x, y, z) => { for (const s of phys.boxes) if (s.solid && s.maxy - s.miny > 1.2 && x > s.minx - .3 && x < s.maxx + .3 && z > s.minz - .3 && z < s.maxz + .3 && y > s.miny - .3 && y < s.maxy + .3) return true; return false; };
 if (shadows) { for (const m of scene.meshes) if (m.sourceMesh && m.name === 't') shadows.addShadowCaster(m); }   /* tree instances */
 /* sky dome (vertical gradient) + sun */
 { const tex = new DynamicTexture('skyT', { width: 8, height: 256 }, scene, false), g = tex.getContext(), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#1b66d0'); gr.addColorStop(.4, '#4aa8f0'); gr.addColorStop(.5, '#bfe6fa'); gr.addColorStop(1, '#e4f4ec'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); tex.update();
@@ -211,7 +213,7 @@ function render(alpha, d) {
   $('wardrobeBtn').hidden = !(Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
   /* adaptive resolution: if the device is slow, render fewer pixels (the game itself is unchanged) */
   slow += dt; if (slow > 3 && frames > 120) { const fps = engine.getFps(); if (fps && fps < 40 && scale < 2.2) { scale += .25; engine.setHardwareScalingLevel(scale); } slow = 0; }
-  W.tick && W.tick(T);
+  W.tick && W.tick(T); decorTick(T);
   scene.render();
 }
 const loop = createLoop(step, render, 60, readInput);
