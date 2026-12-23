@@ -32,7 +32,7 @@ export function createPhysics() {
     },
     /* One step for a body {x,y,z (feet), r, h, vx,vy,vz, grounded, on}. Horizontal velocity is set by the caller. */
     move(b, dt, opts = {}) {
-      const g = opts.gravity ?? G;
+      const g = (opts.gravity ?? G) * (b.gscale ?? 1);   /* gscale < 1 = the moon zone */
       if (b.on && b.on.solid !== false && b.on.dx !== undefined) { b.x += b.on.dx; b.y += b.on.dy; b.z += b.on.dz; }
       b.vy -= g * dt; if (b.vy < -40) b.vy = -40;
       b.hit = false;
@@ -77,12 +77,16 @@ export function newBody(x = 0, y = 0, z = 0, r = 0.45, h = 1.7) { return { x, y,
 /* Character controller on top of move(): wish is a unit-ish vector in world XZ, speed is WALK or RUN. Returns events {jumped, landed}. */
 export function stepCharacter(world, b, dt, wishX, wishZ, speed, jumpPressed, jumpHeld) {
   const wasGrounded = b.grounded, wasVy = b.vy;
+  /* launch (cannon): horizontal speed is kept until we land; slip (banana, slide): control is lost for a moment and friction slows us */
+  if (b.launch > 0) { b.launch -= dt; if (!b.grounded) b.air = true; else if (b.air) { b.launch = 0; b.air = false; } }
+  if (b.slip > 0) { b.slip -= dt; b.vx *= Math.max(0, 1 - 1.1 * dt); b.vz *= Math.max(0, 1 - 1.1 * dt); }
+  const locked = b.launch > 0 || b.slip > 0;
   const accel = b.grounded ? 48 : 22, tx = wishX * speed, tz = wishZ * speed, k = Math.min(1, accel * dt);
-  if (!b.knocked) { b.vx += (tx - b.vx) * k; b.vz += (tz - b.vz) * k; } else { b.vx *= Math.max(0, 1 - 4 * dt); b.vz *= Math.max(0, 1 - 4 * dt); if (Math.hypot(b.vx, b.vz) < 2 || b.grounded) b.knocked = false; }
+  if (locked) { /* keep velocity */ } else if (!b.knocked) { b.vx += (tx - b.vx) * k; b.vz += (tz - b.vz) * k; } else { b.vx *= Math.max(0, 1 - 4 * dt); b.vz *= Math.max(0, 1 - 4 * dt); if (Math.hypot(b.vx, b.vz) < 2 || b.grounded) b.knocked = false; }
   if (b.grounded) b.coyote = COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
   if (jumpPressed) b.buffer = BUFFER; else b.buffer = Math.max(0, b.buffer - dt);
   const ev = {};
-  if (b.buffer > 0 && b.coyote > 0) { b.vy = JUMP_V; b.coyote = 0; b.buffer = 0; b.grounded = false; b.on = null; ev.jumped = true; }
+  if (!locked && b.buffer > 0 && b.coyote > 0) { b.vy = JUMP_V; b.coyote = 0; b.buffer = 0; b.grounded = false; b.on = null; ev.jumped = true; }
   if (b.vy <= 0) b.noCut = false;
   if (jumpPressed && b.buffer > 0 && b.coyote > 0) b.noCut = false;
   if (!jumpHeld && b.vy > 4 && !b.noCut) b.vy -= 55 * dt;   /* short tap = small hop */

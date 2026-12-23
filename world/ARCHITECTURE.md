@@ -42,6 +42,9 @@ tests/world.e2e.py             browser tests (real WebGL2): autopilot finishes t
 ## Polish (v7.8)
 Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks, ~100 flowers, balloons, shoreline foam, butterflies and birds (`zones/decor.js`; repeated items are instances); panda cheeks and eye shine; house door/windows with flower boxes; glowing pad inlays; camera pulls in when a wall is behind the child; glassy HUD and a loading splash.
 
+## Playground (v8.0)
+`systems/play.js`: six toy stations east/south-east of the plaza on a tiny home-made rigid-body engine (ground circles, gravity, friction, a block "sleeps" until hit and the blocks above it wake when their support moves): bowling, block tower, cannon (lands exactly on the target ring), moon zone (`body.gscale`), banana peels and slide (`body.slip`), cannon `body.launch`. Toys reset by themselves. Nothing is scored; the six signs are word exposure only. Idea list inspired by the V6.1 prototype; no Havok or CDN.
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
