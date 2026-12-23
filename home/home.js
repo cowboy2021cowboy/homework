@@ -205,6 +205,9 @@
     var a4 = el('a', '', 'ph-gamecard'); a4.href = 'games/hanzi-treasure/index.html';
     var gi4 = el('div', '🏝️', 'ph-emoji'); var gd4 = el('div'); gd4.append(el('strong', '汉字寻宝岛'), el('small', 'Hanzi Treasure Island · 听线索 · 找宝箱'), el('span', '跟着线索探险，找到六把钥匙！', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
     a4.append(gi4, gd4); grid.append(a4);
+    var a5 = el('a', '', 'ph-gamecard'); a5.href = 'world/index.html';
+    var gi5 = el('div', '🐼', 'ph-emoji'); var gd5 = el('div'); gd5.append(el('strong', '熊猫乐园 3D'), el('small', "Liam's World · 跑酷 · 开车 · 建造 · 找宠物"), el('span', '自由玩耍：跑、跳、开车、盖房子！', 'ph-note'));
+    a5.append(gi5, gd5); grid.append(a5);
     h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
   }
 

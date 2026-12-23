@@ -1,0 +1,23 @@
+/* Local, per-child save. Key is separate from the learning data (liam-world-v7:<profile>). Corrupt/odd data falls back to a fresh world. */
+export const KEY = 'liam-world-v7:';
+export const KINDS = ['wood', 'brick', 'glass', 'roof', 'star'];
+export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', best: 0, finished: 0, words: 0 });
+const num = v => typeof v === 'number' && Number.isFinite(v);
+export function sanitize(x) {
+  const f = fresh(); if (!x || x.version !== 2) return f;
+  return {
+    ...f,
+    coins: Array.isArray(x.coins) ? x.coins.filter(c => typeof c === 'string' && c.length < 12).slice(0, 200) : [],
+    blocks: Array.isArray(x.blocks) ? x.blocks.filter(b => b && KINDS.includes(b.k) && [b.x, b.y, b.z].every(num) && Number.isInteger(b.r)).slice(0, 200) : [],
+    pets: Array.isArray(x.pets) ? [...new Set(x.pets.filter(p => [0, 1, 2].includes(p)))] : [],
+    pet: [-1, 0, 1, 2].includes(x.pet) ? x.pet : -1,
+    outfit: Number.isInteger(x.outfit) ? ((x.outfit % 6) + 6) % 6 : 0,
+    hat: ['none', 'crown', 'cap', 'flower', 'party'].includes(x.hat) ? x.hat : 'none',
+    cp: typeof x.cp === 'string' && x.cp.length < 10 ? x.cp : 'spawn',
+    best: num(x.best) ? Math.max(0, Math.min(3, x.best | 0)) : 0, finished: num(x.finished) ? Math.max(0, Math.min(999, x.finished | 0)) : 0, words: num(x.words) ? Math.max(0, x.words | 0) : 0,
+  };
+}
+export function load(storage, profile) { try { return sanitize(JSON.parse(storage.getItem(KEY + profile))); } catch { return fresh(); } }
+export function save(storage, profile, st) { try { storage.setItem(KEY + profile, JSON.stringify(st)); return true; } catch { return false; } }
+export function activeProfile(storage) { try { const v = JSON.parse(storage.getItem('zhV2') || 'null'); if (v && typeof v.active === 'string' && v.active) return v.active; } catch { } return 'default'; }
+export function exposureEvent(word, profile) { return { id: (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random()), source: 'liam-world', profileId: profile, word, skill: 'exposure', correct: null, assisted: false, observedAt: new Date().toISOString() }; }
