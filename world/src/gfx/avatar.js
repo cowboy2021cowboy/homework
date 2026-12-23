@@ -16,6 +16,7 @@ export function createAvatar(kit, o = {}) {
     kit.ball(.2, '#ffffff', head, sx * .26, .03, .6, 1, 1, .6);
     kit.ball(.1, dark, head, sx * .26, .03, .67, 1, 1, .6);
   }
+  for (const sx of [-1, 1]) { kit.ball(.2, '#ff9aa8', head, sx * .42, -.22, .42, 1, .7, .4, { glow: .3 }); kit.ball(.045, '#ffffff', head, sx * .22, .1, .7, 1, 1, .6, { glow: .9 }); }
   kit.ball(.2, dark, head, 0, -.12, .52, 1.2, .8, .8);
   const mouth = kit.ball(.14, '#ff8a8a', head, 0, -.28, .5, 1.4, .5, .5);
   const hatNode = kit.node('hat', head, 0, .5, 0);

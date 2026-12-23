@@ -245,6 +245,13 @@ with sync_playwright() as p:
         if not m: missing.append(t); continue
         if urllib.request.urlopen('http://localhost:%s/world/%s'%(PORT,m.group(1))).status!=200: missing.append(t)
     chk('recorded clips exist for every word, phrase and quest sentence',not missing)
+    # ---- v7.8: polish ----
+    ctx,pg,errs,ext=mk(); pg.evaluate("__world.setView('third');__world.tp(-14,0,0);__world.camera.yaw=1.57;__world.camera.pitch=.35;__world.step(80)")
+    chk('third person: camera is pulled in when a wall is behind the child (%.1f m)'%pg.evaluate("__world.camera.cd"),pg.evaluate("__world.camera.cd")<8.5)
+    pg.evaluate("__world.tp(0,0,14);__world.camera.yaw=0;__world.step(80)"); chk('third person in the open: full distance again',pg.evaluate("__world.camera.cd")>8)
+    pg.evaluate("__world.tp(0,3,0);__world.step(30)"); chk('the fountain rim is solid and can be stood on (%.2f)'%pg.evaluate("__world.me.y"),0.6<pg.evaluate("__world.me.y")<0.8)
+    pg.evaluate("__world.step(600)"); chk('animated decor (butterflies, birds, windmill, fountain) runs 10 s without errors',not errs)
+    chk('scene stays light for tablets (<=1600 meshes incl. instances, <=450 drawn per view)',pg.evaluate("__world.scene.meshes.length")<=1600 and pg.evaluate("__world.scene.getActiveMeshes().length")<=450); ctx.close()
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
