@@ -37,7 +37,7 @@ export function createAvatar(kit, o = {}) {
   };
   av.setOutfit(o.outfit || 0); av.setHat(o.hat || 'none');
   const k = (a, b, f) => a + (b - a) * f;
-  /* state: 'idle'|'walk'|'run'|'jump'|'fall'|'wave'|'dance'|'sit'; speed in m/s */
+  /* state: 'idle'|'walk'|'run'|'jump'|'fall'|'wave'|'dance'|'sit'|'eat'; speed in m/s */
   av.update = (dt, state, speed = 0) => {
     av.state = state; av.t += dt; const f = Math.min(1, dt * 14);
     let aL = 0, aR = 0, lL = 0, lR = 0, bob = 0, lean = 0, spin = 0, armZ = 0, bodyY = .62, roll = 0;
@@ -47,6 +47,7 @@ export function createAvatar(kit, o = {}) {
     else if (state === 'fall') { aL = aR = -1.2; armZ = 1.0; lL = .3; lR = -.3; lean = .1; }
     else if (state === 'wave') { aR = -2.7 + Math.sin(av.t * 11) * .35; aL = .08 * idle; bob = idle * .015; }
     else if (state === 'dance') { const s = Math.sin(av.t * 8); aL = -2.4 + s * .6; aR = -2.4 - s * .6; lL = s * .5; lR = -s * .5; bob = Math.abs(s) * .12; spin = av.t * 2.4; roll = Math.sin(av.t * 4) * .15; }
+    else if (state === 'eat') { const m = Math.sin(av.t * 18); aL = -2.15 + m * .14; aR = -2.15 - m * .14; armZ = .3; bob = Math.abs(m) * .035; lean = .06; }
     else if (state === 'sit') { aL = aR = -1.35; lL = lR = -1.35; bodyY = .5; }
     else { aL = .06 * idle; aR = -.06 * idle; bob = idle * .014; }
     cur.aL = k(cur.aL, aL, f); cur.aR = k(cur.aR, aR, f); cur.lL = k(cur.lL, lL, f); cur.lR = k(cur.lR, lR, f); cur.bob = k(cur.bob, bob, f); cur.lean = k(cur.lean, lean, f); cur.armZ = k(cur.armZ, armZ, f); cur.bodyY = k(cur.bodyY, bodyY, f); cur.roll = k(cur.roll, roll, f);

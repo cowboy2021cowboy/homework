@@ -32,6 +32,21 @@ export function createKit(scene) {
       const m = MeshBuilder.CreatePlane('lab', { width: w, height: h }, scene); const mm = new StandardMaterial('lm', scene); mm.diffuseTexture = tex; mm.emissiveTexture = tex; mm.specularColor = Color3.Black(); mm.disableLighting = true; mm.backFaceCulling = false; m.material = mm; m.tex = tex; return m;
     },
     colorMat(hex, o) { return mat(hex, o); },
+    /* merge freshly built parts (all created with parent = null, so their positions are the local coordinates) into ONE mesh; the caller parents it. */
+    mergeLocal(parts) { const m = Mesh.MergeMeshes(parts, true, true, undefined, false, true); if (m) { m.isPickable = false; m.name = 'mergedLocal'; } return m; },
+    /* merge the plain, static, same-material meshes under the given nodes into one mesh per material (fewer draw calls). Labels, transparent parts and billboards stay as they are. */
+    merge(roots, skip) {
+      const groups = new Map();
+      for (const r of roots) for (const m of r.getChildMeshes(false)) {
+        if (!(m instanceof Mesh) || m.billboardMode || !m.getTotalVertices() || (skip && skip(m))) continue;
+        const mt = m.material; if (!mt || mt.diffuseTexture || mt.emissiveTexture || (mt.alpha != null && mt.alpha < 1)) continue;
+        (groups.get(mt) || groups.set(mt, []).get(mt)).push(m);
+      }
+      const out = [];
+      for (const [mt, list] of groups) { if (list.length < 2) continue; for (const m of list) m.computeWorldMatrix(true);
+        const merged = Mesh.MergeMeshes(list, true, true, undefined, false, false); if (!merged) continue; merged.material = mt; merged.isPickable = false; merged.name = 'merged'; if (kit.hook) kit.hook(merged, 'solid'); merged.freezeWorldMatrix(); out.push(merged); }
+      return out;
+    },
     shade(mesh) { mesh.freezeWorldMatrix(); mesh.isPickable = false; return mesh; },
     V: Vector3,
   };

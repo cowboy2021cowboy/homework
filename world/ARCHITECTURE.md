@@ -68,3 +68,10 @@ Forest `SKILLS` now includes `speaking`. After a gate opens (and only when liste
 
 ## Not done (honest list)
 Real multiplayer (needs a backend + parent approval; `net.js` is the seam), glTF models / skeletal animation, Havok physics, real-device tests (iPad/iPhone/Fire), frame-rate measurement on a real iPad.
+
+## v8.5: mini map, main story, fair rides, locker
+- `systems/minimap.js`: round mini map (top-left, turns with the camera) with nearby places, uncollected ⭐ and a red pin / rim arrow for the goal; tap it for the big map (north up, names, tap a place to set the goal). The goal is the current story step unless a place was tapped. A gold light beam marks the goal in the world. Pure drawing, no state of its own.
+- `systems/story.js`: five chapters, 14 steps (字亭, 字门, 开口说, 小吃店, 储物柜, 售票处, 3 rides, 衣服店, 衣柜, 车, 车行, 跑酷). Each step has one character (heard, shown with pinyin, exposure only). Steps count in ANY order (`story.event(id)`), pay 2 coins once, a finished chapter pays 6 more. The story only counts deeds; Forest scoring is unchanged (hear-and-find, gates, speaking challenge). Progress = `story: [stepIds]` in the world save (sanitised: strings `[a-z0-9_]{1,24}`, max 80).
+- `zones/rides.js` + `systems/rides.js`: fair in the south-east (x 6..22, z 14..31) with the ticket booth at its gate (9, 17.5). 旋转木马 (22 s), 摩天轮 (30 s), 海盗船 (22 s). Standing on a boarding pad starts the ride if a ticket is active (`play.ticketLeft() > 0`), otherwise a hint. While riding the avatar is placed on the seat each frame (input ignored); the big 下来 button always ends it. Each ride shows its character (马 / 轮 / 船).
+- `zones/locker.js` + `systems/shop.js`: snacks are kept in the locker in front of the house (door swings open when you come near, badge shows what is inside). Walking into the ring (or the act button) lists the snacks; 吃 starts a 3.1 s animation (snack flies out, three bites with crumbs, hearts, hop, pet hops). The 🎒 button is gone.
+- Test hooks: `__world.rides`, `story`, `map`, `lockerV`; `shop.eating`, `shop.openLocker()`.

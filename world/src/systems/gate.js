@@ -74,7 +74,7 @@ export function createGate({ audio, play, speak, hooks, $ }) {
     audio.clip('跟我说').then(() => setTimeout(() => audio.playChar(t.ch), 150));
   }
   function finish(n) {
-    const t = G.token; if (!t) return; const id = t.id, ch = t.ch; hooks.reward(n); play.unlock(id, OPEN_SECONDS); audio.win(); audio.clip('说得真好'); hooks.toast('✨ ' + GATES[id].zh + ' 开啦！', 2200); hooks.burst(GATES[id]);
+    const t = G.token; if (!t) return; const id = t.id, ch = t.ch; hooks.reward(n); if (hooks.event) { hooks.event('gate'); hooks.event('say'); } play.unlock(id, OPEN_SECONDS); audio.win(); audio.clip('说得真好'); hooks.toast('✨ ' + GATES[id].zh + ' 开啦！', 2200); hooks.burst(GATES[id]);
     const cand = speak.confirmed ? known(hooks.profile, [ch, ...G.recent]) : [];
     if (cand.length && Math.random() < .6) setTimeout(() => challenge(cand[Math.random() * cand.length | 0]), 1300); else close();
   }

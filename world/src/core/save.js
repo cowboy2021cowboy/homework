@@ -1,7 +1,7 @@
 /* Local, per-child save. Key is separate from the learning data (liam-world-v7:<profile>). Corrupt/odd data falls back to a fresh world. */
 export const KEY = 'liam-world-v7:';
 export const KINDS = ['wood', 'brick', 'glass', 'roof', 'star'];
-export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', chars: [], quests: [], rounds: 0, best: 0, finished: 0, words: 0, wallet: 0, earned: 0, ownOutfits: [0], ownHats: ['none'], toys: [], food: {}, ownCarColors: [], carColor: '' });
+export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', chars: [], quests: [], rounds: 0, best: 0, finished: 0, words: 0, wallet: 0, earned: 0, ownOutfits: [0], ownHats: ['none'], toys: [], food: {}, ownCarColors: [], carColor: '', story: [] });
 const num = v => typeof v === 'number' && Number.isFinite(v);
 export function sanitize(x) {
   const f = fresh(); if (!x || x.version !== 2) return f;
@@ -22,6 +22,7 @@ export function sanitize(x) {
     ownHats: [...new Set(['none', ...(Array.isArray(x.ownHats) ? x.ownHats.filter(h => ['crown', 'cap', 'flower', 'party'].includes(h)) : []), ...(['crown', 'cap', 'flower', 'party'].includes(x.hat) ? [x.hat] : [])])],
     toys: Array.isArray(x.toys) ? [...new Set(x.toys.filter(t => typeof t === 'string' && t.length < 12))].slice(0, 20) : [],
     food: x.food && typeof x.food === 'object' ? Object.fromEntries(Object.entries(x.food).filter(([k, v]) => typeof k === 'string' && k.length < 12 && num(v)).slice(0, 12).map(([k, v]) => [k, Math.max(0, Math.min(99, v | 0))])) : {},
+    story: Array.isArray(x.story) ? [...new Set(x.story.filter(k => typeof k === 'string' && /^[a-z0-9_]{1,24}$/.test(k)))].slice(0, 80) : [],
     ownCarColors: Array.isArray(x.ownCarColors) ? [...new Set(x.ownCarColors.filter(h => /^#[0-9a-f]{6}$/i.test(h)))].slice(0, 12) : [],
     carColor: /^#[0-9a-f]{6}$/i.test(x.carColor) ? x.carColor : '',
     cp: typeof x.cp === 'string' && x.cp.length < 10 ? x.cp : 'spawn',
