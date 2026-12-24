@@ -17,6 +17,7 @@ import { createLearn } from './systems/learn.js';
 import { buildLearn } from './zones/learn.js';
 import { buildDecor } from './zones/decor.js';
 import { createPlay } from './systems/play.js';
+import { createGate } from './systems/gate.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -85,6 +86,7 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
 const play = createPlay({ kit, phys, W, audio, fx, say, low: LOW });
+const gate = createGate({ audio, play, $, hooks: { profile, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
 function flash() { const f = $('fade'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function hud() { $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
 hud();
@@ -136,7 +138,7 @@ function exitCar() { const c = driving; if (!c) return; c.driven = false; drivin
 
 /* ---- the step ---- */
 let I = null, once = null, T = 0, frames = 0, slow = 0;
-function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
+function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
 function step(dt) {
   T += dt; phys.update(dt);
   const J = once.jump, A = once.act, P = once.pressed; once.jump = false; once.act = false;
@@ -157,6 +159,7 @@ function step(dt) {
   if (driving) { cars.step(dt, driving, I); me.x = driving.body.x; me.y = driving.body.y; me.z = driving.body.z; me.vx = me.vz = 0; }
   else {
     cars.step(dt, null, I);
+    gate.update(dt, me, buildOn || !!driving);
     { const o = play.update(dt, me, yaw, buildOn); if (o.yaw !== undefined) yaw = o.yaw; }
     const spd = I.run ? RUN : WALK;   /* full stick = walk (precise for platforms); the run button is the boost */
     ev = stepCharacter(phys, me, dt, mag > 0.05 ? wx / mag * Math.min(1, mag) : 0, mag > 0.05 ? wz / mag * Math.min(1, mag) : 0, mag > .05 ? spd : 0, J, I.jumpHeld);
@@ -225,4 +228,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

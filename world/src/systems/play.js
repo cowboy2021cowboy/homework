@@ -23,7 +23,7 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     st.t0 = 0; st.rest = 0; st.said = false; fx.burst(st.x, 1, st.z, 12, 4); audio.pop();
   }
   /* ---------- 1. bowling (lane along +x) ---------- */
-  { const b = PLAY.bowl, st = stations.bowl = { x: b.x + 4, z: b.z, toys: [], t0: 0, rest: 0 };
+  { const b = PLAY.bowl, st = stations.bowl = { id: 'bowl', x: b.x + 4, z: b.z, toys: [], t0: 0, rest: 0 };
     kit.shade(kit.box(11.5, .08, 2.8, '#f3d9a4', null, b.x + 4.5, .05, b.z, NS)); kit.box(11.5, .1, .12, '#b98a56', null, b.x + 4.5, .1, b.z - 1.45, NS); kit.box(11.5, .1, .12, '#b98a56', null, b.x + 4.5, .1, b.z + 1.45, NS);
     pad(b.x - 1.8, b.z + 2.5, 1.0, '#ffd166', '球', '#7b3fe4');
     addToy(st, 'ball', b.x, .6, b.z, .6, 1.2, 4, n => kit.ball(1.2, '#7b3fe4', n, 0, 0, 0, 1, 1, 1));
@@ -31,7 +31,7 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     st.toys.forEach(t => { t.home.y = 0; if (t.kind === 'ball') t.home.y = .6; });
   }
   /* ---------- 2. block tower ---------- */
-  { const c = PLAY.tower, st = stations.tower = { x: c.x, z: c.z, toys: [], t0: 0, rest: 0 }; pad(c.x, c.z + 3.2, 1.0, '#ffd166', '塔', '#3b82f6');
+  { const c = PLAY.tower, st = stations.tower = { id: 'tower', x: c.x, z: c.z, toys: [], t0: 0, rest: 0 }; pad(c.x, c.z + 3.2, 1.0, '#ffd166', '塔', '#3b82f6');
     kit.shade(kit.cyl(6.4, 6.8, .1, '#d7e8c8', null, c.x, .05, c.z, 24, NS));
     const cols = ['#ff8fb8', '#7ac3e8', '#ffd166'];
     for (let l = 0; l < 3; l++) for (let i = 0; i < 4; i++) { const t = addToy(st, 'block', c.x + (i % 2 - .5) * .95, l * .9 + .45, c.z + (Math.floor(i / 2) - .5) * .95, .5, .9, 1.2, n => kit.box(.9, .9, .9, cols[(l + i) % 3], n, 0, 0, 0, NS)); t.lvl = l; t.home.y = l * .9 + .45; t.gy = .45; }
@@ -56,7 +56,11 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     for (const px of [-.05, 1.35]) { const r = kit.box(.1, .3, len, '#ff6b6b', null, sx + .65 + (px - .65), H / 2 + .15, (pz0 + S.zBot - 1.0) / 2, NS); r.rotation.x = Math.atan2(H, run); kit.shade(r); }
     pad(sx + .65, S.zBot - 3.3, .9, '#ffd166', '滑', '#3b82f6'); }
   /* ---------- per step ---------- */
-  let spinA = 0, spinT = 0, pose = null, poseT = 0, t = 0;
+  const until = {}, lockIcons = {}; let t = 0;
+  const isOpen = id => (until[id] || 0) > t, unlock = (id, secs) => { until[id] = t + secs; };
+  const ICON = { bowl: [14.7, -5.5], tower: [22, -12.8], cannon: [10, -25], moon: [18, -17.6], banana: [28, -8.6], slide: [19.65, -8.3] };
+  for (const id in ICON) { const l = kit.label('🔒', '', 1.1, 1.1, '#fff0c9', '#8a5a3a', 170); l.position.set(ICON[id][0], 4.1, ICON[id][1]); l.billboardMode = 2; lockIcons[id] = l; }
+  let spinA = 0, spinT = 0, pose = null, poseT = 0;
   function playerToy(me, tt) {
     const sp = Math.hypot(me.vx, me.vz);
     const dx = tt.x - me.x, dz = tt.z - me.z, d = Math.hypot(dx, dz), R = tt.r + .45;
@@ -70,22 +74,22 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     if (blocked) { me.gscale = 1; return {}; }
     const out = {};
     /* moon: low gravity inside the bubble, kept until we touch down */
-    const inMoon = Math.hypot(me.x - M.x, me.z - M.z) < M.r && me.y < 14;
+    const inMoon = isOpen('moon') && Math.hypot(me.x - M.x, me.z - M.z) < M.r && me.y < 14;
     if (inMoon) { if (!me.gscale || me.gscale === 1) say('月亮上，跳得好高！', 1800); me.gscale = .28; } else if (me.grounded) me.gscale = 1;
     /* cannon */
-    if (me.grounded && cannonCool <= 0 && Math.hypot(me.x - C.x, me.z - C.z) < 1.25 && !me.slip) {
+    if (isOpen('cannon') && me.grounded && cannonCool <= 0 && Math.hypot(me.x - C.x, me.z - C.z) < 1.25 && !me.slip) {
       const T = 2 * 17 / G, vh = (cd - .3) / T; me.vx = cux * vh; me.vz = cuz * vh; me.vy = 17; me.grounded = false; me.on = null; me.launch = 4; me.air = false; me.noCut = true; cannonCool = 2.2; cannonKick = 1;
       audio.boing(); audio.bump(); fx.burst(C.x, 1.2, C.z, 28, 6); say('发射！', 1500); out.yaw = Math.atan2(cux, cuz);
     }
     /* banana: slip, spin, slide */
-    for (const p of peels) { if (p.off > 0) { p.off -= dt; if (p.off <= 0) p.n.setEnabled(true); continue; } if (me.grounded && !me.slip && Math.hypot(me.x - p.x, me.z - p.z) < .75) {
+    for (const p of peels) { if (p.off > 0) { p.off -= dt; if (p.off <= 0) p.n.setEnabled(true); continue; } if (isOpen('banana') && me.grounded && !me.slip && Math.hypot(me.x - p.x, me.z - p.z) < .75) {
       const h = Math.atan2(Math.sin(yaw), Math.cos(yaw)), dxh = Math.sin(yaw), dzh = Math.cos(yaw); me.vx = dxh * 9; me.vz = dzh * 9; me.vy = 6.5; me.grounded = false; me.on = null; me.slip = 1.25; void h; spinT = 1.25; poseT = 1.25; pose = 'dance'; p.off = 3.5; p.n.setEnabled(false); audio.boing(); say('哎呀，滑倒啦！', 1600); fx.burst(p.x, .4, p.z, 14, 4); } }
     /* slide: on a slide step => glide downhill (toward -z) */
-    if (me.on && me.on.slide && !(me.slip > .3)) { me.slip = .22; me.vx = 0; me.vz = -9; pose = 'sit'; poseT = .35; out.yaw = Math.PI; if (!out.said) { out.said = 1; } }
+    if (isOpen('slide') && me.on && me.on.slide && !(me.slip > .3)) { me.slip = .22; me.vx = 0; me.vz = -9; pose = 'sit'; poseT = .35; out.yaw = Math.PI; if (!out.said) { out.said = 1; } }
     if (poseT > 0) { poseT -= dt; if (poseT <= 0) pose = null; }
     if (spinT > 0) { spinT -= dt; spinA += dt * 11; if (spinT <= 0) spinA = 0; }
     /* toys */
-    for (const tt of toys) { if (!tt.asleep) { playerToy(me, tt); } else playerToy(me, tt); }
+    for (const tt of toys) if (isOpen(tt.st.id)) playerToy(me, tt);
     for (const st of Object.values(stations)) {
       for (const tt of st.toys) if (tt.asleep && tt.lvl > 0 && !st.toys.some(o => o.lvl === tt.lvl - 1 && o.asleep && Math.hypot(o.x - tt.x, o.z - tt.z) < 1.0)) wake(tt, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5);
     }
@@ -119,8 +123,9 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
       else if (tt.kind === 'ball') { const sp = Math.hypot(tt.vx, tt.vz); if (sp > .05) { tt.root.rotation.y = Math.atan2(tt.vx, tt.vz); tt.mesh.rotation.x += sp * dt / tt.r; } }
       else if (!tt.asleep) { const sp = Math.hypot(tt.vx, tt.vz) + Math.abs(tt.vy); tt.ax += (sp > .4 ? sp * dt * .9 : 0); tt.mesh.rotation.x = tt.ax; tt.mesh.rotation.z = tt.ax * .6; }
     }
+    for (const id in lockIcons) { const on = !isOpen(id); lockIcons[id].setEnabled(on); if (on) lockIcons[id].position.y = 4.1 + Math.sin(T * 2.5) * .12; }
     cannonNode.barrel.scaling.y = 1 - cannonKick * .15;
     for (const s of stars) { s.s.position.set(M.x + Math.cos(s.a + T * .4) * s.r, 2.5 + Math.sin(T * 1.3 + s.ph) * 1.2 + (s.ph % 3) * .8, M.z + Math.sin(s.a + T * .4) * s.r); }
   }
-  return { update, render, toys, stations, get spin() { return spinA; }, get pose() { return pose; }, PLAY };
+  return { unlock, isOpen, update, render, toys, stations, get spin() { return spinA; }, get pose() { return pose; }, PLAY };
 }
