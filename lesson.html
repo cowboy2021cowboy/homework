@@ -5,32 +5,52 @@
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Liam's Chinese Lesson Player · 汉字课堂</title>
-<meta name="claude:search" content="An interactive Mandarin character lesson player for kids with 12 starter characters. Each lesson has five steps: meet the character, listen and repeat, watch and trace the strokes, learn words, and a find-the-character quiz. Tap to hear Mandarin speech and earn stars. Bright pastel flat-vector style with a panda.">
+<meta name="claude:search" content="An interactive Mandarin character lesson player for kids with 12 starter characters. Each lesson has four steps: meet the character and read it aloud, watch and trace the strokes, learn words, and a find-the-character quiz. Tap to hear Mandarin speech and earn stars. Bright pastel flat-vector style with a panda.">
 <style>
 :root{--navy:#17394f;--orange:#e86a41;--bg:#e6f5fc;--green:#c9e8a8}
 *{box-sizing:border-box}
-body{margin:0;background:#d4ecf7;font-family:-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:var(--navy)}
-.app{max-width:980px;margin:0 auto;padding:10px}
-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 2px 8px}
-header h1{font-size:18px;margin:0;flex:1;min-width:160px}
+html,body{height:100%}
+body{margin:0;background:#d4ecf7;font-family:-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:var(--navy);overflow:hidden}
+/* one screen, no page scroll: the stage takes whatever height is left */
+.app{max-width:1100px;margin:0 auto;padding:8px 10px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:7px}
+.app>*{flex:none}
 select,button{font:inherit;color:var(--navy)}
-select{padding:6px 8px;border-radius:10px;border:1px solid #a9b9c4;background:#fff;max-width:230px}
-.levels{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}.lvl{flex:0 0 auto;border:2px solid transparent;background:#fff;border-radius:12px;padding:5px 10px;cursor:pointer;text-align:center;font-size:13px;line-height:1.25;color:var(--navy)}.lvl b{display:block;font-size:15px}.lvl.on{border-color:var(--orange);background:#fff7f1}.lvl i{font-style:normal;font-size:11px;opacity:.65}.pd{margin-bottom:8px}.pd summary{cursor:pointer;list-style:none;background:#fff;border-radius:12px;padding:7px 12px;font-size:14px;display:flex;align-items:center;gap:8px}.pd summary::-webkit-details-marker{display:none}.pd summary b{font-size:22px;font-weight:500}.pd[open] summary{margin-bottom:6px}.picker{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;max-height:210px;overflow-y:auto;padding:2px}
-.chip{border:2px solid transparent;background:#fff;border-radius:12px;padding:3px 10px 2px;cursor:pointer;text-align:center;line-height:1.1}
-.chip b{font-size:24px;display:block;font-weight:500}.chip i{font-size:10px;font-style:normal;color:#e0a000;letter-spacing:1px;min-height:12px;display:block}
-.chip.on{border-color:var(--orange);background:#fff7f1}
-.stage{background:var(--bg);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #17394f22;position:relative}
-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
-.tap{cursor:pointer}.tap:hover{opacity:.85}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;min-height:42px}
-button.b{background:#fff;border:2px solid #a9b9c4;border-radius:14px;padding:9px 16px;font-size:16px;cursor:pointer}
-button.b:hover{border-color:var(--orange)}button.b.go{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+a.b,button.b{display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid #a9b9c4;border-radius:14px;padding:7px 14px;min-height:42px;font-size:16px;cursor:pointer;color:var(--navy);text-decoration:none;white-space:nowrap}
+button.b:hover{border-color:var(--orange)}.b.go{background:var(--orange)!important;border-color:var(--orange)!important;color:#fff!important;font-weight:600}
 button.b:disabled{opacity:.4;cursor:default}
-.nav{display:flex;align-items:center;gap:8px;justify-content:center}
-.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.dot{border:0;background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
-.dot.on{background:var(--orange);color:#fff}.dot.done{background:#c9e8a8}
-.en{text-align:center;font-size:14px;opacity:.75;margin:6px 0 0;min-height:20px}
+.nar{display:none}
+header{display:flex;align-items:center;gap:7px}
+header h1{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+#route{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px}
+#route .st{flex:none;white-space:nowrap}
+#route .rt{display:flex;gap:5px;align-items:center;overflow-x:auto;flex:1;min-width:0;padding:1px;scrollbar-width:none}#route .rt::-webkit-scrollbar{display:none}
+#route .k{flex:none;font-size:12px;opacity:.7;margin-left:5px}#route .k:first-child{margin-left:0}
+#route .rc{flex:none;border:2px solid transparent;background:#fff;border-radius:11px;min-width:42px;height:40px;padding:0 7px;font-size:21px;cursor:pointer;white-space:nowrap}
+#route .rc small{font-size:12px;margin-left:2px}#route .rc.on{border-color:var(--orange);background:#fff7f1}#route .rc.done{background:var(--green)}
+#route .fin{flex:none;color:var(--navy);font-weight:700}
+.stage{flex:1 1 0;min-height:0;background:var(--bg);border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #17394f1c}
+.stage svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.en{text-align:center;font-size:14px;opacity:.75;height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:42px}
+.nav{display:flex;align-items:center;gap:7px;justify-content:center}
+.bar{display:flex;flex-direction:column;gap:7px}
+.dots{display:flex;gap:5px;justify-content:center}
+.dot{border:0;background:#fff;border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;cursor:pointer;white-space:nowrap}
+.dot.done{background:var(--green)}.dot.on{background:var(--orange);color:#fff}
+#more{border:0;border-radius:20px;padding:0;width:min(720px,calc(100vw - 20px));height:min(620px,calc(100dvh - 20px));color:var(--navy);background:#f3fafd}
+#more[open]{display:flex;flex-direction:column}#more::backdrop{background:#17394f80}
+#more>*{padding:0 16px;flex:none}#more .top{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:6px}#more h2{font-size:18px;margin:0}
+#more .line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:9px;font-size:15px}
+.gc{border:2px solid #cfdde5;background:#fff;border-radius:10px;min-width:38px;height:36px;cursor:pointer}.gc.on{border-color:var(--orange);background:#fff7f1;font-weight:700}
+.lvl{border:2px solid transparent;background:#fff;border-radius:11px;padding:4px 9px;cursor:pointer;font-size:13px}.lvl i{font-style:normal;opacity:.65;font-size:11px}.lvl.on{border-color:var(--orange);background:#fff7f1}
+#more .picker{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px;align-content:start;padding-bottom:10px}
+#picker .chip{border:2px solid transparent;background:#fff;border-radius:11px;padding:3px 0;cursor:pointer;text-align:center;line-height:1.15}
+#picker .chip b{font-size:24px;display:block;font-weight:500}#picker .chip i{font-size:11px;font-style:normal;display:block;min-height:13px}#picker .chip.on{border-color:var(--orange);background:#fff7f1}
+#voice{padding:7px 8px;border-radius:10px;border:1px solid #a9b9c4;background:#fff;max-width:210px;font-size:16px}
+#more .foot{border-top:1px solid #d5e4ec;padding-top:9px}
+@media(max-width:640px){header h1{font-size:0}header{gap:5px}header .b{padding:7px 8px;font-size:14px}.wide{display:none}.nar{display:inline!important}.dot{padding:0 9px;font-size:14px}.dots{gap:4px}.nav{justify-content:space-between}.nav .b{padding:7px 11px}#route .k{font-size:11px}}
+@media(max-height:460px){.app{padding:4px 10px;gap:4px}a.b,button.b,.controls{min-height:34px}a.b,button.b{padding:3px 12px;font-size:14px}.dot{min-height:32px}#route .rc{height:32px;font-size:18px}.en,.nav .wide{display:none}.bar{flex-direction:row;justify-content:center;gap:16px}.controls{flex-wrap:nowrap}.dot{padding:0 10px;font-size:13px}}
+.tap{cursor:pointer}.tap:hover{opacity:.85}
 .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .fade{animation:fade .6s both}@keyframes fade{from{opacity:0}to{opacity:1}}
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
@@ -39,8 +59,8 @@ button.b:disabled{opacity:.4;cursor:default}
 .drop{animation:fall 2.4s linear infinite}@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(300px);opacity:0}}
 .pulse{animation:pls 1.2s infinite;transform-box:fill-box;transform-origin:center}@keyframes pls{50%{transform:scale(1.25)}}.bounce{animation:bounce .6s;transform-box:fill-box;transform-origin:center}@keyframes bounce{50%{transform:scale(1.12)}}
 
-#chat{display:none;margin:10px 0;background:#fff;border:3px solid #ffb86b;border-radius:18px;padding:12px}
-#chat.on{display:block}
+#chat{display:none;position:fixed;z-index:5;left:50%;bottom:8px;transform:translateX(-50%);width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 16px);flex-direction:column;box-shadow:0 0 0 100vmax #17394f66;background:#fff;border:3px solid #ffb86b;border-radius:18px;padding:12px}
+#chat.on{display:flex}#chat>*{flex:none}#chat #chatLog{flex:0 1 auto;min-height:60px;overflow-y:auto}
 #chat .bub{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
 #chat .bub .av{font-size:34px;line-height:1}
 #chat .bub .tx{background:#fff3e0;border-radius:14px;padding:8px 12px;font-size:18px;max-width:calc(100% - 50px)}
@@ -50,27 +70,20 @@ button.b:disabled{opacity:.4;cursor:default}
 #chat input{flex:1;min-width:120px;font-size:17px;padding:8px 10px;border:2px solid #a9b9c4;border-radius:12px}
 #chat #mic.rec{background:#ff6b6b;color:#fff;border-color:#ff6b6b;animation:pls 1s infinite}
 #micLvl{height:10px;background:#e6eef3;border-radius:6px;overflow:hidden;margin-top:6px}#micLvl i{display:block;height:100%;width:0;background:#38b26b;transition:width .06s}#chat .chip{font-size:24px;padding:8px 18px}
-footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
-#route{background:#f1fbe9;border:2px solid #b9dfa6;border-radius:16px;padding:8px 12px;margin:8px 0;font-size:15px}
-#route .rt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
-#route .rc{border:2px solid #b9dfa6;background:#fff;border-radius:12px;padding:4px 10px;font-size:20px;cursor:pointer;color:#17394f}
-#route .rc.on{border-color:#f5a05a;background:#fff4e0}#route .rc.done{opacity:.6}#route .rc small{font-size:11px;display:block;text-align:center}
-#route .sub{font-size:12px;opacity:.7}
 </style></head><body><div class="app">
-<header><a href="chinese.html" class="b" style="text-decoration:none;padding:6px 12px;font-size:14px;border:2px solid #a9b9c4;border-radius:12px;background:#fff;color:#17394f">← 首页</a><h1>🌳 汉字森林 · Lesson <span style="font-weight:400;font-size:12px;opacity:.65">按 HSK 等级 · 1,092字</span></h1>
+<header><a href="chinese.html" class="b">← 首页</a><h1>🌳 汉字森林</h1>
 <button class="b go" id="auto">▶ 自动播放</button>
-<a class="b" href="huaben.html" style="text-decoration:none">📖 画本</a>
-<button class="b" id="chatBtn">🎙 和熊猫聊天</button>
-<select id="voice" title="Mandarin voice"></select></header>
+<button class="b" id="chatBtn" aria-label="和熊猫聊天">🎙<span class="wide">&nbsp;和熊猫聊天</span><span class="nar">&nbsp;聊天</span></button>
+<button class="b" id="moreBtn">🔤 选字</button></header>
 <div id="route"></div>
-<div class="levels" id="levels"></div>
-<details id="pickd" class="pd"><summary id="picksum"></summary><div class="picker" id="picker"></div></details>
-<div class="stage"><svg id="svg" viewBox="0 0 960 540"></svg></div>
+<div class="stage"><svg id="svg" viewBox="0 96 960 444"></svg></div>
 <div class="en" id="en"></div>
-<div class="controls" id="controls"></div>
-<div class="nav"><button class="b" id="prev">◀ 上一步</button><div class="dots" id="dots"></div><button class="b" id="next">下一步 ▶</button></div>
+<div class="bar"><div class="controls" id="controls"></div>
+<div class="nav"><button class="b" id="prev" aria-label="上一步">◀<span class="wide">&nbsp;上一步</span></button><div class="dots" id="dots"></div><button class="b" id="next" aria-label="下一步"><span class="wide">下一步&nbsp;</span>▶</button></div></div>
+<dialog id="more"><div class="top"><h2 id="picksum"></h2><button class="b" id="moreX">关闭</button></div>
+<div class="line" id="goal"></div><div class="line" id="levels"></div><div class="picker" id="picker"></div>
+<div class="line foot"><a class="b" href="huaben.html">📖 画本</a><label>声音 <select id="voice" title="Mandarin voice"></select></label></div></dialog>
 <div id="chat"><div id="chatLog"></div><div style="text-align:center;font-size:13px;margin:4px"><a href="voice-check.html">🔧 听不到我说话？语音检测</a></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
-<footer>Tap any character, word, or sentence to hear it · Progress is saved on this device</footer>
 </div>
 <script src="js/forest-core.js?v=8.5"></script>
 <script src="lesson-data.js"></script>
@@ -84,7 +97,7 @@ let strokesP=null;
 function loadStrokes(){if(window.LSTROKES)return Promise.resolve();if(!strokesP)strokesP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='strokes-data.js';s.onload=res;s.onerror=()=>{strokesP=null;rej(new Error('strokes'))};document.head.appendChild(s)});return strokesP}
 const OUT=c=>window.LSTROKES[c].o,MED=c=>window.LSTROKES[c].m;
 const TONES=['轻声','第一声','第二声','第三声','第四声','轻声'];
-const STAGES=['认识汉字','跟我读','一起写','学词语','猜一猜'];
+const STAGES=['认字跟读','一起写','学词语','猜一猜'];
 const C={navy:'#17394f',orange:'#e86a41',ghost:'#dbe6e6'};
 
 /* ===== 2. SPEECH API MODULE ===== */
@@ -147,9 +160,12 @@ const SVGN=(()=>{
   const ox=BX+(BW-1024*S)/2,oy=BY+(BH-1024*S)/2;
   const tf=`translate(${ox},${oy+900*S}) scale(${S},${-S})`;
   const panda=(x,y,r,cls='')=>`<g class="${cls}" transform="translate(${x},${y})"><circle cx="${-.62*r}" cy="${-.72*r}" r="${.36*r}" fill="#24343f"/><circle cx="${.62*r}" cy="${-.72*r}" r="${.36*r}" fill="#24343f"/><circle r="${r}" fill="#fff" stroke="#24343f" stroke-width="3"/><ellipse cx="${-.4*r}" cy="${-.05*r}" rx="${.24*r}" ry="${.32*r}" transform="rotate(-20 ${-.4*r} ${-.05*r})" fill="#24343f"/><ellipse cx="${.4*r}" cy="${-.05*r}" rx="${.24*r}" ry="${.32*r}" transform="rotate(20 ${.4*r} ${-.05*r})" fill="#24343f"/><circle cx="${-.4*r}" cy="${-.1*r}" r="${.09*r}" fill="#fff"/><circle cx="${.4*r}" cy="${-.1*r}" r="${.09*r}" fill="#fff"/><ellipse cy="${.32*r}" rx="${.13*r}" ry="${.08*r}" fill="#24343f"/></g>`;
-  const frame=(title,extra='')=>`<rect width="960" height="540" fill="#e6f5fc"/><circle cx="823" cy="149" r="38" fill="#fdd36b"/>${extra}<rect x="28" y="22" width="905" height="70" rx="24" fill="#fff"/><text x="480" y="57" text-anchor="middle" dominant-baseline="central" font-size="40" fill="${C.navy}">${title}</text>`;
-  const hills=`<path d="M0 455V400L170 350L330 455Z" fill="#8cc89c"/><path d="M80 455L300 255L560 455Z" fill="#4e987a"/><path d="M400 455L620 320L900 455Z" fill="#70b79a"/><rect y="455" width="960" height="85" fill="#c9e8a8"/>`;
+  /* The step name is in the buttons below, so the picture has no title bar. Portrait screens get a narrower picture (x 260-700) so everything stays big. */
+  const nar=()=>matchMedia('(max-aspect-ratio: 1/1)').matches;
+  const view=()=>nar()?'260 95 440 425':'0 96 960 444';
+  const hills=()=>nar()?'':`<circle cx="880" cy="150" r="32" fill="#fdd36b"/><path d="M-40 460L150 330L360 460Z" fill="#a9d8b4"/><path d="M620 460L820 345L1010 460Z" fill="#a9d8b4"/><rect x="-3000" y="455" width="7000" height="2000" fill="#c9e8a8"/>`;
   const T=(s,x,y,size,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${C.navy}" ${extra}>${s}</text>`;
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),cut=(t,n)=>esc(t.length>n?t.slice(0,n-1)+'…':t);
   const tonePath=['','M0 12H70','M0 32L70 8','M0 12Q22 40 35 36T70 8','M0 8L70 34','M0 20H18'];
   function glyph(c,full){ // all strokes, ghost + drawn layers
     const d=DB[c];let defs='',ghost='',ink='';
@@ -159,17 +175,20 @@ const SVGN=(()=>{
     return `<defs>${defs}</defs><g transform="${tf}" pointer-events="none">${ghost}${ink}</g>`;
   }
   const scenes={
-    0:c=>{const d=DB[c];return frame(STAGES[0],hills+[110,230,350].map((x,i)=>`<path class="drop" style="animation-delay:${-i*.8}s" transform="translate(${x},90)" d="M0 -22C14 -2 14 16 0 16C-14 16 -14 -2 0 -22Z" fill="#5bb4e0"/>`).join('')+panda(120,402,44))
-      +`<g class="tap pop" data-say="${c}">${T(c,690,255,230)}${T(d.py,690,392,58)}</g>`+T('👆 点一点，听一听',690,445,22,'opacity=".6"')},
-    1:c=>{const d=DB[c];return frame(STAGES[1])+`<g class="tap pop" data-say="${c}">${T(c,480,270,270)}</g><g class="tap fade" data-say="${c}">${T(d.py,480,430,68)}<rect x="${480-75}" y="452" width="150" height="6" fill="${C.orange}"/></g>`+T(TONES[d.tone],480,497,28)+`<path d="${tonePath[d.tone]||tonePath[5]}" transform="translate(600,480)" stroke="${C.orange}" stroke-width="5" fill="none" stroke-linecap="round"/>`},
-    2:(c,mode)=>{const d=DB[c];
+    0:c=>{const d=DB[c],n=nar(),fit=(t,max,w)=>Math.min(max,Math.floor(w/(t.length*.55)));
+      const tone=(x,y,k)=>`<g transform="translate(${x-88*k},${y}) scale(${k})">${T(TONES[d.tone],42,0,28)}<path d="${tonePath[d.tone]||tonePath[5]}" transform="translate(106,-20)" stroke="${C.orange}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+      return n?`<g class="tap pop" data-say="${c}">${T(c,480,225,235)}${T(d.py,480,382,58)}</g>`+tone(480,440,1)+T(esc(d.en),480,492,fit(d.en,26,420))
+        :hills()+panda(90,430,40)+`<g class="tap pop" data-say="${c}">${T(c,330,285,270)}${T(d.py,680,205,84)}</g>`+tone(680,300,1.25)+T(esc(d.en),680,378,fit(d.en,32,500))},
+    1:(c,mode)=>{const d=DB[c];
       const labels=d.sn.map((n,i)=>`<text id="lb${i}" font-size="34" fill="${C.navy}" data-n="${'①②③④⑤⑥⑦⑧'[i]} ${n}"></text>`).join('');
-      return frame(STAGES[2])+`<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" rx="14" fill="#fff" stroke="#a9b9c4" stroke-width="2" class="tap" id="wbox"/><path d="M${BX+10} ${BY+BH/2}H${BX+BW-10}M${BX+BW/2} ${BY+10}V${BY+BH-10}" stroke="#e3e8ee" stroke-width="1.5" pointer-events="none"/>`+glyph(c,mode==='full')+`<g id="guide" pointer-events="none"></g><g id="labels" text-anchor="middle" pointer-events="none">${labels}</g>`},
-    3:c=>{const d=DB[c];const xs=d.words.length===1?[480]:d.words.length===2?[330,630]:[240,480,720];
-      return frame(STAGES[3],hills)+`<rect x="80" y="105" width="800" height="125" rx="24" fill="#fff"/>`+d.words.map((w,i)=>`<g class="tap pop" style="animation-delay:${i*.25}s" data-say="${w[0]}" data-en="${w[2]}">${T(w[0],xs[i],150,52)}${T(w[1],xs[i],198,26)}</g>`).join('')
-        +`<g id="pd" class="tap walk" data-say="${d.sen[0]}">${panda(460,402,44)}</g><g class="tap" data-say="${d.sen[0]}" data-en="${d.sen[1]}">${T(d.sen[0],480,497,d.sen[0].length>13?28:34)}</g>`},
-    4:(c,q)=>{const xs=[115,375,635];
-      return frame(STAGES[4])+q.opts.map((ch,i)=>`<g class="tap" id="tile${i}" data-ans="${i}"><rect x="${xs[i]}" y="175" width="211" height="200" rx="22" fill="#fff" id="tr${i}"/>${T(ch,xs[i]+105.5,275,130)}</g>`).join('')+`<g id="prompt" class="tap" data-say="找一找，${c}在哪里？">${T('找一找：'+c+'在哪里？',480,466,38)}</g>`}
+      return `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" rx="14" fill="#fff" stroke="#a9b9c4" stroke-width="2" class="tap" id="wbox"/><path d="M${BX+10} ${BY+BH/2}H${BX+BW-10}M${BX+BW/2} ${BY+10}V${BY+BH-10}" stroke="#e3e8ee" stroke-width="1.5" pointer-events="none"/>`+glyph(c,mode==='full')+`<g id="guide" pointer-events="none"></g><g id="labels" text-anchor="middle" pointer-events="none">${labels}</g>`},
+    2:c=>{const d=DB[c],n=nar(),k=d.words.length,xs=k===1?[480]:k===2?[330,630]:[220,480,740],S0=d.sen[0],fs=n?Math.min(28,Math.floor(415/S0.length)):Math.min(34,Math.floor(840/S0.length));
+      const w0=n?410:240,h0=n?88:160,by=n?278-(k-1)*50:210;
+      return hills()+d.words.map((w,i)=>{const x=n?480:xs[i],y=n?by-40+i*100:by,f=(t,m,q)=>Math.min(m,Math.floor((w0-30)/(t.length*q)));
+        return `<g class="tap pop" style="animation-delay:${i*.15}s" data-say="${w[0]}" data-en="${esc(w[2])}"><rect x="${x-w0/2}" y="${y-h0/2}" width="${w0}" height="${h0}" rx="20" fill="#fff"/>`+(n?T(w[0],x-95,y,Math.min(44,Math.floor(190/w[0].length)))+T(w[1],x+100,y-15,Math.min(24,Math.floor(190/(w[1].length*.55))))+T(cut(w[2],20),x+100,y+20,16,'opacity=".7"'):T(w[0],x,y-38,f(w[0],54,1))+T(w[1],x,y+18,f(w[1],27,.55))+T(cut(w[2],24),x,y+54,17,'opacity=".7"'))+`</g>`}).join('')
+        +(n?'':`<g id="pd" class="tap walk" data-say="${S0}">${panda(480,385,40)}</g>`)+`<g class="tap" data-say="${S0}" data-en="${esc(d.sen[1])}">${T(S0,480,n?488:492,fs)}</g>`},
+    3:(c,q)=>{const n=nar(),w=n?130:211,h=n?160:200,y=n?190:165,xs=n?[274,415,556]:[115,375,635];
+      return q.opts.map((ch,i)=>`<g class="tap" id="tile${i}" data-ans="${i}"><rect x="${xs[i]}" y="${y}" width="${w}" height="${h}" rx="22" fill="#fff" id="tr${i}"/>${T(ch,xs[i]+w/2,y+h/2,n?92:130)}</g>`).join('')+`<g id="prompt" class="tap" data-say="找一找，${c}在哪里？">${T('找一找：'+c+'在哪里？',480,440,38)}</g>`}
   };
   async function drawStroke(i,ms=850){
     const el=document.getElementById('st'+i);if(!el)return;
@@ -180,7 +199,7 @@ const SVGN=(()=>{
   function resetStrokes(c){DB[c].sn.forEach((_,i)=>{const e=document.getElementById('st'+i);if(e){e.getAnimations().forEach(a=>a.cancel());e.style.stroke=C.orange;e.setAttribute('stroke-dashoffset',1)}});layoutLabels(c,-1);DB[c].sn.forEach((_,i)=>{const g=document.getElementById('gh'+i);if(g)g.setAttribute('fill',C.ghost)});const gd=document.getElementById('guide');if(gd)gd.innerHTML=''}
   function layoutLabels(c,active){
     const sn=DB[c].sn;const lbs=sn.map((_,i)=>document.getElementById('lb'+i));
-    if(sn.length>8){lbs.forEach((l,i)=>{if(!l)return;if(i){l.textContent='';return}l.textContent=active<0?`共 ${sn.length} 笔`:active>=sn.length?`共 ${sn.length} 笔 ✓`:`第 ${active+1}/${sn.length} 笔 · ${sn[active]}`;l.setAttribute('font-size',34);l.setAttribute('x',480);l.setAttribute('y',492);l.setAttribute('fill',active>=0&&active<sn.length?C.orange:C.navy);l.setAttribute('font-weight',700)});return}
+    if(sn.length>8||nar()){lbs.forEach((l,i)=>{if(!l)return;if(i){l.textContent='';return}l.textContent=active<0?`共 ${sn.length} 笔`:active>=sn.length?`共 ${sn.length} 笔 ✓`:`第 ${active+1}/${sn.length} 笔 · ${sn[active]}`;l.setAttribute('font-size',34);l.setAttribute('x',480);l.setAttribute('y',492);l.setAttribute('fill',active>=0&&active<sn.length?C.orange:C.navy);l.setAttribute('font-weight',700)});return}
     const txt=sn.map((n,i)=>'①②③④⑤⑥⑦⑧'[i]+' '+n);const gap=30;
     let fs=34;const wf=s=>(s.length*.93+.4)*fs;
     let tot=txt.reduce((a,s)=>a+wf(s),0)+gap*(txt.length-1);
@@ -190,7 +209,7 @@ const SVGN=(()=>{
   }
   const toData=(sx,sy)=>[(sx-ox)/S,(oy+900*S-sy)/S];
   const toScreen=(x,y)=>[ox+x*S,oy+900*S-y*S];
-  return{scenes,drawStroke,resetStrokes,layoutLabels,toData,toScreen,BX,BY,BW,BH};
+  return{scenes,view,nar,drawStroke,resetStrokes,layoutLabels,toData,toScreen,BX,BY,BW,BH};
 })();
 
 /* ===== 5. QUIZ LOGIC ===== */
@@ -207,43 +226,49 @@ let stage=0,quiz=null,token=0,userStep=0,playing=false,seenStages=new Set();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const $=id=>document.getElementById(id);
 function btn(label,fn,cls=''){const b=document.createElement('button');b.className='b '+cls;b.textContent=label;b.onclick=fn;ctl.appendChild(b);return b}
+let pickLv=null; // level shown in the picker; null = the level of the current character
 function renderRoute(){
-  const r=Forest.route(),sm=Forest.summary(),box=$('route'),doneN=r.chars.filter(x=>r.done.indexOf(x.c)>=0).length;
-  const stageTxt=['种子','发芽','小树','大树'];
-  box.innerHTML=`<b>🌳 今日森林路线 ${doneN}/${r.chars.length}</b> · ⭐ ${sm.stars}<span class="sub"> · 今天还能得 ${sm.starsLeft} 颗星</span><div class="rt">`+
-    r.chars.map(x=>{const t=Forest.tree(x.c),d=r.done.indexOf(x.c)>=0;return `<button class="rc ${x.c===cur?'on':''} ${d?'done':''}" data-c="${x.c}">${x.c}${d?' ✓':''}<small>${x.kind==='new'?'新字':x.kind==='carry'?'昨天没学完':'复习'} ${(t||{emoji:'🌰'}).emoji}</small></button>`}).join('')+
-    (r.chars.length?'':'<span class="sub">今天没有安排，去自由探索吧！</span>')+`</div>`+(Forest.routeDone()?'<div style="margin-top:6px"><b>🎉 今天的森林路线完成啦！</b> <a href="chinese.html" style="color:#17394f">回森林首页</a></div>':'')+
-    `<div class="sub" style="margin-top:6px;opacity:1">今天学几个新字：${[5,6,7,8,9,10].map(n=>`<button class="rc gc ${n===Forest.goal()?'on':''}" data-g="${n}" style="font-size:15px;padding:2px 9px">${n}</button>`).join(' ')} · 随时可以停，没学完的明天继续</div>`;
-  box.querySelectorAll('.rc[data-c]').forEach(b=>b.onclick=()=>setChar(b.dataset.c));
-  box.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{Forest.setGoal(+b.dataset.g);renderRoute()});
+  const r=Forest.route(),sm=Forest.summary(),box=$('route'),isD=x=>r.done.indexOf(x.c)>=0,doneN=r.chars.filter(isD).length,K={due:'复习',carry:'昨天没学完',new:'新字'};let k='';
+  box.innerHTML=`<div class="st"><b>今日 ${doneN}/${r.chars.length}</b> · ⭐ ${sm.stars}</div><div class="rt">`+
+    r.chars.map(x=>{const t=Forest.tree(x.c),h=x.kind!==k?`<span class="k">${K[x.kind]}</span>`:'';k=x.kind;return h+`<button class="rc ${x.c===cur?'on':''} ${isD(x)?'done':''}" data-c="${x.c}">${x.c}<small>${(t||{emoji:'🌰'}).emoji}${isD(x)?'✓':''}</small></button>`}).join('')+
+    (r.chars.length?'':'今天没有安排，去“选字”自由探索吧！')+`</div>`+(Forest.routeDone()?'<a class="fin" href="chinese.html">🎉 路线完成啦</a>':'');
+  box.querySelectorAll('.rc[data-c]').forEach(b=>b.onclick=()=>{playing=false;setChar(b.dataset.c)});
+  const on=box.querySelector('.rc.on'),rt=box.querySelector('.rt');if(on)rt.scrollLeft=on.offsetLeft-rt.offsetLeft-rt.clientWidth/2+on.offsetWidth/2;
+}
+function renderMore(){
+  const lv=pickLv==null?DB[cur].lv-1:pickLv,lst=LD.order[lv];
+  $('picksum').textContent=`现在：${cur} · ${DB[cur].n} 画`;
+  $('goal').innerHTML='今天学几个新字 '+[5,6,7,8,9,10].map(n=>`<button class="gc ${n===Forest.goal()?'on':''}" data-g="${n}">${n}</button>`).join('');
+  $('goal').querySelectorAll('.gc').forEach(b=>b.onclick=()=>{Forest.setGoal(+b.dataset.g);renderChrome()});
+  $('levels').innerHTML=LD.levels.map((l,i)=>{const list=LD.order[i];const done=list.filter(c=>Forest.tree(c)&&Forest.tree(c).stage>0).length;return `<button class="lvl ${i===lv?'on':''}" data-lv="${i}">${l.icon} ${l.en} <i>${done}/${list.length}</i></button>`}).join('');
+  $('picker').innerHTML=lst.map(c=>`<div class="chip ${c===cur?'on':''}" data-c="${c}"><b>${c}</b><i>${(Forest.tree(c)||{emoji:''}).emoji}</i></div>`).join('');
 }
 function renderChrome(){
-  renderRoute();
-  const L=DB[cur].lv;
-  $('levels').innerHTML=LD.levels.map((l,i)=>{const list=LD.order[i];const done=list.filter(c=>Forest.tree(c)&&Forest.tree(c).stage>0).length;return `<div class="lvl ${i+1===L?'on':''}" data-lv="${i}"><b>${l.icon} ${l.en}</b><i>${done}/${list.length}</i></div>`}).join('');
-  setTimeout(()=>{const on=document.querySelector('.lvl.on');if(on&&on.parentNode)on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-24)},0);
-  const lst=LD.order[L-1];$('picksum').innerHTML=`🔤 选字 · <b>${cur}</b> <span style="opacity:.65">${lst.indexOf(cur)+1}/${lst.length} · ${DB[cur].n}画</span> <span style="margin-left:auto;opacity:.6">▾</span>`;
-  $('picker').innerHTML=lst.map(c=>`<div class="chip ${c===cur?'on':''}" data-c="${c}"><b>${c}</b><i>${(Forest.tree(c)||{emoji:'·'}).emoji}</i></div>`).join('');
-  $('dots').innerHTML=STAGES.map((s,i)=>`<button class="dot ${i===stage?'on':seenStages.has(i)?'done':''}" data-s="${i}">${i+1} ${s}</button>`).join('');
-  $('prev').disabled=stage===0;$('next').disabled=stage===4;
+  renderRoute();if($('more').open)renderMore();
+  $('dots').innerHTML=STAGES.map((s,i)=>`<button class="dot ${i===stage?'on':seenStages.has(i)?'done':''}" data-s="${i}">${s}</button>`).join('');
+  $('prev').disabled=stage===0;$('next').disabled=stage===3;
   $('auto').textContent=playing?'⏸ 停止':'▶ 自动播放';
 }
-function progressBar(){return `<rect y="532" width="${960*(stage+1)/5}" height="8" fill="#f5a05a"/>`}
+async function readAloud(){const t=++token,c=cur;await Speech.speak(c);if(t!==token)return;await sleep(1300);if(t!==token)return;await Speech.speak(c,.55)}
 async function enter(s,opt={}){
   stopTrace();const tk=++token;Speech.stop();stage=s;seenStages.add(s);ctl.innerHTML='';en.textContent='';
-  if(s===2&&!window.LSTROKES){svg.innerHTML=`<rect width="960" height="540" fill="#e6f5fc"/><text x="480" y="270" text-anchor="middle" font-size="40" fill="#17394f">笔顺加载中…</text>`;renderChrome();try{await loadStrokes()}catch(e){svg.innerHTML=`<rect width="960" height="540" fill="#e6f5fc"/><text x="480" y="270" text-anchor="middle" font-size="32" fill="#17394f">笔顺数据没有加载成功，请刷新页面</text>`;return}if(tk!==token)return}
-  if(s===4){quiz=Quiz.make(cur)}
-  svg.innerHTML=SVGN.scenes[s](cur,s===4?quiz:(s===2&&opt.full?'full':''))+progressBar();
+  const msg=(t)=>`<text x="480" y="300" text-anchor="middle" font-size="${SVGN.nar()?22:36}" fill="#17394f">${t}</text>`;
+  svg.setAttribute('viewBox',SVGN.view());
+  if(s===1&&!window.LSTROKES){svg.innerHTML=msg('笔顺加载中…');renderChrome();try{await loadStrokes()}catch(e){if(tk===token)svg.innerHTML=msg('笔顺没有加载成功，请刷新页面');return}if(tk!==token)return}
+  if(s===3&&!(opt.keep&&quiz)){quiz=Quiz.make(cur)}
+  svg.innerHTML=SVGN.scenes[s](cur,s===3?quiz:(s===1&&opt.full?'full':''));
   renderChrome();
-  if(s===2){
+  if(s===0){en.textContent='先听一听，再大声读出来 · listen, then say it';btn('🔊 跟我读',readAloud,'go');btn('🐢 慢慢读',()=>{++token;Speech.speak(cur,.5)})}
+  if(s===1){
     SVGN.layoutLabels(cur,-1);
-    btn('▶ 看笔顺',()=>watch(true),'go');btn('✍ 我来写（描红）',startUser);btn('🔊 读笔画',()=>sayStrokes());
+    btn('▶ 看笔顺',()=>watch(true),'go');btn('✍ 描红',startUser);btn('🔊 读笔画',()=>sayStrokes());
     if(!opt.noAnim)watch(false);
   }
-  if(s===3)en.textContent='点词语听发音 · tap the words';
-  if(s===4){ctl.innerHTML='';btn('🔊 再听一次',()=>Speech.speak(`找一找，${cur}在哪里？`));}
-  if(s===0||s===1)en.textContent=`${cur} · ${DB[cur].py} · ${DB[cur].en}`;
+  if(s===2){en.textContent='点词语听发音 · tap the words';btn('🔊 读句子',()=>Speech.speak(DB[cur].sen[0]))}
+  if(s===3)btn('🔊 再听一次',()=>Speech.speak(`找一找，${cur}在哪里？`));
 }
+/* turning the screen redraws the picture for the new shape; a finished quiz and the chat are left alone */
+matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change',()=>{if(!playing&&!Chat.on&&!(stage===3&&quiz&&quiz.done)&&document.activeElement.tagName!=='INPUT')enter(stage,{keep:true,noAnim:true})});
 async function watch(speakNames){
   const t=++token,c=cur;stopTrace();SVGN.resetStrokes(c);await sleep(300);
   for(let i=0;i<DB[c].sn.length;i++){
@@ -267,7 +292,7 @@ function traceStep(i){
 }
 function startUser(){
   ++token;TR.on=true;TR.fails=0;SVGN.resetStrokes(cur);svg.style.touchAction='none';
-  ctl.innerHTML='';btn('▶ 看笔顺',()=>watch(true));btn('✍ 重新描',startUser,'go');btn('⏭ 跳过这一笔',()=>finishTrace(true));btn('🔊 读笔画',()=>sayStrokes());
+  ctl.innerHTML='';btn('▶ 看笔顺',()=>watch(true));btn('✍ 重新描',startUser,'go');btn('⏭ 跳过',()=>finishTrace(true));btn('🔊 读笔画',()=>sayStrokes());
   traceStep(0);
 }
 function stopTrace(){TR.on=false;TR.down=false;svg.style.touchAction='';const g=$('guide');if(g)g.innerHTML=''}
@@ -275,14 +300,14 @@ async function finishTrace(auto){
   if(!TR.on)return;const c0=cur,i=TR.i,n=DB[cur].sn.length;TR.down=false;TR.on=false;
   Speech.speak(DB[cur].sn[i],.9);
   const el=$('st'+i);if(auto){await SVGN.drawStroke(i,500)}else{el.setAttribute('stroke-dashoffset',0);el.style.stroke=C.navy}
-  if(stage!==2||cur!==c0)return;const g=$('gh'+i);if(g)g.setAttribute('fill',C.ghost);$('guide').innerHTML='';TR.on=true;
+  if(stage!==1||cur!==c0)return;const g=$('gh'+i);if(g)g.setAttribute('fill',C.ghost);$('guide').innerHTML='';TR.on=true;
   if(i+1>=n){TR.on=false;svg.style.touchAction='';SVGN.layoutLabels(cur,n);en.textContent='🎉 写好了！真棒！';Progress.mark(cur,'wrote',1);Evt.push(cur,'handwriting','hinted');await sleep(500);Speech.speak(cur)}
   else traceStep(i+1);
 }
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return SVGN.toData(...(()=>{const q=p.matrixTransform(m.inverse());return[q.x,q.y]})())}
 function setReveal(){const el=$('st'+TR.i);const f=TR.cum[TR.k]/TR.cum[TR.cum.length-1];el.style.stroke=C.navy;el.setAttribute('stroke-dashoffset',Math.max(0,1-f-0.04))}
 svg.addEventListener('pointerdown',e=>{
-  if(!TR.on||stage!==2)return;const q=svgPt(e);const P=TR.P[TR.k];
+  if(!TR.on||stage!==1)return;const q=svgPt(e);const P=TR.P[TR.k];
   if(Math.hypot(q[0]-P[0],q[1]-P[1])<150){TR.down=true;if(TR.k===0)en.textContent=`✍ 沿着红色笔画描一描：${DB[cur].sn[TR.i]} · keep tracing`;svg.setPointerCapture(e.pointerId);e.preventDefault()}
   else{TR.fails++;const s=document.querySelector('#guide .pulse');if(s){s.classList.remove('bounce');void s.getBBox();s.classList.add('bounce')}
     if(e.target.closest('#wbox,#guide')||true)en.textContent='👉 请从红点开始 · start at the red dot'}
@@ -302,10 +327,10 @@ function answer(i){
   if(i===quiz.ans){
     quiz.done=true;r.setAttribute('fill','#c9e8a8');g.classList.add('bounce');
     const st=Quiz.stars(quiz.tries);Progress.best(cur,st);Progress.mark(cur,'seen',1);const fr=Evt.push(cur,'recognition',st>=3?'correct':st===2?'hinted':'incorrect');
-    $('prompt').innerHTML=`<text x="480" y="466" text-anchor="middle" dominant-baseline="central" font-size="44" fill="${C.navy}">你真棒! ${'⭐'.repeat(st)}</text>`;
+    $('prompt').innerHTML=`<text x="480" y="440" text-anchor="middle" dominant-baseline="central" font-size="44" fill="${C.navy}">你真棒! ${'⭐'.repeat(st)}</text>`;
     [0,1,2].forEach(k=>{if(k!==i)$('tile'+k).style.opacity=.35});
     Speech.speak('你真棒！');renderChrome();en.textContent=(fr&&fr.stars?'⭐ +1 森林星星  ':'')+(st>=3?'':'（要不看提示一次答对，小树才会长大哦）');
-    ctl.innerHTML='';btn('↻ 再玩一次',()=>enter(4));const idx=ORDER.indexOf(cur),rn=Forest.nextInRoute(cur);
+    ctl.innerHTML='';btn('↻ 再玩一次',()=>enter(3));const idx=ORDER.indexOf(cur),rn=Forest.nextInRoute(cur);
     if(rn)btn('路线下一个字 → '+rn,()=>setChar(rn),'go');
     else{if(Forest.routeDone()){const a=document.createElement('a');a.className='b go';a.href='chinese.html';a.textContent='🎉 今日路线完成，回首页';a.style.textDecoration='none';ctl.appendChild(a)}
     if(idx<ORDER.length-1){const nx=ORDER[idx+1];btn('自由探索 → '+nx,()=>setChar(nx))}}
@@ -318,24 +343,25 @@ async function autoplay(){
   playing=true;const run=Symbol();window._run=run;const alive=()=>playing&&window._run===run;
   const c=cur;
   try{
-    await enter(0);renderChrome();await Speech.speak(c);if(!alive())return;await sleep(500);
-    await enter(1);await Speech.speak(c);await Speech.speak(c,.7);if(!alive())return;await sleep(300);
-    await enter(2,{noAnim:true});await watch(true);if(!alive())return;await sleep(400);
-    await enter(3);for(const w of DB[c].words){if(!alive())return;await Speech.speak(w[0]);await sleep(200)}await Speech.speak(DB[c].sen[0]);if(!alive())return;
-    await enter(4);await Speech.speak(`找一找，${c}在哪里？`);
+    await enter(0);await sleep(400);await Speech.speak(c);if(!alive())return;await sleep(900);await Speech.speak(c,.6);if(!alive())return;await sleep(500);
+    await enter(1,{noAnim:true});await watch(true);if(!alive())return;await sleep(400);
+    await enter(2);for(const w of DB[c].words){if(!alive())return;await Speech.speak(w[0]);await sleep(200)}await Speech.speak(DB[c].sen[0]);if(!alive())return;
+    await enter(3);await Speech.speak(`找一找，${c}在哪里？`);
   }finally{if(window._run===run){playing=false;renderChrome()}}
 }
 /* events */
 document.addEventListener('click',e=>{
-  const lv=e.target.closest('.lvl');if(lv){playing=false;return setChar(LD.order[+lv.dataset.lv][0])}
-  const ch=e.target.closest('.chip');if(ch){playing=false;$('pickd').open=false;return setChar(ch.dataset.c)}
+  const lv=e.target.closest('.lvl');if(lv){pickLv=+lv.dataset.lv;renderMore();$('picker').scrollTop=0;return}
+  const ch=e.target.closest('#picker .chip');if(ch){playing=false;$('more').close();return setChar(ch.dataset.c)}
   const ds=e.target.closest('.dot');if(ds){playing=false;return enter(+ds.dataset.s)}
   const sy=e.target.closest('[data-say]');if(sy){const t=sy.dataset.say;if(sy.dataset.en)en.textContent=sy.dataset.en;sy.classList.remove('bounce');void sy.getBBox?.();sy.classList.add('bounce');if(sy.id==='pd'){sy.classList.add('hop')}return Speech.speak(t)}
   const tl=e.target.closest('[data-ans]');if(tl)return answer(+tl.dataset.ans);
 });
 $('prev').onclick=()=>{playing=false;enter(Math.max(0,stage-1))};
-$('next').onclick=()=>{playing=false;enter(Math.min(4,stage+1))};
+$('next').onclick=()=>{playing=false;enter(Math.min(3,stage+1))};
 $('auto').onclick=autoplay;
+$('moreBtn').onclick=()=>{pickLv=null;$('more').showModal();renderMore();const o=document.querySelector('#picker .on');if(o)o.scrollIntoView({block:'center'})};
+$('moreX').onclick=()=>$('more').close();$('more').onclick=e=>{if(e.target===$('more'))$('more').close()};
 
 /* ===== 7. PANDA CHAT (voice conversation) =====
    Scripted turns, driven by the browser's speech recognition + the same Mandarin voice.
@@ -434,7 +460,7 @@ const Chat=(()=>{
     note.textContent='请说“你好”… / Say hello…';await new Promise(r=>setTimeout(r,2500));const pk=pm.stop?pm.stop():0;
     note.textContent=pk>12?'✅ 麦克风正常，听到了你的声音 / Microphone works':'❌ 没有听到声音，请检查麦克风音量或换一个浏览器 / No sound heard — check volume or try another browser';
   }
-  async function start(){on=true;busy=true;retried=false;c=cur;turn=0;tries=0;hist=[];log.innerHTML='';note.textContent=SR?'':'This browser has no speech recognition — you can type your answers. / 可以打字回答';box.classList.add('on');box.scrollIntoView({behavior:'smooth',block:'nearest'});await ask()}
+  async function start(){on=true;busy=true;retried=false;c=cur;turn=0;tries=0;hist=[];log.innerHTML='';note.textContent=SR?'':'This browser has no speech recognition — you can type your answers. / 可以打字回答';box.classList.add('on');await ask()}
   function stop(){on=false;busy=false;try{rec&&rec.abort()}catch(e){}rec=null;clearTimeout(hearTimer);mic.classList.remove('rec');mic.textContent='🎙 说话 / Speak';Speech.stop();box.classList.remove('on')}
   document.getElementById('chatBtn').onclick=()=>on?stop():(playing=false,start());
   document.getElementById('chatEnd').onclick=stop;

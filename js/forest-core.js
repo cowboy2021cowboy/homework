@@ -57,7 +57,8 @@
     var t = P.trees[e.c] || (P.trees[e.c] = { first: today, skills: {} }), s = t.skills[e.skill] || (t.skills[e.skill] = newSkill(today)), d = dayRec(P, today), stars = 0;
     s.n++; d.n++; s.last = e.result;
     if (e.result === 'correct') {
-      s.ok++; d.ok++; s.stage = Math.min(s.stage + 1, INTERVALS.length); s.due = addDays(today, INTERVALS[s.stage - 1]);
+      s.ok++; d.ok++; if (s.days.indexOf(today) < 0 || !s.stage) s.stage = Math.min(s.stage + 1, INTERVALS.length);   /* one step a day: ten right answers in one game are still one day of learning */
+      s.due = addDays(today, INTERVALS[s.stage - 1]);
       if (s.days.indexOf(today) < 0) s.days.push(today);
       if (d.stars < STAR_CAP) { stars = 1; d.stars++; P.stars++; }
     } else {
@@ -72,19 +73,33 @@
     if (!t) return TREE[0]; var d = correctDays(t), n = d.length;
     var st = n >= 3 && diffDays(d[d.length - 1], d[0]) >= 7 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0; return TREE[st];
   }
+  /* Skills that decide when a character comes back. Handwriting is left out: tracing is always guided, so it can never be "correct"
+     and used to bring every traced character back every single day. */
+  function known(t) { return Object.keys(t.skills).filter(function (k) { return k !== 'handwriting' && t.skills[k].n > 0; }); }
+  function started(P, c) { return !!P.trees[c] && known(P.trees[c]).length > 0; }
+  /* One review date per character, not one per skill. A mistake brings it back on that skill's date, until any later correct answer settles it;
+     otherwise the best-known skill decides (an easy listening answer in a game must not pull back a character already known well). */
+  function dueDate(t) {
+    var ks = known(t), days = correctDays(t), last = days[days.length - 1] || '', wrong = null, best = null;
+    ks.forEach(function (k) { var s = t.skills[k];
+      if (s.last !== 'correct') { if (last < s.due && (wrong === null || s.due < wrong)) wrong = s.due; }
+      if (best === null || s.due > best) best = s.due; });
+    return wrong || best;
+  }
   function dueChars(P, today) {
-    var list = []; Object.keys(P.trees).forEach(function (c) { var due = null; Object.keys(P.trees[c].skills).forEach(function (k) { var s = P.trees[c].skills[k]; if (s.due <= today && (due === null || s.due < due)) due = s.due; }); if (due !== null) list.push({ c: c, due: due }); });
+    var list = []; Object.keys(P.trees).forEach(function (c) { var due = dueDate(P.trees[c]); if (due !== null && due <= today) list.push({ c: c, due: due }); });
     list.sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; }); return list.map(function (x) { return x.c; });
   }
   /* Today's route = up to MAX_DUE reviews, then the characters left unfinished from the last route (kind 'carry'),
      then fresh characters in curriculum order, so that carry + fresh = the child's daily goal (5 to 10). Fixed for the day once built. */
+  function readOk(P, c) { var t = P.trees[c], r = t && t.skills.recognition; return !!(r && r.ok > 0); }   /* already read correctly outside the route: no need to carry it */
   function route(P, today, order, opts) {
     opts = opts || {};
     if (P.route && P.route.date === today) return P.route;
     var goal = clampGoal(opts.goal || P.goal), due = dueChars(P, today).slice(0, opts.maxDue || MAX_DUE), have = {}; due.forEach(function (c) { have[c] = 1; });
     var carry = [];
-    if (P.route && P.route.date < today) P.route.chars.forEach(function (x) { if (x.kind !== 'due' && P.route.done.indexOf(x.c) < 0 && !have[x.c] && carry.length < NEW_CAP) { carry.push(x.c); have[x.c] = 1; } });
-    var fresh = (order || []).filter(function (c) { return !P.trees[c] && !have[c]; }).slice(0, Math.max(0, goal - carry.length));
+    if (P.route && P.route.date < today) P.route.chars.forEach(function (x) { if (x.kind !== 'due' && P.route.done.indexOf(x.c) < 0 && !have[x.c] && !readOk(P, x.c) && carry.length < NEW_CAP) { carry.push(x.c); have[x.c] = 1; } });
+    var fresh = (order || []).filter(function (c) { return !started(P, c) && !have[c]; }).slice(0, Math.max(0, goal - carry.length));
     P.route = { date: today, chars: due.map(function (c) { return { c: c, kind: 'due' }; }).concat(carry.map(function (c) { return { c: c, kind: 'carry' }; }), fresh.map(function (c) { return { c: c, kind: 'new' }; })), done: [] };
     return P.route;
   }
@@ -94,7 +109,7 @@
     var isNew = function (x) { return x.kind !== 'due'; }, count = function () { return r.chars.filter(isNew).length; };
     if (count() < P.goal) {
       var have = {}; r.chars.forEach(function (x) { have[x.c] = 1; });
-      (order || []).filter(function (c) { return !P.trees[c] && !have[c]; }).slice(0, P.goal - count()).forEach(function (c) { r.chars.push({ c: c, kind: 'new' }); });
+      (order || []).filter(function (c) { return !started(P, c) && !have[c]; }).slice(0, P.goal - count()).forEach(function (c) { r.chars.push({ c: c, kind: 'new' }); });
     }
     for (var i = r.chars.length - 1; i >= 0 && count() > P.goal; i--) { var x = r.chars[i]; if (isNew(x) && r.done.indexOf(x.c) < 0 && !P.trees[x.c]) r.chars.splice(i, 1); }
     return P.goal;
@@ -120,10 +135,11 @@
       Object.keys(Q.daily).forEach(function (d) { var A = P.daily[d], B = Q.daily[d]; P.daily[d] = A ? { stars: Math.max(A.stars, B.stars), n: Math.max(A.n, B.n), ok: Math.max(A.ok, B.ok) } : B; });
       Object.keys(Q.ids).forEach(function (i) { P.ids[i] = 1; });
       if (Q.route && (!P.route || Q.route.date > P.route.date)) P.route = Q.route;
+      else if (Q.route && P.route.date === Q.route.date) Q.route.done.forEach(function (c) { if (P.route.done.indexOf(c) < 0 && P.route.chars.some(function (x) { return x.c === c; })) P.route.done.push(c); });   /* same day on two devices: finished on one = finished on both */
     });
     return out;
   }
 
-  var api = { KEY: KEY, INTERVALS: INTERVALS, STAR_CAP: STAR_CAP, MAX_NEW: MAX_NEW, NEW_CAP: NEW_CAP, clampGoal: clampGoal, setGoal: setGoal, MAX_DUE: MAX_DUE, SKILLS: SKILLS, TREE: TREE, dateStr: dateStr, addDays: addDays, diffDays: diffDays, emptyProfile: emptyProfile, emptyState: emptyState, sanitize: sanitize, load: load, save: save, activeProfile: activeProfile, profile: profile, record: record, treeStage: treeStage, dueChars: dueChars, route: route, summary: summary, merge: merge };
+  var api = { KEY: KEY, INTERVALS: INTERVALS, STAR_CAP: STAR_CAP, MAX_NEW: MAX_NEW, NEW_CAP: NEW_CAP, clampGoal: clampGoal, setGoal: setGoal, MAX_DUE: MAX_DUE, SKILLS: SKILLS, TREE: TREE, dateStr: dateStr, addDays: addDays, diffDays: diffDays, emptyProfile: emptyProfile, emptyState: emptyState, sanitize: sanitize, load: load, save: save, activeProfile: activeProfile, profile: profile, record: record, treeStage: treeStage, dueChars: dueChars, dueDate: dueDate, route: route, summary: summary, merge: merge };
   g.ForestCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
