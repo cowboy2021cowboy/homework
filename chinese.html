@@ -673,7 +673,8 @@ const V2Core = (function () {
   }
   function sanitize(x) {
     if (!isObj(x) || x.schema !== 2) return null;
-    const out = { schema: 2, active: '', profiles: {}, progress: {}, attempts: [], sessions: {}, daily: {}, deleted: {}, migrated: {} };
+    const out = { schema: 2, active: '', profiles: {}, progress: {}, attempts: [], sessions: {}, daily: {}, deleted: {}, migrated: {}, aliases: {} };
+    if (isObj(x.aliases)) Object.keys(x.aliases).slice(0, 50).forEach(id => { const to = x.aliases[id]; if (/^[a-z0-9]{1,24}$/.test(id) && typeof to === 'string' && /^[a-z0-9]{1,24}$/.test(to) && to !== id) out.aliases[id] = to; });
     if (isObj(x.profiles)) Object.keys(x.profiles).slice(0, 12).forEach(id => {
       const p = x.profiles[id]; if (!/^[a-z0-9]{1,24}$/.test(id) || !isObj(p)) return;
       const age = p.ageBand === '3-4' ? '3-4' : '5-6';
@@ -738,6 +739,7 @@ const V2Core = (function () {
         });
       });
     });
+    Object.keys(b.aliases).forEach(id => { if (!out.aliases[id] || b.aliases[id] < out.aliases[id]) out.aliases[id] = b.aliases[id]; });
     const seen = {}; out.attempts.forEach(x => { seen[x.t + '|' + x.p + '|' + x.i + '|' + x.s + '|' + x.f] = 1; });
     b.attempts.forEach(x => { const k = x.t + '|' + x.p + '|' + x.i + '|' + x.s + '|' + x.f; if (!seen[k]) { seen[k] = 1; out.attempts.push(x); } });
     out.attempts.sort((x, y) => x.t - y.t); out.attempts = out.attempts.slice(-MAX_ATTEMPTS);
@@ -749,7 +751,22 @@ const V2Core = (function () {
     if (!out.profiles[out.active]) out.active = Object.keys(out.profiles)[0] || '';
     return out;
   }
-  return { INTERVALS, SKILLS, dateStr, parseDate, addDays, diffDays, newSkill, apply, isMastered, itemMastered, dueList, dueCount, buildQueue, weekSummary, accuracy, skillMastery, weakItems, recall7, sessionStats, sanitize, merge, defaultSettings, cleanSettings, cleanStr, MAX_ATTEMPTS };
+  // Merged children: aliases[oldId] = newId. Kept in the synced state so every device folds the old records into the same child.
+  function resolve(al, id) { const seen = []; while (al[id]) { if (seen.indexOf(id) >= 0) return seen.slice(seen.indexOf(id)).sort()[0]; seen.push(id); id = al[id]; } return id; }
+  function fold(st) {
+    let a = sanitize(st); if (!a) return a;
+    Object.keys(a.aliases).forEach(old => {
+      const to = resolve(a.aliases, old); if (to === old || !a.profiles[old]) return;
+      const b = JSON.parse(JSON.stringify(a));
+      b.profiles = { [to]: a.profiles[to] || Object.assign({}, a.profiles[old], { id: to }) }; b.progress = { [to]: a.progress[old] || {} }; b.daily = { [to]: a.daily[old] || {} }; b.active = to;
+      b.attempts = a.attempts.filter(x => x.p === old).map(x => Object.assign({}, x, { p: to })); b.sessions = {};
+      Object.keys(a.sessions).forEach(k => { if (a.sessions[k].profileId === old) { b.sessions[k] = Object.assign({}, a.sessions[k], { profileId: to }); delete a.sessions[k]; } });
+      const wasActive = a.active === old; delete a.profiles[old]; delete a.progress[old]; delete a.daily[old]; a.attempts = a.attempts.filter(x => x.p !== old); a.profiles[to] = b.profiles[to]; delete a.deleted[to]; delete b.deleted[to];
+      if (wasActive) a.active = to; a = merge(a, b);
+    });
+    return a;
+  }
+  return { resolve, fold, INTERVALS, SKILLS, dateStr, parseDate, addDays, diffDays, newSkill, apply, isMastered, itemMastered, dueList, dueCount, buildQueue, weekSummary, accuracy, skillMastery, weakItems, recall7, sessionStats, sanitize, merge, defaultSettings, cleanSettings, cleanStr, MAX_ATTEMPTS };
 })();
 </script>
 <script>
@@ -3200,7 +3217,7 @@ function vSave() {
 }
 
 // ===== BACKUP / RESTORE (progress lives in this browser only) =====
-const BACKUP_KEYS = ['zhV2', 'zhForest', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed', 'zhHuabenDone', 'zhGameLast'];
+const BACKUP_KEYS = ['zhV2', 'zhForest', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed', 'zhHuabenDone', 'zhGameLast', 'zhBookResume'];
 const WORLD_PREFIX = 'liam-world-v7:';
 function isProgKey(k) { return BACKUP_KEYS.indexOf(k) >= 0 || (typeof k === 'string' && k.indexOf(WORLD_PREFIX) === 0 && k.length < 60); }
 function progData() { const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isProgKey(k)) { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } } } catch (e) {} return data; }
@@ -3213,6 +3230,7 @@ function mergeWorld(a, b) {
   r.food = Object.assign({}, o.food || {}, base.food || {});
   return r;
 }
+function mergeBookResume(a, b) { const r = JSON.parse(JSON.stringify(a && a.byProfile ? a : { schema: 1, byProfile: {} })); const bp = (b && b.byProfile) || {}; Object.keys(bp).forEach(p => { r.byProfile[p] = r.byProfile[p] || {}; Object.keys(bp[p] || {}).forEach(id => { const x = r.byProfile[p][id], y = bp[p][id]; if (y && typeof y === 'object' && (!x || (y.updated || 0) > (x.updated || 0) || ((y.runs || 0) > (x.runs || 0) && (y.updated || 0) === (x.updated || 0)))) r.byProfile[p][id] = y; }); }); return r; }
 function mergeGameLast(a, b) { const r = JSON.parse(JSON.stringify(a || {})); Object.keys(b || {}).forEach(p => { r[p] = r[p] || {}; Object.keys(b[p] || {}).forEach(g => { const x = r[p][g], y = b[p][g]; if (y && typeof y === 'object' && (!x || String(y.date || '') > String(x.date || ''))) r[p][g] = y; }); }); return r; }
 function backupMake() {
   const data = progData();
@@ -3232,6 +3250,21 @@ function backupDownload() {
 function backupFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => backupRestore(String(r.result)); r.readAsText(f); inp.value = ''; }
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function lsPut(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+// Two records of the same child (one per device) -> one child. Runs after every sync and at start; safe to repeat.
+function foldProfiles() {
+  try {
+    const v = V2Core.sanitize(lsGet('zhV2')); if (!v || !Object.keys(v.aliases).length) return;
+    const f = V2Core.fold(v); if (JSON.stringify(f) !== JSON.stringify(v)) lsPut('zhV2', f);
+    let st = ForestCore.load(localStorage), changed = false;
+    Object.keys(f.aliases).forEach(old => {
+      const to = V2Core.resolve(f.aliases, old); if (to === old) return;
+      if (st.byProfile[old]) { const moved = st.byProfile[old]; delete st.byProfile[old]; st = ForestCore.merge(st, { v: 1, byProfile: { [to]: moved } }); changed = true; }
+      const w = localStorage.getItem('liam-world-v7:' + old); if (w && localStorage.getItem('liam-world-v7:' + to) === null) lsPut('liam-world-v7:' + to, w);
+      ['zhBookResume', 'zhGameLast'].forEach(k => { const o = lsGet(k), m = k === 'zhBookResume' ? o && o.byProfile : o; if (m && m[old]) { m[to] = Object.assign({}, m[old], m[to]); delete m[old]; lsPut(k, o); } });
+    });
+    if (changed) lsPut('zhForest', st);
+  } catch (e) { console.warn('fold failed', e); }
+}
 // Merge another device's data into this one (nothing is lost; the newest copy of a plan wins)
 function mergeIncoming(d) {
   const inc = k => { try { return JSON.parse(d[k]); } catch (e) { return null; } };
@@ -3253,8 +3286,10 @@ function mergeIncoming(d) {
   if (v2in) { const mine = V2Core.sanitize(lsGet('zhV2')); lsPut('zhV2', mine ? V2Core.merge(mine, v2in) : v2in); }
   if (inc('zhForest')) { try { lsPut('zhForest', ForestCore.merge(ForestCore.load(localStorage), inc('zhForest'))); } catch (e) {} }   // Character Forest: validated, then merged
   const gl = inc('zhGameLast'); if (gl && typeof gl === 'object') lsPut('zhGameLast', mergeGameLast(lsGet('zhGameLast'), gl));
+  const br = inc('zhBookResume'); if (br && typeof br === 'object') lsPut('zhBookResume', mergeBookResume(lsGet('zhBookResume'), br));
   const hd = inc('zhHuabenDone'); if (hd && typeof hd === 'object') lsPut('zhHuabenDone', Object.assign({}, lsGet('zhHuabenDone') || {}, hd));
   Object.keys(d).forEach(k => { if (k.indexOf(WORLD_PREFIX) === 0 && k.length < 60) { const w = inc(k); if (w && w.version === 2) lsPut(k, mergeWorld(lsGet(k), w)); } });
+  foldProfiles();                                                 // children merged on any device stay merged here
   const st = parseInt(d.zhStars, 10) || 0, mine = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; if (st > mine) lsPut('zhStars', String(st));
   ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) lsPut(k, d[k]); });
   return { added, plans: Array.isArray(plans) ? plans.length : 0 };
@@ -3299,8 +3334,8 @@ async function syncRpc(fn, body) {
   if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} }
   return v;
 }
-function syncPayload() {
-  if (typeof v2Save === 'function' && V2) v2Save();
+function syncPayload(stored) {
+  if (!stored && typeof v2Save === 'function' && V2) v2Save();
   const data = progData();
   if (data.zhV2 && JSON.stringify(data).length > 330000) { try { const o = JSON.parse(data.zhV2); o.attempts = o.attempts.slice(-400); data.zhV2 = JSON.stringify(o); } catch (e) {} }   // keep the sync payload under the server limit
   return data;
@@ -3309,7 +3344,7 @@ async function syncNow(manual) {
   if (!syncCode || syncBusy) return; syncBusy = true; syncSet('⏳ Syncing… / 同步中…');
   try {
     const remote = await syncRpc('pull', { p_code: syncCode });
-    if (remote && remote.data) { const before = JSON.stringify(syncPayload()); mergeIncoming(remote.data); if (JSON.stringify(syncPayload()) !== before) applyLocalState(); }
+    if (remote && remote.data) { const before = JSON.stringify(syncPayload()); mergeIncoming(remote.data); if (JSON.stringify(syncPayload(true)) !== before) applyLocalState(); }   // true: do not write the old in-memory V2 over the profiles just merged
     await syncRpc('push', { p_code: syncCode, p_data: syncPayload() });
     syncLast = Date.now(); syncSet('✅ Synced / 已同步 ' + new Date(syncLast).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   } catch (e) { syncSet('⚠️ Could not sync (' + (e.message || 'offline') + '). Will try again. / 暂时无法同步', true); }
@@ -4242,6 +4277,7 @@ function v2Fresh() {
   return { schema: 2, active: id, profiles: { [id]: { id, nickname: 'Liam', ageBand: '5-6', updated: Date.now(), settings: V2Core.defaultSettings('5-6') } }, progress: {}, attempts: [], sessions: {}, daily: {}, deleted: {}, migrated: {} };
 }
 function v2Load() {
+  foldProfiles();
   let raw = null; try { raw = JSON.parse(localStorage.getItem('zhV2') || 'null'); } catch (e) {}
   V2 = V2Core.sanitize(raw); if (!V2 || !V2.active) V2 = v2Fresh();
   v2Migrate();
@@ -4357,8 +4393,29 @@ function v2ProfilesHtml() {
   const ids = Object.keys(V2.profiles), p = v2P();
   let h = '<div class="card" style="text-align:left;"><b>Rename / age — ' + v2E(p.nickname) + '</b><div style="margin:6px 0;"><input id="v2Nick" value="' + v2E(p.nickname) + '" maxlength="20" style="font-size:1em;padding:6px;width:9em;"> <select id="v2Age" style="font-size:1em;padding:6px;"><option value="3-4"' + (p.ageBand === '3-4' ? ' selected' : '') + '>Ages 3–4</option><option value="5-6"' + (p.ageBand === '5-6' ? ' selected' : '') + '>Ages 5–6</option></select> <button class="chip" onclick="v2SaveProfile()">Save</button></div><div class="counter">Use a nickname, not a full name. Changing the age band resets this child’s settings to that age’s defaults.</div></div>';
   h += '<div class="card" style="text-align:left;"><b>Add a child / 添加孩子</b><div style="margin:6px 0;"><input id="v2NewNick" placeholder="Nickname" maxlength="20" style="font-size:1em;padding:6px;width:9em;"> <select id="v2NewAge" style="font-size:1em;padding:6px;"><option value="3-4">Ages 3–4</option><option value="5-6" selected>Ages 5–6</option></select> <button class="chip" onclick="v2AddProfile()">Add</button></div></div>';
+  h += v2MergeHtml();
   h += '<div class="card" style="text-align:left;"><b>Reset or remove / 重置</b><div class="counter">Reset clears ' + v2E(p.nickname) + '’s learning progress only (plans and games stay). Type RESET to confirm.</div><input id="v2Reset" placeholder="RESET" style="font-size:1em;padding:6px;width:7em;"> <button class="chip" onclick="v2ResetProgress()">Reset progress</button>' + (ids.length > 1 ? '<div style="margin-top:8px;"><button class="chip" onclick="v2DeleteProfile()">🗑️ Remove ' + v2E(p.nickname) + ' (asks to confirm)</button></div>' : '') + '<div class="feedback" id="v2PMsg"></div></div>';
   return h;
+}
+/* every learning record on this device, including ones whose name has not arrived from the other device yet */
+function v2Records() {
+  const F = ForestCore, st = F.load(localStorage);
+  return Array.from(new Set(Object.keys(V2.profiles).concat(Object.keys(st.byProfile).filter(id => Object.keys(st.byProfile[id].trees).length)))).map(id => {
+    const P = st.byProfile[id] || F.emptyProfile(), days = Object.keys(P.daily).filter(d => P.daily[d].n > 0).sort(), cs = Object.keys(P.trees);
+    return { id, name: V2.profiles[id] ? V2.profiles[id].nickname : '', chars: cs, stars: P.stars, first: days[0] || '', last: days[days.length - 1] || '' };
+  });
+}
+function v2MergeHtml() {
+  const rs = v2Records(); if (rs.length < 2) return '';
+  const nm = r => r.name ? v2E(r.name) : '未命名（另一台设备）';
+  return '<div class="card" id="v2Merge" style="text-align:left;"><b>Merge records / 合并同一个孩子的档案</b><div class="counter">同一个孩子在几台设备上学过，就会有几份记录。合并后汉字进度合在一起，星星取较多的一份，所有同步的设备都会生效。</div>' + rs.map(r =>
+    '<div style="border-top:1px solid #ddd;padding:8px 0;"><b>' + nm(r) + '</b>' + (r.id === V2.active ? ' · 这台设备正在用' : '') + '<div class="counter">' + r.chars.length + ' 个字 · ⭐ ' + r.stars + (r.last ? ' · ' + r.first.slice(5) + ' 至 ' + r.last.slice(5) : '') + '<br>' + v2E(r.chars.slice(0, 14).join(' ')) + '</div>' +
+    rs.filter(t => t.id !== r.id && t.name).map(t => '<button class="chip" data-from="' + v2E(r.id) + '" data-to="' + v2E(t.id) + '" onclick="v2MergeInto(this.dataset.from,this.dataset.to)">合并到 ' + nm(t) + '（' + t.chars.length + ' 个字）</button>').join(' ') + '</div>').join('') + '</div>';
+}
+function v2MergeInto(from, to) {
+  const rs = v2Records(), a = rs.find(r => r.id === from), b = rs.find(r => r.id === to); if (!a || !b || !b.name || from === to) return;
+  if (!confirm('把“' + (a.name || '未命名') + '”（' + a.chars.length + ' 个字）合并到“' + b.name + '”（' + b.chars.length + ' 个字）？合并后不能拆开。')) return;
+  V2.aliases = V2.aliases || {}; delete V2.aliases[to]; V2.aliases[from] = to; v2Save(); foldProfiles(); v2Sess = null; v2Load(); v2ParentRender(); if (window.PremiumHome) PremiumHome.render();
 }
 function v2SaveProfile() { const p = v2P(), nick = V2Core.cleanStr($('v2Nick').value, 20).trim() || 'Learner', age = $('v2Age').value === '3-4' ? '3-4' : '5-6'; p.nickname = nick; if (age !== p.ageBand) { p.ageBand = age; p.settings = V2Core.defaultSettings(age); } p.updated = Date.now(); v2Sess = null; v2Save(); v2ParentRender(); }
 function v2AddProfile() { const nick = V2Core.cleanStr($('v2NewNick').value, 20).trim(); if (!nick) return; const id = 'p' + Date.now().toString(36), age = $('v2NewAge').value === '3-4' ? '3-4' : '5-6'; V2.profiles[id] = { id, nickname: nick, ageBand: age, updated: Date.now(), settings: V2Core.defaultSettings(age) }; V2.active = id; v2Sess = null; v2Save(); v2ParentRender(); }
