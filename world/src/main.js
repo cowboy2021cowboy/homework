@@ -26,6 +26,9 @@ import { buildLocker, LOCKER } from './zones/locker.js';
 import { createRides } from './systems/rides.js';
 import { createStory } from './systems/story.js';
 import { createMap } from './systems/minimap.js';
+import { createIslands, ISLANDS, arrival } from './systems/islands.js';
+import { createTravel, buildStation } from './systems/travel.js';
+import { buildIslandDecor } from './zones/islandDecor.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -54,13 +57,16 @@ if (!LOW) {
 const cam = new FreeCamera('cam', new Vector3(0, 6, -10), scene); cam.minZ = .3; cam.maxZ = 600; cam.fov = .95;
 const kit = createKit(scene);
 if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCaster(m); m.receiveShadows = true; };
-const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const decorTick = buildDecor(kit, W, phys, LOW); buildShops(kit, W, phys); const lockerV = buildLocker(kit, phys); const fx = createFx(kit, LOW ? 24 : 60);
+const phys = createPhysics(), iso = createIslands({ scene, phys }); const W = iso.cap('home', () => buildWorld(kit, phys)); iso.W = W; let decorTick, lockerV;
+iso.cap('home', () => { buildLearn(kit, W); decorTick = buildDecor(kit, W, phys, LOW); lockerV = buildLocker(kit, phys); });
+buildShops(kit, W, phys, iso.cap); for (const id in ISLANDS) iso.cap(id, () => { buildStation(kit, id); if (id !== 'home') buildIslandDecor(kit, id); });
+const fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
 camera.collide = (x, y, z) => { for (const s of phys.boxes) if (s.solid && s.maxy - s.miny > 1.2 && (s.maxx - s.minx > 1.6 || s.maxz - s.minz > 1.6) && x > s.minx - .3 && x < s.maxx + .3 && z > s.minz - .3 && z < s.maxz + .3 && y > s.miny - .3 && y < s.maxy + .3) return true; return false; };
 if (shadows) { for (const m of scene.meshes) if (m.sourceMesh && m.name === 't') shadows.addShadowCaster(m); }   /* tree instances */
 /* sky dome (vertical gradient) + sun */
 { const tex = new DynamicTexture('skyT', { width: 8, height: 256 }, scene, false), g = tex.getContext(), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#1b66d0'); gr.addColorStop(.4, '#4aa8f0'); gr.addColorStop(.5, '#bfe6fa'); gr.addColorStop(1, '#e4f4ec'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); tex.update();
-  const dome = MeshBuilder.CreateSphere('sky', { diameter: 900, segments: 16, sideOrientation: Mesh.BACKSIDE }, scene), dm = new StandardMaterial('skyM', scene); dm.emissiveTexture = tex; dm.disableLighting = true; dm.fogEnabled = false; dm.backFaceCulling = false; dome.material = dm; dome.infiniteDistance = true; dome.isPickable = false; dome.renderingGroupId = 0; dome.applyFog = false;
+  const dome = MeshBuilder.CreateSphere('sky', { diameter: 900, segments: 16, sideOrientation: Mesh.BACKSIDE }, scene), dm = new StandardMaterial('skyM', scene); iso.skyMat = dm; dm.emissiveTexture = tex; dm.disableLighting = true; dm.fogEnabled = false; dm.backFaceCulling = false; dome.material = dm; dome.infiniteDistance = true; dome.isPickable = false; dome.renderingGroupId = 0; dome.applyFog = false;
   const sunM = MeshBuilder.CreateSphere('sunball', { diameter: 70, segments: 12 }, scene), sm = new StandardMaterial('sunM', scene); sm.emissiveColor = new Color3(1, .97, .8); sm.disableLighting = true; sm.fogEnabled = false; sunM.material = sm; sunM.position = SUN_DIR.scale(-380); sunM.infiniteDistance = false; sunM.isPickable = false; }
 
 /* ---- clouds ---- */
@@ -70,7 +76,7 @@ const clouds = []; for (let i = 0; i < 9; i++) { const n = kit.node('cl', null, 
 const me = newBody(W.spawn.x, 0, W.spawn.z); let yaw = 0, emote = null, dancing = false, avState = 'idle';
 const av = createAvatar(kit, { outfit: st.outfit, hat: st.hat }); av.noBlob = !!shadows;
 function cpPos(id) { if (id === 'spawn') return { x: W.spawn.x, y: 0, z: W.spawn.z }; const c = W.checkpoints.find(c => c.id === id); return c ? { x: c.x, y: c.y + .05, z: c.z } : { x: W.spawn.x, y: 0, z: W.spawn.z }; }
-function respawn(toast = true) { const p = cpPos(st.cp); Object.assign(me, { x: p.x, y: p.y + .3, z: p.z, vx: 0, vy: 0, vz: 0, knocked: false, launch: 0, slip: 0, gscale: 1 }); camera.snap(p.x, p.y, p.z); flash(); audio.boing(); if (toast) say('没关系，再来一次！'); }
+function respawn(toast = true) { const p = iso.cur === 'home' ? cpPos(st.cp) : (a => ({ x: a.x, y: 0, z: a.z }))(arrival(iso.cur)); Object.assign(me, { x: p.x, y: p.y + .3, z: p.z, vx: 0, vy: 0, vz: 0, knocked: false, launch: 0, slip: 0, gscale: 1 }); camera.snap(p.x, p.y, p.z); flash(); audio.boing(); if (toast) say('没关系，再来一次！'); }
 respawn(false);
 
 /* ---- pets ---- */
@@ -83,8 +89,8 @@ const net = createLocalNet(), friendAv = new Map(), bubbles = new Map();
 for (const f of net.friends()) { const a = createAvatar(kit, { outfit: f.outfit, hat: f.hat, fur: '#f1eadb' }); a.noBlob = !!shadows; friendAv.set(f.id, a); const bb = kit.label('', '', 2.6, 1.3, '#fff', '#234b40', 100); bb.billboardMode = 7; bb.setEnabled(false); bubbles.set(f.id, bb); }
 
 /* ---- systems ---- */
-const cars = createCars(kit, phys, W.carSpawns); if (shadows) { for (const c of cars.cars) c.shadow.setEnabled(false); for (const p of pets) p.shadow.setEnabled(false); }
-const build = createBuild(kit, phys, W.buildPad, st); build.restore(st.blocks);
+const cars = iso.cap('cars', () => createCars(kit, phys, W.carSpawns)); if (shadows) { for (const c of cars.cars) c.shadow.setEnabled(false); for (const p of pets) p.shadow.setEnabled(false); }
+const build = iso.cap('home', () => { const b = createBuild(kit, phys, W.buildPad, st); b.restore(st.blocks); return b; });
 cars.onBump = () => { audio.bump(); camera.shake = .2; }; cars.onFall = () => say('小车回到路上了');
 let driving = null, buildOn = false;
 const input = createInput(document);
@@ -93,17 +99,20 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 /* ---- HUD ---- */
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
-const play = createPlay({ kit, phys, W, audio, fx, say, low: LOW });
-const shop = createShop({ kit, st, play, cars, pets, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, getYaw: () => yaw, locker: lockerV, $ });
-const rides = createRides({ kit, W, audio, fx, say, play, hooks: { onStart: id => story.event('r_' + id) }, $ });
-rides.onStop = () => rides.stop(me);
-st.toys.forEach((k, i) => play.addYardToy(k, i)); if (st.carColor) cars.paint(st.carColor);
+const play = iso.cap('park', () => createPlay({ kit, phys, W, audio, fx, say, low: LOW }));
+const shop = createShop({ kit, st, play, cars, pets, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, getYaw: () => yaw, locker: lockerV, cap: iso.cap, isl: iso, $ });
+const rides = iso.cap('park', () => createRides({ kit, W, audio, fx, say, play, hooks: { onStart: id => story.event('r_' + id) }, $ }));
+rides.onStop = () => rides.stop(me); iso.init();
+const nearCar = () => iso.cur === 'cars' ? cars.nearest(me.x, me.z) : null;
+iso.cap('home', () => st.toys.forEach((k, i) => play.addYardToy(k, i))); if (st.carColor) cars.paint(st.carColor);
 const speak = createSpeak();
 function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); touch(); }
 const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, event: id => story.event(id), touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
 const story = createStory({ st, hooks: { touch: () => touch(), reward, say: c => audio.playChar(c), expose: w => exposure(w), persist: () => persist(), cheer: all => { audio.win(); fx.burst(me.x, 2.4, me.z, all ? 80 : 40, 8); } }, $ });
 shop.ev = id => story.event(id); shop.onEat = () => story.event('eat'); story.sync({});
-const map = createMap({ $, W, st, getMe: () => me, getYaw: () => camera.yaw, pets, story });
+const map = createMap({ $, W, st, getMe: () => me, getYaw: () => camera.yaw, pets, story, isl: iso });
+const travel = createTravel({ $, isl: iso, say, audio, fx, getMe: () => me, story, onArrive: (id, a) => { Object.assign(me, { x: a.x, y: 0, z: a.z, vx: 0, vy: 0, vz: 0, grounded: true, launch: 0, slip: 0, gscale: 1 }); yaw = 0; camera.yaw = 0; camera.snap(a.x, 0, a.z); persist(); } });
+iso.onChange = id => { const home = id === 'home'; for (const p of pets) { const mine = st.pets.includes(p.kind); p.root.setEnabled(home || (mine && p.kind === st.pet)); p.shadow.setEnabled(false); p.lab.setEnabled(home && !mine); } friendAv.forEach(a => a.root && a.root.setEnabled(home)); bubbles.forEach(b => b.setEnabled && b.setEnabled(home)); if (buildOn) $('buildBtn').onclick(); $('buildBtn').hidden = !home; story.chip(); map.clearGoal(); };
 const beacon = kit.cyl(1.4, 1.4, 30, '#ffd166', null, 0, 15, 0, 14, { glow: .9, alpha: .26, noShadow: true }); beacon.isPickable = false; beacon.setEnabled(false);
 addEventListener('liam-world:complete', e => { if (e.detail && e.detail.profileId === profile) story.event('round'); });
 $('storyChip').onclick = () => { const c = story.cur(); if (c) audio.playChar(c.word); map.open(); };
@@ -137,7 +146,7 @@ $('build').addEventListener('click', e => {
   else if (b.id === 'bRot') { build.rot = (build.rot + 1) % 4; }
   else if (b.id === 'bPlace') placeBlock(); else if (b.id === 'bUndo') { if (build.undo()) { audio.remove(); touch(); } } else if (b.id === 'bDel') { if (build.remove()) { audio.remove(); touch(); } }
 });
-function placeBlock() { if (build.place()) { audio.place(); touch(); } else if (build.target && !build.target.ok) say('这里不能放，走到沙地上'); }
+function placeBlock() { if (iso.cap('home', () => build.place())) { audio.place(); touch(); } else if (build.target && !build.target.ok) say('这里不能放，走到沙地上'); }
 $('wardrobeBtn').onclick = () => { wardrobeRefresh.forEach(f => f()); $('wardrobe').hidden = false; };
 $('wClose').onclick = () => { $('wardrobe').hidden = true; };
 const sw = $('wSwatches'), hs = $('wHats');
@@ -159,7 +168,7 @@ function exitCar() { const c = driving; if (!c) return; c.driven = false; drivin
 
 /* ---- the step ---- */
 let I = null, once = null, T = 0, frames = 0, slow = 0;
-function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active || shop.modal() || rides.riding) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
+function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active || shop.modal() || rides.riding || travel.modal()) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
 function step(dt) {
   T += dt; phys.update(dt);
   const J = once.jump, A = once.act, P = once.pressed; once.jump = false; once.act = false;
@@ -170,7 +179,7 @@ function step(dt) {
   if (P.has('KeyV')) $('viewBtn').onclick(); if (P.has('KeyQ')) $('emoteWave').onclick(); if (P.has('KeyC')) $('emoteDance').onclick();
   /* act button */
   if (A && !buildOn) {
-    if (driving) { exitCar(); } else { const c = cars.nearest(me.x, me.z); if (c) enterCar(c); else if (Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 3) shop.openLocker(); else if (Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2) $('wardrobe').hidden = false; else { emote = { s: 'wave', t: 2 }; dancing = false; audio.pop(); } }
+    if (driving) { exitCar(); } else { const c = nearCar(); if (c) enterCar(c); else if (iso.cur === 'home' && Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 3) shop.openLocker(); else if (iso.cur === 'home' && Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2) $('wardrobe').hidden = false; else { emote = { s: 'wave', t: 2 }; dancing = false; audio.pop(); } }
   }
   if (driving && J) { audio.honk(); }
   /* move */
@@ -180,11 +189,12 @@ function step(dt) {
   if (driving) { rides.update(dt, me, true, T); cars.step(dt, driving, I); me.x = driving.body.x; me.y = driving.body.y; me.z = driving.body.z; me.vx = me.vz = 0; }
   else {
     cars.step(dt, null, I);
-    const riding = rides.update(dt, me, buildOn || shop.modal() || !!gate.active, T);
+    const riding = iso.cur === 'park' && rides.update(dt, me, buildOn || shop.modal() || !!gate.active || travel.modal(), T);
     if (riding) { yaw = rides.yaw; } else {
-    gate.update(dt, me, buildOn || !!driving || shop.modal());
-    shop.update(dt, me, buildOn || !!driving || !!gate.active);
-    { const o = play.update(dt, me, yaw, buildOn); if (o.yaw !== undefined) yaw = o.yaw; }
+    if (iso.cur === 'park') gate.update(dt, me, buildOn || !!driving || shop.modal() || travel.modal());
+    shop.update(dt, me, buildOn || !!driving || !!gate.active || travel.modal());
+    travel.update(dt, me, buildOn || !!driving || shop.modal() || !!gate.active);
+    { const o = play.update(dt, me, yaw, buildOn || travel.modal(), iso.cur); if (o.yaw !== undefined) yaw = o.yaw; }
     const spd = I.run ? RUN : WALK;   /* full stick = walk (precise for platforms); the run button is the boost */
     ev = stepCharacter(phys, me, dt, mag > 0.05 ? wx / mag * Math.min(1, mag) : 0, mag > 0.05 ? wz / mag * Math.min(1, mag) : 0, mag > .05 ? spd : 0, J, I.jumpHeld);
     if (mag > .1) { const ty = Math.atan2(wx, wz); let d = ty - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; yaw += d * Math.min(1, dt * 14); dancing = false; emote = emote && emote.s === 'wave' ? null : emote; }
@@ -195,11 +205,11 @@ function step(dt) {
     }
   }
   /* checkpoints, finish, coins, pets, signs */
-  if (!driving && me.grounded) for (const c of W.checkpoints) if (Math.abs(me.x - c.x) < c.w / 2 && Math.abs(me.z - c.z) < c.w / 2 && Math.abs(me.y - c.y) < .6 && st.cp !== c.id) { st.cp = c.id; st.best = Math.max(st.best, +c.id[1]); audio.check(); fx.burst(c.x, c.y + 1, c.z, 24, 6); say('存档点 ' + '一二三'[+c.id[1] - 1] + '！太棒了', 2400); hud(); persist(); }
-  if (!driving && me.grounded && W.finish && Math.hypot(me.x - W.finish.x, me.z - W.finish.z) < 4 && Math.abs(me.y - W.finish.y) < .8 && !W.finish.done) { W.finish.done = true; st.best = 3; st.finished++; audio.win(); fx.burst(W.finish.x, W.finish.y + 2, W.finish.z, 60, 9); say('🏆 过关啦！你真棒！', 4000); hud(); persist(); setTimeout(() => { W.finish.done = false; }, 6000); }
-  for (const p of W.pickups) if (!p.got && Math.abs(me.x - p.x) < 1.4 && Math.abs(me.z - p.z) < 1.4 && me.y < p.y + .9 && me.y + 1.7 > p.y - .4) { p.got = true; p.m.setEnabled(false); st.coins.push(p.id); st.wallet += 2; st.earned += 2; audio.coin(); fx.burst(p.x, p.y, p.z, 8, 3); hud(); touch(); }
-  for (const p of pets) if (!st.pets.includes(p.kind) && Math.hypot(me.x - p.x, me.z - p.z) < 1.8 && Math.abs(me.y) < 1) { st.pets.push(p.kind); st.pet = p.kind; p.lab.setEnabled(false); audio.pet(); fx.burst(p.x, 1, p.z, 22, 5); say('找到' + PET_KINDS[p.kind].name + '啦！', 2600); touch(); persist(); }
-  for (const s of W.signs) if (Math.hypot(me.x - s.x, me.z - s.z) < 5 && Math.abs(me.y - (phys.groundBelow(s.x, s.z, 50) || 0)) < 3) exposure(s.word);
+  if (iso.cur === 'home' && !driving && me.grounded) for (const c of W.checkpoints) if (Math.abs(me.x - c.x) < c.w / 2 && Math.abs(me.z - c.z) < c.w / 2 && Math.abs(me.y - c.y) < .6 && st.cp !== c.id) { st.cp = c.id; st.best = Math.max(st.best, +c.id[1]); audio.check(); fx.burst(c.x, c.y + 1, c.z, 24, 6); say('存档点 ' + '一二三'[+c.id[1] - 1] + '！太棒了', 2400); hud(); persist(); }
+  if (iso.cur === 'home' && !driving && me.grounded && W.finish && Math.hypot(me.x - W.finish.x, me.z - W.finish.z) < 4 && Math.abs(me.y - W.finish.y) < .8 && !W.finish.done) { W.finish.done = true; st.best = 3; st.finished++; audio.win(); fx.burst(W.finish.x, W.finish.y + 2, W.finish.z, 60, 9); say('🏆 过关啦！你真棒！', 4000); hud(); persist(); setTimeout(() => { W.finish.done = false; }, 6000); }
+  if (iso.cur === 'home') for (const p of W.pickups) if (!p.got && Math.abs(me.x - p.x) < 1.4 && Math.abs(me.z - p.z) < 1.4 && me.y < p.y + .9 && me.y + 1.7 > p.y - .4) { p.got = true; p.m.setEnabled(false); st.coins.push(p.id); audio.coin(); fx.burst(p.x, p.y, p.z, 8, 3); hud(); touch(); }
+  if (iso.cur === 'home') for (const p of pets) if (!st.pets.includes(p.kind) && Math.hypot(me.x - p.x, me.z - p.z) < 1.8 && Math.abs(me.y) < 1) { st.pets.push(p.kind); st.pet = p.kind; p.lab.setEnabled(false); audio.pet(); fx.burst(p.x, 1, p.z, 22, 5); say('找到' + PET_KINDS[p.kind].name + '啦！', 2600); touch(); persist(); }
+  for (const s of W.signs) if ((s.island || 'home') === iso.cur && Math.hypot(me.x - s.x, me.z - s.z) < 5 && Math.abs(me.y - (phys.groundBelow(s.x, s.z, 50) || 0)) < 3) exposure(s.word);
   /* pets follow */
   for (const p of pets) {
     let tx, tz, spd = 3;
@@ -208,7 +218,7 @@ function step(dt) {
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); p.moving = d > .5; if (p.moving) { const k = Math.min(d, spd * dt); p.x += dx / d * k; p.z += dz / d * k; p.yaw = Math.atan2(dx, dz); }
   }
   net.update(dt, me);
-  learn.update(dt, me, !!driving || buildOn);
+  learn.update(dt, me, !!driving || buildOn || iso.cur !== 'home');
   if (qTick % 20 === 0) { if (learn.flags.drove) story.event('drive'); if (st.outfit > 0 || st.hat !== 'none') story.event('wear'); if (st.best >= 1) story.event('run'); }
   if (++qTick % 20 === 0) { const q = learn.check({ cat: st.pets.includes(0), drove: learn.flags.drove, bounced: learn.flags.bounced, blocks: build.count(), coins: st.coins.length, best: st.best }); if (q) { audio.win(); fx.burst(me.x, me.y + 1.5, me.z, 36, 7); say('✅ ' + q.zh + '！', 2800); learn.say(q.zh); learnHud(); persist(); } }
   fx.update(dt);
@@ -225,7 +235,7 @@ function render(alpha, d) {
   for (const p of pets) { p.update(dt, p.moving); const gy = phys.groundBelow(p.x, 50, 50) === -Infinity ? 0 : 0; void gy; p.place(p.x, Math.max(0, phys.groundBelow(p.x, p.z, 4)), p.z, p.yaw); }
   for (const f of net.friends()) { const a = friendAv.get(f.id); a.update(dt, f.state); a.place(f.x, 0, f.z, f.yaw, 0); const bub = bubbles.get(f.id);
     if (f.sayNew && f.say) { f.sayNew = false; const g = bub.tex.getContext(); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#3b82f6'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242); g.fillStyle = '#234b40'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 120px system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'; g.fillText(f.say[0], 256, 100); g.font = '58px system-ui'; g.fillStyle = '#3b82f6'; g.fillText(f.say[1], 256, 205); bub.tex.update(); if (Math.hypot(f.x - me.x, f.z - me.z) < 9) audio.clip(f.say[0]); }
-    bub.setEnabled(!!f.say); bub.position.set(f.x, 2.9, f.z); }
+    bub.setEnabled(iso.cur === 'home' && (!!f.say)); bub.position.set(f.x, 2.9, f.z); }
   for (const t of W.tiles) { t.m.setEnabled(t.b.solid || (T + t.phase) % TILE_CYCLE > TILE_CYCLE - .35); t.m.position.y = 8.0 + (t.warn ? Math.sin(T * 40) * .06 : 0); }
   for (const a of W.animated) if (a.kind === 'mover') a.m.position.set((a.b.minx + a.b.maxx) / 2, a.b.miny + .4, (a.b.minz + a.b.maxz) / 2);
   for (const b of W.bars) { b.m.rotation.y = -b.bar.angle; }
@@ -240,9 +250,9 @@ function render(alpha, d) {
   if (shadows) sun.position.set(camera.tx - SUN_DIR.x * 70, camera.ty - SUN_DIR.y * 70, camera.tz - SUN_DIR.z * 70);
   /* HUD */
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.classList.remove('on'); }
-  const lab = buildOn ? '放' : driving ? '下车' : Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 3 ? '储物柜' : cars.nearest(me.x, me.z) ? '上车' : Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2 ? '衣柜' : '👋';
+  const lab = buildOn ? '放' : driving ? '下车' : iso.cur === 'home' && Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 3 ? '储物柜' : nearCar() ? '上车' : Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 3.2 ? '衣柜' : '👋';
   if ($('actLabel').textContent !== lab) $('actLabel').textContent = lab;
-  $('wardrobeBtn').hidden = !(Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
+  $('wardrobeBtn').hidden = !(iso.cur === 'home' && Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
   /* adaptive resolution: if the device is slow, render fewer pixels (the game itself is unchanged) */
   slow += dt; if (slow > 3 && frames > 120) { const fps = engine.getFps(); if (fps && fps < 40 && scale < 2.2) { scale += .25; engine.setHardwareScalingLevel(scale); } slow = 0; }
   W.tick && W.tick(T); decorTick(T); map.update(dt, T); story.update(dt); { const gi = map.goalInfo(); beacon.setEnabled(!!gi && gi.d > 5); if (gi) beacon.position.set(gi.x, 15, gi.z); } play.render(T, dt); W.learnTick && W.learnTick(T); if (!camera.fp && !driving) av.root.setEnabled((camera.cd || 9) > 3);
@@ -254,4 +264,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { iso, travel, rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

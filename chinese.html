@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '8.5'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.0'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=8.5">
-<script src="js/voice-pref.js?v=8.5"></script><script src="js/forest-core.js?v=8.5"></script>
+<link rel="stylesheet" href="home/home.css?v=9.0">
+<script src="js/voice-pref.js?v=9.0"></script><script src="js/forest-core.js?v=9.0"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4403,6 +4403,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=8.5"></script>
+<script src="home/home.js?v=9.0"></script>
 </body>
 </html>

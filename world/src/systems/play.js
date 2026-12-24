@@ -82,27 +82,28 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
       if (sp > 1.2) { const k = tt.kind === 'ball' ? .8 : tt.kind === 'pin' ? .9 : .8; if (tt.asleep) wake(tt); tt.vx = nx * sp * k; tt.vz = nz * sp * k; if (tt.kind === 'ball') { audio.bump(); } }
     }
   }
-  function update(dt, me, yaw, blocked) {
+  function update(dt, me, yaw, blocked, zone = 'park') {
+    const inPark = zone === 'park';
     t += dt; cannonCool -= dt; cannonKick = Math.max(0, cannonKick - dt * 3);
     if (blocked) { me.gscale = 1; return {}; }
     const out = {};
     /* moon: low gravity inside the bubble, kept until we touch down */
-    const inMoon = isOpen('moon') && Math.hypot(me.x - M.x, me.z - M.z) < M.r && me.y < 14;
+    const inMoon = inPark && isOpen('moon') && Math.hypot(me.x - M.x, me.z - M.z) < M.r && me.y < 14;
     if (inMoon) { if (!me.gscale || me.gscale === 1) say('月亮上，跳得好高！', 1800); me.gscale = .28; } else if (me.grounded) me.gscale = 1;
     /* cannon */
-    if (isOpen('cannon') && me.grounded && cannonCool <= 0 && Math.hypot(me.x - C.x, me.z - C.z) < 1.25 && !me.slip) {
+    if (inPark && isOpen('cannon') && me.grounded && cannonCool <= 0 && Math.hypot(me.x - C.x, me.z - C.z) < 1.25 && !me.slip) {
       const T = 2 * 17 / G, vh = (cd - .3) / T; me.vx = cux * vh; me.vz = cuz * vh; me.vy = 17; me.grounded = false; me.on = null; me.launch = 4; me.air = false; me.noCut = true; cannonCool = 2.2; cannonKick = 1;
       audio.boing(); audio.bump(); fx.burst(C.x, 1.2, C.z, 28, 6); say('发射！', 1500); out.yaw = Math.atan2(cux, cuz);
     }
     /* banana: slip, spin, slide */
-    for (const p of peels) { if (p.off > 0) { p.off -= dt; if (p.off <= 0) p.n.setEnabled(true); continue; } if (isOpen('banana') && me.grounded && !me.slip && Math.hypot(me.x - p.x, me.z - p.z) < .75) {
+    for (const p of peels) { if (p.off > 0) { p.off -= dt; if (p.off <= 0) p.n.setEnabled(true); continue; } if (inPark && isOpen('banana') && me.grounded && !me.slip && Math.hypot(me.x - p.x, me.z - p.z) < .75) {
       const h = Math.atan2(Math.sin(yaw), Math.cos(yaw)), dxh = Math.sin(yaw), dzh = Math.cos(yaw); me.vx = dxh * 9; me.vz = dzh * 9; me.vy = 6.5; me.grounded = false; me.on = null; me.slip = 1.25; void h; spinT = 1.25; poseT = 1.25; pose = 'dance'; p.off = 3.5; p.n.setEnabled(false); audio.boing(); say('哎呀，滑倒啦！', 1600); fx.burst(p.x, .4, p.z, 14, 4); } }
     /* slide: on a slide step => glide downhill (toward -z) */
-    if (isOpen('slide') && me.on && me.on.slide && !(me.slip > .3)) { me.slip = .22; me.vx = 0; me.vz = -9; pose = 'sit'; poseT = .35; out.yaw = Math.PI; if (!out.said) { out.said = 1; } }
+    if (inPark && isOpen('slide') && me.on && me.on.slide && !(me.slip > .3)) { me.slip = .22; me.vx = 0; me.vz = -9; pose = 'sit'; poseT = .35; out.yaw = Math.PI; if (!out.said) { out.said = 1; } }
     if (poseT > 0) { poseT -= dt; if (poseT <= 0) pose = null; }
     if (spinT > 0) { spinT -= dt; spinA += dt * 11; if (spinT <= 0) spinA = 0; }
     /* toys */
-    for (const tt of toys) if (isOpen(tt.st.id)) playerToy(me, tt);
+    for (const tt of toys) if (isOpen(tt.st.id) && (tt.st.id === 'yard' ? zone === 'home' : inPark)) playerToy(me, tt);
     for (const st of Object.values(stations)) {
       for (const tt of st.toys) if (tt.asleep && tt.lvl > 0 && !st.toys.some(o => o.lvl === tt.lvl - 1 && o.asleep && Math.hypot(o.x - tt.x, o.z - tt.z) < 1.0)) wake(tt, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5);
     }

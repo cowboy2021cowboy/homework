@@ -31,13 +31,15 @@ window.bot=function(target,maxSec){ // run toward target, jump at edges, wait fo
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     ALL=['round','gate','say','buyfood','eat','ticket','r_carousel','r_wheel','r_ship','buyclothes','wear','drive','paint','run']
-    def mk(pid='kid1',init='',w=1024,h=640,url=URL+'?mute=1',story=True):
+    def mk(pid='kid1',init='',w=1024,h=640,url=URL+'?mute=1',story=True,isl=None):
         if init.startswith('HTMLMediaElement') and 'mute=1' in url: url=URL+'?t=1'
         ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); errs=[]; ext=[]
         pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and '404' not in m.text else 0)
         pg.on('request',lambda r: ext.append(r.url) if not r.url.startswith(('http://localhost','data:','blob:')) else None)
         pg.add_init_script("localStorage.getItem('zhV2')||localStorage.setItem('zhV2',JSON.stringify({active:%s}));%s"%(json.dumps(pid),("localStorage.getItem('liam-world-v7:'+%s)||localStorage.setItem('liam-world-v7:'+%s,JSON.stringify({version:2,story:%s}));"%(json.dumps(pid),json.dumps(pid),json.dumps(ALL)) if story else '')+init))
-        pg.goto(url); pg.wait_for_function("window.__world",timeout=30000); pg.evaluate("__world.loop.stop()"); pg.evaluate(BOT); return ctx,pg,errs,ext
+        pg.goto(url); pg.wait_for_function("window.__world",timeout=30000); pg.evaluate("__world.loop.stop()"); pg.evaluate(BOT)
+        if isl: pg.evaluate("__world.iso.go('%s')"%isl)
+        return ctx,pg,errs,ext
     # 1 boot
     ctx,pg,errs,ext=mk()
     chk('WebGL2 engine running',pg.evaluate("__world.engine.webGLVersion")==2)
@@ -95,7 +97,7 @@ with sync_playwright() as p:
     chk('no page errors so far',not errs)
     ctx.close()
     # 4 car
-    ctx,pg,errs,ext=mk(); pg.evaluate("__world.tp(27,0,-1.5);__world.step(5)")
+    ctx,pg,errs,ext=mk(isl='cars'); pg.evaluate("__world.tp(27,0,-1.5);__world.step(5)")
     chk('act button label says drive near a car',pg.evaluate("document.getElementById('actLabel').textContent")=='上车')
     pg.evaluate("window.__intent={act:true}"); pg.evaluate("__world.step(1)"); pg.evaluate("window.__intent=null")
     chk('E enters the car',pg.evaluate("!!__world.driving()"))
@@ -108,7 +110,7 @@ with sync_playwright() as p:
     # car vs house wall: drive into it
     pg.evaluate("__world.cars.cars[1].reset();__world.tp(-27,0,5.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1,run:true};__world.camera.yaw=Math.PI/2*-1+0")
     pg.evaluate("__world.step(1)"); chk('second car can be entered',pg.evaluate("!!__world.driving()") )
-    chk('driving keeps the car on the island or resets it (never lost)',pg.evaluate("(()=>{for(let i=0;i<900;i++){__world.step(1);const b=__world.cars.cars[1].body;if(!Number.isFinite(b.x+b.y+b.z))return false}return __world.cars.cars[1].body.y>-9})()"))
+    chk('driving keeps the car on the island or resets it (never lost)',pg.evaluate("(()=>{const r=__world.scene.render.bind(__world.scene);__world.scene.render=()=>{};let ok=true;for(let i=0;i<900;i++){__world.step(1);const b=__world.cars.cars[1].body;if(!Number.isFinite(b.x+b.y+b.z)){ok=false;break}}__world.scene.render=r;return ok&&__world.cars.cars[1].body.y>-9})()"))
     chk('no page errors (driving)',not errs); ctx.close()
     # 5 build + persistence + profile isolation
     ctx,pg,errs,ext=mk('kidA'); pg.evaluate("document.getElementById('buildBtn').click()"); pg.evaluate("__world.tp(0,0,-12);__world.step(5)")
@@ -177,7 +179,7 @@ with sync_playwright() as p:
     chk('sky dome and sea present',pg.evaluate("!!__world.scene.getMeshByName('sky')")); ctx.close()
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode: no shadows, no MSAA, game still runs',pg.evaluate("!__world.shadows")and pg.evaluate("__world.engine.getCreationOptions().antialias")==False); pg.evaluate("__world.step(60)"); chk('low mode: no errors',not errs); ctx.close()
     # car in first person
-    ctx,pg,errs,ext=mk(); pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1};__world.step(40)")
+    ctx,pg,errs,ext=mk(isl='cars'); pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent={mx:0,my:-1};__world.step(40)")
     chk('first person while driving: camera sits in the car, no errors',pg.evaluate("Math.hypot(__world.scene.activeCamera.position.x-__world.cars.cars[0].body.x,__world.scene.activeCamera.position.z-__world.cars.cars[0].body.z)")<1.2 and not errs); ctx.close()
     # ---- v7.7: learning content ----
     OK_PLAY="HTMLMediaElement.prototype.play=function(){return Promise.resolve()};"
@@ -231,8 +233,8 @@ with sync_playwright() as p:
     # quests
     ctx,pg,errs,ext=mk(init=OK_PLAY); q0=pg.evaluate("document.getElementById('qZh').textContent"); chk('first quest is shown with pinyin: 找到小猫',q0=='找到小猫' and 'zhǎo' in pg.evaluate("document.getElementById('qPy').textContent"))
     sp=pg.evaluate("({x:__world.W.petSpots[0].x,z:__world.W.petSpots[0].z})"); pg.evaluate("__world.tp(%f,0,%f);__world.step(30)"%(sp['x'],sp['z'])); chk('quest 1 completes by adopting the cat and the next one appears',pg.evaluate("__world.st.quests.includes('pet')") and pg.evaluate("document.getElementById('qZh').textContent")=='开一辆车')
-    pg.evaluate("__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent=null;__world.step(30)"); chk('quest 2 completes by driving',pg.evaluate("__world.st.quests.includes('car')"))
-    pg.evaluate("window.__intent={act:true};__world.step(1);window.__intent=null;__world.tp(100.5,4.1,0);__world.step(30)"); chk('quest 3 completes by using the trampoline',pg.evaluate("__world.st.quests.includes('jump')"))
+    pg.evaluate("__world.iso.go('cars');__world.tp(27,0,-1.5);__world.step(3);window.__intent={act:true};__world.step(1);window.__intent=null;__world.step(30)"); chk('quest 2 completes by driving',pg.evaluate("__world.st.quests.includes('car')"))
+    pg.evaluate("window.__intent={act:true};__world.step(1);window.__intent=null;__world.iso.go('home');__world.tp(100.5,4.1,0);__world.step(30)"); chk('quest 3 completes by using the trampoline',pg.evaluate("__world.st.quests.includes('jump')"))
     chk('quests are saved',pg.evaluate("__world.persist(),JSON.parse(localStorage.getItem('liam-world-v7:kid1')).quests.length")>=3)
     chk('quest chip speaks when tapped (no error)',pg.evaluate("document.getElementById('quest').click(),true") and not errs); ctx.close()
     # wall + NPC bubble + clips
@@ -254,7 +256,7 @@ with sync_playwright() as p:
     pg.evaluate("__world.step(600)"); chk('animated decor (butterflies, birds, windmill, fountain) runs 10 s without errors',not errs)
     chk('scene stays light for tablets (<=1600 meshes incl. instances, <=480 drawn per view; was 442 before the fair) [%d / %d]'%(pg.evaluate("__world.scene.meshes.length"),pg.evaluate("__world.scene.getActiveMeshes().length")),pg.evaluate("__world.scene.meshes.length")<=1600 and pg.evaluate("__world.scene.getActiveMeshes().length")<=480); ctx.close()
     # ---- v8.0: playground ----
-    ctx,pg,errs,ext=mk(); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park'); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     E("__world.tp(10,0,-25);__world.step(2)"); chk('locked cannon does not fire before the gate is passed',E("__world.me.vy")<5 and E("__world.gate.active")=='cannon')
     E("__world.gate.close();for(const k of ['bowl','tower','cannon','moon','banana','slide'])__world.play.unlock(k,9999);__world.tp(40,0,0);__world.step(3);__world.tp(10,0,-25);__world.step(2)")
     chk('cannon launches the panda',E("__world.me.vy")>14 and E("__world.me.launch")>0)
@@ -270,8 +272,8 @@ with sync_playwright() as p:
         E("__world.tp(%s);__world.step(40)"%t); h=0; E("window.__intent={jumpPressed:true,jumpHeld:true};__world.step(1);window.__intent={jumpHeld:true}")
         for i in range(70): E("__world.step(1)"); h=max(h,E("__world.me.y"))
         E("window.__intent=null"); return h
-    hn=jump('40,0,0'); hm=jump('18,0,-22'); chk('moon zone: jumps are much higher (%.1f vs %.1f m)'%(hm,hn),hm>hn*2.5)
-    E("__world.tp(40,0,0);__world.step(60)"); chk('gravity back to normal outside the zone',E("__world.me.gscale")==1)
+    hn=jump('0,0,-3'); hm=jump('18,0,-22'); chk('moon zone: jumps are much higher (%.1f vs %.1f m)'%(hm,hn),hm>hn*2.5)
+    E("__world.tp(0,0,-3);__world.step(60)"); chk('gravity back to normal outside the zone',E("__world.me.gscale")==1)
     E("__world.tp(19.6,3.8,4.2);__world.step(14)"); chk('slide: panda glides down',E("!!(__world.me.on&&__world.me.on.slide)")); E("__world.step(100)"); chk('slide ends at the bottom',E("__world.me.z")<-5 and E("__world.me.grounded"))
     E("__world.tp(16.9,0,-3.5);window.__intent={mx:0,my:-1};__world.camera.yaw=0;"); my=0
     for i in range(40): E("__world.step(5)"); my=max(my,E("__world.me.y"))
@@ -281,7 +283,7 @@ with sync_playwright() as p:
     # ---- v8.2: character gates with today / tomorrow / random content, coins, say-it ----
     OK="HTMLMediaElement.prototype.play=function(){return Promise.resolve()};"
     def seed(pid='kid1'): return "localStorage.setItem('zhForest',JSON.stringify({v:1,byProfile:{%s:{trees:{'山':{first:'2020-01-01',skills:{listening:{n:3,ok:3,stage:1,due:'2020-01-02',last:'2020-01-01',days:['2020-01-01']}}}},daily:{},route:null,ids:{},stars:0,goal:5}}}));"%pid
-    ctx,pg,errs,ext=mk(init=OK+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
     pl=E("__world.content.plan('kid1')"); chk('plan: today route has 5 fresh characters (%s)'%''.join(pl['today']),len(pl['today'])>=5)
     chk('plan: an overdue review (山) is in today, tomorrow holds the next 5 new characters %s'%''.join(pl['tomorrow']),'山' in pl['today'] and len(pl['tomorrow'])==5 and not set(pl['tomorrow'])&set(pl['today']))
     chk('plan: random characters come from the early levels',len(pl['random'])>=6)
@@ -305,19 +307,19 @@ with sync_playwright() as p:
     E("__world.persist&&__world.persist()"); chk('wallet is saved in the world save',E("JSON.parse(localStorage.getItem('liam-world-v7:kid1')||'{}').wallet")>=2)
     E("__world.tp(26.7,0,-12.6);__world.step(2)"); chk('open banana station: slip works',E("__world.me.slip")>.5)
     ctx.close()
-    ctx,pg,errs,ext=mk(init=OK+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
     E("__world.tp(22,0,-16);__world.step(3)"); pg.wait_for_timeout(500); ch=E("__world.gate.token.ch"); pg.locator('.gcard',has_text=ch).click(); pg.wait_for_timeout(900); pg.locator('#gateCards .gbtn.go').click(); pg.wait_for_timeout(200)
     ev=E("__ev"); chk('heard + right first try = one independent listening event (%s)'%ch,len(ev)==1 and ev[0]['character']==ch and ev[0]['skill']=='listening' and ev[0]['assisted']==False and ev[0]['correct']==True)
     chk('first-try heard answer pays 3 + 1 coins',E("document.getElementById('wallet').textContent")=='🪙 4')
     E("__world.tp(40,0,0);__world.step(5);__world.tp(22,0,-16);__world.step(3)"); chk('an open station does not ask again',E("__world.gate.active")==None)
     E("__world.tp(28,0,-12.2);__world.step(3)"); E("document.getElementById('gateX').click()"); chk('the close button closes the gate and the game goes on',E("__world.gate.active")==None and not errs)
     ctx.close()
-    ctx,pg,errs,ext=mk(init="HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('blocked'))};"+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init="HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('blocked'))};"+seed()); pg.evaluate("__world.loop.stop();window.__ev=[];addEventListener('liam-world:attempt',e=>__ev.push(e.detail))"); E=lambda s: pg.evaluate(s)
     E("__world.tp(10,0,-25);__world.step(3)"); pg.wait_for_timeout(500); ch=E("__world.gate.token.ch"); pg.locator('.gcard',has_text=ch).click(); pg.wait_for_timeout(900); pg.locator('#gateCards .gbtn.go').click(); pg.wait_for_timeout(200)
     chk('no sound: the gate still opens but nothing is scored',E("__world.play.isOpen('cannon')") and all(e['assisted'] for e in E("__ev"))); ctx.close()
     # microphone: parent switch ON + a fake recogniser (no real audio in tests)
     FAKE="localStorage.setItem('zhVoiceCloud','1');window.__said=[];window.SpeechRecognition=function(){this.start=()=>setTimeout(()=>{this.onresult({results:[[{transcript:window.__say}]]});this.onend()},50);this.stop=this.abort=()=>{}};window.__say='';"
-    ctx,pg,errs,ext=mk(init=OK+FAKE+seed()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+FAKE+seed()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     chk('microphone available when the parent switch is on',E("__world.speak.supported"))
     E("__world.tp(18,0,-22);__world.step(3)"); pg.wait_for_timeout(400); ch=E("__world.gate.token.ch"); pg.locator('.gcard',has_text=ch).click(); pg.wait_for_timeout(900)
     chk('stage 2 offers 🎤 and 👍',pg.locator('#gateCards .gbtn.mic').count()==1 and pg.locator('#gateCards .gbtn.go').count()==1)
@@ -327,7 +329,7 @@ with sync_playwright() as p:
     ctx,pg,errs,ext=mk(init=OK+"window.SpeechRecognition=function(){};"+seed()); chk('without the parent switch, phones/tablets have no microphone in the world',True); ctx.close()
     # ---- v8.2: shops, wallet, bag ----
     ctx,pg,errs,ext=mk(init=OK+seed()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
-    E("__world.tp(-24,0,10.4);__world.step(3)"); chk('walking to a shop door opens the shop',E("__world.shop.open")=='clothes' and not pg.is_hidden('#shop'))
+    E("__world.iso.go('shops');__world.tp(-24,0,10.4);__world.step(3)"); chk('walking to a shop door opens the shop',E("__world.shop.open")=='clothes' and not pg.is_hidden('#shop'))
     pg.locator('#shopGrid .item',has_text='颜色 2').locator('button').click(); pg.wait_for_timeout(200)
     chk('not enough coins: nothing is bought, the panda keeps its colour',E("document.getElementById('wallet').textContent")=='🪙 0' and E("JSON.stringify(__world.shop&&1)")=='1')
     E("__world.reward(30)"); pg.locator('#shopGrid .item',has_text='颜色 2').locator('button').click(); pg.wait_for_timeout(200)
@@ -340,19 +342,19 @@ with sync_playwright() as p:
     E("__world.tp(40,0,0);__world.step(130);__world.tp(-17,0,18.4);__world.step(3)"); chk('the toy shop opens too',E("__world.shop.open")=='toys')
     pg.locator('#shopGrid .item',has_text='小黄鸭').locator('button').click(); pg.wait_for_timeout(200)
     chk('a bought toy appears in the yard and can be pushed',E("__world.play.toys.some(t=>t.tag=='duck')") and E("__world.play.stations.yard.toys.length")==1)
-    E("document.getElementById('shopX').click();__world.tp(40,0,0);__world.step(130);__world.tp(-8,0,26.4-4);__world.step(3)"); chk('the snack shop opens',E("__world.shop.open")=='food')
+    E("document.getElementById('shopX').click();__world.iso.go('candy');__world.tp(40,0,0);__world.step(130);__world.tp(-8,0,26.4-4);__world.step(3)"); chk('the snack shop opens',E("__world.shop.open")=='food')
     E("__world.reward(10)"); pg.locator('#shopGrid .item',has_text='苹果').locator('button').click(); pg.wait_for_timeout(200)
     E("document.getElementById('shopX').click()"); chk('the bag button is gone: snacks live in the locker',E("!document.getElementById('bagBtn')"))
-    E("__world.tp(40,0,0);__world.step(130);__world.tp(-6.3,0,8.2);__world.step(3)"); pg.wait_for_timeout(150)
+    E("__world.iso.go('home');__world.tp(40,0,0);__world.step(130);__world.tp(-6.3,0,8.2);__world.step(3)"); pg.wait_for_timeout(150)
     chk('walking to the locker opens it (door swings open) and lists the apple',not pg.is_hidden('#locker') and pg.locator('#bagGrid .item',has_text='苹果').count()==1 and E("__world.lockerV.openAmt")>0)
     pg.locator('#bagGrid .item',has_text='苹果').locator('button').click(); pg.wait_for_timeout(100)
     chk('eating starts an animation: list closes, panda pose eat, input frozen',E("__world.shop.eating")==True and pg.is_hidden('#locker') and E("__world.shop.modal()")==True)
     E("__world.step(60)"); chk('mid-animation the snack floats in front of the panda',E("__world.shop.eating")==True)
     E("__world.step(150)"); chk('after about 3 s the apple is gone, eating is over, the panda is free again',E("__world.shop.eating")==False and E("(__world.st.food.apple||0)")==0 and E("__world.shop.modal()")==False)
-    E("__world.tp(40,0,0);__world.step(130);__world.tp(9,0,14.7);__world.step(3)"); chk('the ticket booth opens (now at the fair gate)',E("__world.shop.open")=='ticket')
+    E("__world.iso.go('park');__world.tp(40,0,0);__world.step(130);__world.tp(9,0,14.7);__world.step(3)"); chk('the ticket booth opens (now at the fair gate)',E("__world.shop.open")=='ticket')
     E("__world.reward(40)"); pg.locator('#shopGrid .item').first.locator('button').click(); pg.wait_for_timeout(200); E("document.getElementById('shopX').click()")
     chk('a ticket opens every playground station without a gate',all(E("__world.play.isOpen('%s')"%k) for k in ['bowl','tower','cannon','moon','banana','slide']))
-    E("__world.tp(-26.5,0,14);__world.step(10)"); chk('shop buildings are solid',E("__world.me.x")<-26.6 or E("__world.me.x")>-26.4 and abs(E("__world.me.x")+24)>3)
+    E("__world.iso.go('shops');__world.tp(-26.5,0,14);__world.step(10)"); chk('shop buildings are solid',E("__world.me.x")<-26.6 or E("__world.me.x")>-26.4 and abs(E("__world.me.x")+24)>3)
     chk('shops ran without errors',not errs); ctx.close()
     ctx,pg,errs,ext=mk(init=OK+seed()); E=lambda s: pg.evaluate(s); pg.evaluate("__world.loop.stop()")
     E("localStorage.setItem('liam-world-v7:kid1',JSON.stringify({version:2,wallet:7,toys:['ball'],ownOutfits:[2],outfit:3,ownHats:['cap']}))"); ctx.close()
@@ -360,7 +362,7 @@ with sync_playwright() as p:
     chk('an old/edited save is repaired: wallet kept, worn items count as owned',E("document.getElementById('wallet').textContent")=='🪙 7' and E("__world.play.toys.some(t=>t.tag=='ball')"))
     pg.evaluate("__world.loop.stop();__world.tp(-18.2,0,1.5);__world.step(3)"); pg.click('#wardrobeBtn'); pg.wait_for_timeout(200); chk('wardrobe shows unowned items locked',pg.locator('#wSwatches button').nth(4).inner_text()=='🔒' and pg.locator('#wSwatches button').nth(3).inner_text()=='' ); ctx.close()
     # ---- v8.3: garage, pet hop, shop voices ----
-    ctx,pg,errs,ext=mk(init=OK+seed()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(init=OK+seed(),isl='cars'); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     E("__world.reward(30);__world.tp(23,0,8.5);__world.step(3)"); chk('the garage opens at its door',E("__world.shop.open")=='garage')
     pg.locator('#shopGrid .item').nth(1).locator('button').click(); pg.wait_for_timeout(200)
     chk('a car paint costs 15 and recolours every car',E("document.getElementById('wallet').textContent")=='🪙 15' and E("__world.cars.cars.every(c=>c.bodyMesh.material.name.length>0)") and E("__world.st.carColor")!='')
@@ -373,7 +375,7 @@ with sync_playwright() as p:
     def seed2(): return seed().replace("trees:{","trees:{'水':{first:'2020-01-01',skills:{recognition:{n:2,ok:2,stage:1,due:'2020-01-02',last:'correct',days:['2020-01-01']}}},")
     def spk(pg): 
         d=pg.evaluate("(()=>{const f=ForestCore.profile(ForestCore.load(localStorage),'kid1');const o={};for(const c in f.trees){const s=f.trees[c].skills.speaking;if(s)o[c]=[s.n,s.ok]}return o})()"); return d
-    ctx,pg,errs,ext=mk(init=OK+FAKE2+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+FAKE2+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     chk('known characters = ones he answered right before (山, 水)',sorted(E("__world.content.known('kid1',[])"))==['山','水'])
     E("__world.gate.test('bowl','水')"); pg.wait_for_timeout(200)
     chk('challenge shows the character with no pinyin and no sound',pg.inner_text('#gateCards .gbig')=='水' and 'shuǐ' not in pg.inner_text('#gateBox') and E("document.getElementById('gate').dataset.stage")=='3')
@@ -382,7 +384,7 @@ with sync_playwright() as p:
     E("window.__say='水'"); pg.locator('#gateCards .gbtn.mic').click(); pg.wait_for_timeout(600)
     chk('a retried success pays 1 coin and is NOT recorded as speaking evidence',spk(pg)=={} and E("document.getElementById('wallet').textContent")=='🪙 1'); pg.wait_for_timeout(1700)
     chk('the challenge closes by itself',E("__world.gate.active")==None); ctx.close()
-    ctx,pg,errs,ext=mk(init=OK+FAKE2+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+FAKE2+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     E("__world.gate.test('bowl','水')"); pg.wait_for_timeout(200); E("window.__say='水'"); pg.locator('#gateCards .gbtn.mic').click(); pg.wait_for_timeout(600)
     chk('first-try success is recorded: speaking n=1 ok=1 for 水',spk(pg).get('水')==[1,1]); chk('first-try success pays 3 coins',E("document.getElementById('wallet').textContent")=='🪙 3')
     E("window.__say='书'"); pg.wait_for_timeout(1700)
@@ -392,7 +394,7 @@ with sync_playwright() as p:
     E("__world.gate.test('bowl','山')"); pg.wait_for_timeout(200); E("window.__say=null"); pg.locator('#gateCards .gbtn.mic').click(); pg.wait_for_timeout(500)
     chk('silence is never a mistake: nothing recorded, he can try again',spk(pg).get('山') is None and E("__world.gate.active")=='bowl')
     E("document.querySelector('#gateCards .gbtn.x').click()"); ctx.close()
-    ctx,pg,errs,ext=mk(init=OK+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+seed2()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     chk('microphone not confirmed (no parent switch) -> the park never asks him to read aloud',E("__world.speak.confirmed")==False)
     E("window.dispatchEvent(new CustomEvent('liam-world:speak',{detail:{eventId:'e1',gameId:'liam-world',profileId:'kid1',character:'水',correct:true,assisted:true}}));window.dispatchEvent(new CustomEvent('liam-world:speak',{detail:{eventId:'e2',gameId:'liam-world',profileId:'kid1',character:'水',correct:false,assisted:false}}))")
     chk('the adapter ignores assisted or wrong speaking events',spk(pg)=={}); ctx.close()
@@ -406,13 +408,14 @@ with sync_playwright() as p:
     E("__world.map.setGoal({x:-8,z:26,n:'小吃店'})"); chk('tapping a place on the big map sets it as the goal',E("__world.map.goalInfo().n")=='小吃店')
     E("__world.map.clearGoal()")
     pg.click('#mini'); pg.wait_for_timeout(200); chk('tapping the mini map opens the big map',not pg.is_hidden('#bigMap')); pg.click('#bigX'); chk('the big map closes',pg.is_hidden('#bigMap'))
-    w0=E("__world.st.wallet"); E("__world.story.event('buyfood')"); chk('a story step gives 2 coins once',E("__world.st.wallet")==w0+2)
-    E("__world.story.event('buyfood')"); chk('the same step never pays twice',E("__world.st.wallet")==w0+2)
-    E("__world.story.event('eat')"); chk('finishing a chapter adds a bonus (2+6)',E("__world.st.wallet")==w0+2+8)
-    chk('the chip moves on to the next open step',E("__world.story.cur().id")=='round')
+    w0=E("__world.st.wallet"); E("__world.story.event('round')"); chk('a learning story step gives 3 coins once',E("__world.st.wallet")==w0+3)
+    E("__world.story.event('buyfood')"); chk('a deed (buying) pays no coins: coins come from learning only',E("__world.st.wallet")==w0+3)
+    E("__world.story.event('round')"); chk('the same step never pays twice',E("__world.st.wallet")==w0+3)
+    E("__world.story.event('eat')"); chk('finishing a chapter pays no bonus either',E("__world.st.wallet")==w0+3)
+    chk('the chip moves on to the next open step',E("__world.story.cur().id")=='gate')
     E("__world.persist&&__world.persist()"); chk('story progress is saved with the world',E("JSON.parse(localStorage.getItem('liam-world-v7:kid1')).story.includes('eat')"))
     ctx.close()
-    ctx,pg,errs,ext=mk(init=OK+"localStorage.setItem('liam-world-v7:kid1',JSON.stringify({version:2,story:['x y','round',5,'drive'],wallet:3}));",story=False); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    ctx,pg,errs,ext=mk(isl='park',init=OK+"localStorage.setItem('liam-world-v7:kid1',JSON.stringify({version:2,story:['x y','round',5,'drive'],wallet:3}));",story=False); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     chk('a broken story list in an edited save is repaired',E("JSON.stringify(__world.st.story)")=='["round","drive"]')
     E("__world.st.wallet=0"); E("__world.tp(11.9,0,20);__world.step(10)")
     chk('no ticket: the carousel does not start',E("!__world.rides.riding"))
@@ -432,6 +435,29 @@ with sync_playwright() as p:
     E("__world.step(1400)"); chk('a ride ends by itself and gives him back control',E("!__world.rides.riding")==True and E("__world.me.y")<.6)
     chk('all three rides are story steps',all(E("__world.st.story.includes('%s')"%k) for k in ['r_carousel','r_wheel','r_ship']))
     chk('rides ran without errors',not errs); ctx.close()
+    # ---- v9.0: islands, stations, travel map, learning-only coins ----
+    ctx,pg,errs,ext=mk(); E=lambda s: pg.evaluate(s)
+    chk('five islands exist and the game starts at home',E("Object.keys(__world.iso.roots).join()")=='home,park,shops,candy,cars' and E("__world.iso.cur")=='home')
+    chk('only the home island is visible at the start',E("Object.entries(__world.iso.roots).filter(([k,r])=>r.isEnabled()).map(([k])=>k).join()")=='home')
+    hb=E("__world.phys.boxes.length"); E("__world.iso.go('park')"); chk('arriving swaps the collision boxes (the house is not solid on the park island)',E("__world.phys.boxes.length")!=hb and E("__world.iso.roots.park.isEnabled()") and not E("__world.iso.roots.home.isEnabled()"))
+    E("__world.tp(-15,0,0);__world.step(30)"); chk('you can walk through the place where the house stands at home',abs(E("__world.me.x")+15)<.3)
+    E("__world.iso.go('home')"); E("__world.tp(-12,0,0);__world.step(30)"); chk('back home the house is solid again (cannot walk through the wall)',E("__world.me.x")>-19.6)
+    p0=E("__world.st.wallet"); pk=E("(()=>{const p=__world.W.pickups.find(p=>!p.got);return {x:p.x,y:p.y,z:p.z}})()"); E("__world.tp(%f,%f,%f);__world.step(10)"%(pk['x'],pk['y']-.2,pk['z']))
+    chk('picking up a star pays no coins (coins come from learning only)',E("__world.st.wallet")==p0 and E("__world.st.coins.length")>=1)
+    E("__world.tp(14,0,6.2);__world.step(5)"); chk('standing at a station door opens the travel map',E("__world.travel.open")==True and not pg.is_hidden('#travel'))
+    chk('the map lists five islands, home is marked as here',pg.locator('#travelGrid .travelCard').count()==5 and pg.locator('#travelGrid .travelCard.here').count()==1)
+    pg.locator('#travelGrid .travelCard',has_text='糖果岛').click(); E("__world.step(5)"); chk('choosing an island starts a trip that blocks control',E("!!__world.travel.trip")==True and E("__world.travel.modal()")==True and not pg.is_hidden('#trip'))
+    E("__world.step(130)"); chk('he arrives on the candy island at its station',E("__world.iso.cur")=='candy' and abs(E("__world.me.z")-1.5)<1.2 and E("__world.phys.boxes.length")<20)
+    E("__world.step(120)"); chk('the trip ends by itself and control returns',E("__world.travel.modal()")==False and pg.is_hidden('#trip'))
+    chk('the ground changes colour and the sky tint changes',E("__world.W.grass.material.name")!=E("__world.iso.W.grassMat.name"))
+    E("__world.tp(-8,0,22.4);__world.step(3)"); chk('the snack shop is here on the candy island',E("__world.shop.open")=='food'); E("document.getElementById('shopX').click()")
+    E("__world.tp(40,0,0);__world.step(120);__world.tp(-24,0,10.4);__world.step(3)"); chk('shops of other islands do nothing here (clothes shop is on the shops island)',E("__world.shop.open")==None)
+    E("__world.tp(10,0,-25);__world.step(10)"); chk('playground cannon does nothing off the park island',E("__world.me.vy")<5)
+    E("__world.me.y=-20;__world.step(3)"); chk('falling into the sea puts him back at THIS island station (not home)',E("__world.iso.cur")=='candy' and abs(E("__world.me.x")-2)<1.5 and E("__world.me.y")>=0)
+    chk('mini map only lists places of this island',E("(()=>{const m=__world.map;m.setGoal({x:-8,z:8.2,n:'储物柜',isl:'home'});m.draw(1);return m.goalInfo()&&m.goalInfo().n.includes('车站')})()"))
+    E("__world.iso.go('cars');__world.tp(27,0,-1.5);__world.step(3)"); chk('cars can only be entered on the car island',E("document.getElementById('actLabel').textContent")=='上车')
+    E("__world.iso.go('candy');__world.tp(27,0,-1.5);__world.step(3)"); chk('no car is reachable on the candy island',E("document.getElementById('actLabel').textContent")!='上车')
+    chk('islands ran without errors',not errs); ctx.close()
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
