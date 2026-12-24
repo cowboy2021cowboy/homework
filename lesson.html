@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.0'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.1'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Liam's Chinese Lesson Player · 汉字课堂</title>
@@ -72,7 +72,8 @@ footer{font-size:12px;opacity:.6;text-align:center;margin:12px 0 4px}
 <div id="chat"><div id="chatLog"></div><div style="text-align:center;font-size:13px;margin:4px"><a href="voice-check.html">🔧 听不到我说话？语音检测</a></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
 <footer>Tap any character, word, or sentence to hear it · Progress is saved on this device</footer>
 </div>
-<script src="js/forest-core.js?v=9.0"></script>
+<script src="js/voice-pref.js?v=9.1"></script>
+<script src="js/forest-core.js?v=9.1"></script>
 <script src="lesson-data.js"></script>
 <script>
 /* ===== 1. CHARACTER DATABASE (characters.js) ===== */
@@ -342,7 +343,8 @@ $('auto').onclick=autoplay;
    Optional: set localStorage zhAiUrl to a server that answers {char,words,history,text} with {reply}. */
 const Chat=(()=>{
   const box=document.getElementById('chat'),log=document.getElementById('chatLog'),mic=document.getElementById('mic'),inp=document.getElementById('chatIn'),note=document.getElementById('chatNote');
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  /* voice privacy: phones/tablets only listen when a parent turned on online recognition (Parent zone); desktop browsers as before */
+  const VP=window.VoicePref,SR=(VP&&VP.isPhone()&&!VP.cloudAllowed())?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
   let on=false,c=null,turn=0,tries=0,hist=[],rec=null,busy=false;
   const say=(t,en)=>{add('panda',t,en);return Speech.speak(t,.85)};
   function add(who,t,en){const d=document.createElement('div');d.className='bub '+(who==='me'?'me':'');d.innerHTML=`<div class="av">${who==='me'?'🧒':'🐼'}</div><div class="tx">${t.replace(/</g,'&lt;')}${en?`<small>${en}</small>`:''}</div>`;log.appendChild(d);log.scrollTop=log.scrollHeight;hist.push({who,t})}
