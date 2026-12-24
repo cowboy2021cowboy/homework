@@ -53,6 +53,9 @@ Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks
 - `systems/speak.js`: the say-it step may use the browser's SpeechRecognition. Phones/tablets only when the parent has switched ON online recognition (same `VoicePref` switch as the other games), computers use the on-device model if installed. The app never records, stores or uploads audio; tone-insensitive match; otherwise 👍.
 - Coins (`wallet`, `earned`): +3/+1 gate answer, +2/+1 saying it, 字亭 rounds, +2 per star pickup. Shops (`zones/shops.js`, `systems/shop.js`): clothes, toys (live in the yard in front of the house), snacks (bag, shared with the pet), playground ticket (all stations open 8 min). Save fields added: wallet, earned, ownOutfits, ownHats, toys, food (repaired by `sanitize`).
 
+## Parent card, garage, voices (v8.3)
+`chinese.html` Parent area > Dashboard has a read-only "Panda Park" card (today's practised characters, reviews due now and tomorrow, wallet, purchases). The garage (车行) sells car paint (save fields `ownCarColors`, `carColor`). Shop voice clips w31-w36. Feeding a pet makes it hop.
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.

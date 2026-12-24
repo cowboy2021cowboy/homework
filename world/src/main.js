@@ -90,8 +90,8 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
 const play = createPlay({ kit, phys, W, audio, fx, say, low: LOW });
-const shop = createShop({ kit, st, play, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, $ });
-st.toys.forEach((k, i) => play.addYardToy(k, i));
+const shop = createShop({ kit, st, play, cars, pets, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, $ });
+st.toys.forEach((k, i) => play.addYardToy(k, i)); if (st.carColor) cars.paint(st.carColor);
 const speak = createSpeak();
 function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); touch(); }
 const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });

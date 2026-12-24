@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '8.2'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '8.3'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=8.2">
-<script src="js/voice-pref.js?v=8.2"></script><script src="js/forest-core.js?v=8.2"></script>
+<link rel="stylesheet" href="home/home.css?v=8.3">
+<script src="js/voice-pref.js?v=8.3"></script><script src="js/forest-core.js?v=8.3"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4305,6 +4305,24 @@ function forestSkillAccuracyHtml(sum) {
     h += '<div style="display:flex;justify-content:space-between;text-align:left;margin:5px 0;"><span>' + r[1] + '</span><b style="color:' + (n ? '#2e7d4f' : '#999') + '">' + val + '</b></div>'; });
   return h + '<div class="counter">Only answers without help count as correct. Guided tracing is practice, so it is never scored as correct. "Not tested" means no data yet, not zero. / 没有提示时答对才算；描红是练习，不计对错；"未测"不是不会。</div></div>';
 }
+function v2WorldHtml(P, today) {
+  // Read-only summary of Panda Park (world/): learning that went through the Forest, plus the park's own wallet. Nothing is written.
+  let w = null; try { w = JSON.parse(localStorage.getItem('liam-world-v7:' + V2.active) || 'null'); } catch (e) {}
+  const tom = ForestCore.addDays(today, 1), due = ForestCore.dueChars(P, today), dueT = ForestCore.dueChars(P, tom).filter(c => due.indexOf(c) < 0);
+  const todayChars = Object.keys(P.trees).filter(c => Object.keys(P.trees[c].skills).some(k => (P.trees[c].skills[k].days || []).indexOf(today) >= 0));
+  const chips = (arr) => arr.length ? '<div class="chrow">' + arr.slice(0, 24).map(c => '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(c).replace(/"/g, '&quot;') + ')">' + v2E(c) + '</div>').join('') + '</div>' : '<div class="counter">—</div>';
+  let h = '<div class="card" style="text-align:left;"><b>🐼 Panda Park / 熊猫乐园</b>';
+  h += '<div class="counter" style="margin:4px 0;">Characters practised today (all games) / 今天练过的字: <b>' + todayChars.length + '</b></div>' + chips(todayChars);
+  h += '<div class="counter" style="margin:6px 0 2px;">Reviews due now (the park asks these first) / 现在该复习的字:</div>' + chips(due);
+  h += '<div class="counter" style="margin:6px 0 2px;">Reviews due tomorrow / 明天要复习的字:</div>' + chips(dueT);
+  if (w) {
+    const n = a => Array.isArray(a) ? a.length : 0, food = w.food ? Object.keys(w.food).reduce((s, k) => s + (w.food[k] | 0), 0) : 0;
+    h += '<div style="display:flex;justify-content:space-around;margin-top:10px;text-align:center;"><div><div style="font-size:1.4em">🪙 ' + (w.wallet | 0) + '</div><div class="counter">coins now / 现有金币</div></div><div><div style="font-size:1.4em">' + (w.earned | 0) + '</div><div class="counter">earned in total / 累计赚到</div></div><div><div style="font-size:1.4em">' + n(w.chars) + '</div><div class="counter">chars on the wall / 字墙</div></div></div>';
+    h += '<div class="counter" style="margin-top:6px;">Bought / 已买: ' + Math.max(0, n(w.ownOutfits) - 1) + ' colours, ' + Math.max(0, n(w.ownHats) - 1) + ' hats, ' + n(w.toys) + ' toys, ' + food + ' snacks in the bag, ' + n(w.ownCarColors) + ' car paints. Coins are earned only by answering and saying characters; spending never lowers a tree. / 金币只靠答题和开口说得到。</div>';
+  } else h += '<div class="counter" style="margin-top:8px;">Panda Park has not been played with this profile yet. / 这位孩子还没玩过熊猫乐园。</div>';
+  h += '<div class="counter" style="margin-top:6px;">Panda Park listens only after a parent switches on online recognition (Data tab); the app stores no audio. / 打开“在线识别”后熊猫乐园才会用麦克风，应用不保存录音。</div></div>';
+  return h;
+}
 function v2DashHtml() {
   const p = v2P(), today = ForestCore.dateStr(), P = forestP(), sum = ForestCore.summary(P, today), T = ForestCore.TREE;
   const weak = Object.keys(P.trees).map(c => { let n = 0, ok = 0; Object.keys(P.trees[c].skills).forEach(k => { n += P.trees[c].skills[k].n; ok += P.trees[c].skills[k].ok; }); return { c, n, ok }; }).filter(x => x.n >= 2 && x.ok / x.n < 0.7).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 8);
@@ -4314,6 +4332,7 @@ function v2DashHtml() {
     '<div class="counter">A tree grows only from answers with no help: 1 day = sprout, 2 days = small tree, 3 days with one at least a week later = big tree. Mistakes never lower a tree. / 只有不看提示答对才会长大；答错不会掉级。</div></div>';
   h += '<div class="card"><b>⭐ Stars &amp; streak / 星星与连续学习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.stars + ' stars</div><div class="counter">Today ' + sum.todayStars + ' of ' + ForestCore.STAR_CAP + ' · 🔥 ' + sum.streak + ' day' + (sum.streak === 1 ? '' : 's') + ' in a row · this week ' + sum.week.ok + ' of ' + sum.week.n + ' first tries correct</div></div>';
   h += '<div class="card"><b>🔔 Due for review / 待复习</b><div style="font-size:1.8em;font-weight:bold;">' + sum.due + ' character' + (sum.due === 1 ? '' : 's') + '</div><div class="counter">Up to ' + ForestCore.MAX_DUE + ' reviews a day, and ' + P.goal + ' new characters (the child can choose ' + ForestCore.MAX_NEW + '–' + ForestCore.NEW_CAP + ' in the forest). Anything not finished carries over to the next day. / 每天最多 ' + ForestCore.MAX_DUE + ' 个复习，新字目标 ' + P.goal + ' 个（孩子可在森林里选 ' + ForestCore.MAX_NEW + '–' + ForestCore.NEW_CAP + '）；没学完的明天继续。</div></div>';
+  h += v2WorldHtml(P, today);
   h += forestSkillAccuracyHtml(sum);
   h += '<div class="card"><b>🌱 Characters to practise / 需要加强的字</b>' + (weak.length ? '<div class="chrow">' + weak.map(w => '<div class="chbox" style="cursor:pointer;" onclick="speakZh(' + JSON.stringify(w.c).replace(/"/g, '&quot;') + ')"><div class="hanzi" style="font-size:2em">' + v2E(w.c) + '</div><div class="counter">' + w.ok + '/' + w.n + '</div></div>').join('') + '</div>' : '<div class="counter">Nothing yet. / 暂时没有。</div>') + '</div>';
   return h;
@@ -4383,6 +4402,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=8.2"></script>
+<script src="home/home.js?v=8.3"></script>
 </body>
 </html>
