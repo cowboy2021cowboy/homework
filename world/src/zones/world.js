@@ -17,9 +17,8 @@ export function buildWorld(kit, phys) {
   /* ---- sea, island ---- */
   const seaTex = procTex(scene, 256, '#3b86d0', [['#5aa6e8', 140, 18, 3], ['#2f6fb8', 90, 14, 3], ['#ffffff55', 40, 8, 2]], 11), sea = disc(500, '#3f8fd6', null, 0, -3, 0, { noShadow: true }); sea.material = texMat(scene, seaTex, 90, 90, .22); kit.shade(sea);
   W.tick = t => { seaTex.uOffset = t * .004; seaTex.vOffset = Math.sin(t * .13) * .02; };
-  kit.shade(cyl(R_ISLAND * 2 - 4, R_ISLAND * 2 - 10, 4, '#9b7a5a', null, 0, -2, 0, 48));
-  kit.shade(cyl(R_ISLAND * 2, R_ISLAND * 2, .3, '#7ac36a', null, 0, -.15, 0, 48, { glow: .35 }));
-  const grassTex = procTex(scene, 512, '#74bd62', [['#8ad06f', 900, 9, 2], ['#5fa653', 700, 8, 2], ['#a6dc7a', 160, 7, 2], ['#ffe9a8', 30, 3, 3]], 5), gd = disc(R_ISLAND, '#7ac36a', null, 0, .008, 0, { noShadow: true }); gd.material = texMat(scene, grassTex, 26, 26, .1); kit.shade(gd);
+  const base1 = kit.shade(cyl(R_ISLAND * 2 - 4, R_ISLAND * 2 - 10, 4, '#9b7a5a', null, 0, -2, 0, 48)), base2 = kit.shade(cyl(R_ISLAND * 2, R_ISLAND * 2, .3, '#7ac36a', null, 0, -.15, 0, 48, { glow: .35 }));
+  const grassTex = procTex(scene, 512, '#74bd62', [['#8ad06f', 900, 9, 2], ['#5fa653', 700, 8, 2], ['#a6dc7a', 160, 7, 2], ['#ffe9a8', 30, 3, 3]], 5), gd = disc(R_ISLAND, '#7ac36a', null, 0, .008, 0, { noShadow: true }); gd.material = texMat(scene, grassTex, 26, 26, .1); kit.shade(gd); W.grass = gd; W.grassMat = gd.material; W.keep = [sea, base1, base2, gd];
   phys.addIsland(0, 0, R_ISLAND, 0);
   kit.shade(disc(9, '#eadcb6', null, 0, .03, 0)); kit.shade(disc(6.2, '#f6ecd0', null, 0, .045, 0));
   kit.shade(disc(31, '#6b7280', null, 0, .02, 0)); kit.shade(disc(23.2, '#7ac36a', null, 0, .035, 0, { glow: .35 }));
