@@ -3,7 +3,8 @@ const ok = (n, c) => { if (c) pass++; else { fail++; console.log('FAIL', n); } }
 const P = () => F.emptyProfile(), id = (() => { let i = 0; return () => 'e' + (++i); })();
 const rec = (p, c, sk, r, day) => F.record(p, { id: id(), c, skill: sk, result: r }, day);
 // validation + dedupe
-let p = P(); ok('rejects bad skill', !rec(p, '山', 'speaking', 'correct', '2026-01-01').applied);
+let p = P(); ok('rejects bad skill', !rec(p, '山', 'singing', 'correct', '2026-01-01').applied);
+{ const q = P(); ok('speaking is a real skill: a correct reading counts and grows the tree', rec(q, '水', 'speaking', 'correct', '2026-01-01').applied && q.trees['水'].skills.speaking.ok === 1 && q.trees['水'].skills.speaking.days.includes('2026-01-01')); const st = { v: 1, byProfile: { x: JSON.parse(JSON.stringify(q)) } }; const mem = {}; const ls = { getItem: k => mem[k] || null, setItem: (k, v) => { mem[k] = v; } }; F.save(ls, st); ok('speaking survives save and load', F.load(ls).byProfile.x.trees['水'].skills.speaking.ok === 1); }
 ok('rejects bad result', !F.record(p, { id: 'x', c: '山', skill: 'recognition', result: 'maybe' }, '2026-01-01').applied);
 ok('rejects missing id', !F.record(p, { c: '山', skill: 'recognition', result: 'correct' }, '2026-01-01').applied);
 let r1 = F.record(p, { id: 'same', c: '山', skill: 'recognition', result: 'correct' }, '2026-01-01'); let r2 = F.record(p, { id: 'same', c: '山', skill: 'recognition', result: 'correct' }, '2026-01-01');

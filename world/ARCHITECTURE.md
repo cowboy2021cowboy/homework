@@ -56,6 +56,9 @@ Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks
 ## Parent card, garage, voices (v8.3)
 `chinese.html` Parent area > Dashboard has a read-only "Panda Park" card (today's practised characters, reviews due now and tomorrow, wallet, purchases). The garage (车行) sells car paint (save fields `ownCarColors`, `carColor`). Shop voice clips w31-w36. Feeding a pet makes it hop.
 
+## Speaking evidence (v8.4)
+Forest `SKILLS` now includes `speaking`. After a gate opens (and only when listening is confirmed: parent switch ON), 60% of the time the park shows a character he already knows with no sound and no pinyin ("考考你"). A recognised first-try reading is recorded (`liam-world:speak` -> adapter -> Forest, +3 coins); wrong, unclear or retried readings are never recorded (small-child recognition is noisy), a retried success pays 1 coin.
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.

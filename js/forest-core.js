@@ -5,7 +5,7 @@
 (function (g) {
   'use strict';
   var KEY = 'zhForest', INTERVALS = [1, 3, 7, 14, 30], STAR_CAP = 20, MAX_NEW = 5, NEW_CAP = 10, MAX_DUE = 5, MAX_IDS = 1500;
-  var SKILLS = ['recognition', 'listening', 'handwriting'];
+  var SKILLS = ['recognition', 'listening', 'handwriting', 'speaking'];   /* speaking: only independent, recognised, first-try readings of a character shown WITHOUT any sound or pinyin (Panda Park, v8.4) */
   var RESULTS = ['correct', 'hinted', 'incorrect'];
   var TREE = [{ stage: 0, emoji: '🌰', label: '种子' }, { stage: 1, emoji: '🌱', label: '发芽' }, { stage: 2, emoji: '🌿', label: '小树' }, { stage: 3, emoji: '🌳', label: '大树' }];
 

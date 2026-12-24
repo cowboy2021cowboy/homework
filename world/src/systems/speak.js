@@ -6,7 +6,7 @@ export function createSpeak() {
   const VP = window.VoicePref || { isPhone: () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), cloudAllowed: () => false };
   const PHONE = VP.isPhone(), CLOUD = VP.cloudAllowed(), SRC = (PHONE && !CLOUD) ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
   let mode = null, rec = null;
-  const S = { supported: !!SRC, get mode() { return mode; } };
+  const S = { supported: !!SRC, get mode() { return mode; }, get confirmed() { return !!SRC && (mode !== null || CLOUD); } };   /* confirmed: we know listening will work without probing the browser */
   const pinyinOf = c => { const d = window.LDATA && window.LDATA.chars && window.LDATA.chars[c]; return d ? deTone(d.p) : null; };
   S.matches = (target, text) => { const tp = pinyinOf(target); for (const ch of (text || '')) { if (ch === target) return true; if (tp && /[\u4e00-\u9fff]/.test(ch) && pinyinOf(ch) === tp) return true; } return false; };
   async function ready() {

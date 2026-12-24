@@ -34,4 +34,10 @@ export function pick(profile, n = 1, avoid = []) {
   for (let i = 0; i < n; i++) { const r = Math.random(); const order = r < .45 ? ['today', 'tomorrow', 'random'] : r < .75 ? ['tomorrow', 'today', 'random'] : ['random', 'today', 'tomorrow']; let c = null; for (const g of order) { c = take(g); if (c) break; } if (c) got.push(c); }
   return { chars: got, plan: p, src: c => p.today.includes(c) ? 'today' : p.tomorrow.includes(c) ? 'tomorrow' : 'random' };
 }
+/* characters he already knows (answered right at least once in any skill) and that we can show/teach: for the no-demo reading challenge */
+export function known(profile, avoid = []) {
+  const F = window.ForestCore, out = [];
+  try { const P = F.profile(F.load(localStorage), profile); for (const c of Object.keys(P.trees)) { if (!isHan(c) || avoid.includes(c) || !info(c)) continue; if (Object.values(P.trees[c].skills).some(s => s.ok > 0)) out.push(c); } } catch (e) {}
+  return out;
+}
 export function pool(profile) { const p = plan(profile); return [...new Set([...p.today, ...p.tomorrow, ...p.random])]; }
