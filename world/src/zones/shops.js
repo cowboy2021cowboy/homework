@@ -3,6 +3,7 @@ export const SHOPS = {
   clothes: { zh: '衣服店', py: 'yī fu diàn', pic: '👕', x: -24, z: 14, w: 6, d: 4.4, roof: '#e5484d', wall: '#ffe9d6', door: [-24, 10.4], word: '衣' },
   toys: { zh: '玩具店', py: 'wán jù diàn', pic: '🧸', x: -17, z: 22, w: 6, d: 4.4, roof: '#3b82f6', wall: '#e6f0ff', door: [-17, 18.4], word: '玩' },
   food: { zh: '小吃店', py: 'xiǎo chī diàn', pic: '🍦', x: -8, z: 26, w: 6, d: 4.4, roof: '#f59e0b', wall: '#fff6d6', door: [-8, 22.4], word: '吃' },
+  garage: { zh: '车行', py: 'chē háng', pic: '🚗', x: 23, z: 12, w: 5, d: 4.2, roof: '#16a34a', wall: '#e3f6e8', door: [23, 8.5], word: '车' },
   ticket: { zh: '售票处', py: 'shòu piào chù', pic: '🎟️', x: 10.2, z: -2.5, w: 2.8, d: 2.8, roof: '#7b3fe4', wall: '#efe6ff', door: [12.9, -2.5], word: '票', east: true },
 };
 export function buildShops(kit, W, phys) {

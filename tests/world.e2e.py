@@ -355,6 +355,15 @@ with sync_playwright() as p:
     ctx,pg,errs,ext=mk(init=OK+seed()+"localStorage.setItem('liam-world-v7:kid1',JSON.stringify({version:2,wallet:7,toys:['ball'],ownOutfits:[2],outfit:3,ownHats:['cap'],hat:'crown'}));"); E=lambda s: pg.evaluate(s)
     chk('an old/edited save is repaired: wallet kept, worn items count as owned',E("document.getElementById('wallet').textContent")=='🪙 7' and E("__world.play.toys.some(t=>t.tag=='ball')"))
     pg.evaluate("__world.loop.stop();__world.tp(-18.2,0,1.5);__world.step(3)"); pg.click('#wardrobeBtn'); pg.wait_for_timeout(200); chk('wardrobe shows unowned items locked',pg.locator('#wSwatches button').nth(4).inner_text()=='🔒' and pg.locator('#wSwatches button').nth(3).inner_text()=='' ); ctx.close()
+    # ---- v8.3: garage, pet hop, shop voices ----
+    ctx,pg,errs,ext=mk(init=OK+seed()); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
+    E("__world.reward(30);__world.tp(23,0,8.5);__world.step(3)"); chk('the garage opens at its door',E("__world.shop.open")=='garage')
+    pg.locator('#shopGrid .item').nth(1).locator('button').click(); pg.wait_for_timeout(200)
+    chk('a car paint costs 15 and recolours every car',E("document.getElementById('wallet').textContent")=='🪙 15' and E("__world.cars.cars.every(c=>c.bodyMesh.material.name.length>0)") and E("__world.st.carColor")!='')
+    chk('the paint is saved with the world save',(E("__world.persist&&__world.persist()") or True) and E("JSON.parse(localStorage.getItem('liam-world-v7:kid1')).carColor")==E("__world.st.carColor"))
+    E("document.getElementById('shopX').click()"); E("__world.st.pets.push(0);__world.st.pet=0;__world.st.food={apple:1};__world.shop.eat('apple')"); chk('feeding a pet makes it hop',E("__world.pets[0].hopT")>0)
+    chk('shop voice clips exist (welcome, thanks, no money, yummy)',all(E("!!WORLD_CLIPS[%r]"%k) for k in ['欢迎光临','谢谢','钱不够哦','好吃']))
+    chk('garage ran without errors',not errs); ctx.close()
     # 9 low-quality mode + soak
     ctx,pg,errs,ext=mk(url=URL+'?mute=1&low=1'); chk('low mode flag works',pg.evaluate("__world.LOW")==True); ctx.close()
     ctx,pg,errs,ext=mk(); pg.evaluate("window.__intent={mx:.3,my:-1,run:true}")
