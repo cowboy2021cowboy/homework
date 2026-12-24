@@ -4,6 +4,7 @@
    2. 任务 (quests): short Chinese sentences with pinyin for things the child does anyway (find a pet, drive, jump, build, collect, finish a stage): word-level, never scored.
    3. 字墙: every character found on the first try is pinned to the wall inside the house. */
 import { STATION } from '../zones/learn.js';
+import { pool as planPool } from './content.js';
 export const QUESTS = [
   { id: 'pet', zh: '找到小猫', py: 'zhǎo dào xiǎo māo', icon: '🐱', done: c => c.cat },
   { id: 'car', zh: '开一辆车', py: 'kāi yí liàng chē', icon: '🚗', done: c => c.drove },
@@ -29,21 +30,22 @@ export function createLearn(kit, audio, st, fx, hooks) {
   L.say = zh => audio.clip(zh); L.toks = toks;
   function nextRound() {
     if (L.round >= ROUNDS) return finish();
-    const unseen = POOL.filter(c => !st.chars.includes(c)), pickFrom = unseen.length >= 4 && Math.random() < .75 ? unseen : POOL, target = pickFrom[Math.random() * pickFrom.length | 0];
-    const others = POOL.filter(c => c !== target).sort(() => Math.random() - .5).slice(0, 3), opts = [target, ...others].sort(() => Math.random() - .5);
+    const POOLX = (() => { const p = planPool(hooks.profile); return p.length >= 4 ? p : POOL; })();
+    const unseen = POOLX.filter(c => !st.chars.includes(c)), pickFrom = unseen.length >= 4 && Math.random() < .75 ? unseen : POOLX, target = pickFrom[Math.random() * pickFrom.length | 0];
+    const others = POOLX.filter(c => c !== target).sort(() => Math.random() - .5).slice(0, 3), opts = [target, ...others].sort(() => Math.random() - .5);
     L.token = { target, attempt: 0, heard: false, assisted: false, done: false, wrong: new Set() };
     opts.forEach((c, i) => { const t = toks[i], a = i / 4 * 6.283 + .785; t.ch = c; t.x = STATION.x + Math.sin(a) * 3.2; t.z = STATION.z + Math.cos(a) * 3.2; t.n.position.set(t.x, 0, t.z); t.dead = 0; t.shake = 0; t.ring.setEnabled(false); paint(t, c); });
     L.replay();
     hooks.hud();
   }
-  L.replay = () => { const t = L.token; if (!t) return; audio.play(clipOf(t.target)).then(ok => { if (ok && L.token === t) t.heard = true; else if (!ok && L.token === t) { t.assisted = true; hooks.toast('没听到声音？这一题不计成绩'); toks.forEach(k => { if (k.ch === t.target) k.ring.setEnabled(true); }); } }); };
+  L.replay = () => { const t = L.token; if (!t) return; audio.playChar(t.target).then(ok => { if (ok && L.token === t) t.heard = true; else if (!ok && L.token === t) { t.assisted = true; hooks.toast('没听到声音？这一题不计成绩'); toks.forEach(k => { if (k.ch === t.target) k.ring.setEnabled(true); }); } }); };
   function emit(correct, assisted) { const t = L.token; window.dispatchEvent(new CustomEvent('liam-world:attempt', { detail: { eventId: uuid(), gameId: 'liam-world', profileId: hooks.profile, character: t.target, skill: 'listening', correct, assisted } })); }
   function choose(tk) {
     const t = L.token; if (!t || t.done || tk.dead > 0) return; t.attempt++;
     if (tk.ch === t.target) {
       const scored = t.attempt === 1 && t.heard && !t.assisted; emit(true, !scored); t.done = true; L.results.push(scored);
       if (scored && !st.chars.includes(t.target)) { st.chars.push(t.target); hooks.wall(); }
-      audio.coin(); fx.burst(tk.x, 1.6, tk.z, 26, 6); hooks.toast(scored ? '✔ 对啦！' : '✔ 找到啦', 1200); hooks.touch(); L.round++;
+      hooks.reward(scored ? 3 : 1); audio.coin(); fx.burst(tk.x, 1.6, tk.z, 26, 6); hooks.toast(scored ? '✔ 对啦！' : '✔ 找到啦', 1200); hooks.touch(); L.round++;
       setTimeout(() => { if (L.active) nextRound(); }, 1100);
     } else {
       if (t.attempt === 1 && t.heard && !t.assisted) emit(false, false);   /* a heard, independent first answer that was wrong: honest evidence */
@@ -56,7 +58,7 @@ export function createLearn(kit, audio, st, fx, hooks) {
   function finish() {
     const n = L.results.filter(Boolean).length; L.active = false; L.token = null; hide(); st.rounds++; hooks.touch();
     window.dispatchEvent(new CustomEvent('liam-world:complete', { detail: { gameId: 'liam-world', profileId: hooks.profile, found: n, rounds: ROUNDS, chars: st.chars.length, quests: st.quests.length } }));
-    audio.win(); fx.burst(STATION.x, 2.5, STATION.z, 50, 8); hooks.toast('太棒了！找到 ' + n + ' 个字 ⭐', 3200); L.say('太棒了'); hooks.hud(); hooks.persist();
+    hooks.reward(n >= 4 ? 5 : 2); audio.win(); fx.burst(STATION.x, 2.5, STATION.z, 50, 8); hooks.toast('太棒了！找到 ' + n + ' 个字 ⭐', 3200); L.say('太棒了'); hooks.hud(); hooks.persist();
   }
   L.start = () => { if (L.active) return; L.active = true; L.round = 0; L.results = []; hooks.toast('听一听，找一找！', 1800); nextRound(); };
   L.cancel = () => { if (!L.active) return; L.active = false; L.token = null; hide(); hooks.hud(); };

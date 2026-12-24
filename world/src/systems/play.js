@@ -55,9 +55,22 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     const len = Math.hypot(run, H), slab = kit.box(1.5, .14, len, '#ffb347', null, sx + .65, H / 2 - .05, (pz0 + S.zBot - 1.0) / 2, NS); slab.rotation.x = Math.atan2(H, run); kit.shade(slab);
     for (const px of [-.05, 1.35]) { const r = kit.box(.1, .3, len, '#ff6b6b', null, sx + .65 + (px - .65), H / 2 + .15, (pz0 + S.zBot - 1.0) / 2, NS); r.rotation.x = Math.atan2(H, run); kit.shade(r); }
     pad(sx + .65, S.zBot - 3.3, .9, '#ffd166', '滑', '#3b82f6'); }
+  /* ---------- toys bought in the shop: they live in the yard in front of the house and are always playable ---------- */
+  const yard = stations.yard = { id: 'yard', x: -8, z: 0, toys: [], t0: 0, rest: 0 };
+  const TOYMK = {
+    ball: [.5, 1, 1.2, n => { kit.ball(1, '#ffffff', n, 0, 0, 0, 1, 1, 1, NS); for (const [a, b, c] of [[0, 1, 0], [.9, .3, .3], [-.9, .3, .3], [.3, -.3, .9], [-.3, -.3, -.9]]) kit.ball(.35, '#2b2b2b', n, a * .42, b * .42 + 0, c * .42, 1, 1, .4, NS); }, 'ball'],
+    beach: [.7, 1.4, 1, n => { kit.ball(1.4, '#ff8fb8', n, 0, 0, 0, 1, 1, 1, NS); for (const [a, c] of [['#ffd166', 0], ['#7ac3e8', 1.57]]) { const b = kit.cyl(.5, .5, 1.43, a, n, 0, 0, 0, 14, NS); b.rotation.x = c; b.scaling.set(1.35, 1, .25); } }, 'ball'],
+    bear: [.5, 1.0, 1, n => { kit.ball(.9, '#b07a4a', n, 0, 0, 0, 1, 1, 1, NS); kit.ball(.62, '#b07a4a', n, 0, .62, 0, 1, 1, 1, NS); for (const x of [-.26, .26]) kit.ball(.24, '#b07a4a', n, x, .98, 0, 1, 1, 1, NS); kit.ball(.2, '#f3dcb8', n, 0, .56, .3, 1, .8, .6, NS); kit.ball(.07, '#222', n, -.13, .7, .27, 1, 1, 1, NS); kit.ball(.07, '#222', n, .13, .7, .27, 1, 1, 1, NS); }, 'block'],
+    duck: [.45, .9, .8, n => { kit.ball(.8, '#ffd23f', n, 0, 0, 0, 1, .85, 1.1, NS); kit.ball(.5, '#ffd23f', n, 0, .55, .25, 1, 1, 1, NS); kit.box(.28, .09, .22, '#ff8a00', n, 0, .5, .55, NS); kit.ball(.07, '#222', n, -.12, .68, .46, 1, 1, 1, NS); kit.ball(.07, '#222', n, .12, .68, .46, 1, 1, 1, NS); }, 'block'],
+  };
+  function addYardToy(kind, i) {
+    const d = TOYMK[kind]; if (!d || toys.some(o => o.st === yard && o.tag === kind)) return null;
+    const x = yard.x, z = -3.6 + i * 1.7, y = d[0], t0 = addToy(yard, d[4], x, y, z, d[0], d[1], d[2], n => { const g = kit.node('ty', n, 0, 0, 0); d[3](g); return g; });
+    t0.tag = kind; t0.home.y = y; return t0;
+  }
   /* ---------- per step ---------- */
   const until = {}, lockIcons = {}; let t = 0;
-  const isOpen = id => (until[id] || 0) > t, unlock = (id, secs) => { until[id] = t + secs; };
+  let ticketUntil = 0; const isOpen = id => id === 'yard' || ticketUntil > t || (until[id] || 0) > t, unlock = (id, secs) => { until[id] = t + secs; }, ticket = secs => { ticketUntil = Math.max(ticketUntil, t) + secs; }, ticketLeft = () => Math.max(0, ticketUntil - t);
   const ICON = { bowl: [14.7, -5.5], tower: [22, -12.8], cannon: [10, -25], moon: [18, -17.6], banana: [28, -8.6], slide: [19.65, -8.3] };
   for (const id in ICON) { const l = kit.label('🔒', '', 1.1, 1.1, '#fff0c9', '#8a5a3a', 170); l.position.set(ICON[id][0], 4.1, ICON[id][1]); l.billboardMode = 2; lockIcons[id] = l; }
   let spinA = 0, spinT = 0, pose = null, poseT = 0;
@@ -127,5 +140,5 @@ export function createPlay({ kit, phys, W, audio, fx, say, low }) {
     cannonNode.barrel.scaling.y = 1 - cannonKick * .15;
     for (const s of stars) { s.s.position.set(M.x + Math.cos(s.a + T * .4) * s.r, 2.5 + Math.sin(T * 1.3 + s.ph) * 1.2 + (s.ph % 3) * .8, M.z + Math.sin(s.a + T * .4) * s.r); }
   }
-  return { unlock, isOpen, update, render, toys, stations, get spin() { return spinA; }, get pose() { return pose; }, PLAY };
+  return { unlock, ticket, ticketLeft, addYardToy, isOpen, update, render, toys, stations, get spin() { return spinA; }, get pose() { return pose; }, PLAY };
 }
