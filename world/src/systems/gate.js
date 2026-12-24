@@ -3,7 +3,7 @@
    Round 1 hear & find: a recorded voice says the character, three big cards. A first answer that was really heard = independent listening evidence (single character -> Forest through the adapter).
    Round 2 say it: the panda says it again with pinyin, meaning and an example word; the child says it. If the browser may listen (see speak.js) 🎤 checks it, otherwise 👍. Nothing is recorded or scored.
    Coins: +3 heard first try, +1 otherwise, +2 / +1 for saying it. A gate never blocks for good. Nothing about the round is stored except the wallet. */
-import { pick, pool, info, charUrl } from './content.js';
+import { pick, pool, info, known } from './content.js';
 export const GATES = {
   bowl: { zh: '保龄球', pic: '🎳', x: 16.5, z: -8, r: 3.2 },
   tower: { zh: '积木塔', pic: '🏰', x: 22, z: -16, r: 3.6 },
@@ -73,7 +73,33 @@ export function createGate({ audio, play, speak, hooks, $ }) {
     };
     audio.clip('跟我说').then(() => setTimeout(() => audio.playChar(t.ch), 150));
   }
-  function finish(n) { const t = G.token; if (!t) return; const id = t.id; close(); hooks.reward(n); play.unlock(id, OPEN_SECONDS); audio.win(); audio.clip('说得真好'); hooks.toast('✨ ' + GATES[id].zh + ' 开啦！', 2200); hooks.burst(GATES[id]); }
+  function finish(n) {
+    const t = G.token; if (!t) return; const id = t.id, ch = t.ch; hooks.reward(n); play.unlock(id, OPEN_SECONDS); audio.win(); audio.clip('说得真好'); hooks.toast('✨ ' + GATES[id].zh + ' 开啦！', 2200); hooks.burst(GATES[id]);
+    const cand = speak.confirmed ? known(hooks.profile, [ch, ...G.recent]) : [];
+    if (cand.length && Math.random() < .6) setTimeout(() => challenge(cand[Math.random() * cand.length | 0]), 1300); else close();
+  }
+  /* 考考你: a character he already knows, shown with NO sound and NO pinyin. Saying it right on the first try (recognised by the browser) is independent speaking evidence.
+     Only successes are recorded; silence, noise and misrecognition never count against him. Wrong -> the panda tells him and he may try again for 1 coin. */
+  function challenge(c) {
+    if (!G.active) return; const d = info(c); G.token = { id: G.active, ch: c, quiz: true, tries: 0 }; const t = G.token; el.hidden = false; el.dataset.stage = '3'; cards.innerHTML = '';
+    title.textContent = '考考你！'; sub.textContent = '不看提示，这个字怎么读？大声说出来'; pic.textContent = '🧐'; tag.textContent = '你学过的字';
+    const big = document.createElement('div'); big.className = 'gbig'; big.textContent = c; cards.appendChild(big);
+    const note = document.createElement('div'); note.className = 'gnote'; cards.appendChild(note);
+    const row = document.createElement('div'); row.className = 'grow'; const mic = document.createElement('button'); mic.className = 'gbtn mic'; mic.textContent = '🎤 我来读';
+    const skip = document.createElement('button'); skip.className = 'gbtn x'; skip.textContent = '先不读'; row.append(mic, skip); cards.appendChild(row); skip.onclick = close;
+    let busy = false;
+    mic.onclick = async () => {
+      if (busy) { speak.stop(); return; } busy = true; mic.classList.add('rec'); mic.textContent = '🎧 请读'; note.textContent = '🎧 在听…（不录音、不保存）';
+      const r = await speak.listen(c); busy = false; mic.classList.remove('rec'); mic.textContent = '🎤 再读一次'; if (G.token !== t) return;
+      if (r.err === 'unsupported' || r.err === 'denied') return close();
+      if (r.ok) {
+        if (t.tries === 0) { window.dispatchEvent(new CustomEvent('liam-world:speak', { detail: { eventId: uuid(), gameId: 'liam-world', profileId: hooks.profile, character: c, correct: true, assisted: false } })); hooks.reward(3); note.textContent = '✔ 读对啦！' + (d ? d.py : ''); } else { hooks.reward(1); note.textContent = '✔ 这次读对了！'; }
+        audio.win(); audio.clip('说得真好'); hooks.touch(); setTimeout(close, 1500);
+      } else if (r.heard) { t.tries++; note.textContent = '这个字读 ' + (d ? d.py : '') + '。听一听，再读一次'; audio.playChar(c); if (t.tries >= 3) setTimeout(close, 2200); }
+      else note.textContent = '没听到声音，靠近一点再读，或点“先不读”';
+    };
+  }
+  G.test = (id, c) => { G.active = id; challenge(c); };
   $('gateReplay').onclick = replay; $('gateX').onclick = () => { if (G.active) { G.cool[G.active] = 40; close(); } };
   G.update = (dt, me, busy) => {
     for (const k in G.cool) if (G.cool[k] > 0) G.cool[k] -= dt;
