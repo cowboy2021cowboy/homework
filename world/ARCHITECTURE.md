@@ -45,6 +45,9 @@ Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks
 ## Playground (v8.0)
 `systems/play.js`: six toy stations east/south-east of the plaza on a tiny home-made rigid-body engine (ground circles, gravity, friction, a block "sleeps" until hit and the blocks above it wake when their support moves): bowling, block tower, cannon (lands exactly on the target ring), moon zone (`body.gscale`), banana peels and slide (`body.slip`), cannon `body.launch`. Toys reset by themselves. Nothing is scored; the six signs are word exposure only. Idea list inspired by the V6.1 prototype; no Havok or CDN.
 
+## Character gates (v8.1)
+`systems/gate.js`: each playground station is locked (🔒) until a short round: hear the station's character and pick it from 3 big cards (first answer that was really heard = one independent single-character listening event, via the adapter into the Forest), then say it after the panda and tap 👍 (no microphone, nothing recorded or scored). It never blocks for good (wrong answers replay the sound, two wrong light up the right card, ✕ closes). Open for 180 s, then asks again (spaced repetition inside play). Nothing is stored. Clips w23-w30 are Google Translate TTS (family use only).
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
