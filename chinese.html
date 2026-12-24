@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.0'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.1'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=9.0">
-<script src="js/voice-pref.js?v=9.0"></script><script src="js/forest-core.js?v=9.0"></script>
+<link rel="stylesheet" href="home/home.css?v=9.1">
+<script src="js/voice-pref.js?v=9.1"></script><script src="js/forest-core.js?v=9.1"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -3200,10 +3200,22 @@ function vSave() {
 }
 
 // ===== BACKUP / RESTORE (progress lives in this browser only) =====
-const BACKUP_KEYS = ['zhV2', 'zhForest', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'];
+const BACKUP_KEYS = ['zhV2', 'zhForest', 'zhDeleted', 'zhVSets', 'zhProg', 'zhStars', 'zhSet', 'zhGroupSize', 'zhStory', 'zhRead', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed', 'zhHuabenDone', 'zhGameLast'];
+const WORLD_PREFIX = 'liam-world-v7:';
+function isProgKey(k) { return BACKUP_KEYS.indexOf(k) >= 0 || (typeof k === 'string' && k.indexOf(WORLD_PREFIX) === 0 && k.length < 60); }
+function progData() { const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isProgKey(k)) { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } } } catch (e) {} return data; }
+// Liam's World save: keep the richer save, but never lose anything he owns or has learned
+function mergeWorld(a, b) {
+  if (!a || a.version !== 2) return b && b.version === 2 ? b : a; if (!b || b.version !== 2) return a;
+  const base = (b.earned || 0) > (a.earned || 0) ? b : a, o = base === a ? b : a, r = Object.assign({}, base);
+  ['coins', 'chars', 'quests', 'story', 'pets', 'ownOutfits', 'ownHats', 'toys', 'ownCarColors'].forEach(k => { r[k] = Array.from(new Set([].concat(Array.isArray(a[k]) ? a[k] : [], Array.isArray(b[k]) ? b[k] : []))); });
+  ['rounds', 'earned', 'best', 'finished', 'words'].forEach(k => { r[k] = Math.max(a[k] || 0, b[k] || 0); });
+  r.food = Object.assign({}, o.food || {}, base.food || {});
+  return r;
+}
+function mergeGameLast(a, b) { const r = JSON.parse(JSON.stringify(a || {})); Object.keys(b || {}).forEach(p => { r[p] = r[p] || {}; Object.keys(b[p] || {}).forEach(g => { const x = r[p][g], y = b[p][g]; if (y && typeof y === 'object' && (!x || String(y.date || '') > String(x.date || ''))) r[p][g] = y; }); }); return r; }
 function backupMake() {
-  const data = {};
-  BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
+  const data = progData();
   return 'LIAMZH1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ at: Date.now(), data }))));
 }
 function backupMsg(t, bad) { const m = $('backupMsg'); m.style.color = bad ? '#c0392b' : ''; m.innerHTML = t; }
@@ -3240,6 +3252,9 @@ function mergeIncoming(d) {
   const v2in = V2Core.sanitize(inc('zhV2'));                      // V2 learning progress: validated, then merged (nothing is lost)
   if (v2in) { const mine = V2Core.sanitize(lsGet('zhV2')); lsPut('zhV2', mine ? V2Core.merge(mine, v2in) : v2in); }
   if (inc('zhForest')) { try { lsPut('zhForest', ForestCore.merge(ForestCore.load(localStorage), inc('zhForest'))); } catch (e) {} }   // Character Forest: validated, then merged
+  const gl = inc('zhGameLast'); if (gl && typeof gl === 'object') lsPut('zhGameLast', mergeGameLast(lsGet('zhGameLast'), gl));
+  const hd = inc('zhHuabenDone'); if (hd && typeof hd === 'object') lsPut('zhHuabenDone', Object.assign({}, lsGet('zhHuabenDone') || {}, hd));
+  Object.keys(d).forEach(k => { if (k.indexOf(WORLD_PREFIX) === 0 && k.length < 60) { const w = inc(k); if (w && w.version === 2) lsPut(k, mergeWorld(lsGet(k), w)); } });
   const st = parseInt(d.zhStars, 10) || 0, mine = parseInt(localStorage.getItem('zhStars') || '0', 10) || 0; if (st > mine) lsPut('zhStars', String(st));
   ['zhGroupSize', 'zhSet', 'zhReadLevel', 'zhVideos', 'zhPlayer', 'zhVoice', 'zhSpeed'].forEach(k => { if (d[k] !== undefined && localStorage.getItem(k) === null) lsPut(k, d[k]); });
   return { added, plans: Array.isArray(plans) ? plans.length : 0 };
@@ -3286,7 +3301,7 @@ async function syncRpc(fn, body) {
 }
 function syncPayload() {
   if (typeof v2Save === 'function' && V2) v2Save();
-  const data = {}; BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+  const data = progData();
   if (data.zhV2 && JSON.stringify(data).length > 330000) { try { const o = JSON.parse(data.zhV2); o.attempts = o.attempts.slice(-400); data.zhV2 = JSON.stringify(o); } catch (e) {} }   // keep the sync payload under the server limit
   return data;
 }
@@ -3328,7 +3343,7 @@ function syncOff() { if (!confirm('Turn off sync on this device? Your data stays
 // save changes automatically; pull when the app is opened or comes back to the foreground
 (function () {
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (!syncBusy && BACKUP_KEYS.indexOf(k) >= 0 && k !== 'zhSyncCode') scheduleSync(); };
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (!syncBusy && isProgKey(k) && k !== 'zhSyncCode') scheduleSync(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && syncCode && Date.now() - syncLast > 20000) syncNow(false); });
   window.addEventListener('online', () => syncNow(false));
 })();
@@ -4403,6 +4418,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=9.0"></script>
+<script src="home/home.js?v=9.1"></script>
 </body>
 </html>
