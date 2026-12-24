@@ -8,7 +8,7 @@ function procTex(scene, size, base, marks, seed) {
   t.update(); return t;
 }
 function texMat(scene, tex, u, v, glow = .12) { const m = new StandardMaterial('tm', scene); tex.uScale = u; tex.vScale = v; m.diffuseTexture = tex; m.specularColor = Color3.Black(); m.emissiveColor = new Color3(glow, glow, glow); return m; }
-export const WORDS = { 跑: ['pǎo', 'run'], 跳: ['tiào', 'jump'], 家: ['jiā', 'home'], 车: ['chē', 'car'], 建: ['jiàn', 'build'], 球: ['qiú', 'ball'], 塔: ['tǎ', 'tower'], 炮: ['pào', 'cannon'], 月: ['yuè', 'moon'], 蕉: ['jiāo', 'banana'], 滑: ['huá', 'slide'] };
+export const WORDS = { 跑: ['pǎo', 'run'], 跳: ['tiào', 'jump'], 家: ['jiā', 'home'], 车: ['chē', 'car'], 建: ['jiàn', 'build'], 店: ['diàn', 'shop'], 衣: ['yī', 'clothes'], 玩: ['wán', 'play'], 吃: ['chī', 'eat'], 票: ['piào', 'ticket'], 球: ['qiú', 'ball'], 塔: ['tǎ', 'tower'], 炮: ['pào', 'cannon'], 月: ['yuè', 'moon'], 蕉: ['jiāo', 'banana'], 滑: ['huá', 'slide'] };
 export const R_ISLAND = 36;
 export const TILE_CYCLE = 4.5, TILE_SOLID = 3.8, TILE_WARN = 3.0, TILE_STAGGER = .5;   /* blinking tiles: solid 3.8 s of every 4.5 s (gone only 0.7 s, wobbling for 0.8 s first), each tile 0.5 s behind the previous */
 export function buildWorld(kit, phys) {

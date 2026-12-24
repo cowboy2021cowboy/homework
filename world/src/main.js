@@ -18,6 +18,10 @@ import { buildLearn } from './zones/learn.js';
 import { buildDecor } from './zones/decor.js';
 import { createPlay } from './systems/play.js';
 import { createGate } from './systems/gate.js';
+import { createSpeak } from './systems/speak.js';
+import * as content from './systems/content.js';
+import { buildShops } from './zones/shops.js';
+import { createShop } from './systems/shop.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -46,7 +50,7 @@ if (!LOW) {
 const cam = new FreeCamera('cam', new Vector3(0, 6, -10), scene); cam.minZ = .3; cam.maxZ = 600; cam.fov = .95;
 const kit = createKit(scene);
 if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCaster(m); m.receiveShadows = true; };
-const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const decorTick = buildDecor(kit, W, phys, LOW); const fx = createFx(kit, LOW ? 24 : 60);
+const phys = createPhysics(), W = buildWorld(kit, phys); buildLearn(kit, W); const decorTick = buildDecor(kit, W, phys, LOW); buildShops(kit, W, phys); const fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
 camera.collide = (x, y, z) => { for (const s of phys.boxes) if (s.solid && s.maxy - s.miny > 1.2 && (s.maxx - s.minx > 1.6 || s.maxz - s.minz > 1.6) && x > s.minx - .3 && x < s.maxx + .3 && z > s.minz - .3 && z < s.maxz + .3 && y > s.miny - .3 && y < s.maxy + .3) return true; return false; };
 if (shadows) { for (const m of scene.meshes) if (m.sourceMesh && m.name === 't') shadows.addShadowCaster(m); }   /* tree instances */
@@ -86,13 +90,17 @@ for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setE
 const toastEl = $('toast'); let toastT = 0;
 function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
 const play = createPlay({ kit, phys, W, audio, fx, say, low: LOW });
-const gate = createGate({ audio, play, $, hooks: { profile, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
+const shop = createShop({ kit, st, play, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, $ });
+st.toys.forEach((k, i) => play.addYardToy(k, i));
+const speak = createSpeak();
+function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); touch(); }
+const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
 function flash() { const f = $('fade'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
-function hud() { $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
+function hud() { $('wallet').textContent = '🪙 ' + st.wallet; $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
 hud();
 /* ---- learning: hear-and-find station, quests, wall of characters ---- */
 function learnHud() { const q = learn.current(); $('quest').hidden = !q || learn.active; if (q) { $('qIcon').textContent = q.icon; $('qZh').textContent = q.zh; $('qPy').textContent = q.py; } $('round').hidden = !learn.active; if (learn.active) $('rDots').textContent = [0, 1, 2, 3, 4].map(i => i < learn.round ? '●' : '○').join(' '); hud(); }
-const learn = createLearn(kit, audio, st, fx, { profile, toast: (t, ms) => say(t, ms), touch: () => touch(), persist: () => persist(), wall: () => W.drawWall(st.chars), hud: () => learnHud() });
+const learn = createLearn(kit, audio, st, fx, { profile, reward, toast: (t, ms) => say(t, ms), touch: () => touch(), persist: () => persist(), wall: () => W.drawWall(st.chars), hud: () => learnHud() });
 W.drawWall(st.chars);
 $('quest').onclick = () => { const q = learn.current(); if (q) learn.say(q.zh); }; $('rReplay').onclick = () => learn.replay(); $('rQuit').onclick = () => { learn.cancel(); learn.cool = true; };
 learnHud();
@@ -118,12 +126,13 @@ $('build').addEventListener('click', e => {
   else if (b.id === 'bPlace') placeBlock(); else if (b.id === 'bUndo') { if (build.undo()) { audio.remove(); touch(); } } else if (b.id === 'bDel') { if (build.remove()) { audio.remove(); touch(); } }
 });
 function placeBlock() { if (build.place()) { audio.place(); touch(); } else if (build.target && !build.target.ok) say('这里不能放，走到沙地上'); }
-$('wardrobeBtn').onclick = () => { $('wardrobe').hidden = false; };
+$('wardrobeBtn').onclick = () => { wardrobeRefresh.forEach(f => f()); $('wardrobe').hidden = false; };
 $('wClose').onclick = () => { $('wardrobe').hidden = true; };
 const sw = $('wSwatches'), hs = $('wHats');
-OUTFITS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', '颜色' + (i + 1)); b.onclick = () => { st.outfit = i; av.setOutfit(i); audio.pop(); touch(); }; sw.append(b); });
+const wardrobeRefresh = [];
+OUTFITS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', '颜色' + (i + 1)); b.onclick = () => { if (!st.ownOutfits.includes(i)) { say('去衣服店买一买吧 👕', 1800); audio.bump(); return; } st.outfit = i; av.setOutfit(i); audio.pop(); touch(); }; wardrobeRefresh.push(() => { const o = st.ownOutfits.includes(i); b.style.opacity = o ? 1 : .35; b.textContent = o ? '' : '🔒'; }); sw.append(b); });
 const HAT_ICON = { none: '🚫', crown: '👑', cap: '🧢', flower: '🌸', party: '🎉' };
-HATS.forEach(h => { const b = document.createElement('button'); b.textContent = HAT_ICON[h]; b.onclick = () => { st.hat = h; av.setHat(h); audio.pop(); touch(); }; hs.append(b); });
+HATS.forEach(h => { const b = document.createElement('button'); b.onclick = () => { if (!st.ownHats.includes(h)) { say('去衣服店买一买吧 👕', 1800); audio.bump(); return; } st.hat = h; av.setHat(h); audio.pop(); touch(); }; wardrobeRefresh.push(() => { const o = st.ownHats.includes(h); b.style.opacity = o ? 1 : .35; b.textContent = HAT_ICON[h] + (o ? '' : '🔒'); }); hs.append(b); });
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 /* ---- first / third person ---- */
 const paws = [-1, 1].map(s => { const p = kit.ball(.12, '#2b2b33', null, 0, 0, 0, 1, 1.3, 1, { noShadow: true }); p.parent = cam; p.position.set(s * .2, -.24, .5); p.renderingGroupId = 1; p.isPickable = false; p.receiveShadows = false; const pad = kit.ball(.06, '#ff9aa8', null, 0, 0, 0, 1, .8, .5, { noShadow: true }); pad.parent = p; pad.position.set(0, .03, .06); pad.renderingGroupId = 1; return p; });
@@ -138,7 +147,7 @@ function exitCar() { const c = driving; if (!c) return; c.driven = false; drivin
 
 /* ---- the step ---- */
 let I = null, once = null, T = 0, frames = 0, slow = 0;
-function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
+function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active || shop.modal()) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
 function step(dt) {
   T += dt; phys.update(dt);
   const J = once.jump, A = once.act, P = once.pressed; once.jump = false; once.act = false;
@@ -159,7 +168,8 @@ function step(dt) {
   if (driving) { cars.step(dt, driving, I); me.x = driving.body.x; me.y = driving.body.y; me.z = driving.body.z; me.vx = me.vz = 0; }
   else {
     cars.step(dt, null, I);
-    gate.update(dt, me, buildOn || !!driving);
+    gate.update(dt, me, buildOn || !!driving || shop.modal());
+    shop.update(dt, me, buildOn || !!driving || !!gate.active);
     { const o = play.update(dt, me, yaw, buildOn); if (o.yaw !== undefined) yaw = o.yaw; }
     const spd = I.run ? RUN : WALK;   /* full stick = walk (precise for platforms); the run button is the boost */
     ev = stepCharacter(phys, me, dt, mag > 0.05 ? wx / mag * Math.min(1, mag) : 0, mag > 0.05 ? wz / mag * Math.min(1, mag) : 0, mag > .05 ? spd : 0, J, I.jumpHeld);
@@ -172,7 +182,7 @@ function step(dt) {
   /* checkpoints, finish, coins, pets, signs */
   if (!driving && me.grounded) for (const c of W.checkpoints) if (Math.abs(me.x - c.x) < c.w / 2 && Math.abs(me.z - c.z) < c.w / 2 && Math.abs(me.y - c.y) < .6 && st.cp !== c.id) { st.cp = c.id; st.best = Math.max(st.best, +c.id[1]); audio.check(); fx.burst(c.x, c.y + 1, c.z, 24, 6); say('存档点 ' + '一二三'[+c.id[1] - 1] + '！太棒了', 2400); hud(); persist(); }
   if (!driving && me.grounded && W.finish && Math.hypot(me.x - W.finish.x, me.z - W.finish.z) < 4 && Math.abs(me.y - W.finish.y) < .8 && !W.finish.done) { W.finish.done = true; st.best = 3; st.finished++; audio.win(); fx.burst(W.finish.x, W.finish.y + 2, W.finish.z, 60, 9); say('🏆 过关啦！你真棒！', 4000); hud(); persist(); setTimeout(() => { W.finish.done = false; }, 6000); }
-  for (const p of W.pickups) if (!p.got && Math.abs(me.x - p.x) < 1.4 && Math.abs(me.z - p.z) < 1.4 && me.y < p.y + .9 && me.y + 1.7 > p.y - .4) { p.got = true; p.m.setEnabled(false); st.coins.push(p.id); audio.coin(); fx.burst(p.x, p.y, p.z, 8, 3); hud(); touch(); }
+  for (const p of W.pickups) if (!p.got && Math.abs(me.x - p.x) < 1.4 && Math.abs(me.z - p.z) < 1.4 && me.y < p.y + .9 && me.y + 1.7 > p.y - .4) { p.got = true; p.m.setEnabled(false); st.coins.push(p.id); st.wallet += 2; st.earned += 2; audio.coin(); fx.burst(p.x, p.y, p.z, 8, 3); hud(); touch(); }
   for (const p of pets) if (!st.pets.includes(p.kind) && Math.hypot(me.x - p.x, me.z - p.z) < 1.8 && Math.abs(me.y) < 1) { st.pets.push(p.kind); st.pet = p.kind; p.lab.setEnabled(false); audio.pet(); fx.burst(p.x, 1, p.z, 22, 5); say('找到' + PET_KINDS[p.kind].name + '啦！', 2600); touch(); persist(); }
   for (const s of W.signs) if (Math.hypot(me.x - s.x, me.z - s.z) < 5 && Math.abs(me.y - (phys.groundBelow(s.x, s.z, 50) || 0)) < 3) exposure(s.word);
   /* pets follow */
@@ -228,4 +238,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

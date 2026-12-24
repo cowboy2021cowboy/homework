@@ -48,6 +48,11 @@ Fountain (solid rim), windmill, lamp posts, fences, blossom trees, bushes, rocks
 ## Character gates (v8.1)
 `systems/gate.js`: each playground station is locked (🔒) until a short round: hear the station's character and pick it from 3 big cards (first answer that was really heard = one independent single-character listening event, via the adapter into the Forest), then say it after the panda and tap 👍 (no microphone, nothing recorded or scored). It never blocks for good (wrong answers replay the sound, two wrong light up the right card, ✕ closes). Open for 180 s, then asks again (spaced repetition inside play). Nothing is stored. Clips w23-w30 are Google Translate TTS (family use only).
 
+## What he learns, coins and shops (v8.2)
+- `systems/content.js`: gate/字亭 characters come from the Forest: today's route (+ what he practised today), tomorrow's due reviews and next new characters (computed on a copy, never saved), and random early characters. Audio for all 1092 curriculum characters is in `world/chars/<hex>.mp3` (Google Translate TTS, family use only; see credits).
+- `systems/speak.js`: the say-it step may use the browser's SpeechRecognition. Phones/tablets only when the parent has switched ON online recognition (same `VoicePref` switch as the other games), computers use the on-device model if installed. The app never records, stores or uploads audio; tone-insensitive match; otherwise 👍.
+- Coins (`wallet`, `earned`): +3/+1 gate answer, +2/+1 saying it, 字亭 rounds, +2 per star pickup. Shops (`zones/shops.js`, `systems/shop.js`): clothes, toys (live in the yard in front of the house), snacks (bag, shared with the pet), playground ticket (all stations open 8 min). Save fields added: wallet, earned, ownOutfits, ownHats, toys, food (repaired by `sanitize`).
+
 ## Data
 * Save key `liam-world-v7:<profileId>` (new, separate from learning data). Corrupt / hand-edited saves are sanitised. `liam-world-boot` holds the crash counter (two failed starts -> low-resolution mode).
 * Exposure event: `{id, source:'liam-world', profileId, word, skill:'exposure', correct:null, assisted:false, observedAt}`.
