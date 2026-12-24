@@ -16,7 +16,7 @@ with sync_playwright() as p:
     h=pg.evaluate("v2WorldHtml(forestP(),ForestCore.dateStr())")
     chk('card lists today\'s practised character',('山' in h) and 'practised today' in h)
     chk('card shows wallet, total earned and wall size','🪙 9' in h and '>40<' in h and '>2<' in h)
-    chk('card counts purchases (1 colour, 1 hat, 1 toy, 2 snacks, 1 paint)','1 colours, 1 hats, 1 toys, 2 snacks in the bag, 1 car paints' in h)
+    chk('card counts purchases (1 colour, 1 hat, 1 toy, 2 snacks, 1 paint)','1 colours, 1 hats, 1 toys, 2 snacks in the locker, 1 car paints' in h)
     chk('card is read-only: the world save is unchanged',json.loads(pg.evaluate("localStorage.getItem('liam-world-v7:'+V2.active)"))['wallet']==9)
     pg.evaluate("localStorage.setItem('liam-world-v7:'+V2.active,'{bad json')"); chk('a broken world save never breaks the dashboard','Panda Park' in pg.evaluate("v2WorldHtml(forestP(),ForestCore.dateStr())"))
     pg.evaluate("v2Unlocked=Date.now()+60000;v2Tab='dash';v2OpenParent()"); pg.wait_for_timeout(300); chk('the parent dashboard shows the Panda Park card','Panda Park' in pg.inner_text('#v2pBody'))

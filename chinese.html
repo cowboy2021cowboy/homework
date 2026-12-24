@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '8.4'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '8.5'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=8.4">
-<script src="js/voice-pref.js?v=8.4"></script><script src="js/forest-core.js?v=8.4"></script>
+<link rel="stylesheet" href="home/home.css?v=8.5">
+<script src="js/voice-pref.js?v=8.5"></script><script src="js/forest-core.js?v=8.5"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -4318,7 +4318,8 @@ function v2WorldHtml(P, today) {
   if (w) {
     const n = a => Array.isArray(a) ? a.length : 0, food = w.food ? Object.keys(w.food).reduce((s, k) => s + (w.food[k] | 0), 0) : 0;
     h += '<div style="display:flex;justify-content:space-around;margin-top:10px;text-align:center;"><div><div style="font-size:1.4em">🪙 ' + (w.wallet | 0) + '</div><div class="counter">coins now / 现有金币</div></div><div><div style="font-size:1.4em">' + (w.earned | 0) + '</div><div class="counter">earned in total / 累计赚到</div></div><div><div style="font-size:1.4em">' + n(w.chars) + '</div><div class="counter">chars on the wall / 字墙</div></div></div>';
-    h += '<div class="counter" style="margin-top:6px;">Bought / 已买: ' + Math.max(0, n(w.ownOutfits) - 1) + ' colours, ' + Math.max(0, n(w.ownHats) - 1) + ' hats, ' + n(w.toys) + ' toys, ' + food + ' snacks in the bag, ' + n(w.ownCarColors) + ' car paints. Coins are earned only by answering and saying characters; spending never lowers a tree. / 金币只靠答题和开口说得到。</div>';
+    h += '<div class="counter" style="margin-top:6px;">Bought / 已买: ' + Math.max(0, n(w.ownOutfits) - 1) + ' colours, ' + Math.max(0, n(w.ownHats) - 1) + ' hats, ' + n(w.toys) + ' toys, ' + food + ' snacks in the locker, ' + n(w.ownCarColors) + ' car paints. Coins are earned only by answering and saying characters; spending never lowers a tree. / 金币只靠答题和开口说得到。</div>';
+    h += '<div class="counter" style="margin-top:6px;">Main story / 主线任务: <b>' + n(w.story) + ' / 14</b> steps done (deeds only, never scored) · snacks are kept in the locker / 零食放在储物柜里</div>';
   } else h += '<div class="counter" style="margin-top:8px;">Panda Park has not been played with this profile yet. / 这位孩子还没玩过熊猫乐园。</div>';
   h += '<div class="counter" style="margin-top:6px;">Panda Park listens only after a parent switches on online recognition (Data tab); the app stores no audio. / 打开“在线识别”后熊猫乐园才会用麦克风，应用不保存录音。 Speaking counts only correct first-try readings of a character shown with no sound or pinyin; unclear or wrong readings are never recorded. / 口语只记录“不看提示、第一次就读对”的字，读错或没听清不会记录。</div></div>';
   return h;
@@ -4402,6 +4403,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=8.4"></script>
+<script src="home/home.js?v=8.5"></script>
 </body>
 </html>
