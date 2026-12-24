@@ -9,6 +9,7 @@ export function buildDecor(kit, W, phys, low = false) {
   const rnd = (() => { let s = 91; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   /* ---- shoreline foam ---- */
   const foam1 = disc(R_ISLAND + 3.2, '#d6f1ff', null, 0, -2.97, 0, { alpha: .5, glow: .5, noShadow: true }), foam2 = disc(R_ISLAND + 1.5, '#ffffff', null, 0, -2.95, 0, { alpha: .55, glow: .6, noShadow: true });
+  W.keep.push(foam1, foam2);
   /* ---- fountain in the middle of the plaza ---- */
   const fx0 = 0, fz0 = 0, F = node('fountain', null, fx0, 0, fz0);
   cyl(5, 5.3, .7, '#c9ccd6', F, 0, .35, 0, 28); cyl(4.3, 4.3, .72, '#79c8ee', F, 0, .37, 0, 28, { glow: .45, noShadow: true }); cyl(1, 1.3, 1.4, '#c9ccd6', F, 0, 1.0, 0, 16); cyl(2.4, 2.6, .3, '#d9dce6', F, 0, 1.55, 0, 20); cyl(.5, .6, 1, '#c9ccd6', F, 0, 2.1, 0, 12); ball(.7, '#79c8ee', F, 0, 2.7, 0, 1, 1, 1, { glow: .5, noShadow: true });

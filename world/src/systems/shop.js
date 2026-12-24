@@ -10,7 +10,7 @@ export const TOYS = { ball: { n: '足球', e: '⚽', p: 15 }, bear: { n: '小熊
 export const FOOD = { apple: { n: '苹果', e: '🍎', p: 2 }, milk: { n: '牛奶', e: '🥛', p: 3 }, cookie: { n: '饼干', e: '🍪', p: 3 }, ice: { n: '冰淇淋', e: '🍦', p: 4 }, juice: { n: '果汁', e: '🧃', p: 3 } };
 export const CAR_COLORS = ['#e5484d', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899'], CAR_PRICE = 15;
 export const TICKET = { p: 15, secs: 480 };
-export function createShop({ kit, st, play, cars, pets, audio, fx, say, hud, touch, persist, av, getMe, getYaw, locker, $ }) {
+export function createShop({ kit, st, play, cars, pets, audio, fx, say, hud, touch, persist, av, getMe, getYaw, locker, cap, isl, $ }) {
   const S = { open: null, cool: 0, inside: null };
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const dlg = mk('div', 'overlay'); dlg.id = 'shop'; dlg.hidden = true; dlg.innerHTML = '<div class="box"><div class="sTop"><span id="shopIcon"></span><h2 id="shopTitle"></h2><b id="shopBal"></b></div><div id="shopGrid"></div><button id="shopX" class="gbtn go">好了</button></div>';
@@ -26,7 +26,7 @@ export function createShop({ kit, st, play, cars, pets, audio, fx, say, hud, tou
       OUTFITS.forEach((c, i) => { if (i === 0) return; const has = owned.outfit(i); const sw = mk('div', 'swatch'); sw.style.background = c; g.append(card(sw.outerHTML, '颜色 ' + (i + 1), has ? null : OUTFIT_PRICE, btn(has ? (st.outfit === i ? '穿着' : '穿上') : '买', () => { if (has) { st.outfit = i; av.setOutfit(i); touch(); audio.pop(); } else if (pay(OUTFIT_PRICE, '新衣服')) { st.ownOutfits.push(i); st.outfit = i; av.setOutfit(i); } fill(id); }, has && st.outfit === i))); });
       for (const h of HATS) { if (h === 'none') continue; const has = owned.hat(h); g.append(card(HAT_ICON[h], '帽子', has ? null : HAT_PRICE[h], btn(has ? (st.hat === h ? '戴着' : '戴上') : '买', () => { if (has) { st.hat = h; av.setHat(h); touch(); audio.pop(); } else if (pay(HAT_PRICE[h], '新帽子')) { st.ownHats.push(h); st.hat = h; av.setHat(h); } fill(id); }, has && st.hat === h))); }
     } else if (id === 'toys') {
-      for (const k in TOYS) { const t = TOYS[k], has = st.toys.includes(k); g.append(card(t.e, t.n, has ? null : t.p, btn(has ? '已有' : '买', () => { if (pay(t.p, t.n + '，在家门口玩吧')) { st.toys.push(k); play.addYardToy(k, st.toys.length - 1); } fill(id); }, has))); }
+      for (const k in TOYS) { const t = TOYS[k], has = st.toys.includes(k); g.append(card(t.e, t.n, has ? null : t.p, btn(has ? '已有' : '买', () => { if (pay(t.p, t.n + '，在家门口玩吧')) { st.toys.push(k); cap('home', () => play.addYardToy(k, st.toys.length - 1)); } fill(id); }, has))); }
     } else if (id === 'food') {
       for (const k in FOOD) { const f = FOOD[k], n = st.food[k] || 0; g.append(card(f.e, f.n + (n ? ' ×' + n : ''), f.p, btn('买', () => { if (pay(f.p, f.n)) { st.food[k] = Math.min(99, n + 1); say(f.e + ' ' + f.n + ' 放进储物柜啦 🗄️', 2200); refreshBadge(); } fill(id); }))); }
     } else if (id === 'garage') {
@@ -71,8 +71,8 @@ export function createShop({ kit, st, play, cars, pets, audio, fx, say, hud, tou
   S.update = (dt, me, busy) => {
     S.cool = Math.max(0, S.cool - dt); eatTick(dt, me); locker.setOpen(Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 3.4 || !bag.hidden, dt);
     if (S.open || busy || EA) return;
-    let at = null; for (const id in SHOPS) { const s = SHOPS[id]; if (Math.hypot(me.x - s.door[0], me.z - s.door[1]) < 1.9 && me.grounded) at = id; }
-    if (Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 1.7 && me.grounded) at = 'locker';
+    let at = null; for (const id in SHOPS) { const s = SHOPS[id]; if (s.island === isl.cur && Math.hypot(me.x - s.door[0], me.z - s.door[1]) < 1.9 && me.grounded) at = id; }
+    if (isl.cur === 'home' && Math.hypot(me.x - LOCKER.door[0], me.z - LOCKER.door[1]) < 1.7 && me.grounded) at = 'locker';
     if (!at) { S.inside = null; return; } if (S.inside === at || S.cool > 0) return; S.inside = at; if (at === 'locker') { fillBag(); bag.hidden = false; audio.pop(); } else openShop(at);
   };
   S.modal = () => !!S.open || !bag.hidden || !!EA;
