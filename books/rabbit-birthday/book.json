@@ -1,0 +1,597 @@
+{
+ "schemaVersion": 1,
+ "id": "rabbit-birthday",
+ "title": "小兔子过生日",
+ "titleEnglish": "Little Rabbit's Birthday",
+ "theme": "celebration",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "小兔子",
+  "生日",
+  "妈妈",
+  "蛋糕",
+  "小熊",
+  "小猫",
+  "礼物",
+  "他们",
+  "大家",
+  "生日歌",
+  "蜡烛",
+  "吹",
+  "好吃",
+  "谢谢"
+ ],
+ "targetCharacters": [
+  "小",
+  "兔",
+  "子",
+  "生",
+  "日",
+  "妈",
+  "蛋",
+  "糕",
+  "熊",
+  "猫",
+  "礼",
+  "物",
+  "他",
+  "们",
+  "大",
+  "家",
+  "歌",
+  "蜡",
+  "烛",
+  "吹",
+  "好",
+  "吃",
+  "谢"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "小兔子站在彩带和气球中间，今天是它的生日",
+   "text": "今天是小兔子的生日。",
+   "pinyin": "Jīn tiān shì xiǎo tù zi de shēng rì。",
+   "english": "Today is Little Rabbit's birthday.",
+   "segments": [
+    "今天",
+    "是",
+    "小兔子",
+    "的",
+    "生日",
+    "。"
+   ],
+   "words": [
+    "今天",
+    "是",
+    "小兔子",
+    "的",
+    "生日"
+   ],
+   "targetCharacters": [
+    "小",
+    "兔",
+    "子",
+    "生",
+    "日"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "小兔子",
+     "pinyin": "xiǎo tù zi",
+     "english": "little rabbit",
+     "x": 0.5,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "生日",
+     "pinyin": "shēng rì",
+     "english": "birthday",
+     "x": 0.5,
+     "y": 0.24
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "兔妈妈做了一个大蛋糕",
+   "text": "妈妈做了一个大蛋糕。",
+   "pinyin": "Mā mā zuò le yí gè dà dàn gāo。",
+   "english": "Mom made a big cake.",
+   "segments": [
+    "妈妈",
+    "做",
+    "了",
+    "一个",
+    "大",
+    "蛋糕",
+    "。"
+   ],
+   "words": [
+    "妈妈",
+    "做",
+    "了",
+    "一个",
+    "大",
+    "蛋糕"
+   ],
+   "targetCharacters": [
+    "妈",
+    "蛋",
+    "糕"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "mā mā",
+     "english": "mom",
+     "x": 0.28,
+     "y": 0.62
+    },
+    {
+     "id": "h01",
+     "word": "蛋糕",
+     "pinyin": "dàn gāo",
+     "english": "cake",
+     "x": 0.68,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "小熊和小猫来参加生日会",
+   "text": "小熊和小猫来了。",
+   "pinyin": "Xiǎo xióng hé xiǎo māo lái le。",
+   "english": "Little Bear and Kitty came.",
+   "segments": [
+    "小熊",
+    "和",
+    "小猫",
+    "来",
+    "了",
+    "。"
+   ],
+   "words": [
+    "小熊",
+    "和",
+    "小猫",
+    "来",
+    "了"
+   ],
+   "targetCharacters": [
+    "小",
+    "熊",
+    "猫"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "小熊",
+     "pinyin": "xiǎo xióng",
+     "english": "little bear",
+     "x": 0.28,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "小猫",
+     "pinyin": "xiǎo māo",
+     "english": "kitten",
+     "x": 0.56,
+     "y": 0.66
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "桌子上有很多礼物",
+   "text": "他们送来很多礼物。",
+   "pinyin": "Tā men sòng lái hěn duō lǐ wù。",
+   "english": "They brought many presents.",
+   "segments": [
+    "他们",
+    "送来",
+    "很多",
+    "礼物",
+    "。"
+   ],
+   "words": [
+    "他们",
+    "送来",
+    "很多",
+    "礼物"
+   ],
+   "targetCharacters": [
+    "礼",
+    "物",
+    "他",
+    "们"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "礼物",
+     "pinyin": "lǐ wù",
+     "english": "presents",
+     "x": 0.5,
+     "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "他们",
+     "pinyin": "tā men",
+     "english": "they",
+     "x": 0.2,
+     "y": 0.34
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "朋友们围在一起唱生日歌",
+   "text": "大家一起唱生日歌。",
+   "pinyin": "Dà jiā yì qǐ chàng shēng rì gē。",
+   "english": "Everyone sings the birthday song together.",
+   "segments": [
+    "大家",
+    "一起",
+    "唱",
+    "生日歌",
+    "。"
+   ],
+   "words": [
+    "大家",
+    "一起",
+    "唱",
+    "生日歌"
+   ],
+   "targetCharacters": [
+    "大",
+    "家",
+    "生",
+    "日",
+    "歌"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "大家",
+     "pinyin": "dà jiā",
+     "english": "everyone",
+     "x": 0.22,
+     "y": 0.66
+    },
+    {
+     "id": "h01",
+     "word": "生日歌",
+     "pinyin": "shēng rì gē",
+     "english": "birthday song",
+     "x": 0.38,
+     "y": 0.32
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "小兔子在吹蛋糕上的蜡烛",
+   "text": "小兔子吹蜡烛。",
+   "pinyin": "Xiǎo tù zi chuī là zhú。",
+   "english": "Little Rabbit blows out the candles.",
+   "segments": [
+    "小兔子",
+    "吹",
+    "蜡烛",
+    "。"
+   ],
+   "words": [
+    "小兔子",
+    "吹",
+    "蜡烛"
+   ],
+   "targetCharacters": [
+    "蜡",
+    "烛",
+    "吹"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "蜡烛",
+     "pinyin": "là zhú",
+     "english": "candles",
+     "x": 0.4,
+     "y": 0.44
+    },
+    {
+     "id": "h01",
+     "word": "吹",
+     "pinyin": "chuī",
+     "english": "blow",
+     "x": 0.2,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "大家开心地吃蛋糕",
+   "text": "大家吃蛋糕，真好吃！",
+   "pinyin": "Dà jiā chī dàn gāo， zhēn hǎo chī！",
+   "english": "Everyone eats cake. So yummy!",
+   "segments": [
+    "大家",
+    "吃",
+    "蛋糕",
+    "，",
+    "真",
+    "好吃",
+    "！"
+   ],
+   "words": [
+    "大家",
+    "吃",
+    "蛋糕",
+    "真",
+    "好吃"
+   ],
+   "targetCharacters": [
+    "蛋",
+    "糕",
+    "好",
+    "吃"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "蛋糕",
+     "pinyin": "dàn gāo",
+     "english": "cake",
+     "x": 0.55,
+     "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "好吃",
+     "pinyin": "hǎo chī",
+     "english": "yummy",
+     "x": 0.5,
+     "y": 0.32
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "小兔子笑着对朋友们说谢谢",
+   "text": "小兔子说：“谢谢大家！”",
+   "pinyin": "Xiǎo tù zi shuō：“ xiè xiè dà jiā！”",
+   "english": "Little Rabbit says: \"Thank you, everyone!\"",
+   "segments": [
+    "小兔子",
+    "说",
+    "：",
+    "“",
+    "谢谢",
+    "大家",
+    "！",
+    "”"
+   ],
+   "words": [
+    "小兔子",
+    "说",
+    "谢谢",
+    "大家"
+   ],
+   "targetCharacters": [
+    "谢",
+    "大",
+    "家"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "谢谢",
+     "pinyin": "xiè xiè",
+     "english": "thank you",
+     "x": 0.5,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "大家",
+     "pinyin": "dà jiā",
+     "english": "everyone",
+     "x": 0.28,
+     "y": 0.34
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "今天",
+    "是",
+    "小兔子",
+    "的",
+    "生日"
+   ],
+   "answer": [
+    "今天",
+    "是",
+    "小兔子",
+    "的",
+    "生日"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "妈妈",
+    "做",
+    "了",
+    "一个",
+    "大",
+    "蛋糕"
+   ],
+   "answer": [
+    "妈妈",
+    "做",
+    "了",
+    "一个",
+    "大",
+    "蛋糕"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小熊",
+    "和",
+    "小猫",
+    "来",
+    "了"
+   ],
+   "answer": [
+    "小熊",
+    "和",
+    "小猫",
+    "来",
+    "了"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "他们",
+    "送来",
+    "很多",
+    "礼物"
+   ],
+   "answer": [
+    "他们",
+    "送来",
+    "很多",
+    "礼物"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "大家",
+    "一起",
+    "唱",
+    "生日歌"
+   ],
+   "answer": [
+    "大家",
+    "一起",
+    "唱",
+    "生日歌"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小兔子",
+    "吹",
+    "蜡烛"
+   ],
+   "answer": [
+    "小兔子",
+    "吹",
+    "蜡烛"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "大家",
+    "吃",
+    "蛋糕",
+    "真",
+    "好吃"
+   ],
+   "answer": [
+    "大家",
+    "吃",
+    "蛋糕",
+    "真",
+    "好吃"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小兔子",
+    "说",
+    "谢谢",
+    "大家"
+   ],
+   "answer": [
+    "小兔子",
+    "说",
+    "谢谢",
+    "大家"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "谁的生日？",
+   "options": [
+    "小兔子",
+    "小熊",
+    "小猫"
+   ],
+   "answer": "小兔子",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "妈妈做了什么？",
+   "options": [
+    "蛋糕",
+    "面包",
+    "米饭"
+   ],
+   "answer": "蛋糕",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "大家一起做什么？",
+   "options": [
+    "唱歌",
+    "睡觉",
+    "跑步"
+   ],
+   "answer": "唱歌",
+   "skill": "reading_comprehension"
+  }
+ ]
+}

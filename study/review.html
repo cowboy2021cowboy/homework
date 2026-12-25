@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
+(function () { var V = '9.3'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日复习</title><link rel="stylesheet" href="study.css?v=9.3">
+<main>
+<header><a href="../chinese.html">‹ 返回</a><h1>🔔 每日复习 <small>5-minute daily review</small></h1><span class="pill" id="stars">⭐ 0</span></header>
+<div class="bar"><i id="prog"></i></div>
+<section class="card" id="intro"></section>
+<section class="card hide" id="q"><div class="sm" id="qHint"></div><div class="big" id="qBig"></div><button id="qSay" class="go" style="margin-top:6px">🔊 听一听</button><div class="opts c3" id="opts"></div><div class="msg" id="msg"></div></section>
+<section class="card hide" id="end"></section>
+</main>
+<script src="../js/forest-core.js?v=9.3"></script><script src="../lesson-data.js?v=9.3"></script><script src="study.js?v=9.3"></script>
+<script>
+const S=Study,F=S.F,$=id=>document.getElementById(id);
+const N=8;let Q=[],qi=0,got=0,okFirst=0,stars=0,tried=false,cur=null,tom=0;
+function pool(){
+  const st=S.load(),P=S.P(st),today=S.today(),due=F.dueChars(P,today).filter(c=>S.D[c]);
+  const rank=c=>{const t=P.trees[c],ks=Object.keys(t.skills);let bad=0;ks.forEach(k=>{if(t.skills[k].last==='incorrect'||t.skills[k].last==='hinted')bad++});return [bad?0:1,F.treeStage(t).stage,t.first]};
+  const rest=S.known().filter(c=>due.indexOf(c)<0).sort((a,b)=>{const x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||(x[2]<y[2]?1:-1)});
+  return {due:due,list:due.concat(rest).slice(0,N)};
+}
+function distract(c,kind){
+  const d=S.D[c],same=Object.keys(S.D).filter(x=>x!==c&&S.D[x].en!==d.en&&S.D[x].p!==d.p&&Math.abs((S.D[x].lv||0)-(d.lv||0))<=2);
+  return S.pick(same,2,[c]);
+}
+function build(list){const out=[];list.forEach((c,i)=>out.push({c:c,type:i%2===0?'see':'listen'}));return out}
+function start(){
+  const p=pool();
+  if(!p.list.length){$('intro').innerHTML='<div class="mid">🌱 先去认几个字吧</div><p>复习的字来自“汉字课堂”。学了字以后，这里每天会把快忘的字拿出来再考一考。</p><a class="btn go" style="display:inline-block;text-decoration:none;padding:12px 20px;color:#fff" href="../lesson.html">去汉字课堂</a>';return}
+  $('intro').innerHTML='<div class="mid">今天复习 '+p.list.length+' 个字</div><p>'+(p.due.length?'其中 <b>'+p.due.length+'</b> 个到了复习时间 🔔':'今天没有到期的字，我们把最容易忘的再练一练 🌱')+'</p><p class="sm">第一次就答对，小树才会长大；答错了没关系，明天再来见面。</p><button class="go" id="go">开始 ▶</button>';
+  $('go').onclick=()=>{Q=build(p.list);qi=0;$('intro').classList.add('hide');$('q').classList.remove('hide');ask()};
+}
+function ask(){
+  cur=Q[qi];tried=false;const c=cur.c,d=S.D[c];$('prog').style.width=(qi/Q.length*100)+'%';$('msg').textContent='';
+  const ds=distract(c);let opts;
+  if(cur.type==='see'){
+    $('qHint').textContent='这个字是什么意思？';$('qBig').textContent=c;$('qSay').onclick=()=>S.sayChar(c);
+    opts=S.shuffle([c].concat(ds)).map(x=>({k:x,label:S.D[x].en,sub:S.D[x].p}));
+  }else{
+    $('qHint').textContent='听一听，是哪个字？';$('qBig').textContent='🔊';$('qSay').onclick=()=>S.sayChar(c);setTimeout(()=>S.sayChar(c),250);
+    opts=S.shuffle([c].concat(ds)).map(x=>({k:x,label:x,big:true}));
+  }
+  $('opts').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.innerHTML=o.big?'<span style="font-size:52px">'+o.label+'</span>':'<span style="font-size:22px">'+S.esc(o.label)+'</span><br><small>'+S.esc(o.sub)+'</small>';b.onclick=()=>pickOpt(b,o.k);$('opts').appendChild(b)});
+}
+function pickOpt(b,k){
+  const c=cur.c,skill=cur.type==='see'?'recognition':'listening';
+  if(k===c){
+    b.classList.add('ok');if(!tried){const r=S.record(c,skill,'correct');okFirst++;stars+=r.stars||0}
+    got++;S.sayChar(c);$('msg').textContent=tried?'对啦！再多记一记 💪':'🌟 真棒！';$('stars').textContent='⭐ '+stars;
+    [].forEach.call($('opts').children,x=>x.disabled=true);
+    setTimeout(()=>{qi++;qi>=Q.length?finish():ask()},tried?1300:900);
+  }else{
+    b.classList.add('no');b.disabled=true;if(!tried){tried=true;S.record(c,skill,'incorrect')}
+    $('msg').textContent='再想一想～';
+  }
+}
+function finish(){
+  $('q').classList.add('hide');$('prog').style.width='100%';$('end').classList.remove('hide');
+  const st=S.load(),P=S.P(st),tomorrow=F.dueChars(P,F.addDays(S.today(),1)).length;
+  S.last('daily-review',{stars:stars,n:Q.length,ok:okFirst});
+  $('end').innerHTML='<div class="big">'+(okFirst>=Q.length*.75?'🌳':okFirst>=Q.length/2?'🌿':'🌱')+'</div><div class="mid">复习完成！</div><p>第一次就答对 <b>'+okFirst+' / '+Q.length+'</b> · 得到 ⭐ '+stars+'</p><p class="sm">明天会和 '+tomorrow+' 个字再见面。</p><a class="btn" style="text-decoration:none;display:inline-block;padding:10px 16px" href="../chinese.html">回首页</a> <button class="go" onclick="location.reload()">再来一轮</button>';
+}
+start();
+</script></html>

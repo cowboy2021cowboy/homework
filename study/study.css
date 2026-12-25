@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(#fff6e0,#ffe9c7);color:#17394f;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:12px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px}header a{color:#17394f;text-decoration:none;background:#fff;border:2px solid #a9b9c4;border-radius:14px;padding:6px 12px}
+h1{font-size:22px;margin:0;flex:1}h1 small{font-weight:400;font-size:12px;opacity:.7}
+.pill{background:#fff;border:2px solid #ffd9a8;border-radius:14px;padding:4px 12px;font-weight:700}
+.card{background:#fff;border:3px solid #ffd9a8;border-radius:22px;padding:16px;margin:10px 0;text-align:center}
+.big{font-size:84px;font-weight:700;line-height:1.1}.mid{font-size:34px;font-weight:700}.sm{font-size:14px;opacity:.75}
+.opts{display:grid;gap:10px;margin-top:12px}.opts.c3{grid-template-columns:repeat(3,1fr)}
+button,.btn{font:inherit;font-size:22px;background:#fff;border:3px solid #a9b9c4;border-radius:18px;padding:12px 8px;cursor:pointer;color:#17394f}
+button:active{transform:translateY(2px)}button.go{background:#ff8a3d;border-color:#ff8a3d;color:#fff;font-weight:700}
+button.ok{background:#d6f5dc;border-color:#2e9d4f}button.no{background:#fde0e0;border-color:#e5484d}button:disabled{opacity:.5}
+.bar{height:12px;background:#fff;border-radius:8px;border:2px solid #ffd9a8;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#ff8a3d;width:0;transition:width .3s}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:56px}.slot{min-width:56px;min-height:56px;border:3px dashed #a9b9c4;border-radius:14px;padding:6px 10px;font-size:26px;display:flex;align-items:center;justify-content:center}
+.slot.f{border-style:solid;background:#fff}.tile{font-size:26px;padding:8px 14px}
+.msg{min-height:28px;font-size:18px;margin-top:8px}.hide{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}.cell{background:#fff;border:3px solid #ffd9a8;border-radius:16px;padding:8px;text-align:center;text-decoration:none;color:#17394f}
+.cell b{display:block;font-size:38px}.cell small{font-size:12px;opacity:.8}.tab{display:flex;gap:8px;margin:8px 0}.tab button{flex:1;font-size:17px;padding:8px 4px}.tab button.on{background:#17394f;color:#fff;border-color:#17394f}
+.blank{display:inline-block;min-width:60px;border-bottom:4px solid #ff8a3d;color:transparent}
