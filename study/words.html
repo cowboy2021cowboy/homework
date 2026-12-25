@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
-(function () { var V = '9.5'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
-</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>词语小屋</title><link rel="stylesheet" href="study.css?v=9.5">
+(function () { var V = '9.6'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>词语小屋</title><link rel="stylesheet" href="study.css?v=9.6">
 <main>
 <header><a href="../chinese.html">‹ 返回</a><h1>🏡 词语小屋 <small>Words &amp; sentences</small></h1><span class="pill" id="score">0 / 0</span></header>
 <div class="tab" id="tabs"><button data-m="build" class="on">🧩 用字组词</button><button data-m="cloze">✏️ 句子填空</button><button data-m="order">🔀 排成句子</button></div>
@@ -8,7 +8,7 @@
 <section class="card" id="stage"></section>
 <p class="sm" style="text-align:center">这里练的是“词语怎么用”：只是练习，不计入汉字森林的掌握。 Practice only.</p>
 </main>
-<script src="../js/forest-core.js?v=9.5"></script><script src="../lesson-data.js?v=9.5"></script><script src="../js/sentence-data.js?v=9.5"></script><script src="study.js?v=9.5"></script>
+<script src="../js/forest-core.js?v=9.6"></script><script src="../lesson-data.js?v=9.6"></script><script src="../js/sentence-data.js?v=9.6"></script><script src="study.js?v=9.6"></script>
 <script>
 const S=Study,$=id=>document.getElementById(id),ROUNDS=8;
 let mode='build',round=0,ok=0,done=false,known=new Set(),hard=false;

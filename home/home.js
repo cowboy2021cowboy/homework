@@ -162,7 +162,7 @@
     // study center: review / words & sentences / writing
     var sh = el('h2', '学习中心', 'ph-h2'); sh.append(el('small', 'Study Center'));
     var sl = el('section', '', 'ph-study');
-    [['🔔', '每日复习', '5 分钟，把快忘的字再见一面', 'study/review.html', s.due], ['🏡', '词语小屋', '组词 · 填空 · 排句子', 'study/words.html', 0]].forEach(function (x) { var a = el('a', '', 'ph-sx'); a.href = x[3]; a.append(el('b', x[0]), el('strong', x[1]), el('small', x[2])); if (x[4]) a.append(el('i', x[4] + ' 个到期')); sl.append(a); });
+    [['🔔', '每日复习', '5 分钟，把快忘的字再见一面', 'study/review.html', s.due], ['🏡', '词语小屋', '组词 · 填空 · 排句子', 'study/words.html', 0], ['🎧', '听说小站', '听指令 · 跟我说 · 说一说', 'study/speak.html', 0]].forEach(function (x) { var a = el('a', '', 'ph-sx'); a.href = x[3]; a.append(el('b', x[0]), el('strong', x[1]), el('small', x[2])); if (x[4]) a.append(el('i', x[4] + ' 个到期')); sl.append(a); });
     // worlds
     var wt = el('h2', '探索中文世界', 'ph-h2'); wt.append(el('small', 'Explore'));
     var wl = el('section', '', 'ph-worlds');

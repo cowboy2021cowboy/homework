@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
+(function () { var V = '9.6'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>听说小站</title><link rel="stylesheet" href="study.css?v=9.6">
+<main>
+<header><a href="../chinese.html">‹ 返回</a><h1>🎧 听说小站 <small>Listen &amp; speak</small></h1><span class="pill" id="score">0 / 0</span></header>
+<div class="tab" id="tabs"><button data-m="listen" class="on">👂 听指令</button><button data-m="repeat">🗣️ 跟我说</button><button data-m="talk">💬 说一说</button></div>
+<div class="bar"><i id="prog"></i></div>
+<section class="card" id="stage"></section>
+<p class="sm" style="text-align:center">这里<b>不录音</b>、不判发音：孩子说话，家长听一听、点一点。 Nothing is recorded or scored by the app; a parent listens and taps.</p>
+</main>
+<script src="../js/forest-core.js?v=9.6"></script><script src="../lesson-data.js?v=9.6"></script><script src="../js/sentence-data.js?v=9.6"></script><script src="speak-data.js?v=9.6"></script><script src="study.js?v=9.6"></script>
+<script>
+const S=Study,$=id=>document.getElementById(id),ROUNDS=6;
+let mode='listen',round=0,ok=0,deck=[];
+const fixPy=t=>String(t).replace(/“ /g,'“').replace(/ ([，。？！、”])/g,'$1');
+function head(){$('score').textContent=ok+' / '+round;$('prog').style.width=(round/Math.max(1,deck.length)*100)+'%'}
+function setup(){
+  round=0;ok=0;
+  if(mode==='listen')deck=S.shuffle(SPK.listen).slice(0,ROUNDS);
+  else if(mode==='repeat')deck=S.shuffle(SDATA.filter(s=>{const n=s[0].filter(S.hasZh).length;return n>=2&&n<=4&&s[0].join('').length<=9})).slice(0,ROUNDS);
+  else deck=S.shuffle(SPK.prompts).slice(0,3);
+  show();
+}
+function next(ms){setTimeout(()=>{round++;round>=deck.length?end():show()},ms)}
+function end(){head();$('prog').style.width='100%';S.last('speak-station',{mode:mode,n:deck.length,ok:ok});
+  $('stage').innerHTML='<div class="big">'+(ok>=deck.length*.7?'🌟':'👍')+'</div><div class="mid">完成啦！</div><p>'+(mode==='listen'?'第一次就听对：':'爸爸妈妈觉得说得好：')+'<b>'+ok+' / '+deck.length+'</b></p><button class="go" id="again">再来一轮</button>';$('again').onclick=setup}
+function show(){head();({listen:showListen,repeat:showRepeat,talk:showTalk})[mode]()}
+/* 1 listen to a 1-2 step instruction, answer a question (text hidden until asked) */
+function showListen(){
+  const it=deck[round];let tried=false,locked=false,seen=false;
+  $('stage').innerHTML='<div class="sm">先听一听，再回答</div><button class="go" id="hear" style="font-size:26px;padding:14px 28px">🔊 听</button><div class="mid" style="margin:12px 0">'+S.esc(it.q)+'</div><div id="o"></div><button id="see" style="font-size:14px;padding:4px 10px">👀 看文字（再听一遍）</button><div class="msg" id="msg"></div>';
+  const say=()=>S.say(it.t,.8);$('hear').onclick=say;setTimeout(say,400);
+  $('see').onclick=()=>{seen=true;$('msg').innerHTML='<div class="mid">'+S.esc(it.t)+'</div><div class="sm">'+S.esc(fixPy(it.p))+'</div>';say()};
+  const box=document.createElement('div');box.className='opts c3';
+  S.shuffle(it.o.map((x,i)=>i)).forEach(i=>{const b=document.createElement('button');b.innerHTML='<span style="font-size:24px">'+S.esc(it.o[i])+'</span>';b.onclick=()=>{if(locked)return;if(i===it.a){locked=true;b.classList.add('ok');if(!tried&&!seen)ok++;$('msg').innerHTML='<div class="mid">'+S.esc(it.t)+'</div><div class="sm">'+S.esc(fixPy(it.p))+'</div><div>'+S.esc(it.e)+'</div>';S.say(it.t,.8);head();next(3200)}else{tried=true;b.classList.add('no');b.disabled=true;$('msg').textContent='再听一听～'}};box.appendChild(b)});
+  $('o').appendChild(box);
+}
+/* 2 listen and repeat a short sentence; parent taps */
+function showRepeat(){
+  const s=deck[round],zh=s[0].join('');let shown=false;
+  $('stage').innerHTML='<div class="sm">听一听，跟着说</div><button class="go" id="hear" style="font-size:26px;padding:14px 28px">🔊 听</button><div id="txt" class="mid" style="margin:14px 0;min-height:44px"></div><div class="sm">'+S.esc(s[2])+'</div><button id="see" style="font-size:14px;padding:4px 10px;margin:8px">👀 看文字</button><div id="par" style="margin-top:8px"><div class="sm">孩子说完了吗？家长点一点：</div><button id="yes" class="go" style="font-size:18px">👍 说得好</button> <button id="again" style="font-size:18px">🔁 再练一次</button></div>';
+  const say=()=>S.say(zh,.75);$('hear').onclick=say;setTimeout(say,400);
+  $('see').onclick=()=>{$('txt').innerHTML=S.esc(zh)+'<div class="sm">'+S.esc(fixPy(s[1].filter(Boolean).join(' ')))+'</div>';say()};
+  $('yes').onclick=()=>{ok++;head();next(300)};$('again').onclick=()=>{say();$('msg')&&0};
+  $('again').onclick=()=>{say()};
+  const skip=document.createElement('button');skip.textContent='下一句 ▶';skip.style.cssText='font-size:14px;padding:4px 10px;margin-left:8px';skip.onclick=()=>next(0);$('par').appendChild(skip);
+}
+/* 3 open talk: model, think, speak; parent ticks what they heard */
+function showTalk(){
+  const p=deck[round];
+  $('stage').innerHTML='<div class="big">'+p.e+'</div><div class="mid">'+S.esc(p.title)+'</div><div style="text-align:left;margin:10px auto;max-width:420px"><b>想一想：</b><ul>'+p.qs.map(q=>'<li style="font-size:20px;margin:4px 0">'+S.esc(q)+'</li>').join('')+'</ul></div><button id="mod" style="font-size:16px">🔊 听听示范</button><div id="m" class="sm" style="margin:8px"></div><p class="sm">用 3 句话说一说。说完后，家长看一看：</p><div style="text-align:left;max-width:360px;margin:0 auto"><label style="display:block;font-size:18px;margin:4px 0"><input type="checkbox" class="ck"> 说完整了（一句话有头有尾）</label><label style="display:block;font-size:18px;margin:4px 0"><input type="checkbox" class="ck"> 说连贯了（说了 3 句）</label><label style="display:block;font-size:18px;margin:4px 0"><input type="checkbox" class="ck"> 说清楚了（能听懂）</label></div><button class="go" id="nx" style="margin-top:10px">下一个 ▶</button>';
+  $('mod').onclick=()=>{S.say(p.model,.8);$('m').innerHTML=S.esc(p.model)+'<br>'+S.esc(fixPy(p.mp))};
+  $('nx').onclick=()=>{const n=[].filter.call(document.querySelectorAll('.ck'),c=>c.checked).length;if(n>=2)ok++;head();next(0)};
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;[].forEach.call($('tabs').children,x=>x.classList.toggle('on',x===b));setup()};
+setup();
+</script></html>

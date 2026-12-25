@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.5'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.6'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=9.5">
-<script src="js/voice-pref.js?v=9.5"></script><script src="js/forest-core.js?v=9.5"></script>
+<link rel="stylesheet" href="home/home.css?v=9.6">
+<script src="js/voice-pref.js?v=9.6"></script><script src="js/forest-core.js?v=9.6"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -253,6 +253,7 @@ function v2Start() { location.href = 'lesson.html'; }</script>
     <div class="card" id="studyCard"><h2 style="margin:0 0 6px;">📚 Study Center<br><span class="zh">学习中心</span></h2>
       <a class="lessonTile" href="study/review.html" style="background:linear-gradient(135deg,#ffb347,#ff8a3d);margin-bottom:8px"><span class="lt-big">🔔 每日复习</span><span class="lt-sub">5 分钟，把快忘的字再见一面 · Daily review</span></a>
       <a class="lessonTile" href="study/words.html" style="background:linear-gradient(135deg,#6bd49a,#2e9d4f);box-shadow:0 6px 0 #1f7a3a"><span class="lt-big">🏡 词语小屋</span><span class="lt-sub">组词 · 填空 · 排句子 · Words in sentences</span></a>
+      <a class="lessonTile" href="study/speak.html" style="background:linear-gradient(135deg,#7cc4ff,#3a8ee6);box-shadow:0 6px 0 #2a6cb5;margin-top:8px"><span class="lt-big">🎧 听说小站</span><span class="lt-sub">听指令 · 跟我说 · 说一说 · Listen &amp; speak</span></a>
     </div>
     <div class="card" id="gamesCard">
       <h2 style="margin:0 0 4px;">🎮 Games<br><span class="zh">游戏</span></h2>
@@ -4380,7 +4381,7 @@ function v2WorldHtml(P, today) {
   return h;
 }
 /* Weekly report (read-only): everything is derived from existing data (Forest, zhBookResume, zhGameLast). Nothing new is stored. */
-const GAME_NAMES = { 'daily-review': '每日复习', 'word-house': '词语小屋', 'hanzi-kart': '汉字赛车', 'voice-dragon': '声音小飞龙', 'panda-chef': '熊猫小厨师', 'hanzi-treasure': '寻宝岛' };
+const GAME_NAMES = { 'daily-review': '每日复习', 'word-house': '词语小屋', 'speak-station': '听说小站', 'hanzi-kart': '汉字赛车', 'voice-dragon': '声音小飞龙', 'panda-chef': '熊猫小厨师', 'hanzi-treasure': '寻宝岛' };
 function weeklyData() {
   const F = ForestCore, today = F.dateStr(), P = forestP(), pid = V2.active, days = []; for (let i = 6; i >= 0; i--) days.push(F.addDays(today, -i));
   let n = 0, ok = 0, stars = 0, active = 0; days.forEach(d => { const r = P.daily[d]; if (r) { n += r.n; ok += r.ok; stars += r.stars; if (r.n > 0) active++; } });
@@ -4512,6 +4513,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=9.5"></script>
+<script src="home/home.js?v=9.6"></script>
 </body>
 </html>

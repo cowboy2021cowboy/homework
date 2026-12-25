@@ -49,9 +49,21 @@ with sync_playwright() as p:
     ans=c.evaluate("document.getElementById('bl').textContent"); c.locator('#stage .opts button',has_text=ans).first.click(); c.wait_for_timeout(300); chk('cloze: right word completes the sentence',c.evaluate("ok")==1)
     # --- write hub
     ls=page('lesson.html?c=大&s=1'); ls.wait_for_timeout(1200); chk('lesson player opens straight on the stroke-order stage (s=1)',ls.evaluate("stage")==1)
+    # --- listen & speak station
+    sp=page('study/speak.html'); chk('listen mode hides the text and offers 3 answers',sp.locator('#stage .opts button').count()==3 and sp.evaluate("document.getElementById('msg').textContent")=='')
+    sp.evaluate("(()=>{const it=deck[round];const b=[...document.querySelectorAll('#stage .opts button')].find(b=>b.textContent===it.o[it.a]);b.click()})()"); sp.wait_for_timeout(300)
+    chk('right answer first time (text never opened) counts, then explains',sp.evaluate("ok")==1 and '→' not in sp.inner_text('#msg') and len(sp.inner_text('#msg'))>6)
+    sp.wait_for_timeout(3400); sp.click('#see'); sp.wait_for_timeout(200); sp.evaluate("(()=>{const it=deck[round];[...document.querySelectorAll('#stage .opts button')].find(b=>b.textContent===it.o[it.a]).click()})()"); sp.wait_for_timeout(300)
+    chk('opening the text first means it does not count as independent',sp.evaluate("ok")==1)
+    sp.click('[data-m=repeat]'); sp.wait_for_timeout(300); sp.click('#yes'); sp.wait_for_timeout(500); chk('repeat mode: parent tap counts and moves on',sp.evaluate("ok")==1 and sp.evaluate("round")==1)
+    sp.click('[data-m=talk]'); sp.wait_for_timeout(300); chk('talk mode shows 3 guiding questions and a 3-point parent checklist',sp.locator('#stage li').count()==3 and sp.locator('.ck').count()==3)
+    sp.locator('.ck').nth(0).check(); sp.locator('.ck').nth(1).check(); sp.click('#nx'); sp.wait_for_timeout(300); chk('talk: 2 of 3 ticks counts',sp.evaluate("ok")==1)
+    chk('speak station uses no microphone or audio recording APIs',not sp.evaluate("/getUserMedia|MediaRecorder|SpeechRecognition/.test(document.documentElement.innerHTML)"))
+    sp.evaluate("deck=deck.slice(0,1);round=0;ok=0;mode='talk';show();document.querySelector('.ck').click();document.querySelectorAll('.ck')[1].click();document.getElementById('nx').click()"); sp.wait_for_timeout(400)
+    chk('result stored in zhGameLast[pid][speak-station]',sp.evaluate("JSON.parse(localStorage.zhGameLast).k['speak-station'].n")==1)
     # --- weekly report + home
     h=page('chinese.html'); h.wait_for_timeout(800)
-    chk('home has the Study Center tiles',h.locator('.ph-study a').count()==2)
+    chk('home has the Study Center tiles',h.locator('.ph-study a').count()==3)
     h.evaluate("v2OpenParent&&v2OpenParent()"); h.wait_for_timeout(600)
     txt=h.evaluate("(()=>{try{return weeklyText(weeklyData(),'T')}catch(e){return 'ERR'}})()"); chk('weekly report builds a plain-text summary',txt!='ERR' and '学习天数' in txt and '建议' in txt)
     chk('weekly report derives from existing data only (no new key)',not any('week' in k.lower() for k in h.evaluate("Object.keys(localStorage)")))
