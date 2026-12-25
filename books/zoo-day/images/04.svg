@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e0ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<ellipse cx="150" cy="370" rx="420" ry="90" fill="#7ccc63" opacity=".55"/>
+<ellipse cx="640" cy="390" rx="380" ry="80" fill="#7ccc63" opacity=".75"/>
+<rect y="420" width="800" height="180" fill="#7ccc63"/>
+<circle cx="700" cy="90" r="46" fill="#ffe066"/><g fill="#fff" opacity=".9"><ellipse cx="190" cy="90" rx="60" ry="22"/><ellipse cx="230" cy="78" rx="40" ry="20"/><ellipse cx="450" cy="130" rx="55" ry="20"/></g>
+<text x="400" y="384" font-size="280" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">🐅</text>
+<text x="592" y="216" font-size="100" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">💤</text>
+</svg>

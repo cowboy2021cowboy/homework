@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.2'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.3'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -226,8 +226,8 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
-<link rel="stylesheet" href="home/home.css?v=9.2">
-<script src="js/voice-pref.js?v=9.2"></script><script src="js/forest-core.js?v=9.2"></script>
+<link rel="stylesheet" href="home/home.css?v=9.3">
+<script src="js/voice-pref.js?v=9.3"></script><script src="js/forest-core.js?v=9.3"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -250,6 +250,11 @@ function v2Start() { location.href = 'lesson.html'; }</script>
       <span class="lt-en">Picture Books</span>
       <span class="lt-sub">读图画书 · 点词听音 · 用照片做自己的画本<br>Read picture books by HSK level · make your own from photos</span>
     </a>
+    <div class="card" id="studyCard"><h2 style="margin:0 0 6px;">📚 Study Center<br><span class="zh">学习中心</span></h2>
+      <a class="lessonTile" href="study/review.html" style="background:linear-gradient(135deg,#ffb347,#ff8a3d);margin-bottom:8px"><span class="lt-big">🔔 每日复习</span><span class="lt-sub">5 分钟，把快忘的字再见一面 · Daily review</span></a>
+      <a class="lessonTile" href="study/words.html" style="background:linear-gradient(135deg,#6bd49a,#2e9d4f);margin-bottom:8px;box-shadow:0 6px 0 #1f7a3a"><span class="lt-big">🏡 词语小屋</span><span class="lt-sub">组词 · 填空 · 排句子 · Words in sentences</span></a>
+      <a class="lessonTile" href="study/write.html" style="background:linear-gradient(135deg,#a78bfa,#7c5cd6);box-shadow:0 6px 0 #5a3fa8"><span class="lt-big">✍️ 写字本</span><span class="lt-sub">看笔顺 · 描红 · Stroke order &amp; tracing</span></a>
+    </div>
     <div class="card" id="gamesCard">
       <h2 style="margin:0 0 4px;">🎮 Games<br><span class="zh">游戏</span></h2>
       <p class="sub" style="display:none;">Games use the level you pick here (following the official HSK levels)<br><span class="zh">游戏会用你选的等级（对照 HSK 标准）</span></p>
@@ -4375,10 +4380,43 @@ function v2WorldHtml(P, today) {
   h += '<div class="counter" style="margin-top:6px;">Panda Park listens only after a parent switches on online recognition (Data tab); the app stores no audio. / 打开“在线识别”后熊猫乐园才会用麦克风，应用不保存录音。 Speaking counts only correct first-try readings of a character shown with no sound or pinyin; unclear or wrong readings are never recorded. / 口语只记录“不看提示、第一次就读对”的字，读错或没听清不会记录。</div></div>';
   return h;
 }
+/* Weekly report (read-only): everything is derived from existing data (Forest, zhBookResume, zhGameLast). Nothing new is stored. */
+const GAME_NAMES = { 'daily-review': '每日复习', 'word-house': '词语小屋', 'hanzi-kart': '汉字赛车', 'voice-dragon': '声音小飞龙', 'panda-chef': '熊猫小厨师', 'hanzi-treasure': '寻宝岛' };
+function weeklyData() {
+  const F = ForestCore, today = F.dateStr(), P = forestP(), pid = V2.active, days = []; for (let i = 6; i >= 0; i--) days.push(F.addDays(today, -i));
+  let n = 0, ok = 0, stars = 0, active = 0; days.forEach(d => { const r = P.daily[d]; if (r) { n += r.n; ok += r.ok; stars += r.stars; if (r.n > 0) active++; } });
+  const fresh = Object.keys(P.trees).filter(c => P.trees[c].first >= days[0]);
+  const sum = F.summary(P, today), overdue = F.dueChars(P, F.addDays(today, -7)).length;
+  const cutoff = Date.now() - 7 * 864e5, res = (lsGet('zhBookResume') || { byProfile: {} }).byProfile || {}, mine = res[pid] || {};
+  const books = Object.keys(mine).filter(k => (mine[k].updated || 0) >= cutoff).length;
+  const gl = (lsGet('zhGameLast') || {})[pid] || {}, games = Object.keys(gl).filter(k => gl[k] && gl[k].date && new Date(gl[k].date).getTime() >= cutoff).map(k => GAME_NAMES[k] || k);
+  const tips = [];
+  if (active < 3) tips.push('这周只学了 ' + active + ' 天。每周学 3–5 天，每次 5–10 分钟，比一天学很久更有效。');
+  if (sum.due > 5) tips.push('有 ' + sum.due + ' 个字到了复习时间，先做“每日复习”。');
+  if (overdue > 0) tips.push(overdue + ' 个字已经超过一周没复习，容易忘。');
+  if (n >= 10 && ok / n < 0.6) tips.push('正确率偏低（' + Math.round(ok / n * 100) + '%），可以少学新字，多复习。');
+  if (!books) tips.push('这周还没读绘本，试试“绘本乐园”里的新故事。');
+  if (!tips.length) tips.push('这周学得很稳，继续保持！');
+  return { today, days, n, ok, stars, active, fresh, sum, overdue, books, games, tips, acc: n ? Math.round(ok / n * 100) : null };
+}
+function weeklyText(w, name) {
+  return (name ? name + ' 的' : '') + '本周学习（' + w.days[0] + ' 至 ' + w.today + '）\n学习天数：' + w.active + ' / 7\n新认识的字：' + w.fresh.length + (w.fresh.length ? '（' + w.fresh.slice(0, 20).join('') + '）' : '') + '\n不看提示答对率：' + (w.acc == null ? '暂无' : w.acc + '%（' + w.ok + '/' + w.n + '）') + '\n获得星星：' + w.stars + '\n读过的绘本：' + w.books + ' 本\n玩过：' + (w.games.length ? w.games.join('、') : '无') + '\n待复习：' + w.sum.due + ' 个\n建议：' + w.tips.join(' ');
+}
+function weeklyHtml() {
+  const w = weeklyData(), p = v2P();
+  const row = (a, b) => '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:5px 0;"><span>' + a + '</span><b>' + b + '</b></div>';
+  window._weeklyText = weeklyText(w, p.nickname);
+  return '<div class="card" style="text-align:left;"><b>📅 本周报告 / Weekly report</b><div class="counter">' + w.days[0] + ' → ' + w.today + '（只读，由已有记录自动生成）</div>' +
+    row('学习天数', w.active + ' / 7') + row('新认识的字', w.fresh.length + (w.fresh.length ? ' · ' + w.fresh.slice(0, 12).map(v2E).join('') : '')) +
+    row('不看提示答对率', w.acc == null ? '—' : w.acc + '%（' + w.ok + '/' + w.n + '）') + row('获得星星', '⭐ ' + w.stars) + row('读过的绘本', w.books + ' 本') + row('玩过的游戏', w.games.length ? w.games.map(v2E).join('、') : '—') + row('待复习', w.sum.due + ' 个') +
+    '<div style="margin-top:8px;"><b>建议</b><ul style="margin:4px 0 0 18px;padding:0;">' + w.tips.map(t => '<li>' + v2E(t) + '</li>').join('') + '</ul></div>' +
+    '<button class="chip" style="margin-top:8px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._weeklyText).then(()=>{this.textContent=\'✅ 已复制\'})">📋 复制本周总结</button></div>';
+}
 function v2DashHtml() {
   const p = v2P(), today = ForestCore.dateStr(), P = forestP(), sum = ForestCore.summary(P, today), T = ForestCore.TREE;
   const weak = Object.keys(P.trees).map(c => { let n = 0, ok = 0; Object.keys(P.trees[c].skills).forEach(k => { n += P.trees[c].skills[k].n; ok += P.trees[c].skills[k].ok; }); return { c, n, ok }; }).filter(x => x.n >= 2 && x.ok / x.n < 0.7).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 8);
   let h = v2ProfSelect();
+  h += weeklyHtml();
   h += '<div class="card"><b>🌳 Character Forest / 汉字森林</b><div style="font-size:1.8em;font-weight:bold;">' + sum.trees + ' characters planted</div>' +
     '<div style="display:flex;justify-content:space-around;margin:8px 0;">' + T.map((t, i) => '<div><div style="font-size:1.6em">' + t.emoji + '</div><b>' + sum.stages[i] + '</b><div class="counter">' + t.label + '</div></div>').join('') + '</div>' +
     '<div class="counter">A tree grows only from answers with no help: 1 day = sprout, 2 days = small tree, 3 days with one at least a week later = big tree. Mistakes never lower a tree. / 只有不看提示答对才会长大；答错不会掉级。</div></div>';
@@ -4475,6 +4513,6 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=9.2"></script>
+<script src="home/home.js?v=9.3"></script>
 </body>
 </html>

@@ -1,0 +1,699 @@
+{
+ "schemaVersion": 1,
+ "id": "zoo-day",
+ "title": "动物园里的一天",
+ "titleEnglish": "A Day at the Zoo",
+ "theme": "animals",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "爸爸",
+  "动物园",
+  "大象",
+  "鼻子",
+  "猴子",
+  "香蕉",
+  "老虎",
+  "睡觉",
+  "熊猫",
+  "竹子",
+  "小鸟",
+  "鱼",
+  "面包",
+  "树",
+  "再见",
+  "动物"
+ ],
+ "targetCharacters": [
+  "爸",
+  "动",
+  "物",
+  "园",
+  "大",
+  "象",
+  "鼻",
+  "子",
+  "猴",
+  "香",
+  "蕉",
+  "老",
+  "虎",
+  "睡",
+  "觉",
+  "熊",
+  "猫",
+  "竹",
+  "小",
+  "鸟",
+  "鱼",
+  "面",
+  "包",
+  "树",
+  "再",
+  "见"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "爸爸和我去动物园",
+   "text": "今天，我和爸爸去动物园。",
+   "pinyin": "Jīn tiān， wǒ hé bà bà qù dòng wù yuán。",
+   "english": "Today, Dad and I go to the zoo.",
+   "segments": [
+    "今天",
+    "，",
+    "我",
+    "和",
+    "爸爸",
+    "去",
+    "动物园",
+    "。"
+   ],
+   "words": [
+    "今天",
+    "我",
+    "和",
+    "爸爸",
+    "去",
+    "动物园"
+   ],
+   "targetCharacters": [
+    "爸",
+    "动",
+    "物",
+    "园"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "爸爸",
+     "pinyin": "bà bà",
+     "english": "dad",
+     "x": 0.62,
+     "y": 0.68
+    },
+    {
+     "id": "h01",
+     "word": "动物园",
+     "pinyin": "dòng wù yuán",
+     "english": "zoo",
+     "x": 0.82,
+     "y": 0.42
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "一只大象，鼻子很长",
+   "text": "我看见一只大象，它的鼻子很长。",
+   "pinyin": "Wǒ kàn jiàn yī zhī dà xiàng， tā de bí zi hěn zhǎng。",
+   "english": "I see an elephant. Its trunk is very long.",
+   "segments": [
+    "我",
+    "看见",
+    "一只",
+    "大象",
+    "，",
+    "它",
+    "的",
+    "鼻子",
+    "很",
+    "长",
+    "。"
+   ],
+   "words": [
+    "我",
+    "看见",
+    "一只",
+    "大象",
+    "它",
+    "的",
+    "鼻子",
+    "很",
+    "长"
+   ],
+   "targetCharacters": [
+    "大",
+    "象",
+    "鼻",
+    "子"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "大象",
+     "pinyin": "dà xiàng",
+     "english": "elephant",
+     "x": 0.5,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "鼻子",
+     "pinyin": "bí zi",
+     "english": "nose / trunk",
+     "x": 0.64,
+     "y": 0.64
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "猴子在树上，旁边有香蕉",
+   "text": "猴子在树上，它爱吃香蕉。",
+   "pinyin": "Hóu zi zài shù shàng， tā ài chī xiāng jiāo。",
+   "english": "The monkey is in the tree. It loves to eat bananas.",
+   "segments": [
+    "猴子",
+    "在",
+    "树",
+    "上",
+    "，",
+    "它",
+    "爱",
+    "吃",
+    "香蕉",
+    "。"
+   ],
+   "words": [
+    "猴子",
+    "在",
+    "树",
+    "上",
+    "它",
+    "爱",
+    "吃",
+    "香蕉"
+   ],
+   "targetCharacters": [
+    "猴",
+    "子",
+    "香",
+    "蕉"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "猴子",
+     "pinyin": "hóu zi",
+     "english": "monkey",
+     "x": 0.38,
+     "y": 0.42
+    },
+    {
+     "id": "h01",
+     "word": "香蕉",
+     "pinyin": "xiāng jiāo",
+     "english": "banana",
+     "x": 0.76,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "大老虎在睡觉",
+   "text": "老虎很大，它在睡觉。",
+   "pinyin": "Lǎo hǔ hěn dà， tā zài shuì jiào。",
+   "english": "The tiger is big. It is sleeping.",
+   "segments": [
+    "老虎",
+    "很",
+    "大",
+    "，",
+    "它",
+    "在",
+    "睡觉",
+    "。"
+   ],
+   "words": [
+    "老虎",
+    "很",
+    "大",
+    "它",
+    "在",
+    "睡觉"
+   ],
+   "targetCharacters": [
+    "老",
+    "虎",
+    "睡",
+    "觉"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "老虎",
+     "pinyin": "lǎo hǔ",
+     "english": "tiger",
+     "x": 0.5,
+     "y": 0.66
+    },
+    {
+     "id": "h01",
+     "word": "睡觉",
+     "pinyin": "shuì jiào",
+     "english": "sleep",
+     "x": 0.74,
+     "y": 0.38
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "熊猫在吃竹子",
+   "text": "熊猫在吃竹子，我最喜欢它。",
+   "pinyin": "Xióng māo zài chī zhú zi， wǒ zuì xǐ huān tā。",
+   "english": "The panda is eating bamboo. I like it best.",
+   "segments": [
+    "熊猫",
+    "在",
+    "吃",
+    "竹子",
+    "，",
+    "我",
+    "最",
+    "喜欢",
+    "它",
+    "。"
+   ],
+   "words": [
+    "熊猫",
+    "在",
+    "吃",
+    "竹子",
+    "我",
+    "最",
+    "喜欢",
+    "它"
+   ],
+   "targetCharacters": [
+    "熊",
+    "猫",
+    "竹",
+    "子"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "熊猫",
+     "pinyin": "xióng māo",
+     "english": "panda",
+     "x": 0.4,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "竹子",
+     "pinyin": "zhú zi",
+     "english": "bamboo",
+     "x": 0.76,
+     "y": 0.58
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "鸟在天上飞，鱼在水里游",
+   "text": "小鸟在天上飞，鱼在水里游。",
+   "pinyin": "Xiǎo niǎo zài tiān shàng fēi， yú zài shuǐ lǐ yóu。",
+   "english": "Birds fly in the sky. Fish swim in the water.",
+   "segments": [
+    "小鸟",
+    "在",
+    "天上",
+    "飞",
+    "，",
+    "鱼",
+    "在",
+    "水",
+    "里",
+    "游",
+    "。"
+   ],
+   "words": [
+    "小鸟",
+    "在",
+    "天上",
+    "飞",
+    "鱼",
+    "在",
+    "水",
+    "里",
+    "游"
+   ],
+   "targetCharacters": [
+    "小",
+    "鸟",
+    "鱼"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "小鸟",
+     "pinyin": "xiǎo niǎo",
+     "english": "bird",
+     "x": 0.28,
+     "y": 0.26
+    },
+    {
+     "id": "h01",
+     "word": "鱼",
+     "pinyin": "yú",
+     "english": "fish",
+     "x": 0.4,
+     "y": 0.76
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "爸爸和我在树下吃面包",
+   "text": "我们坐在树下，吃面包。",
+   "pinyin": "Wǒ men zuò zài shù xià， chī miàn bāo。",
+   "english": "We sit under a tree and eat bread.",
+   "segments": [
+    "我们",
+    "坐",
+    "在",
+    "树",
+    "下",
+    "，",
+    "吃",
+    "面包",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "坐",
+    "在",
+    "树",
+    "下",
+    "吃",
+    "面包"
+   ],
+   "targetCharacters": [
+    "面",
+    "包",
+    "树"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "面包",
+     "pinyin": "miàn bāo",
+     "english": "bread",
+     "x": 0.5,
+     "y": 0.86
+    },
+    {
+     "id": "h01",
+     "word": "树",
+     "pinyin": "shù",
+     "english": "tree",
+     "x": 0.5,
+     "y": 0.42
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "向动物朋友挥手再见",
+   "text": "再见，动物朋友！明天再来。",
+   "pinyin": "Zài jiàn， dòng wù péng yǒu！ míng tiān zài lái。",
+   "english": "Goodbye, animal friends! We will come again tomorrow.",
+   "segments": [
+    "再见",
+    "，",
+    "动物",
+    "朋友",
+    "！",
+    "明天",
+    "再",
+    "来",
+    "。"
+   ],
+   "words": [
+    "再见",
+    "动物",
+    "朋友",
+    "明天",
+    "再",
+    "来"
+   ],
+   "targetCharacters": [
+    "再",
+    "见",
+    "动",
+    "物"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "再见",
+     "pinyin": "zài jiàn",
+     "english": "goodbye",
+     "x": 0.5,
+     "y": 0.3
+    },
+    {
+     "id": "h01",
+     "word": "动物",
+     "pinyin": "dòng wù",
+     "english": "animal",
+     "x": 0.5,
+     "y": 0.68
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "今天",
+    "我",
+    "和",
+    "爸爸",
+    "去",
+    "动物园"
+   ],
+   "answer": [
+    "今天",
+    "我",
+    "和",
+    "爸爸",
+    "去",
+    "动物园"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "看见",
+    "一只",
+    "大象",
+    "它",
+    "的",
+    "鼻子",
+    "很",
+    "长"
+   ],
+   "answer": [
+    "我",
+    "看见",
+    "一只",
+    "大象",
+    "它",
+    "的",
+    "鼻子",
+    "很",
+    "长"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "猴子",
+    "在",
+    "树",
+    "上",
+    "它",
+    "爱",
+    "吃",
+    "香蕉"
+   ],
+   "answer": [
+    "猴子",
+    "在",
+    "树",
+    "上",
+    "它",
+    "爱",
+    "吃",
+    "香蕉"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "老虎",
+    "很",
+    "大",
+    "它",
+    "在",
+    "睡觉"
+   ],
+   "answer": [
+    "老虎",
+    "很",
+    "大",
+    "它",
+    "在",
+    "睡觉"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "熊猫",
+    "在",
+    "吃",
+    "竹子",
+    "我",
+    "最",
+    "喜欢",
+    "它"
+   ],
+   "answer": [
+    "熊猫",
+    "在",
+    "吃",
+    "竹子",
+    "我",
+    "最",
+    "喜欢",
+    "它"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小鸟",
+    "在",
+    "天上",
+    "飞",
+    "鱼",
+    "在",
+    "水",
+    "里",
+    "游"
+   ],
+   "answer": [
+    "小鸟",
+    "在",
+    "天上",
+    "飞",
+    "鱼",
+    "在",
+    "水",
+    "里",
+    "游"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "坐",
+    "在",
+    "树",
+    "下",
+    "吃",
+    "面包"
+   ],
+   "answer": [
+    "我们",
+    "坐",
+    "在",
+    "树",
+    "下",
+    "吃",
+    "面包"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "再见",
+    "动物",
+    "朋友",
+    "明天",
+    "再",
+    "来"
+   ],
+   "answer": [
+    "再见",
+    "动物",
+    "朋友",
+    "明天",
+    "再",
+    "来"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "谁和我去动物园？",
+   "options": [
+    "爸爸",
+    "妈妈",
+    "老师"
+   ],
+   "answer": "爸爸",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "谁爱吃香蕉？",
+   "options": [
+    "猴子",
+    "大象",
+    "老虎"
+   ],
+   "answer": "猴子",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "我最喜欢什么？",
+   "options": [
+    "熊猫",
+    "老虎",
+    "小鸟"
+   ],
+   "answer": "熊猫",
+   "skill": "reading_comprehension"
+  }
+ ]
+}
