@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
-(function () { var V = '9.3'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
-</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>写字本</title><link rel="stylesheet" href="study.css?v=9.3">
+(function () { var V = '9.4'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>写字本</title><link rel="stylesheet" href="study.css?v=9.4">
 <main>
 <header><a href="../chinese.html">‹ 返回</a><h1>✍️ 写字本 <small>Stroke order &amp; tracing</small></h1></header>
 <div class="card"><div class="mid">选一个字，看笔顺，再描红</div><p class="sm">描红在“汉字课堂”里完成。🖌️ 表示描过了；这里先列出最近学的字和该复习的字。</p></div>
@@ -8,7 +8,7 @@
 <h3 id="h2">🌱 学过的字</h3><div class="grid" id="known"></div>
 <h3>🔎 找别的字</h3><div class="card"><input id="q" maxlength="1" placeholder="输入一个汉字" style="font-size:30px;width:120px;text-align:center;border:3px solid #a9b9c4;border-radius:14px;padding:6px"> <button class="go" id="goBtn" style="font-size:20px">去写</button><div class="msg" id="qm"></div></div>
 </main>
-<script src="../js/forest-core.js?v=9.3"></script><script src="../lesson-data.js?v=9.3"></script><script src="study.js?v=9.3"></script>
+<script src="../js/forest-core.js?v=9.4"></script><script src="../lesson-data.js?v=9.4"></script><script src="study.js?v=9.4"></script>
 <script>
 const S=Study,F=S.F,$=id=>document.getElementById(id);
 const P=S.P(),today=S.today(),due=F.dueChars(P,today).filter(c=>S.D[c]);
