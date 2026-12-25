@@ -17,7 +17,7 @@
 
   // ---------- real, read-only state (Character Forest; this file never saves anything) ----------
   function readState() {
-    var s = { name: '', stars: null, streak: 0, due: null, route: null, adventure: 'start', chars: [], charsLabel: '今日汉字', book: false, game: false, books: 0, chefStars: null, stages: [0, 0, 0, 0], trees: 0, ok: false };
+    var s = { name: '', stars: null, streak: 0, due: null, route: null, adventure: 'start', chars: [], charsLabel: '今日汉字', book: false, game: false, books: 0, reads: 0, chefStars: null, stages: [0, 0, 0, 0], trees: 0, ok: false };
     try {
       if (typeof V2 === 'undefined' || !V2 || !V2.active || typeof ForestCore === 'undefined') return s;
       var p = V2.profiles[V2.active], pid = p.id, F = ForestCore, today = F.dateStr(), P = F.profile(F.load(localStorage), pid), sum = F.summary(P, today);
@@ -30,7 +30,7 @@
         s.charsLabel = '今日汉字';
       }
       var res = LS.get('zhBookResume', { byProfile: {} }).byProfile || {}, mine = res[pid] || {};
-      Object.keys(mine).forEach(function (b) { s.books++; if (sameDay(mine[b].updated)) s.book = true; });
+      Object.keys(mine).forEach(function (b) { var n = mine[b].reads || 0; s.reads += n; if (n) s.books++; if (sameDay(mine[b].updated)) s.book = true; });
       var g = (LS.get('zhGameLast', {})[pid] || {})['panda-chef'];
       if (g) { s.chefStars = g.stars; s.game = typeof g.date === 'string' && g.date.slice(0, 10) === fmt(new Date()); }
     } catch (e) { s.ok = false; }
@@ -44,7 +44,7 @@
     chef: function () { location.href = 'games/panda-chef/index.html'; },
     daily: function () { location.href = 'lesson.html'; },
     games: function () { setView('games', true); },
-    video: function () { if (typeof startActivity === 'function') startActivity('vplan'); },
+    video: function () { location.href = 'cinema.html'; },
     parent: function () { if (typeof v2OpenParent === 'function') v2OpenParent(); },
     home: function () { if (view !== 'home') setView('home', true); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   };
@@ -73,7 +73,7 @@
   }
   function achievements(s) {
     var T = ['🌰 种子', '🌱 发芽', '🌿 小树', '🌳 大树'];
-    var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['🌳 森林里的汉字', s.trees + ' 个']].concat(T.map(function (t, i) { return [t, s.stages[i] + ' 个']; })).concat([['📖 开始读过的绘本', s.books + ' 本'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']]);
+    var rows = [['⭐ 星星', s.stars == null ? '—' : s.stars], ['🔥 连续学习', s.streak + ' 天'], ['🌳 森林里的汉字', s.trees + ' 个']].concat(T.map(function (t, i) { return [t, s.stages[i] + ' 个']; })).concat([['📖 读完的绘本', s.books + ' 本，一共 ' + s.reads + ' 遍'], ['🐼 熊猫小厨师最近一次', s.chefStars == null ? '还没玩过' : s.chefStars + ' 颗星']]);
     panel('我的成就', rows.map(function (r) { var p = el('p'); p.append(el('b', r[0] + '：'), document.createTextNode(String(r[1]))); return p; })
       .concat([el('p', '汉字只有不看提示答对才会长大；答错不会掉级。', 'ph-note')]));
   }
@@ -191,27 +191,23 @@
     });
     if (!dlg.parentNode) document.body.append(dlg); if (!navBar.parentNode) document.body.append(navBar);
   }
+  /* every mini game with its own cover (home/assets/<img>.webp) */
+  var GAMES = [
+    ['chef', '熊猫小厨师', 'Panda Chef · 听力 · 词汇 · 数字', '听一听，做好吃的！', 'games/panda-chef/index.html'],
+    ['dragon', '声音小飞龙', 'Voice Dragon · 听指令 · 上下左右', '听一听，选一选，带小飞龙去冒险', 'games/voice-dragon/index.html'],
+    ['kart', '汉字赛车', 'Chinese Kart Racing · 听汉字 · 选车道', '听声音，选对车道，冲刺！', 'games/hanzi-kart/index.html'],
+    ['treasure', '汉字寻宝岛', 'Hanzi Treasure Island · 听线索 · 找宝箱', '跟着线索探险，找到六把钥匙！', 'games/hanzi-treasure/index.html'],
+    ['world', '熊猫乐园 3D', "Liam's World · 五个小岛", '跑、跳、开车、盖房子，还能在岛上玩所有小游戏！', 'world/index.html']];
   function drawGames(h, head, s) {
     var back = el('button', '‹ 返回首页', 'ph-backbtn'); back.type = 'button'; back.onclick = function () { setView('home', true); };
     var ban = el('section', '', 'ph-hero ph-gamehero'), im = el('img'); im.src = 'home/assets/games.webp'; im.alt = '冒险游戏岛';
     var cp = el('div', '', 'ph-copy'); cp.append(el('small', 'GAME ISLAND'), el('h1', '冒险游戏岛'), el('p', '在游戏里玩中文：听、认、数一数。', 'ph-note'));
     ban.append(im, cp);
-    var grid = el('section', '', 'ph-gamegrid'), a = el('a', '', 'ph-gamecard'); a.href = 'games/panda-chef/index.html';
-    var gi = el('img'); gi.src = 'home/assets/chef.webp'; gi.alt = '熊猫小厨师'; gi.loading = 'lazy';
-    var gd = el('div'); gd.append(el('strong', '熊猫小厨师'), el('small', 'Panda Chef · 听力 · 词汇 · 数字'), el('span', s.chefStars == null ? '还没玩过，快来试试！' : '上次得了 ' + s.chefStars + ' 颗星', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
-    a.append(gi, gd); grid.append(a);
-    var a2 = el('a', '', 'ph-gamecard'); a2.href = 'games/voice-dragon/index.html';
-    var gi2 = el('div', '🐲', 'ph-emoji'); var gd2 = el('div'); gd2.append(el('strong', '声音小飞龙'), el('small', 'Voice Dragon · 听指令 · 上下左右'), el('span', '听一听，选一选，带小飞龙去冒险', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
-    a2.append(gi2, gd2); grid.append(a2);
-    var a3 = el('a', '', 'ph-gamecard'); a3.href = 'games/hanzi-kart/index.html';
-    var gi3 = el('div', '🏎️', 'ph-emoji'); var gd3 = el('div'); gd3.append(el('strong', '汉字赛车'), el('small', 'Chinese Kart Racing · 听汉字 · 选车道'), el('span', '听声音，选对车道，冲刺！', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
-    a3.append(gi3, gd3); grid.append(a3);
-    var a4 = el('a', '', 'ph-gamecard'); a4.href = 'games/hanzi-treasure/index.html';
-    var gi4 = el('div', '🏝️', 'ph-emoji'); var gd4 = el('div'); gd4.append(el('strong', '汉字寻宝岛'), el('small', 'Hanzi Treasure Island · 听线索 · 找宝箱'), el('span', '跟着线索探险，找到六把钥匙！', 'ph-note'), el('b', '开始玩 ▶', 'ph-play'));
-    a4.append(gi4, gd4); grid.append(a4);
-    var a5 = el('a', '', 'ph-gamecard'); a5.href = 'world/index.html';
-    var gi5 = el('div', '🐼', 'ph-emoji'); var gd5 = el('div'); gd5.append(el('strong', '熊猫乐园 3D'), el('small', "Liam's World · 跑酷 · 开车 · 建造 · 找宠物"), el('span', '自由玩耍：跑、跳、开车、盖房子！', 'ph-note'));
-    a5.append(gi5, gd5); grid.append(a5);
+    var grid = el('section', '', 'ph-gamegrid');
+    GAMES.forEach(function (g) {
+      var a = el('a', '', 'ph-gamecard'), im2 = el('img'), d = el('div'); a.href = g[4]; im2.src = 'home/assets/' + g[0] + '.webp'; im2.alt = g[1]; im2.loading = 'lazy';
+      d.append(el('strong', g[1]), el('small', g[2]), el('span', g[0] === 'chef' && s.chefStars != null ? '上次得了 ' + s.chefStars + ' 颗星' : g[3], 'ph-note'), el('b', '开始玩 ▶', 'ph-play')); a.append(im2, d); grid.append(a);
+    });
     h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
   }
 

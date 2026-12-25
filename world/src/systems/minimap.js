@@ -7,6 +7,8 @@ import { RIDES } from '../zones/rides.js';
 import { STATION } from '../zones/learn.js';
 import { PLAY } from './play.js';
 import { ISLANDS, stationDoor } from './islands.js';
+import { ARCADE } from '../zones/arcade.js';
+import { HUNTS } from './hunt.js';
 export const PLACES = () => [
   { e: '🏠', n: '我家', x: -15, z: 0, i: 'home' }, { e: '🪞', n: '衣柜', x: -18.2, z: 3.6, i: 'home' }, { e: '🗄️', n: '储物柜', x: LOCKER.door[0], z: LOCKER.door[1], k: 'locker', i: 'home' },
   { e: '📖', n: '字亭', x: STATION.x, z: STATION.z, k: 'learn', i: 'home' }, { e: '🧱', n: '盖房子', x: 0, z: -15, i: 'home' },
@@ -15,6 +17,7 @@ export const PLACES = () => [
   ...Object.keys(RIDES).map(k => ({ e: RIDES[k].pic, n: RIDES[k].zh, x: RIDES[k].pad[0], z: RIDES[k].pad[1], k: 'ride', i: 'park' })),
   { e: '🎳', n: '保龄球', x: PLAY.bowl.x, z: PLAY.bowl.z, k: 'gate', i: 'park' }, { e: '🗼', n: '积木塔', x: PLAY.tower.x, z: PLAY.tower.z, k: 'gate', i: 'park' }, { e: '💥', n: '弹射炮', x: PLAY.cannon.x, z: PLAY.cannon.z, k: 'gate', i: 'park' },
   { e: '🌙', n: '月亮区', x: PLAY.moon.x, z: PLAY.moon.z, k: 'gate', i: 'park' }, { e: '🍌', n: '香蕉皮', x: PLAY.banana.x, z: PLAY.banana.z, k: 'gate', i: 'park' }, { e: '🛝', n: '滑梯', x: 16.9, z: -4.2, k: 'gate', i: 'park' },
+  ...Object.values(ARCADE).map(a => ({ e: '🎮', n: a.zh, x: a.door[0], z: a.door[1], k: 'game', i: a.island })), ...Object.keys(HUNTS).map(k => ({ e: HUNTS[k].pic, n: HUNTS[k].zh, x: HUNTS[k].x, z: HUNTS[k].z, k: 'hunt', i: k })),
   { e: '🚗', n: '小车', x: 27, z: 0, i: 'cars' }, { e: '🏃', n: '跑酷', x: 43.5, z: 0, far: true, i: 'home' },
 ];
 export function createMap({ $, W, st, getMe, getYaw, pets, story, isl }) {

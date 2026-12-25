@@ -25,7 +25,7 @@ try:
         pg.goto(URL+('?preview=1' if prev else '')); pg.click('#tWorld'); pg.wait_for_selector('#world h2'); return pg
     # --- library gating
     pg=new(hidden=True); chk('unpublished (awaiting-art) book hidden by default',pg.locator('.bk-card').count()==0 and '正在制作' in pg.inner_text('#world'))
-    chk('the mini books sit on the park page itself (no shelf tab)',pg.locator('#shelf .bk').count()==9)
+    chk('the old mini book shelf is gone',pg.locator('#shelf').count()==0 and '小小画本站' not in pg.content()); chk('unread books say so',pg.locator('.bk-reads.none').count()==pg.locator('.bk-card').count())
     pg.click('#tMake'); chk('personal photo maker tab still opens',pg.locator('#file').count()==1 and pg.locator('#maker').is_visible())
     # --- preview + missing art
     pg=new(hidden=True,prev=True); pg.wait_for_timeout(600); chk('?preview=1 shows an unpublished book',pg.locator('.bk-card').count()==1)

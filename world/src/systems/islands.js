@@ -4,11 +4,11 @@
    The ground colour / texture, sky tint, fog and clear colour change with the island, and so does the arrival point. */
 import { Color3, Color4, DynamicTexture, StandardMaterial, TransformNode } from '../bjs.js';
 export const ISLANDS = {
-  home: { zh: '熊猫家', py: 'xióng māo jiā', pic: '🏠', about: '家 · 字亭 · 衣柜 · 储物柜 · 跑酷', station: [14, 9], theme: { ground: ['#74bd62', '#8ad06f', '#5fa653'], sky: [1, 1, 1], fog: [.74, .9, .98], clear: [.62, .84, .96] } },
-  park: { zh: '游乐场岛', py: 'yóu lè chǎng dǎo', pic: '🎡', about: '游乐设施 · 字门 · 售票处', station: [0, 6], theme: { ground: ['#6fcf7a', '#8ee58a', '#4fbf6a', '#ffd166'], sky: [.9, 1, 1.15], fog: [.7, .88, 1], clear: [.55, .82, 1] } },
-  shops: { zh: '商店街', py: 'shāng diàn jiē', pic: '🛍️', about: '衣服店 · 玩具店', station: [-5, 6], theme: { ground: ['#e8d9c4', '#d9c6aa', '#f3e8d6', '#c9b79c'], sky: [1.15, .95, .85], fog: [1, .88, .8], clear: [.99, .82, .72] } },
-  candy: { zh: '糖果岛', py: 'táng guǒ dǎo', pic: '🍬', about: '小吃店 · 糖果树', station: [2, 8], theme: { ground: ['#ffc2dd', '#ffd9ea', '#ff9ec8', '#ffffff'], sky: [1.15, .9, 1.1], fog: [1, .85, .92], clear: [.99, .78, .9] } },
-  cars: { zh: '汽车岛', py: 'qì chē dǎo', pic: '🚗', about: '车行 · 开车 · 涂颜色', station: [10, 6], theme: { ground: ['#8b93a1', '#9aa2af', '#7a8290', '#d9dde5'], sky: [.9, .98, 1.1], fog: [.78, .86, .94], clear: [.66, .78, .92] } },
+  home: { zh: '熊猫家', py: 'xióng māo jiā', pic: '🏠', about: '种花 · 寻宝岛 · 汉字森林 · 跑酷', station: [14, 9], theme: { ground: ['#74bd62', '#8ad06f', '#5fa653'], sky: [1, 1, 1], fog: [.74, .9, .98], clear: [.62, .84, .96] } },
+  park: { zh: '游乐场岛', py: 'yóu lè chǎng dǎo', pic: '🎡', about: '小飞龙 · 跳跳闯关 · 电影院 · 游乐设施', station: [0, 6], theme: { ground: ['#6fcf7a', '#8ee58a', '#4fbf6a', '#ffd166'], sky: [.9, 1, 1.15], fog: [.7, .88, 1], clear: [.55, .82, 1] } },
+  shops: { zh: '商店街', py: 'shāng diàn jiē', pic: '🛍️', about: '超市 · 书店 · 翻牌 · 拆礼物', station: [-5, 6], theme: { ground: ['#e8d9c4', '#d9c6aa', '#f3e8d6', '#c9b79c'], sky: [1.15, .95, .85], fog: [1, .88, .8], clear: [.99, .82, .72] } },
+  candy: { zh: '糖果岛', py: 'táng guǒ dǎo', pic: '🍬', about: '小厨师 · 戳泡泡 · 接糖果', station: [2, 8], theme: { ground: ['#ffc2dd', '#ffd9ea', '#ff9ec8', '#ffffff'], sky: [1.15, .9, 1.1], fog: [1, .85, .92], clear: [.99, .78, .9] } },
+  cars: { zh: '汽车岛', py: 'qì chē dǎo', pic: '🚗', about: '汉字赛车 · 开车找字 · 车行', station: [10, 6], theme: { ground: ['#8b93a1', '#9aa2af', '#7a8290', '#d9dde5'], sky: [.9, .98, 1.1], fog: [.78, .86, .94], clear: [.66, .78, .92] } },
 };
 /* where you step off the train: south of the station door */
 export const arrival = id => { const s = ISLANDS[id].station; return { x: s[0], z: s[1] - 6.5 }; };

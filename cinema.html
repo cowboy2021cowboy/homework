@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh"><head>
+<script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
+(function () { var V = '9.6'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动画电影院</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#5a1f2b radial-gradient(ellipse at 50% -10%,#a2404b,#5a1f2b 65%);color:#fff6e6;font:17px/1.5 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.app{max-width:1080px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;padding:8px 0;background:linear-gradient(#7c2f3aee 70%,#7c2f3a00)}
+a{color:inherit;text-decoration:none}
+.home{background:#fff6e6;color:#5a1f2b;font-weight:700;font-size:18px;border-radius:16px;padding:11px 18px;white-space:nowrap}
+h1{font-size:26px;margin:0}h2{font-size:21px;margin:28px 0 12px}
+a:focus-visible,summary:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+.big{display:grid;grid-template-columns:1.5fr 1fr;background:#fff6e6;color:#43202a;border-radius:24px;overflow:hidden;margin-top:6px}
+.big img{width:100%;height:100%;min-height:210px;object-fit:cover;display:block}.big div{padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:flex-start}
+.big b{font-size:30px;line-height:1.2}
+.go{background:#c8323f;color:#fff;border-radius:16px;padding:12px 24px;font-size:20px;font-weight:700;margin-top:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#fff6e6;color:#43202a;border-radius:20px;overflow:hidden;display:block}.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.card div{padding:12px 16px 16px}.card b{display:block;font-size:20px}
+.tag{font-size:14px;font-weight:700;color:#17603a;background:#dcf5e3;border-radius:10px;padding:3px 10px;display:inline-block}
+.vid{display:flex;gap:12px;align-items:center;background:#fff6e6;color:#43202a;border-radius:16px;padding:12px 16px;font-weight:700}.vid i{font-style:normal;font-size:26px}
+.par{margin-top:30px;border-top:1px solid #ffffff40;padding-top:14px;font-size:15px}.par a{text-decoration:underline}
+@media(max-width:700px){.big{grid-template-columns:1fr}.big b{font-size:25px}h1{font-size:22px}.app{padding:8px 12px 30px}}
+</style></head><body><div class="app">
+<header><a class="home" href="chinese.html">‹ 返回首页</a><h1>动画电影院</h1></header>
+<main><a class="big" href="cartoons/supermarket-motion-premium/index.html"><img src="home/assets/film.webp" alt="乐乐和兔兔推着购物车逛超市"><div><b>熊猫去超市</b><span>乐乐第一次帮妈妈买东西！六集小故事，边看边答题，约 2 分半。</span><span class="tag" data-seen="panda-supermarket-premium" hidden></span><span class="go">▶ 开始看</span></div></a>
+<h2>更多动画</h2><div class="row">
+<a class="card" href="cartoons/panda-supermarket/index.html"><img src="cartoons/panda-supermarket/assets/scene1.webp" alt=""><div><b>认识水果</b>苹果、香蕉和西瓜 · 2 分半 <span class="tag" data-seen="panda-supermarket-01" hidden></span></div></a>
+<a class="card" href="cartoons/supermarket-v4/index.html"><img src="home/assets/market.webp" alt=""><div><b>我来当小顾客</b>自己称重、算钱、付款 · 互动故事 <span class="tag" data-seen="panda-supermarket-v4" hidden></span></div></a></div>
+<section id="mine" hidden><h2>我的视频</h2><div class="row" id="vids"></div></section>
+<p class="par">给家长：<a href="chinese.html?go=vplan">添加视频和学习计划</a></p></main></div>
+<script>
+{const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},pid=(get('zhV2',{})||{}).active,seen=(get('zhGameLast',{})[pid])||{};
+document.querySelectorAll('[data-seen]').forEach(e=>{const r=seen[e.dataset.seen];if(r){e.hidden=false;e.textContent=r.times>1?'看过 '+r.times+' 遍':'看过了'}});
+/* videos a parent added to the study plans */
+const box=document.getElementById('vids');let n=0;
+get('zhVSets',[]).forEach(p=>(p.videos||[]).forEach(v=>{if(!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(v.url||''))return;const a=document.createElement('a');a.className='vid';a.href=v.url;a.target='_blank';a.rel='noopener';const i=document.createElement('i');i.textContent='▶';a.append(i,document.createTextNode(v.title||p.title));box.append(a);n++}));
+document.getElementById('mine').hidden=!n}
+</script></body></html>

@@ -83,3 +83,9 @@ Real multiplayer (needs a backend + parent approval; `net.js` is the seam), glTF
 - Content: home = house, plaza, 字亭, locker, wardrobe, build pad, pets, Obby; park = 6 stations + 字门 + rides + ticket booth; shops = clothes + toys; candy = snack shop; cars = garage + cars. `SHOPS[id].island` decides; guards in `main.js` make gates/rides/learn/pickups/checkpoints/cars/locker/wardrobe/signs act only on their own island; `play.update(.., zone)` keeps the yard toys alive at home only.
 - Coins: only learning pays (hear-and-find round, 字门, saying a character, speaking challenge, the three learning story steps = +3). Stars, rides, shopping, driving and the other story steps pay nothing; chapters pay no bonus.
 - Story goals carry `isl`; a goal on another island makes the map point to the station ("车站 → 游乐场岛").
+
+## v9.5: busy islands
+- `zones/arcade.js` + `systems/arcade.js`: 11 game houses (every mini game, the cinema, the book shop and the Character Forest) on the island where they belong, cover picture on the front (`home/assets/<img>.webp`). The ring at the door asks; the game opens in a same-origin iframe on top of the park and the 3D loop stops. Links to `chinese.html` / `cinema.html` inside the game close it; mini games of the main app open with `chinese.html?go=<id>` and their `showMenu` is redirected.
+- `systems/hunt.js`: one hear-and-find game per island (种花 抓气球 拆礼物 接糖果 开车找字), 6 rounds. Evidence and coin rules are the same as the 字亭.
+- `systems/tasks.js`: daily card with five tasks per island, 6 things to find (counted aloud), two friends with two sentences each, the train. Saved as `tasks: {d, done, found, met}` and `stamps`; a new day starts a new card. Deeds only, never Forest evidence. All five = a stamp on the travel map.
+- `islandDecor.js` keeps decoration away from all of these. Test: `tests/islands.e2e.py`.

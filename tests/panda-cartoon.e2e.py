@@ -51,8 +51,8 @@ with sync_playwright() as p:
     except Exception: chk('real Chromium phone-size: loads',False)
     ctx.close()
     # entry from the Video Study Plan page
-    ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/chinese.html'); pg.wait_for_timeout(800)
-    pg.evaluate("startActivity('vplan')"); pg.wait_for_timeout(300); chk('video plan page links to the cartoon',pg.locator('#vplan a[href="cartoons/panda-supermarket/index.html"]').count()==1)
-    pg.click('#vplan a[href="cartoons/panda-supermarket/index.html"]'); pg.wait_for_timeout(600); chk('card opens the cartoon',pg.url.endswith('panda-supermarket/index.html') and pg.is_visible('#start')); ctx.close()
+    ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/cinema.html'); pg.wait_for_timeout(800)
+    chk('cinema page links to the cartoon',pg.locator('main a[href="cartoons/panda-supermarket/index.html"]').count()==1)
+    pg.click('main a[href="cartoons/panda-supermarket/index.html"]'); pg.wait_for_timeout(600); chk('card opens the cartoon',pg.url.endswith('panda-supermarket/index.html') and pg.is_visible('#start')); ctx.close()
     b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
