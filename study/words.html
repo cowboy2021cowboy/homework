@@ -1,22 +1,22 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
-(function () { var V = '9.5'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
-</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>词语小屋</title><link rel="stylesheet" href="study.css?v=9.5">
+(function () { var V = '9.6'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>词语小屋</title><link rel="stylesheet" href="study.css?v=9.6">
 <main>
 <header><a href="../chinese.html">‹ 返回</a><h1>🏡 词语小屋 <small>Words &amp; sentences</small></h1><span class="pill" id="score">0 / 0</span></header>
 <div class="tab" id="tabs"><button data-m="build" class="on">🧩 用字组词</button><button data-m="cloze">✏️ 句子填空</button><button data-m="order">🔀 排成句子</button></div>
-<div class="bar"><i id="prog"></i></div>
+<div class="bar"><i id="prog"></i></div><div style="text-align:right"><button id="lvl" style="font-size:14px;padding:4px 10px"></button></div>
 <section class="card" id="stage"></section>
 <p class="sm" style="text-align:center">这里练的是“词语怎么用”：只是练习，不计入汉字森林的掌握。 Practice only.</p>
 </main>
-<script src="../js/forest-core.js?v=9.5"></script><script src="../lesson-data.js?v=9.5"></script><script src="../js/sentence-data.js?v=9.5"></script><script src="study.js?v=9.5"></script>
+<script src="../js/forest-core.js?v=9.6"></script><script src="../lesson-data.js?v=9.6"></script><script src="../js/sentence-data.js?v=9.6"></script><script src="study.js?v=9.6"></script>
 <script>
 const S=Study,$=id=>document.getElementById(id),ROUNDS=8;
-let mode='build',round=0,ok=0,done=false,known=new Set();
+let mode='build',round=0,ok=0,done=false,known=new Set(),hard=false;
 try{S.known().forEach(c=>known.add(c))}catch(e){}
 const isW=t=>S.hasZh(t);
 /* sentences first that use characters this child already met */
 function sentencePool(minTok,maxTok){
-  const all=window.SDATA.filter(s=>{const n=s[0].filter(isW).length;return n>=minTok&&n<=maxTok});
+  const all=window.SDATA.filter(s=>{const n=s[0].filter(isW).length;return n>=minTok&&n<=maxTok&&(hard||s[0].join('').length<=10)});
   const score=s=>{const cs=[...s[0].join('')].filter(S.hasZh);return cs.length?cs.filter(c=>known.has(c)).length/cs.length:0};
   const sc=all.map(s=>[score(s),s]).sort((a,b)=>b[0]-a[0]);
   const top=sc.filter(x=>x[0]>=.6).map(x=>x[1]);return top.length>=ROUNDS?top:sc.slice(0,Math.max(ROUNDS*3,top.length)).map(x=>x[1]);
@@ -29,8 +29,9 @@ let deck=[];
 function setup(){
   round=0;ok=0;done=false;
   if(mode==='build'){deck=S.shuffle(wordsPool()).slice(0,ROUNDS)}
-  else if(mode==='cloze'){deck=S.shuffle(sentencePool(3,6)).slice(0,ROUNDS)}
-  else{deck=S.shuffle(sentencePool(3,5)).slice(0,ROUNDS)}
+  else if(mode==='cloze'){deck=S.shuffle(hard?sentencePool(4,6):sentencePool(2,4)).slice(0,ROUNDS)}
+  else{deck=S.shuffle(hard?sentencePool(4,6):sentencePool(2,4)).slice(0,ROUNDS)}
+  $('lvl').textContent=hard?'😀 简单一点':'💪 难一点';$('lvl').style.display=mode==='build'?'none':'';
   show();
 }
 function head(){$('score').textContent=ok+' / '+round;$('prog').style.width=(round/ROUNDS*100)+'%'}
@@ -67,23 +68,22 @@ function showCloze(){
   $('o').appendChild(opts([ans].concat(bad),ans,t=>'<span style="font-size:30px">'+S.esc(t)+'</span>',first=>{
     if(first)ok++;$('bl').style.color='#2e9d4f';$('bl').style.borderColor='#2e9d4f';S.say(toks.join(''));$('msg').innerHTML='<div class="sm">'+S.esc(s[1].filter(Boolean).join(' '))+'</div>';head();next(2300)}));
 }
-/* 3 order tiles into a sentence */
+/* 3 order tiles into a sentence: listen first, tap the words one by one; a wrong tile just bounces back (easy mode also gives the first word) */
 function showOrder(){
-  const s=deck[round],toks=s[0].filter(isW),punct=s[0].filter(t=>!isW(t)).join('');
-  let order=S.shuffle(toks);if(toks.length>1&&order.join('')===toks.join(''))order=order.reverse();
-  $('stage').innerHTML='<div class="sm">点一点，把词语排成句子</div><div class="sm">'+S.esc(s[2])+'</div><div class="tiles" id="slots"></div><div class="tiles" id="pool"></div><div class="msg" id="msg"></div><button id="reset">↺ 重来</button>';
-  let placed=[],tried=false,locked=false;
+  const s=deck[round],toks=s[0].filter(isW),pyOf=s[0].map((t,i)=>[t,s[1][i]]).filter(x=>isW(x[0])).map(x=>x[1]),punct=s[0].filter(t=>!isW(t)).join('');
+  let order=toks.map((t,i)=>i);order=S.shuffle(order);if(toks.length>1&&order.every((v,k)=>v===k))order.reverse();
+  $('stage').innerHTML='<div class="sm">先听一听，再按顺序点词语</div><button id="hear" class="go" style="font-size:18px;padding:6px 14px">🔊 听句子</button><div class="sm" style="margin-top:6px">'+S.esc(s[2])+'</div><div class="tiles" id="slots"></div><div class="tiles" id="pool"></div><div class="msg" id="msg"></div>';
+  let n=hard?0:1,wrong=false,locked=false;            // easy: first word is already in place
   function draw(){
-    $('slots').innerHTML='';toks.forEach((_,i)=>{const d=document.createElement('div');d.className='slot'+(placed[i]!==undefined?' f':'');d.textContent=placed[i]!==undefined?order[placed[i]]:'';$('slots').appendChild(d)});
-    $('pool').innerHTML='';order.forEach((t,i)=>{if(placed.indexOf(i)>=0)return;const b=document.createElement('button');b.className='tile';b.textContent=t;b.onclick=()=>{if(locked)return;placed.push(i);S.say(t,.8);draw();check()};$('pool').appendChild(b)});
+    $('slots').innerHTML='';toks.forEach((t,i)=>{const d=document.createElement('div');d.className='slot'+(i<n?' f':'');d.innerHTML=i<n?S.esc(t)+'<small style="display:block;font-size:11px;opacity:.7;margin-left:6px">'+S.esc(pyOf[i])+'</small>':'';if(i<n){d.style.flexDirection='column'}$('slots').appendChild(d)});
+    $('pool').innerHTML='';order.forEach(k=>{if(k<n)return;const b=document.createElement('button');b.className='tile';b.innerHTML=S.esc(toks[k])+'<br><small style="font-size:11px;opacity:.7">'+S.esc(pyOf[k])+'</small>';b.onclick=()=>{if(locked)return;S.say(toks[k],.8);if(k===n){n++;$('msg').textContent='';draw();if(n>=toks.length)win()}else{wrong=true;b.classList.add('no');$('msg').textContent='不是这个，再找一找～';setTimeout(()=>b.classList.remove('no'),500)}};$('pool').appendChild(b)});
   }
-  function check(){
-    if(placed.length<toks.length)return;const got=placed.map(i=>order[i]).join('');
-    if(got===toks.join('')){locked=true;if(!tried)ok++;[].forEach.call($('slots').children,x=>x.style.background='#d6f5dc');S.say(toks.join('')+punct);reveal(s[0].join(''),s[1].filter(Boolean).join(' '),s[2]);head();next(2600)}
-    else{tried=true;$('msg').textContent='顺序不对，再试一次～';setTimeout(()=>{placed=[];$('msg').textContent='';draw()},900)}
-  }
-  $('reset').onclick=()=>{if(locked)return;placed=[];draw()};draw();
+  function win(){locked=true;if(!wrong)ok++;[].forEach.call($('slots').children,x=>x.style.background='#d6f5dc');setTimeout(()=>S.say(toks.join('')+punct),300);reveal(s[0].join(''),s[1].filter(Boolean).join(' '),s[2]);head();next(2800)}
+  $('hear').onclick=()=>S.say(s[0].join(''));
+  draw();setTimeout(()=>S.say(s[0].join('')),350);
+  if(toks.length-n<=0)win();
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;[].forEach.call($('tabs').children,x=>x.classList.toggle('on',x===b));setup()};
+$('lvl').onclick=()=>{hard=!hard;setup()};
 setup();
 </script></html>

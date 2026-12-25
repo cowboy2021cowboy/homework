@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
-(function () { var V = '9.5'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
-</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日复习</title><link rel="stylesheet" href="study.css?v=9.5">
+(function () { var V = '9.6'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日复习</title><link rel="stylesheet" href="study.css?v=9.6">
 <main>
 <header><a href="../chinese.html">‹ 返回</a><h1>🔔 每日复习 <small>5-minute daily review</small></h1><span class="pill" id="stars">⭐ 0</span></header>
 <div class="bar"><i id="prog"></i></div>
@@ -8,10 +8,10 @@
 <section class="card hide" id="q"><div class="sm" id="qHint"></div><div class="big" id="qBig"></div><button id="qSay" class="go" style="margin-top:6px">🔊 听一听</button><div class="opts c3" id="opts"></div><div class="msg" id="msg"></div></section>
 <section class="card hide" id="end"></section>
 </main>
-<script src="../js/forest-core.js?v=9.5"></script><script src="../lesson-data.js?v=9.5"></script><script src="study.js?v=9.5"></script>
+<script src="../js/forest-core.js?v=9.6"></script><script src="../lesson-data.js?v=9.6"></script><script src="study.js?v=9.6"></script>
 <script>
 const S=Study,F=S.F,$=id=>document.getElementById(id);
-const N=8;let Q=[],qi=0,got=0,okFirst=0,stars=0,tried=false,cur=null,tom=0;
+const N=8;let Q=[],qi=0,got=0,okFirst=0,stars=0,tried=false,cur=null,tom=0,missed=[];
 function pool(){
   const st=S.load(),P=S.P(st),today=S.today(),due=F.dueChars(P,today).filter(c=>S.D[c]);
   const rank=c=>{const t=P.trees[c],ks=Object.keys(t.skills);let bad=0;ks.forEach(k=>{if(t.skills[k].last==='incorrect'||t.skills[k].last==='hinted')bad++});return [bad?0:1,F.treeStage(t).stage,t.first]};
@@ -49,7 +49,7 @@ function pickOpt(b,k){
     [].forEach.call($('opts').children,x=>x.disabled=true);
     setTimeout(()=>{qi++;qi>=Q.length?finish():ask()},tried?1300:900);
   }else{
-    b.classList.add('no');b.disabled=true;if(!tried){tried=true;S.record(c,skill,'incorrect')}
+    b.classList.add('no');b.disabled=true;if(!tried){tried=true;S.record(c,skill,'incorrect');if(missed.indexOf(c)<0)missed.push(c)}
     $('msg').textContent='再想一想～';
   }
 }
@@ -57,7 +57,7 @@ function finish(){
   $('q').classList.add('hide');$('prog').style.width='100%';$('end').classList.remove('hide');
   const st=S.load(),P=S.P(st),tomorrow=F.dueChars(P,F.addDays(S.today(),1)).length;
   S.last('daily-review',{stars:stars,n:Q.length,ok:okFirst});
-  $('end').innerHTML='<div class="big">'+(okFirst>=Q.length*.75?'🌳':okFirst>=Q.length/2?'🌿':'🌱')+'</div><div class="mid">复习完成！</div><p>第一次就答对 <b>'+okFirst+' / '+Q.length+'</b> · 得到 ⭐ '+stars+'</p><p class="sm">明天会和 '+tomorrow+' 个字再见面。</p><a class="btn" style="text-decoration:none;display:inline-block;padding:10px 16px" href="../chinese.html">回首页</a> <button class="go" onclick="location.reload()">再来一轮</button>';
+  $('end').innerHTML='<div class="big">'+(okFirst>=Q.length*.75?'🌳':okFirst>=Q.length/2?'🌿':'🌱')+'</div><div class="mid">复习完成！</div><p>第一次就答对 <b>'+okFirst+' / '+Q.length+'</b> · 得到 ⭐ '+stars+'</p><p class="sm">明天会和 '+tomorrow+' 个字再见面。</p>'+(missed.length?'<p class="sm">这几个字再看看笔顺、描一描 ✍️</p><div class="grid" style="margin:8px 0">'+missed.map(c=>'<a class="cell" href="../lesson.html?c='+encodeURIComponent(c)+'&s=1"><b>'+c+'</b><small>'+S.esc(S.D[c].p)+'</small></a>').join('')+'</div>':'')+'<a class="btn" style="text-decoration:none;display:inline-block;padding:10px 16px" href="../chinese.html">回首页</a> <button class="go" onclick="location.reload()">再来一轮</button>';
 }
 start();
 </script></html>
