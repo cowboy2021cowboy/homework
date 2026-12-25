@@ -3264,7 +3264,7 @@ function foldProfiles() {
     Object.keys(f.aliases).forEach(old => {
       const to = V2Core.resolve(f.aliases, old); if (to === old) return;
       if (st.byProfile[old]) { const moved = st.byProfile[old]; delete st.byProfile[old]; st = ForestCore.merge(st, { v: 1, byProfile: { [to]: moved } }); changed = true; }
-      const w = localStorage.getItem('liam-world-v7:' + old); if (w && localStorage.getItem('liam-world-v7:' + to) === null) lsPut('liam-world-v7:' + to, w);
+      const w = localStorage.getItem('liam-world-v7:' + old); if (w) lsPut('liam-world-v7:' + to, mergeWorld(lsGet('liam-world-v7:' + to), lsGet('liam-world-v7:' + old)));   // coins, pets and outfits from both devices
       ['zhBookResume', 'zhGameLast'].forEach(k => { const o = lsGet(k), m = k === 'zhBookResume' ? o && o.byProfile : o; if (m && m[old]) { m[to] = Object.assign({}, m[old], m[to]); delete m[old]; lsPut(k, o); } });
     });
     if (changed) lsPut('zhForest', st);
