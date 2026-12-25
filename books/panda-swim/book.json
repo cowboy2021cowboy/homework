@@ -1,0 +1,634 @@
+{
+ "schemaVersion": 1,
+ "id": "panda-swim",
+ "title": "小熊猫学游泳",
+ "titleEnglish": "Little Panda Learns to Swim",
+ "theme": "sports",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "夏天",
+  "热",
+  "游泳",
+  "小熊猫",
+  "怕",
+  "妈妈",
+  "别怕",
+  "水",
+  "凉",
+  "手",
+  "脚",
+  "游",
+  "会",
+  "好玩"
+ ],
+ "targetCharacters": [
+  "夏",
+  "天",
+  "热",
+  "游",
+  "泳",
+  "小",
+  "熊",
+  "猫",
+  "怕",
+  "妈",
+  "别",
+  "水",
+  "凉",
+  "手",
+  "脚",
+  "会",
+  "好",
+  "玩"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "夏天太阳很大，天气很热",
+   "text": "夏天到了，天气很热。",
+   "pinyin": "Xià tiān dào le， tiān qì hěn rè。",
+   "english": "Summer is here. The weather is very hot.",
+   "segments": [
+    "夏天",
+    "到",
+    "了",
+    "，",
+    "天气",
+    "很",
+    "热",
+    "。"
+   ],
+   "words": [
+    "夏天",
+    "到",
+    "了",
+    "天气",
+    "很",
+    "热"
+   ],
+   "targetCharacters": [
+    "夏",
+    "天",
+    "热"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "夏天",
+     "pinyin": "xià tiān",
+     "english": "summer",
+     "x": 0.7,
+     "y": 0.24
+    },
+    {
+     "id": "h01",
+     "word": "热",
+     "pinyin": "rè",
+     "english": "hot",
+     "x": 0.3,
+     "y": 0.42
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "小熊猫想去游泳",
+   "text": "小熊猫想去游泳。",
+   "pinyin": "Xiǎo xióng māo xiǎng qù yóu yǒng。",
+   "english": "Little Panda wants to go swimming.",
+   "segments": [
+    "小熊猫",
+    "想",
+    "去",
+    "游泳",
+    "。"
+   ],
+   "words": [
+    "小熊猫",
+    "想",
+    "去",
+    "游泳"
+   ],
+   "targetCharacters": [
+    "游",
+    "泳",
+    "小",
+    "熊",
+    "猫"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "游泳",
+     "pinyin": "yóu yǒng",
+     "english": "swim",
+     "x": 0.7,
+     "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "小熊猫",
+     "pinyin": "xiǎo xióng māo",
+     "english": "little panda",
+     "x": 0.3,
+     "y": 0.62
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "小熊猫不会游泳，有点怕",
+   "text": "他不会游泳，有点怕。",
+   "pinyin": "Tā bù huì yóu yǒng， yǒu diǎn pà。",
+   "english": "He can't swim. He is a bit scared.",
+   "segments": [
+    "他",
+    "不",
+    "会",
+    "游泳",
+    "，",
+    "有点",
+    "怕",
+    "。"
+   ],
+   "words": [
+    "他",
+    "不",
+    "会",
+    "游泳",
+    "有点",
+    "怕"
+   ],
+   "targetCharacters": [
+    "怕",
+    "游",
+    "泳"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "怕",
+     "pinyin": "pà",
+     "english": "afraid",
+     "x": 0.36,
+     "y": 0.32
+    },
+    {
+     "id": "h01",
+     "word": "游泳",
+     "pinyin": "yóu yǒng",
+     "english": "swim",
+     "x": 0.7,
+     "y": 0.78
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "熊猫妈妈在旁边鼓励",
+   "text": "妈妈说：“别怕，我在这里。”",
+   "pinyin": "Mā mā shuō：“ bié pà， wǒ zài zhè lǐ。”",
+   "english": "Mom says: \"Don't be afraid. I am here.\"",
+   "segments": [
+    "妈妈",
+    "说",
+    "：",
+    "“",
+    "别",
+    "怕",
+    "，",
+    "我",
+    "在",
+    "这里",
+    "。",
+    "”"
+   ],
+   "words": [
+    "妈妈",
+    "说",
+    "别",
+    "怕",
+    "我",
+    "在",
+    "这里"
+   ],
+   "targetCharacters": [
+    "妈",
+    "别",
+    "怕"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "mā mā",
+     "english": "mom",
+     "x": 0.62,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "别怕",
+     "pinyin": "bié pà",
+     "english": "don't be afraid",
+     "x": 0.46,
+     "y": 0.32
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "小熊猫进了水里，水很凉",
+   "text": "小熊猫下水了，水很凉。",
+   "pinyin": "Xiǎo xióng māo xià shuǐ le， shuǐ hěn liáng。",
+   "english": "Little Panda gets in the water. The water is cool.",
+   "segments": [
+    "小熊猫",
+    "下",
+    "水",
+    "了",
+    "，",
+    "水",
+    "很",
+    "凉",
+    "。"
+   ],
+   "words": [
+    "小熊猫",
+    "下",
+    "水",
+    "了",
+    "水",
+    "很",
+    "凉"
+   ],
+   "targetCharacters": [
+    "水",
+    "凉"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "水",
+     "pinyin": "shuǐ",
+     "english": "water",
+     "x": 0.5,
+     "y": 0.86
+    },
+    {
+     "id": "h01",
+     "word": "凉",
+     "pinyin": "liáng",
+     "english": "cool",
+     "x": 0.24,
+     "y": 0.42
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "小熊猫用手和脚划水",
+   "text": "他用手和脚，一下，一下。",
+   "pinyin": "Tā yòng shǒu hé jiǎo， yī xià， yī xià。",
+   "english": "He uses his hands and feet, one stroke, another stroke.",
+   "segments": [
+    "他",
+    "用",
+    "手",
+    "和",
+    "脚",
+    "，",
+    "一下",
+    "，",
+    "一下",
+    "。"
+   ],
+   "words": [
+    "他",
+    "用",
+    "手",
+    "和",
+    "脚",
+    "一下",
+    "一下"
+   ],
+   "targetCharacters": [
+    "手",
+    "脚"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "手",
+     "pinyin": "shǒu",
+     "english": "hand",
+     "x": 0.26,
+     "y": 0.44
+    },
+    {
+     "id": "h01",
+     "word": "脚",
+     "pinyin": "jiǎo",
+     "english": "foot",
+     "x": 0.76,
+     "y": 0.48
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "小熊猫学会游泳了",
+   "text": "小熊猫会游了！",
+   "pinyin": "Xiǎo xióng māo huì yóu le！",
+   "english": "Little Panda can swim now!",
+   "segments": [
+    "小熊猫",
+    "会",
+    "游",
+    "了",
+    "！"
+   ],
+   "words": [
+    "小熊猫",
+    "会",
+    "游",
+    "了"
+   ],
+   "targetCharacters": [
+    "游",
+    "会"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "游",
+     "pinyin": "yóu",
+     "english": "swim",
+     "x": 0.5,
+     "y": 0.58
+    },
+    {
+     "id": "h01",
+     "word": "会",
+     "pinyin": "huì",
+     "english": "can",
+     "x": 0.64,
+     "y": 0.58
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "小熊猫开心地说游泳真好玩",
+   "text": "他说：“游泳真好玩！”",
+   "pinyin": "Tā shuō：“ yóu yǒng zhēn hǎo wán！”",
+   "english": "He says: \"Swimming is so much fun!\"",
+   "segments": [
+    "他",
+    "说",
+    "：",
+    "“",
+    "游泳",
+    "真",
+    "好玩",
+    "！",
+    "”"
+   ],
+   "words": [
+    "他",
+    "说",
+    "游泳",
+    "真",
+    "好玩"
+   ],
+   "targetCharacters": [
+    "好",
+    "玩",
+    "游",
+    "泳"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "好玩",
+     "pinyin": "hǎo wán",
+     "english": "fun",
+     "x": 0.5,
+     "y": 0.58
+    },
+    {
+     "id": "h01",
+     "word": "游泳",
+     "pinyin": "yóu yǒng",
+     "english": "swim",
+     "x": 0.5,
+     "y": 0.86
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "夏天",
+    "到",
+    "了",
+    "天气",
+    "很",
+    "热"
+   ],
+   "answer": [
+    "夏天",
+    "到",
+    "了",
+    "天气",
+    "很",
+    "热"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小熊猫",
+    "想",
+    "去",
+    "游泳"
+   ],
+   "answer": [
+    "小熊猫",
+    "想",
+    "去",
+    "游泳"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "他",
+    "不",
+    "会",
+    "游泳",
+    "有点",
+    "怕"
+   ],
+   "answer": [
+    "他",
+    "不",
+    "会",
+    "游泳",
+    "有点",
+    "怕"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "妈妈",
+    "说",
+    "别",
+    "怕",
+    "我",
+    "在",
+    "这里"
+   ],
+   "answer": [
+    "妈妈",
+    "说",
+    "别",
+    "怕",
+    "我",
+    "在",
+    "这里"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小熊猫",
+    "下",
+    "水",
+    "了",
+    "水",
+    "很",
+    "凉"
+   ],
+   "answer": [
+    "小熊猫",
+    "下",
+    "水",
+    "了",
+    "水",
+    "很",
+    "凉"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "他",
+    "用",
+    "手",
+    "和",
+    "脚",
+    "一下",
+    "一下"
+   ],
+   "answer": [
+    "他",
+    "用",
+    "手",
+    "和",
+    "脚",
+    "一下",
+    "一下"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小熊猫",
+    "会",
+    "游",
+    "了"
+   ],
+   "answer": [
+    "小熊猫",
+    "会",
+    "游",
+    "了"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "他",
+    "说",
+    "游泳",
+    "真",
+    "好玩"
+   ],
+   "answer": [
+    "他",
+    "说",
+    "游泳",
+    "真",
+    "好玩"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "天气怎么样？",
+   "options": [
+    "很热",
+    "很冷",
+    "下雨"
+   ],
+   "answer": "很热",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "谁在旁边帮他？",
+   "options": [
+    "妈妈",
+    "老师",
+    "小鸟"
+   ],
+   "answer": "妈妈",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "最后，小熊猫会什么？",
+   "options": [
+    "游泳",
+    "唱歌",
+    "开车"
+   ],
+   "answer": "游泳",
+   "skill": "reading_comprehension"
+  }
+ ]
+}

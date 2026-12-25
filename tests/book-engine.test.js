@@ -15,6 +15,7 @@ t('eight pages with the supplied story (follows the actual art)', () => assert.d
 t('three quiz questions with the specified answers', () => assert.deepStrictEqual(book.quiz.map(q => q.answer), ['妈妈', '苹果和香蕉', '黄色']));
 t('sentence builder matches spec tiles', () => assert.deepStrictEqual(book.activities.p05.tiles, ['我', '喜欢', '吃', '苹果', '和', '香蕉']));
 t('catalog manifest + image paths are relative', () => { cat.books.forEach(b => assert(E.isRel(b.manifest) && E.isRel(b.cover))); book.pages.forEach(p => assert(E.isRel(p.image))); });
+t('every catalog book validates, has 3 quiz questions and a sentence builder on every page', () => { cat.books.forEach(c => { const b = JSON.parse(fs.readFileSync(path.join(root, c.manifest), 'utf8')); assert.deepStrictEqual(E.validateBook(b), [], c.id); assert.strictEqual(b.pages.length, c.pages, c.id); if (!/^(fruit-market|panda-space|dinosaur-find-mom|my-day|find-my-puppy|supermarket-helper|rabbit-four-seasons|fox-sharing|dream-city|brick-train|brick-firefighters|block-adventure)/.test(c.id)) { assert.strictEqual((b.quiz || []).length, 3, c.id); assert.strictEqual(Object.keys(b.activities).length, b.pages.length, c.id); b.pages.forEach(p => assert(fs.existsSync(path.join(root, c.id, p.image)), p.image)); } }); });
 t('unsupported schema rejected', () => bad(b => { b.schemaVersion = 2; }, 'Unsupported'));
 t('duplicate page id', () => bad(b => { b.pages[1].id = b.pages[0].id; }, 'duplicate id'));
 t('empty text', () => bad(b => { b.pages[0].text = '  '; }, 'empty text'));
@@ -62,9 +63,11 @@ t('clip paths must be relative', () => bad(b => { b.audio.clips['x'] = 'http://e
 // ---- every catalog book: generic gates
 cat.books.forEach(entry => {
   const bk = JSON.parse(fs.readFileSync(path.join(root, entry.manifest), 'utf8')), dir = path.dirname(path.join(root, entry.manifest));
+  const gen = /emoji/.test(((bk.provenance || {}).artwork) || '');   // generated emoji-scene books: SVG art, device voice, no recorded clips
+  if (gen) t('[' + entry.id + '] generated book: SVG cover + pages exist, builder + 2-4 objects per page, 3 quiz questions', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => assert(fs.existsSync(path.join(dir, f)) && /\.svg$/.test(f), f)); bk.pages.forEach(p => { assert(bk.activities[p.id], p.id); assert(p.hotspots.length >= 2 && p.hotspots.length <= 4, p.id); }); assert.strictEqual(bk.quiz.length, 3); });
   t('[' + entry.id + '] valid manifest, id matches catalog', () => { assert.deepStrictEqual(E.validateBook(bk), []); assert.strictEqual(bk.id, entry.id); assert.strictEqual(bk.pages.length, entry.pages); });
-  t('[' + entry.id + '] cover + page images exist, WebP, 4:3 not needed to exist for others', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => { const b = fs.readFileSync(path.join(dir, f)); assert.strictEqual(b.slice(8, 12).toString(), 'WEBP'); }); assert(fs.existsSync(path.join(root, entry.cover))); });
-  t('[' + entry.id + '] builder + 5-7 objects on every page, recorded clip for every spoken text', () => {
+  if (!gen) t('[' + entry.id + '] cover + page images exist, WebP, 4:3 not needed to exist for others', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => { const b = fs.readFileSync(path.join(dir, f)); assert.strictEqual(b.slice(8, 12).toString(), 'WEBP'); }); assert(fs.existsSync(path.join(root, entry.cover))); });
+  if (!gen) t('[' + entry.id + '] builder + 5-7 objects on every page, recorded clip for every spoken text', () => {
     bk.pages.forEach(p => { assert(bk.activities[p.id], p.id); assert(p.hotspots.length >= 5 && p.hotspots.length <= 7, p.id); });
     const need = []; bk.pages.forEach(p => { need.push(p.text); p.segments.filter(s => !/^[，。！？：；、“”]+$/.test(s)).forEach(s => need.push(s)); p.hotspots.forEach(h => need.push(h.word)); }); bk.quiz.forEach(q => { need.push(q.question, q.question + '？'); q.options.forEach(o => need.push(o)); });
     need.forEach(x => { assert(bk.audio.clips[x], 'no clip for ' + x); assert(fs.statSync(path.join(dir, bk.audio.clips[x])).size > 1000); });

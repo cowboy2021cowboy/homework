@@ -1,0 +1,659 @@
+{
+ "schemaVersion": 1,
+ "id": "cross-the-road",
+ "title": "过马路",
+ "titleEnglish": "Crossing the Road",
+ "theme": "safety",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "妈妈",
+  "商店",
+  "马路",
+  "车",
+  "红灯",
+  "不走",
+  "等",
+  "站",
+  "绿灯",
+  "停",
+  "左边",
+  "右边",
+  "走",
+  "苹果"
+ ],
+ "targetCharacters": [
+  "妈",
+  "商",
+  "店",
+  "马",
+  "路",
+  "车",
+  "红",
+  "灯",
+  "不",
+  "走",
+  "等",
+  "站",
+  "绿",
+  "停",
+  "左",
+  "边",
+  "右",
+  "苹",
+  "果"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "妈妈和我去商店",
+   "text": "我和妈妈去商店。",
+   "pinyin": "Wǒ hé mā mā qù shāng diàn。",
+   "english": "Mom and I go to the store.",
+   "segments": [
+    "我",
+    "和",
+    "妈妈",
+    "去",
+    "商店",
+    "。"
+   ],
+   "words": [
+    "我",
+    "和",
+    "妈妈",
+    "去",
+    "商店"
+   ],
+   "targetCharacters": [
+    "妈",
+    "商",
+    "店"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "妈妈",
+     "pinyin": "mā mā",
+     "english": "mom",
+     "x": 0.28,
+     "y": 0.68
+    },
+    {
+     "id": "h01",
+     "word": "商店",
+     "pinyin": "shāng diàn",
+     "english": "store",
+     "x": 0.78,
+     "y": 0.56
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "马路上有很多车",
+   "text": "前面有一条马路，有很多车。",
+   "pinyin": "Qián miàn yǒu yī tiáo mǎ lù， yǒu hěn duō chē。",
+   "english": "There is a road ahead with many cars.",
+   "segments": [
+    "前面",
+    "有",
+    "一",
+    "条",
+    "马路",
+    "，",
+    "有",
+    "很多",
+    "车",
+    "。"
+   ],
+   "words": [
+    "前面",
+    "有",
+    "一",
+    "条",
+    "马路",
+    "有",
+    "很多",
+    "车"
+   ],
+   "targetCharacters": [
+    "马",
+    "路",
+    "车"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "马路",
+     "pinyin": "mǎ lù",
+     "english": "road",
+     "x": 0.52,
+     "y": 0.74
+    },
+    {
+     "id": "h01",
+     "word": "车",
+     "pinyin": "chē",
+     "english": "car",
+     "x": 0.25,
+     "y": 0.76
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "红灯亮了，要停下来",
+   "text": "红灯亮了，我们不走。",
+   "pinyin": "Hóng dēng liàng le， wǒ men bù zǒu。",
+   "english": "The red light is on. We do not go.",
+   "segments": [
+    "红灯",
+    "亮",
+    "了",
+    "，",
+    "我们",
+    "不",
+    "走",
+    "。"
+   ],
+   "words": [
+    "红灯",
+    "亮",
+    "了",
+    "我们",
+    "不",
+    "走"
+   ],
+   "targetCharacters": [
+    "红",
+    "灯",
+    "不",
+    "走"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "红灯",
+     "pinyin": "hóng dēng",
+     "english": "red light",
+     "x": 0.5,
+     "y": 0.54
+    },
+    {
+     "id": "h01",
+     "word": "不走",
+     "pinyin": "bù zǒu",
+     "english": "do not go",
+     "x": 0.22,
+     "y": 0.58
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "妈妈和我站着等",
+   "text": "我们站在这里，等一等。",
+   "pinyin": "Wǒ men zhàn zài zhè lǐ， děng yī děng。",
+   "english": "We stand here and wait a moment.",
+   "segments": [
+    "我们",
+    "站",
+    "在",
+    "这里",
+    "，",
+    "等",
+    "一",
+    "等",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "站",
+    "在",
+    "这里",
+    "等",
+    "一",
+    "等"
+   ],
+   "targetCharacters": [
+    "等",
+    "站"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "等",
+     "pinyin": "děng",
+     "english": "wait",
+     "x": 0.5,
+     "y": 0.34
+    },
+    {
+     "id": "h01",
+     "word": "站",
+     "pinyin": "zhàn",
+     "english": "stand",
+     "x": 0.36,
+     "y": 0.72
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "绿灯亮了，车都停下来了",
+   "text": "绿灯亮了，车都停了。",
+   "pinyin": "Lǜ dēng liàng le， chē dōu tíng le。",
+   "english": "The green light is on. All the cars stopped.",
+   "segments": [
+    "绿灯",
+    "亮",
+    "了",
+    "，",
+    "车",
+    "都",
+    "停",
+    "了",
+    "。"
+   ],
+   "words": [
+    "绿灯",
+    "亮",
+    "了",
+    "车",
+    "都",
+    "停",
+    "了"
+   ],
+   "targetCharacters": [
+    "绿",
+    "灯",
+    "停"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "绿灯",
+     "pinyin": "lǜ dēng",
+     "english": "green light",
+     "x": 0.5,
+     "y": 0.54
+    },
+    {
+     "id": "h01",
+     "word": "停",
+     "pinyin": "tíng",
+     "english": "stop",
+     "x": 0.22,
+     "y": 0.78
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "过马路前左右看一看",
+   "text": "我们看左边，看右边。",
+   "pinyin": "Wǒ men kàn zuǒ biān， kàn yòu biān。",
+   "english": "We look left, and we look right.",
+   "segments": [
+    "我们",
+    "看",
+    "左边",
+    "，",
+    "看",
+    "右边",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "看",
+    "左边",
+    "看",
+    "右边"
+   ],
+   "targetCharacters": [
+    "左",
+    "边",
+    "右"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "左边",
+     "pinyin": "zuǒ biān",
+     "english": "left",
+     "x": 0.14,
+     "y": 0.4
+    },
+    {
+     "id": "h01",
+     "word": "右边",
+     "pinyin": "yòu biān",
+     "english": "right",
+     "x": 0.86,
+     "y": 0.4
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "我们走过了马路",
+   "text": "现在可以走了！我们走过马路。",
+   "pinyin": "Xiàn zài kě yǐ zǒu le！ wǒ men zǒu guò mǎ lù。",
+   "english": "Now we can go! We walk across the road.",
+   "segments": [
+    "现在",
+    "可以",
+    "走",
+    "了",
+    "！",
+    "我们",
+    "走过",
+    "马路",
+    "。"
+   ],
+   "words": [
+    "现在",
+    "可以",
+    "走",
+    "了",
+    "我们",
+    "走过",
+    "马路"
+   ],
+   "targetCharacters": [
+    "走",
+    "马",
+    "路"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "走",
+     "pinyin": "zǒu",
+     "english": "walk",
+     "x": 0.3,
+     "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "马路",
+     "pinyin": "mǎ lù",
+     "english": "road",
+     "x": 0.5,
+     "y": 0.88
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "到了商店，妈妈买了苹果",
+   "text": "到商店了，妈妈买了一个苹果。",
+   "pinyin": "Dào shāng diàn le， mā mā mǎi le yí gè píng guǒ。",
+   "english": "We reach the store. Mom buys an apple.",
+   "segments": [
+    "到",
+    "商店",
+    "了",
+    "，",
+    "妈妈",
+    "买",
+    "了",
+    "一个",
+    "苹果",
+    "。"
+   ],
+   "words": [
+    "到",
+    "商店",
+    "了",
+    "妈妈",
+    "买",
+    "了",
+    "一个",
+    "苹果"
+   ],
+   "targetCharacters": [
+    "商",
+    "店",
+    "苹",
+    "果"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "商店",
+     "pinyin": "shāng diàn",
+     "english": "store",
+     "x": 0.36,
+     "y": 0.54
+    },
+    {
+     "id": "h01",
+     "word": "苹果",
+     "pinyin": "píng guǒ",
+     "english": "apple",
+     "x": 0.74,
+     "y": 0.4
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "和",
+    "妈妈",
+    "去",
+    "商店"
+   ],
+   "answer": [
+    "我",
+    "和",
+    "妈妈",
+    "去",
+    "商店"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "前面",
+    "有",
+    "一",
+    "条",
+    "马路",
+    "有",
+    "很多",
+    "车"
+   ],
+   "answer": [
+    "前面",
+    "有",
+    "一",
+    "条",
+    "马路",
+    "有",
+    "很多",
+    "车"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "红灯",
+    "亮",
+    "了",
+    "我们",
+    "不",
+    "走"
+   ],
+   "answer": [
+    "红灯",
+    "亮",
+    "了",
+    "我们",
+    "不",
+    "走"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "站",
+    "在",
+    "这里",
+    "等",
+    "一",
+    "等"
+   ],
+   "answer": [
+    "我们",
+    "站",
+    "在",
+    "这里",
+    "等",
+    "一",
+    "等"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "绿灯",
+    "亮",
+    "了",
+    "车",
+    "都",
+    "停",
+    "了"
+   ],
+   "answer": [
+    "绿灯",
+    "亮",
+    "了",
+    "车",
+    "都",
+    "停",
+    "了"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "看",
+    "左边",
+    "看",
+    "右边"
+   ],
+   "answer": [
+    "我们",
+    "看",
+    "左边",
+    "看",
+    "右边"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "现在",
+    "可以",
+    "走",
+    "了",
+    "我们",
+    "走过",
+    "马路"
+   ],
+   "answer": [
+    "现在",
+    "可以",
+    "走",
+    "了",
+    "我们",
+    "走过",
+    "马路"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "到",
+    "商店",
+    "了",
+    "妈妈",
+    "买",
+    "了",
+    "一个",
+    "苹果"
+   ],
+   "answer": [
+    "到",
+    "商店",
+    "了",
+    "妈妈",
+    "买",
+    "了",
+    "一个",
+    "苹果"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "红灯亮了，怎么办？",
+   "options": [
+    "不走",
+    "快跑",
+    "睡觉"
+   ],
+   "answer": "不走",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "绿灯亮了，车怎么样？",
+   "options": [
+    "停了",
+    "开得很快",
+    "飞了"
+   ],
+   "answer": "停了",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "我们去哪里？",
+   "options": [
+    "商店",
+    "学校",
+    "公园"
+   ],
+   "answer": "商店",
+   "skill": "reading_comprehension"
+  }
+ ]
+}

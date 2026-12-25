@@ -1,0 +1,653 @@
+{
+ "schemaVersion": 1,
+ "id": "my-good-friend",
+ "title": "我的好朋友",
+ "titleEnglish": "My Good Friend",
+ "theme": "friendship",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "朋友",
+  "我",
+  "上学",
+  "一起",
+  "滑梯",
+  "下课",
+  "哭",
+  "不高兴",
+  "帮",
+  "别哭",
+  "玩具",
+  "给",
+  "笑",
+  "高兴",
+  "开心"
+ ],
+ "targetCharacters": [
+  "朋",
+  "友",
+  "我",
+  "上",
+  "学",
+  "一",
+  "起",
+  "滑",
+  "梯",
+  "下",
+  "课",
+  "哭",
+  "不",
+  "高",
+  "兴",
+  "帮",
+  "别",
+  "玩",
+  "具",
+  "给",
+  "笑",
+  "开",
+  "心"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "两个小朋友站在一起",
+   "text": "我有一个好朋友，他叫小明。",
+   "pinyin": "Wǒ yǒu yí gè hǎo péng yǒu， tā jiào xiǎo míng。",
+   "english": "I have a good friend. His name is Xiaoming.",
+   "segments": [
+    "我",
+    "有",
+    "一个",
+    "好",
+    "朋友",
+    "，",
+    "他",
+    "叫",
+    "小明",
+    "。"
+   ],
+   "words": [
+    "我",
+    "有",
+    "一个",
+    "好",
+    "朋友",
+    "他",
+    "叫",
+    "小明"
+   ],
+   "targetCharacters": [
+    "朋",
+    "友",
+    "我"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "朋友",
+     "pinyin": "péng yǒu",
+     "english": "friend",
+     "x": 0.68,
+     "y": 0.66
+    },
+    {
+     "id": "h01",
+     "word": "我",
+     "pinyin": "wǒ",
+     "english": "me",
+     "x": 0.3,
+     "y": 0.66
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "两个小朋友一起走向学校",
+   "text": "我们一起上学。",
+   "pinyin": "Wǒ men yì qǐ shàng xué。",
+   "english": "We go to school together.",
+   "segments": [
+    "我们",
+    "一起",
+    "上学",
+    "。"
+   ],
+   "words": [
+    "我们",
+    "一起",
+    "上学"
+   ],
+   "targetCharacters": [
+    "上",
+    "学",
+    "一",
+    "起"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "上学",
+     "pinyin": "shàng xué",
+     "english": "go to school",
+     "x": 0.74,
+     "y": 0.58
+    },
+    {
+     "id": "h01",
+     "word": "一起",
+     "pinyin": "yì qǐ",
+     "english": "together",
+     "x": 0.22,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "下课了，小朋友们在玩滑梯",
+   "text": "下课了，我们玩滑梯。",
+   "pinyin": "Xià kè le， wǒ men wán huá tī。",
+   "english": "Class is over. We play on the slide.",
+   "segments": [
+    "下课",
+    "了",
+    "，",
+    "我们",
+    "玩",
+    "滑梯",
+    "。"
+   ],
+   "words": [
+    "下课",
+    "了",
+    "我们",
+    "玩",
+    "滑梯"
+   ],
+   "targetCharacters": [
+    "滑",
+    "梯",
+    "下",
+    "课"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "滑梯",
+     "pinyin": "huá tī",
+     "english": "slide",
+     "x": 0.62,
+     "y": 0.6
+    },
+    {
+     "id": "h01",
+     "word": "下课",
+     "pinyin": "xià kè",
+     "english": "class is over",
+     "x": 0.28,
+     "y": 0.72
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "小明哭了，他不高兴",
+   "text": "小明哭了，他不高兴。",
+   "pinyin": "Xiǎo míng kū le， tā bù gāo xìng。",
+   "english": "Xiaoming cried. He is not happy.",
+   "segments": [
+    "小明",
+    "哭",
+    "了",
+    "，",
+    "他",
+    "不",
+    "高兴",
+    "。"
+   ],
+   "words": [
+    "小明",
+    "哭",
+    "了",
+    "他",
+    "不",
+    "高兴"
+   ],
+   "targetCharacters": [
+    "哭",
+    "不",
+    "高",
+    "兴"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "哭",
+     "pinyin": "kū",
+     "english": "cry",
+     "x": 0.5,
+     "y": 0.52
+    },
+    {
+     "id": "h01",
+     "word": "不高兴",
+     "pinyin": "bù gāo xìng",
+     "english": "not happy",
+     "x": 0.64,
+     "y": 0.52
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "我走过去安慰小明",
+   "text": "我对他说：“别哭，我帮你。”",
+   "pinyin": "Wǒ duì tā shuō：“ bié kū， wǒ bāng nǐ。”",
+   "english": "I say to him: \"Don't cry, I will help you.\"",
+   "segments": [
+    "我",
+    "对",
+    "他",
+    "说",
+    "：",
+    "“",
+    "别",
+    "哭",
+    "，",
+    "我",
+    "帮",
+    "你",
+    "。",
+    "”"
+   ],
+   "words": [
+    "我",
+    "对",
+    "他",
+    "说",
+    "别",
+    "哭",
+    "我",
+    "帮",
+    "你"
+   ],
+   "targetCharacters": [
+    "帮",
+    "别",
+    "哭"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "帮",
+     "pinyin": "bāng",
+     "english": "help",
+     "x": 0.5,
+     "y": 0.38
+    },
+    {
+     "id": "h01",
+     "word": "别哭",
+     "pinyin": "bié kū",
+     "english": "don't cry",
+     "x": 0.7,
+     "y": 0.68
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "我把玩具给小明",
+   "text": "我拿出我的玩具给他。",
+   "pinyin": "Wǒ ná chū wǒ de wán jù gěi tā。",
+   "english": "I take out my toy and give it to him.",
+   "segments": [
+    "我",
+    "拿出",
+    "我的",
+    "玩具",
+    "给",
+    "他",
+    "。"
+   ],
+   "words": [
+    "我",
+    "拿出",
+    "我的",
+    "玩具",
+    "给",
+    "他"
+   ],
+   "targetCharacters": [
+    "玩",
+    "具",
+    "给"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "玩具",
+     "pinyin": "wán jù",
+     "english": "toy",
+     "x": 0.52,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "给",
+     "pinyin": "gěi",
+     "english": "give",
+     "x": 0.25,
+     "y": 0.66
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "小明笑了，很高兴",
+   "text": "小明笑了，他很高兴。",
+   "pinyin": "Xiǎo míng xiào le， tā hěn gāo xìng。",
+   "english": "Xiaoming smiles. He is very happy.",
+   "segments": [
+    "小明",
+    "笑",
+    "了",
+    "，",
+    "他",
+    "很",
+    "高兴",
+    "。"
+   ],
+   "words": [
+    "小明",
+    "笑",
+    "了",
+    "他",
+    "很",
+    "高兴"
+   ],
+   "targetCharacters": [
+    "笑",
+    "高",
+    "兴"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "笑",
+     "pinyin": "xiào",
+     "english": "smile",
+     "x": 0.5,
+     "y": 0.52
+    },
+    {
+     "id": "h01",
+     "word": "高兴",
+     "pinyin": "gāo xìng",
+     "english": "happy",
+     "x": 0.64,
+     "y": 0.52
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "两个好朋友开心地在一起",
+   "text": "好朋友在一起，真开心！",
+   "pinyin": "Hǎo péng yǒu zài yì qǐ， zhēn kāi xīn！",
+   "english": "Good friends together — so happy!",
+   "segments": [
+    "好",
+    "朋友",
+    "在",
+    "一起",
+    "，",
+    "真",
+    "开心",
+    "！"
+   ],
+   "words": [
+    "好",
+    "朋友",
+    "在",
+    "一起",
+    "真",
+    "开心"
+   ],
+   "targetCharacters": [
+    "开",
+    "心",
+    "朋",
+    "友"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "开心",
+     "pinyin": "kāi xīn",
+     "english": "happy",
+     "x": 0.5,
+     "y": 0.28
+    },
+    {
+     "id": "h01",
+     "word": "朋友",
+     "pinyin": "péng yǒu",
+     "english": "friend",
+     "x": 0.28,
+     "y": 0.66
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "有",
+    "一个",
+    "好",
+    "朋友",
+    "他",
+    "叫",
+    "小明"
+   ],
+   "answer": [
+    "我",
+    "有",
+    "一个",
+    "好",
+    "朋友",
+    "他",
+    "叫",
+    "小明"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我们",
+    "一起",
+    "上学"
+   ],
+   "answer": [
+    "我们",
+    "一起",
+    "上学"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "下课",
+    "了",
+    "我们",
+    "玩",
+    "滑梯"
+   ],
+   "answer": [
+    "下课",
+    "了",
+    "我们",
+    "玩",
+    "滑梯"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小明",
+    "哭",
+    "了",
+    "他",
+    "不",
+    "高兴"
+   ],
+   "answer": [
+    "小明",
+    "哭",
+    "了",
+    "他",
+    "不",
+    "高兴"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "对",
+    "他",
+    "说",
+    "别",
+    "哭",
+    "我",
+    "帮",
+    "你"
+   ],
+   "answer": [
+    "我",
+    "对",
+    "他",
+    "说",
+    "别",
+    "哭",
+    "我",
+    "帮",
+    "你"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "拿出",
+    "我的",
+    "玩具",
+    "给",
+    "他"
+   ],
+   "answer": [
+    "我",
+    "拿出",
+    "我的",
+    "玩具",
+    "给",
+    "他"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小明",
+    "笑",
+    "了",
+    "他",
+    "很",
+    "高兴"
+   ],
+   "answer": [
+    "小明",
+    "笑",
+    "了",
+    "他",
+    "很",
+    "高兴"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "好",
+    "朋友",
+    "在",
+    "一起",
+    "真",
+    "开心"
+   ],
+   "answer": [
+    "好",
+    "朋友",
+    "在",
+    "一起",
+    "真",
+    "开心"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "他们一起做什么？",
+   "options": [
+    "上学",
+    "睡觉",
+    "吃饭"
+   ],
+   "answer": "上学",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "小明哭了，我怎么做？",
+   "options": [
+    "给他玩具",
+    "走开",
+    "大笑"
+   ],
+   "answer": "给他玩具",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "最后，小明怎么样？",
+   "options": [
+    "很高兴",
+    "很累",
+    "很饿"
+   ],
+   "answer": "很高兴",
+   "skill": "reading_comprehension"
+  }
+ ]
+}

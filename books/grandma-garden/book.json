@@ -1,0 +1,657 @@
+{
+ "schemaVersion": 1,
+ "id": "grandma-garden",
+ "title": "奶奶的花园",
+ "titleEnglish": "Grandma's Garden",
+ "theme": "nature",
+ "level": "beginner",
+ "ageRange": "4-7",
+ "status": "published",
+ "cover": "images/cover.svg",
+ "review": {
+  "status": "not reviewed by a native speaker"
+ },
+ "provenance": {
+  "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+  "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+  "audio": "none; uses the device voice"
+ },
+ "targetWords": [
+  "奶奶",
+  "花园",
+  "春天",
+  "红花",
+  "黄花",
+  "浇水",
+  "花",
+  "太阳",
+  "长大",
+  "小鸟",
+  "唱歌",
+  "很多",
+  "看",
+  "帮手"
+ ],
+ "targetCharacters": [
+  "奶",
+  "花",
+  "园",
+  "春",
+  "天",
+  "红",
+  "黄",
+  "浇",
+  "水",
+  "太",
+  "阳",
+  "长",
+  "大",
+  "小",
+  "鸟",
+  "唱",
+  "歌",
+  "很",
+  "多",
+  "看",
+  "帮",
+  "手"
+ ],
+ "pages": [
+  {
+   "id": "p01",
+   "image": "images/01.svg",
+   "alt": "奶奶和她的小花园",
+   "text": "奶奶有一个小花园。",
+   "pinyin": "Nǎi nǎi yǒu yí gè xiǎo huā yuán。",
+   "english": "Grandma has a little garden.",
+   "segments": [
+    "奶奶",
+    "有",
+    "一个",
+    "小",
+    "花园",
+    "。"
+   ],
+   "words": [
+    "奶奶",
+    "有",
+    "一个",
+    "小",
+    "花园"
+   ],
+   "targetCharacters": [
+    "奶",
+    "花",
+    "园"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "奶奶",
+     "pinyin": "nǎi nǎi",
+     "english": "grandma",
+     "x": 0.28,
+     "y": 0.66
+    },
+    {
+     "id": "h01",
+     "word": "花园",
+     "pinyin": "huā yuán",
+     "english": "garden",
+     "x": 0.76,
+     "y": 0.42
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "image": "images/02.svg",
+   "alt": "春天，奶奶种红花和黄花",
+   "text": "春天，奶奶种了红花和黄花。",
+   "pinyin": "Chūn tiān， nǎi nǎi zhǒng le hóng huā hé huáng huā。",
+   "english": "In spring, Grandma plants red flowers and yellow flowers.",
+   "segments": [
+    "春天",
+    "，",
+    "奶奶",
+    "种",
+    "了",
+    "红花",
+    "和",
+    "黄花",
+    "。"
+   ],
+   "words": [
+    "春天",
+    "奶奶",
+    "种",
+    "了",
+    "红花",
+    "和",
+    "黄花"
+   ],
+   "targetCharacters": [
+    "春",
+    "天",
+    "红",
+    "花",
+    "黄"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "春天",
+     "pinyin": "chūn tiān",
+     "english": "spring",
+     "x": 0.22,
+     "y": 0.64
+    },
+    {
+     "id": "h01",
+     "word": "红花",
+     "pinyin": "hóng huā",
+     "english": "red flower",
+     "x": 0.54,
+     "y": 0.74
+    },
+    {
+     "id": "h02",
+     "word": "黄花",
+     "pinyin": "huáng huā",
+     "english": "yellow flower",
+     "x": 0.8,
+     "y": 0.72
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "image": "images/03.svg",
+   "alt": "我给花浇水",
+   "text": "我给花浇水。",
+   "pinyin": "Wǒ gěi huā jiāo shuǐ。",
+   "english": "I water the flowers.",
+   "segments": [
+    "我",
+    "给",
+    "花",
+    "浇水",
+    "。"
+   ],
+   "words": [
+    "我",
+    "给",
+    "花",
+    "浇水"
+   ],
+   "targetCharacters": [
+    "浇",
+    "水",
+    "花"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "浇水",
+     "pinyin": "jiāo shuǐ",
+     "english": "water (verb)",
+     "x": 0.44,
+     "y": 0.46
+    },
+    {
+     "id": "h01",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.66,
+     "y": 0.74
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "image": "images/04.svg",
+   "alt": "太阳出来了，花长大了",
+   "text": "太阳出来了，花长大了。",
+   "pinyin": "Tài yáng chū lái le， huā zhǎng dà le。",
+   "english": "The sun comes out and the flowers grow.",
+   "segments": [
+    "太阳",
+    "出来",
+    "了",
+    "，",
+    "花",
+    "长大",
+    "了",
+    "。"
+   ],
+   "words": [
+    "太阳",
+    "出来",
+    "了",
+    "花",
+    "长大",
+    "了"
+   ],
+   "targetCharacters": [
+    "太",
+    "阳",
+    "长",
+    "大"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "太阳",
+     "pinyin": "tài yáng",
+     "english": "sun",
+     "x": 0.7,
+     "y": 0.2
+    },
+    {
+     "id": "h01",
+     "word": "长大",
+     "pinyin": "zhǎng dà",
+     "english": "grow up",
+     "x": 0.68,
+     "y": 0.7
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "image": "images/05.svg",
+   "alt": "小鸟在树上唱歌",
+   "text": "小鸟来了，小鸟在树上唱歌。",
+   "pinyin": "Xiǎo niǎo lái le， xiǎo niǎo zài shù shàng chàng gē。",
+   "english": "A little bird comes. The bird sings in the tree.",
+   "segments": [
+    "小鸟",
+    "来",
+    "了",
+    "，",
+    "小鸟",
+    "在",
+    "树",
+    "上",
+    "唱歌",
+    "。"
+   ],
+   "words": [
+    "小鸟",
+    "来",
+    "了",
+    "小鸟",
+    "在",
+    "树",
+    "上",
+    "唱歌"
+   ],
+   "targetCharacters": [
+    "小",
+    "鸟",
+    "唱",
+    "歌"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "小鸟",
+     "pinyin": "xiǎo niǎo",
+     "english": "little bird",
+     "x": 0.4,
+     "y": 0.42
+    },
+    {
+     "id": "h01",
+     "word": "唱歌",
+     "pinyin": "chàng gē",
+     "english": "sing",
+     "x": 0.64,
+     "y": 0.36
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "image": "images/06.svg",
+   "alt": "夏天花园里开满了花",
+   "text": "夏天，花园里有很多花。",
+   "pinyin": "Xià tiān， huā yuán lǐ yǒu hěn duō huā。",
+   "english": "In summer, the garden has many flowers.",
+   "segments": [
+    "夏天",
+    "，",
+    "花园",
+    "里",
+    "有",
+    "很多",
+    "花",
+    "。"
+   ],
+   "words": [
+    "夏天",
+    "花园",
+    "里",
+    "有",
+    "很多",
+    "花"
+   ],
+   "targetCharacters": [
+    "花",
+    "园",
+    "很",
+    "多"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "花园",
+     "pinyin": "huā yuán",
+     "english": "garden",
+     "x": 0.44,
+     "y": 0.68
+    },
+    {
+     "id": "h01",
+     "word": "很多",
+     "pinyin": "hěn duō",
+     "english": "many",
+     "x": 0.22,
+     "y": 0.72
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "image": "images/07.svg",
+   "alt": "奶奶和我一起看花",
+   "text": "我和奶奶一起看花。",
+   "pinyin": "Wǒ hé nǎi nǎi yì qǐ kàn huā。",
+   "english": "Grandma and I look at the flowers together.",
+   "segments": [
+    "我",
+    "和",
+    "奶奶",
+    "一起",
+    "看",
+    "花",
+    "。"
+   ],
+   "words": [
+    "我",
+    "和",
+    "奶奶",
+    "一起",
+    "看",
+    "花"
+   ],
+   "targetCharacters": [
+    "看",
+    "花"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "看",
+     "pinyin": "kàn",
+     "english": "look",
+     "x": 0.4,
+     "y": 0.34
+    },
+    {
+     "id": "h01",
+     "word": "花",
+     "pinyin": "huā",
+     "english": "flower",
+     "x": 0.78,
+     "y": 0.7
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "image": "images/08.svg",
+   "alt": "奶奶夸我是小帮手",
+   "text": "奶奶说：“你是我的小帮手。”",
+   "pinyin": "Nǎi nǎi shuō：“ nǐ shì wǒ de xiǎo bāng shǒu。”",
+   "english": "Grandma says: \"You are my little helper.\"",
+   "segments": [
+    "奶奶",
+    "说",
+    "：",
+    "“",
+    "你",
+    "是",
+    "我的",
+    "小",
+    "帮手",
+    "。",
+    "”"
+   ],
+   "words": [
+    "奶奶",
+    "说",
+    "你",
+    "是",
+    "我的",
+    "小",
+    "帮手"
+   ],
+   "targetCharacters": [
+    "帮",
+    "手",
+    "奶"
+   ],
+   "hotspots": [
+    {
+     "id": "h00",
+     "word": "帮手",
+     "pinyin": "bāng shǒu",
+     "english": "helper",
+     "x": 0.68,
+     "y": 0.72
+    },
+    {
+     "id": "h01",
+     "word": "奶奶",
+     "pinyin": "nǎi nǎi",
+     "english": "grandma",
+     "x": 0.36,
+     "y": 0.64
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "p01": {
+   "type": "sentence-builder",
+   "tiles": [
+    "奶奶",
+    "有",
+    "一个",
+    "小",
+    "花园"
+   ],
+   "answer": [
+    "奶奶",
+    "有",
+    "一个",
+    "小",
+    "花园"
+   ]
+  },
+  "p02": {
+   "type": "sentence-builder",
+   "tiles": [
+    "春天",
+    "奶奶",
+    "种",
+    "了",
+    "红花",
+    "和",
+    "黄花"
+   ],
+   "answer": [
+    "春天",
+    "奶奶",
+    "种",
+    "了",
+    "红花",
+    "和",
+    "黄花"
+   ]
+  },
+  "p03": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "给",
+    "花",
+    "浇水"
+   ],
+   "answer": [
+    "我",
+    "给",
+    "花",
+    "浇水"
+   ]
+  },
+  "p04": {
+   "type": "sentence-builder",
+   "tiles": [
+    "太阳",
+    "出来",
+    "了",
+    "花",
+    "长大",
+    "了"
+   ],
+   "answer": [
+    "太阳",
+    "出来",
+    "了",
+    "花",
+    "长大",
+    "了"
+   ]
+  },
+  "p05": {
+   "type": "sentence-builder",
+   "tiles": [
+    "小鸟",
+    "来",
+    "了",
+    "小鸟",
+    "在",
+    "树",
+    "上",
+    "唱歌"
+   ],
+   "answer": [
+    "小鸟",
+    "来",
+    "了",
+    "小鸟",
+    "在",
+    "树",
+    "上",
+    "唱歌"
+   ]
+  },
+  "p06": {
+   "type": "sentence-builder",
+   "tiles": [
+    "夏天",
+    "花园",
+    "里",
+    "有",
+    "很多",
+    "花"
+   ],
+   "answer": [
+    "夏天",
+    "花园",
+    "里",
+    "有",
+    "很多",
+    "花"
+   ]
+  },
+  "p07": {
+   "type": "sentence-builder",
+   "tiles": [
+    "我",
+    "和",
+    "奶奶",
+    "一起",
+    "看",
+    "花"
+   ],
+   "answer": [
+    "我",
+    "和",
+    "奶奶",
+    "一起",
+    "看",
+    "花"
+   ]
+  },
+  "p08": {
+   "type": "sentence-builder",
+   "tiles": [
+    "奶奶",
+    "说",
+    "你",
+    "是",
+    "我的",
+    "小",
+    "帮手"
+   ],
+   "answer": [
+    "奶奶",
+    "说",
+    "你",
+    "是",
+    "我的",
+    "小",
+    "帮手"
+   ]
+  }
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "question": "奶奶种了什么花？",
+   "options": [
+    "红花和黄花",
+    "白花",
+    "蓝花"
+   ],
+   "answer": "红花和黄花",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q2",
+   "question": "我做什么？",
+   "options": [
+    "浇水",
+    "吃饭",
+    "睡觉"
+   ],
+   "answer": "浇水",
+   "skill": "reading_comprehension"
+  },
+  {
+   "id": "q3",
+   "question": "谁在树上唱歌？",
+   "options": [
+    "小鸟",
+    "小狗",
+    "小鱼"
+   ],
+   "answer": "小鸟",
+   "skill": "reading_comprehension"
+  }
+ ]
+}

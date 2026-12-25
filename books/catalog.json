@@ -140,6 +140,78 @@
    "status": "published",
    "coverTitle": true,
    "subtitle": "Block World Adventure"
+  },
+  {
+   "id": "rabbit-birthday",
+   "manifest": "rabbit-birthday/book.json",
+   "title": "小兔子过生日",
+   "theme": "celebration",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "rabbit-birthday/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Rabbit's Birthday"
+  },
+  {
+   "id": "my-good-friend",
+   "manifest": "my-good-friend/book.json",
+   "title": "我的好朋友",
+   "theme": "friendship",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "my-good-friend/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "My Good Friend"
+  },
+  {
+   "id": "zoo-day",
+   "manifest": "zoo-day/book.json",
+   "title": "动物园里的一天",
+   "theme": "animals",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "zoo-day/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "A Day at the Zoo"
+  },
+  {
+   "id": "panda-swim",
+   "manifest": "panda-swim/book.json",
+   "title": "小熊猫学游泳",
+   "theme": "sports",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "panda-swim/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Little Panda Learns to Swim"
+  },
+  {
+   "id": "cross-the-road",
+   "manifest": "cross-the-road/book.json",
+   "title": "过马路",
+   "theme": "safety",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "cross-the-road/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Crossing the Road"
+  },
+  {
+   "id": "grandma-garden",
+   "manifest": "grandma-garden/book.json",
+   "title": "奶奶的花园",
+   "theme": "nature",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "grandma-garden/images/cover.svg",
+   "status": "published",
+   "coverTitle": true,
+   "subtitle": "Grandma's Garden"
   }
  ]
 }
