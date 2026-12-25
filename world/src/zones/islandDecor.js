@@ -1,16 +1,11 @@
 /* What makes each island look like itself (v9.0). Non-blocking decoration only, merged by material to keep draw calls low. */
 import { ISLANDS } from '../systems/islands.js';
-import { ARCADE } from './arcade.js';
-import { HUNTS } from '../systems/hunt.js';
-import { ITEMS, FRIENDS } from '../systems/tasks.js';
 export function buildIslandDecor(kit, id) {
   const { box, ball, cyl, torus, disc, node } = kit, NS = { noShadow: true }, root = node('decor-' + id, null, 0, 0, 0);
   const rnd = (() => { let s = 11 + id.length * 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const st = ISLANDS[id].station, pick = a => a[Math.floor(rnd() * a.length)];
-  /* keep game houses, their doors, the game circle, friends and things to find free of decoration */
-  const busy = [...Object.values(ARCADE).filter(a => a.island === id).flatMap(a => [[a.x, a.z, 4.6], [a.door[0], a.door[1], 2.6]]), [HUNTS[id].x, HUNTS[id].z, HUNTS[id].big ? 5 : HUNTS[id].R + 3], ...FRIENDS[id].map(f => [f.x, f.z, 2.4]), ...ITEMS[id].at.map(([x, z]) => [x, z, 1.6])];
   const spot = (rMin, rMax, avoid = []) => { for (let k = 0; k < 40; k++) { const a = rnd() * 6.283, r = rMin + rnd() * (rMax - rMin), x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (Math.hypot(x - st[0], z - st[1] + 3) < 7) continue; if (avoid.concat(busy).some(([ax, az, ar]) => Math.hypot(x - ax, z - az) < ar)) continue; return [x, z]; } return [0, 30]; };
+    if (Math.hypot(x - st[0], z - st[1] + 3) < 7) continue; if (avoid.some(([ax, az, ar]) => Math.hypot(x - ax, z - az) < ar)) continue; return [x, z]; } return [0, 30]; };
   if (id === 'park') {
     const cols = ['#ff6b81', '#ffd166', '#4ecdc4', '#7b3fe4', '#ff9f43', '#54a0ff'], av = [[16, -8, 9], [22, -16, 6], [10, -25, 5], [18, -22, 6], [28, -12, 4], [17, -2, 5], [16, 20, 10], [8, 27, 7], [19, 27, 6], [14, 17, 5]];
     for (let i = 0; i < 18; i++) { const [x, z] = spot(9, 31, av), c = pick(cols), h = 3 + rnd() * 2; cyl(.03, .03, h, '#ffffff', root, x, h / 2, z, 4, NS); ball(1.1, c, root, x, h + .5, z, 1, 1.15, 1, { noShadow: true, glow: .25 }); }

@@ -34,8 +34,6 @@ export function createKit(scene) {
     colorMat(hex, o) { return mat(hex, o); },
     /* merge freshly built parts (all created with parent = null, so their positions are the local coordinates) into ONE mesh; the caller parents it. */
     mergeLocal(parts) { const m = Mesh.MergeMeshes(parts, true, true, undefined, false, true); if (m) { m.isPickable = false; m.name = 'mergedLocal'; } return m; },
-    /* build several parts with fn(null) and make them ONE mesh under `parent` (for things that move as a whole) */
-    solidPart(parent, fn) { const had = new Set(scene.meshes); fn(null); const parts = scene.meshes.filter(m => !had.has(m)); const m = parts.length > 1 ? kit.mergeLocal(parts) : parts[0]; if (m) { m.parent = parent; if (kit.hook) kit.hook(m, 'solid'); } return m; },
     /* merge the plain, static, same-material meshes under the given nodes into one mesh per material (fewer draw calls). Labels, transparent parts and billboards stay as they are. */
     merge(roots, skip) {
       const groups = new Map();

@@ -254,7 +254,7 @@ with sync_playwright() as p:
     pg.evaluate("__world.tp(0,0,14);__world.camera.yaw=0;__world.step(80)"); chk('third person in the open: full distance again',pg.evaluate("__world.camera.cd")>8)
     pg.evaluate("__world.tp(0,3,0);__world.step(30)"); chk('the fountain rim is solid and can be stood on (%.2f)'%pg.evaluate("__world.me.y"),0.6<pg.evaluate("__world.me.y")<0.8)
     pg.evaluate("__world.step(600)"); chk('animated decor (butterflies, birds, windmill, fountain) runs 10 s without errors',not errs)
-    chk('scene stays light for tablets (<=2100 meshes incl. instances (only one island is switched on), <=480 drawn per view; was 442 before the fair) [%d / %d]'%(pg.evaluate("__world.scene.meshes.length"),pg.evaluate("__world.scene.getActiveMeshes().length")),pg.evaluate("__world.scene.meshes.length")<=2100 and pg.evaluate("__world.scene.getActiveMeshes().length")<=480); ctx.close()
+    chk('scene stays light for tablets (<=1600 meshes incl. instances, <=480 drawn per view; was 442 before the fair) [%d / %d]'%(pg.evaluate("__world.scene.meshes.length"),pg.evaluate("__world.scene.getActiveMeshes().length")),pg.evaluate("__world.scene.meshes.length")<=1600 and pg.evaluate("__world.scene.getActiveMeshes().length")<=480); ctx.close()
     # ---- v8.0: playground ----
     ctx,pg,errs,ext=mk(isl='park'); pg.evaluate("__world.loop.stop()"); E=lambda s: pg.evaluate(s)
     E("__world.tp(10,0,-25);__world.step(2)"); chk('locked cannon does not fire before the gate is passed',E("__world.me.vy")<5 and E("__world.gate.active")=='cannon')

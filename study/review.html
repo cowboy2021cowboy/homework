@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>/* auto-update */
-(function () { var V = '9.6'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
-</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日复习</title><link rel="stylesheet" href="study.css?v=9.6">
+(function () { var V = '9.7'; function chk() { try { fetch('../version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); })();
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日复习</title><link rel="stylesheet" href="study.css?v=9.7">
 <main>
 <header><a href="../chinese.html">‹ 返回</a><h1>🔔 每日复习 <small>5-minute daily review</small></h1><span class="pill" id="stars">⭐ 0</span></header>
 <div class="bar"><i id="prog"></i></div>
@@ -8,7 +8,7 @@
 <section class="card hide" id="q"><div class="sm" id="qHint"></div><div class="big" id="qBig"></div><button id="qSay" class="go" style="margin-top:6px">🔊 听一听</button><div class="opts c3" id="opts"></div><div class="msg" id="msg"></div></section>
 <section class="card hide" id="end"></section>
 </main>
-<script src="../js/forest-core.js?v=9.6"></script><script src="../lesson-data.js?v=9.6"></script><script src="study.js?v=9.6"></script>
+<script src="../js/forest-core.js?v=9.7"></script><script src="../lesson-data.js?v=9.7"></script><script src="study.js?v=9.7"></script>
 <script>
 const S=Study,F=S.F,$=id=>document.getElementById(id);
 const N=8;let Q=[],qi=0,got=0,okFirst=0,stars=0,tried=false,cur=null,tom=0,missed=[];

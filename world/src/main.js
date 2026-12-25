@@ -29,10 +29,6 @@ import { createMap } from './systems/minimap.js';
 import { createIslands, ISLANDS, arrival } from './systems/islands.js';
 import { createTravel, buildStation } from './systems/travel.js';
 import { buildIslandDecor } from './zones/islandDecor.js';
-import { buildArcade } from './zones/arcade.js';
-import { createArcade } from './systems/arcade.js';
-import { createHunt } from './systems/hunt.js';
-import { createTasks } from './systems/tasks.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -64,7 +60,6 @@ if (shadows) kit.hook = (m, kind) => { if (kind === 'solid') shadows.addShadowCa
 const phys = createPhysics(), iso = createIslands({ scene, phys }); const W = iso.cap('home', () => buildWorld(kit, phys)); iso.W = W; let decorTick, lockerV;
 iso.cap('home', () => { buildLearn(kit, W); decorTick = buildDecor(kit, W, phys, LOW); lockerV = buildLocker(kit, phys); });
 buildShops(kit, W, phys, iso.cap); for (const id in ISLANDS) iso.cap(id, () => { buildStation(kit, id); if (id !== 'home') buildIslandDecor(kit, id); });
-const arcadeV = buildArcade(kit, phys, iso.cap);
 const fx = createFx(kit, LOW ? 24 : 60);
 const camera = createCamera(cam);
 camera.collide = (x, y, z) => { for (const s of phys.boxes) if (s.solid && s.maxy - s.miny > 1.2 && (s.maxx - s.minx > 1.6 || s.maxz - s.minz > 1.6) && x > s.minx - .3 && x < s.maxx + .3 && z > s.minz - .3 && z < s.maxz + .3 && y > s.miny - .3 && y < s.maxy + .3) return true; return false; };
@@ -112,31 +107,29 @@ const nearCar = () => iso.cur === 'cars' ? cars.nearest(me.x, me.z) : null;
 iso.cap('home', () => st.toys.forEach((k, i) => play.addYardToy(k, i))); if (st.carColor) cars.paint(st.carColor);
 const speak = createSpeak();
 function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); touch(); }
-const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, event: id => { story.event(id); tasks.event(id); }, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
+const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, event: id => story.event(id), touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
 const story = createStory({ st, hooks: { touch: () => touch(), reward, say: c => audio.playChar(c), expose: w => exposure(w), persist: () => persist(), cheer: all => { audio.win(); fx.burst(me.x, 2.4, me.z, all ? 80 : 40, 8); } }, $ });
 shop.ev = id => story.event(id); shop.onEat = () => story.event('eat'); story.sync({});
 const map = createMap({ $, W, st, getMe: () => me, getYaw: () => camera.yaw, pets, story, isl: iso });
-const travel = createTravel({ $, isl: iso, say, audio, fx, getMe: () => me, story, badge: id => tasks.stamp(id) ? '🏅 完成' : '📋 ' + tasks.count(id) + '/5', onArrive: (id, a) => { Object.assign(me, { x: a.x, y: 0, z: a.z, vx: 0, vy: 0, vz: 0, grounded: true, launch: 0, slip: 0, gscale: 1 }); yaw = 0; camera.yaw = 0; camera.snap(a.x, 0, a.z); persist(); } });
-iso.onChange = id => { const home = id === 'home'; for (const p of pets) { const mine = st.pets.includes(p.kind); p.root.setEnabled(home || (mine && p.kind === st.pet)); p.shadow.setEnabled(false); p.lab.setEnabled(home && !mine); } friendAv.forEach(a => a.root && a.root.setEnabled(home)); bubbles.forEach(b => b.setEnabled && b.setEnabled(home)); if (buildOn) $('buildBtn').onclick(); $('buildBtn').hidden = !home; story.chip(); map.clearGoal(); hunt.cancel(); tasks.sync(); $('coins').hidden = $('stage').hidden = !home; learnHud(); };
+const travel = createTravel({ $, isl: iso, say, audio, fx, getMe: () => me, story, onArrive: (id, a) => { Object.assign(me, { x: a.x, y: 0, z: a.z, vx: 0, vy: 0, vz: 0, grounded: true, launch: 0, slip: 0, gscale: 1 }); yaw = 0; camera.yaw = 0; camera.snap(a.x, 0, a.z); persist(); } });
+iso.onChange = id => { const home = id === 'home'; for (const p of pets) { const mine = st.pets.includes(p.kind); p.root.setEnabled(home || (mine && p.kind === st.pet)); p.shadow.setEnabled(false); p.lab.setEnabled(home && !mine); } friendAv.forEach(a => a.root && a.root.setEnabled(home)); bubbles.forEach(b => b.setEnabled && b.setEnabled(home)); if (buildOn) $('buildBtn').onclick(); $('buildBtn').hidden = !home; story.chip(); map.clearGoal(); };
 const beacon = kit.cyl(1.4, 1.4, 30, '#ffd166', null, 0, 15, 0, 14, { glow: .9, alpha: .26, noShadow: true }); beacon.isPickable = false; beacon.setEnabled(false);
-addEventListener('liam-world:complete', e => { if (e.detail && e.detail.profileId === profile) { story.event('round'); tasks.event('round', 'home'); } });
+addEventListener('liam-world:complete', e => { if (e.detail && e.detail.profileId === profile) story.event('round'); });
 $('storyChip').onclick = () => { const c = story.cur(); if (c) audio.playChar(c.word); map.open(); };
 function flash() { const f = $('fade'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function hud() { $('wallet').textContent = '🪙 ' + st.wallet; $('coins').textContent = '⭐ ' + st.coins.length + '/' + W.pickups.length; $('stage').textContent = '🚩 ' + st.best + '/3'; $('chars').textContent = '字 ' + st.chars.length; }
 hud();
 /* ---- learning: hear-and-find station, quests, wall of characters ---- */
-function learnHud() { const q = learn.current(); if (hunt.active) { $('quest').hidden = true; hud(); return; } $('quest').hidden = !q || learn.active || iso.cur !== 'home'; if (q) { $('qIcon').textContent = q.icon; $('qZh').textContent = q.zh; $('qPy').textContent = q.py; } $('round').hidden = !learn.active; if (learn.active) $('rDots').textContent = [0, 1, 2, 3, 4].map(i => i < learn.round ? '●' : '○').join(' '); hud(); }
-const hunt = createHunt(kit, iso.cap, { audio, fx, hooks: { profile, reward, me: () => driving ? driving.body : me, toast: (t, ms) => say(t, ms), found: (c, first) => { if (first && !st.chars.includes(c)) { st.chars.push(c); W.drawWall(st.chars); hud(); } touch(); }, done: id => { tasks.event('hunt', id); persist(); learnHud(); } } });
-const tasks = createTasks({ $, kit, cap: iso.cap, isl: iso, st, audio, fx, say, map, hooks: { name: id => ISLANDS[id].zh, me: () => me, persist: () => persist() } });
-const arcade = createArcade({ $, isl: iso, audio, say, onOpen: () => { persist(); hunt.cancel(); loop.stop(); }, onClose: () => { engine.resize(); loop.start(); }, onPlay: id => tasks.event('game') });
+function learnHud() { const q = learn.current(); $('quest').hidden = !q || learn.active; if (q) { $('qIcon').textContent = q.icon; $('qZh').textContent = q.zh; $('qPy').textContent = q.py; } $('round').hidden = !learn.active; if (learn.active) $('rDots').textContent = [0, 1, 2, 3, 4].map(i => i < learn.round ? '●' : '○').join(' '); hud(); }
 const learn = createLearn(kit, audio, st, fx, { profile, reward, toast: (t, ms) => say(t, ms), touch: () => touch(), persist: () => persist(), wall: () => W.drawWall(st.chars), hud: () => learnHud() });
 W.drawWall(st.chars);
-$('quest').onclick = () => { const q = learn.current(); if (q) learn.say(q.zh); }; $('rReplay').onclick = () => hunt.active ? hunt.replay() : learn.replay(); $('rQuit').onclick = () => { if (hunt.active) { hunt.cancel(); learnHud(); return; } learn.cancel(); learn.cool = true; };
+$('quest').onclick = () => { const q = learn.current(); if (q) learn.say(q.zh); }; $('rReplay').onclick = () => learn.replay(); $('rQuit').onclick = () => { learn.cancel(); learn.cool = true; };
+learnHud();
 let dirty = false; const persist = () => { st.blocks = build.serialize(); if (save(localStorage, profile, st)) dirty = false; }; const touch = () => { dirty = true; };
 setInterval(() => { if (dirty) persist(); }, 15000); addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
 /* ---- word signs: exposure only (never a right/wrong answer) ---- */
-const seen = new Map(); let qTick = 0; tasks.sync(); learnHud();
+const seen = new Map(); let qTick = 0;
 function exposure(word) { const now = performance.now(); if (now - (seen.get(word) || -1e9) < 90000) return; seen.set(word, now); st.words++; touch(); const d = exposureEvent(word, profile); window.dispatchEvent(new CustomEvent('liam-world:exposure', { detail: d })); say(word + '  ' + WORDS[word][0], 2600); audio.clip(word); }
 
 /* ---- UI wiring ---- */
@@ -170,12 +163,12 @@ $('viewBtn').onclick = () => setView(camera.fp ? 'third' : 'first');
 setView(st.view, true);
 document.querySelectorAll('#build [data-block]').forEach(b => { b.title = BLOCK_NAMES[b.dataset.block]; });
 
-function enterCar(c) { learn.flags.drove = true; tasks.event('drive'); driving = c; c.driven = true; av.setVisible(true); audio.honk(); say('开车！摇杆控制方向', 2500); }
+function enterCar(c) { learn.flags.drove = true; driving = c; c.driven = true; av.setVisible(true); audio.honk(); say('开车！摇杆控制方向', 2500); }
 function exitCar() { const c = driving; if (!c) return; c.driven = false; driving = null; me.x = c.body.x + Math.cos(c.yaw) * 2.3; me.z = c.body.z - Math.sin(c.yaw) * 2.3; me.y = Math.max(c.body.y, phys.groundBelow(me.x, me.z, c.body.y + 1) || 0); me.vx = me.vz = me.vy = 0; c.speed = 0; }
 
 /* ---- the step ---- */
 let I = null, once = null, T = 0, frames = 0, slow = 0;
-function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active || shop.modal() || rides.riding || travel.modal() || arcade.modal() || tasks.modal()) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
+function readInput() { const r = input.read(); if (window.__intent) Object.assign(r, window.__intent); if (gate.active || shop.modal() || rides.riding || travel.modal()) Object.assign(r, { mx: 0, my: 0, run: false, jumpHeld: false, jumpPressed: false, act: false }); I = r; once = { jump: r.jumpPressed, act: r.act, pressed: r.pressed }; }
 function step(dt) {
   T += dt; phys.update(dt);
   const J = once.jump, A = once.act, P = once.pressed; once.jump = false; once.act = false;
@@ -225,8 +218,7 @@ function step(dt) {
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); p.moving = d > .5; if (p.moving) { const k = Math.min(d, spd * dt); p.x += dx / d * k; p.z += dz / d * k; p.yaw = Math.atan2(dx, dz); }
   }
   net.update(dt, me);
-  { const away = buildOn || shop.modal() || travel.modal() || !!gate.active || rides.riding || tasks.modal() || learn.active; hunt.update(dt, me, away, driving, iso.cur); tasks.update(dt, driving ? driving.body : me, away, T); arcade.update(dt, me, away || !!driving || !!hunt.active); if (shop.open) tasks.event('shop'); }
-  learn.update(dt, me, !!driving || buildOn || iso.cur !== 'home' || !!hunt.active || arcade.modal());
+  learn.update(dt, me, !!driving || buildOn || iso.cur !== 'home');
   if (qTick % 20 === 0) { if (learn.flags.drove) story.event('drive'); if (st.outfit > 0 || st.hat !== 'none') story.event('wear'); if (st.best >= 1) story.event('run'); }
   if (++qTick % 20 === 0) { const q = learn.check({ cat: st.pets.includes(0), drove: learn.flags.drove, bounced: learn.flags.bounced, blocks: build.count(), coins: st.coins.length, best: st.best }); if (q) { audio.win(); fx.burst(me.x, me.y + 1.5, me.z, 36, 7); say('✅ ' + q.zh + '！', 2800); learn.say(q.zh); learnHud(); persist(); } }
   fx.update(dt);
@@ -263,7 +255,6 @@ function render(alpha, d) {
   $('wardrobeBtn').hidden = !(iso.cur === 'home' && Math.hypot(me.x - W.wardrobe.x, me.z - W.wardrobe.z) < 4);
   /* adaptive resolution: if the device is slow, render fewer pixels (the game itself is unchanged) */
   slow += dt; if (slow > 3 && frames > 120) { const fps = engine.getFps(); if (fps && fps < 40 && scale < 2.2) { scale += .25; engine.setHardwareScalingLevel(scale); } slow = 0; }
-  arcadeV.tick(T, iso.cur); tasks.render(dt, T);
   W.tick && W.tick(T); decorTick(T); map.update(dt, T); story.update(dt); { const gi = map.goalInfo(); beacon.setEnabled(!!gi && gi.d > 5); if (gi) beacon.position.set(gi.x, 15, gi.z); } play.render(T, dt); W.learnTick && W.learnTick(T); if (!camera.fp && !driving) av.root.setEnabled((camera.cd || 9) > 3);
   scene.render();
 }
@@ -273,4 +264,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { arcade, hunt, tasks, iso, travel, rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { iso, travel, rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

@@ -1,9 +1,7 @@
 /* Local, per-child save. Key is separate from the learning data (liam-world-v7:<profile>). Corrupt/odd data falls back to a fresh world. */
 export const KEY = 'liam-world-v7:';
 export const KINDS = ['wood', 'brick', 'glass', 'roof', 'star'];
-export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', chars: [], quests: [], rounds: 0, best: 0, finished: 0, words: 0, wallet: 0, earned: 0, ownOutfits: [0], ownHats: ['none'], toys: [], food: {}, ownCarColors: [], carColor: '', story: [], tasks: null, stamps: 0 });
-const strs = (a, n) => Array.isArray(a) ? [...new Set(a.filter(v => (typeof v === 'string' && v.length < 12) || (Number.isInteger(v) && v >= 0 && v < 12)))].slice(0, n) : [];
-const perIsl = o => o && typeof o === 'object' ? Object.fromEntries(['home', 'park', 'shops', 'candy', 'cars'].filter(k => o[k]).map(k => [k, strs(o[k], 12)])) : {};
+export const fresh = () => ({ version: 2, coins: [], blocks: [], pet: -1, pets: [], outfit: 0, hat: 'none', cp: 'spawn', view: 'first', chars: [], quests: [], rounds: 0, best: 0, finished: 0, words: 0, wallet: 0, earned: 0, ownOutfits: [0], ownHats: ['none'], toys: [], food: {}, ownCarColors: [], carColor: '', story: [] });
 const num = v => typeof v === 'number' && Number.isFinite(v);
 export function sanitize(x) {
   const f = fresh(); if (!x || x.version !== 2) return f;
@@ -27,7 +25,6 @@ export function sanitize(x) {
     story: Array.isArray(x.story) ? [...new Set(x.story.filter(k => typeof k === 'string' && /^[a-z0-9_]{1,24}$/.test(k)))].slice(0, 80) : [],
     ownCarColors: Array.isArray(x.ownCarColors) ? [...new Set(x.ownCarColors.filter(h => /^#[0-9a-f]{6}$/i.test(h)))].slice(0, 12) : [],
     carColor: /^#[0-9a-f]{6}$/i.test(x.carColor) ? x.carColor : '',
-    tasks: x.tasks && /^\d{4}-\d{1,2}-\d{1,2}$/.test(x.tasks.d) ? { d: x.tasks.d, done: perIsl(x.tasks.done), found: perIsl(x.tasks.found), met: perIsl(x.tasks.met) } : null, stamps: num(x.stamps) ? Math.max(0, Math.min(9999, x.stamps | 0)) : 0,
     cp: typeof x.cp === 'string' && x.cp.length < 10 ? x.cp : 'spawn',
     best: num(x.best) ? Math.max(0, Math.min(3, x.best | 0)) : 0, finished: num(x.finished) ? Math.max(0, Math.min(999, x.finished | 0)) : 0, words: num(x.words) ? Math.max(0, x.words | 0) : 0,
   };
