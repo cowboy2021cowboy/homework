@@ -19,7 +19,7 @@ def shopshell(wall='#fff0cf', stripe='#ffdf9e'):
     for i in range(20): box(mat(stripe, .8), (-14 + i * 1.5, 6.83, 4), (.7, .04, 12), bevel=0)
     lamps()
 if kind == 'bg':
-    reset(int(1280 * Q), int(720 * Q), N)
+    cover = name.endswith('+'); name = name.rstrip('+'); reset(1000 if cover else int(1280 * Q), 526 if cover else int(720 * Q), N)
     if name == 'home' or name == 'dinner':
         ev = name == 'dinner'; world('#ffd9a0' if ev else '#cfe8ff', '#fff0d8', .55 if ev else .85); light('SUN', (5 if ev else -5, -4, 6), 2.2 if ev else 3.0, '#ffc98a' if ev else '#fff0cf'); light('AREA', (0, -5, 5), 230 if ev else 200, '#ffe2b8', 6)
         plane(tex2('#d99a5b', '#c5824a', 2.5, 'wood'), (0, 2, -.55), 40, 24); box(mat('#ffe9c4' if not ev else '#ffdcae', .85), (0, 5, 4), (40, .3, 12), bevel=0)
@@ -56,7 +56,7 @@ if kind == 'bg':
         shopshell(); shelf(-4.7, 4.4, [row(ME, .95, .4, False), row(O, .44, .21), row(G, .42, .17)], 3.9, sign='橙子', sc='#ff9326'); shelf(.1, 4.6, [row(A, .42, .17), row(A, .42, .17), row(A, .42, .17)], 4.4, sign='苹果', sc='#e5484d'); shelf(4.9, 4.4, [row(B, .78, .16, False), row(B, .78, .16, False), row(B, .78, .16, False)], 4.0, sign='香蕉', sc='#e0a800')
         for x in (-7.6, 7.7): shelf(x, 2.8, [row(CA, .4, .15), row(BC, .6, .3)], 2.0, sc='#3bb273')
     if name == 'dairy':
-        shopshell('#eaf6ff', '#d3ebfb'); fr = empty((1.6, 4.6, -.55)); box(mat('#e6eef4', .3, coat=.8), (0, .1, 2.2), (5.4, 1.4, 4.4), parent=fr, bevel=.15); box(mat('#dff4ff', .5, emit=.75), (0, -.5, 2.15), (5.0, .3, 3.7), parent=fr, bevel=.05)
+        shopshell('#eaf6ff', '#d3ebfb'); fr = empty((1.6, 4.6, -.55)); box(mat('#5f9fd0', .3, coat=.8), (0, .1, 2.2), (5.4, 1.4, 4.4), parent=fr, bevel=.15); box(mat('#7fb9dc', .6, emit=.12), (0, -.5, 2.15), (5.0, .3, 3.7), parent=fr, bevel=.05)
         for z in (.55, 1.7, 2.85): box(mat('#ffffff', .3), (0, -.75, z), (5, .8, .08), parent=fr, bevel=.02); [milk((-2.1 + k * .6, -.85, z + .3), .3, fr) if z != 1.7 else JU((-2.1 + k * .47, -.85, z + .33), fr) for k in range(8 if z != 1.7 else 10)]
         box(mat('#3b9cf0', .4, coat=.6), (0, -.6, 4.85), (4, .3, .85), parent=fr, bevel=.14); text('牛奶', mat('#ffffff', .4, emit=.3), (0, -.79, 4.85), .62, parent=fr, depth=.03)
         shelf(-4.4, 4.4, [row(BR, .95, .22), row(BR, .95, .22), row(BR, .95, .22)], 4.0, sign='面包', sc='#c97a2a'); shelf(7.2, 3.6, [row(JU, .42, .28), row(A, .42, .17)], 2.4, sc='#8a4be0')
@@ -66,17 +66,24 @@ if kind == 'bg':
         rg = empty((1.85, .1, 1.62), (0, 0, .1), 1, cn); box(mat('#4a5568', .4, coat=.5), (0, 0, .25), (.95, .7, .5), parent=rg, bevel=.08); box(mat('#2b2f38', .3), (0, .1, .78), (.85, .1, .6), (-.25, 0, 0), rg, bevel=.04); box(mat('#9cf0b4', .3, emit=1.0), (0, .03, .78), (.7, .06, .44), (-.25, 0, 0), rg, bevel=.02); text('20', mat('#14532d', .5), (0, -.02, .78), .3, (math.pi / 2 - .25, 0, 0), rg, .01)
         box(mat('#3bb273', .4, coat=.6), (1.4, 5.6, 5.1), (4.4, .3, 1.0), bevel=.15); text('收银台', mat('#fffbe8', .4, emit=.4), (1.4, 5.42, 5.1), .72, depth=.03); shelf(-5.4, 4.6, [row(JU, .42, .28), row(O, .44, .21), row(BR, .95, .22)], 3.4, sc='#ff9326'); shelf(6.9, 4.6, [row(A, .42, .17), row(MK, .62, .3, False), row(O, .44, .21)], 3.0, sc='#3b9cf0')
         for i, c in enumerate(['#ff5d73', '#ffd23f', '#4ecdc4']): ball(mat(c, .15, coat=1), (-2.4 + i * .5, 5.6, 4.6 + (i % 2) * .5), (.33, .33, .4)); tube(mat('#ffffff'), [(-2.4 + i * .5, 5.6, 4.2 + (i % 2) * .5), (-1.9, 5.6, 2.6)], .012)
-    camera((0, -9.6, 2.1), (0, 0, 1.75), 37, 9, (0, 2.0, 1)); render(f'{out}/bg-{name}.png')
+    if cover and name == 'fruit':
+        c = empty((.35, -1.5, .0), (0, 0, .22), .95); cart((0, 0, 0), (0, 0, 0), 1, c); [apple((-.3 + i * .32, -.1 + (i % 2) * .3, 1.0 + (i % 2) * .12), .22, c) for i in range(4)]; banana((.45, .1, 1.35), .34, (0, .2, 1.2), c, 3); milk((-.45, .15, 1.2), .3, c)
+        panda((-1.55, -1.55, 0), (0, 0, .42), .92, op=1, shirt='#ffc531', scarf='#3bb273', armL=(-.55, -.95, .95), armR=(.75, -.85, .95), look=(.2, 0)); rabbit((2.35, -1.3, 0), (0, 0, -.3), .92, op=1, dress='#ff7fa8', armL=(-.75, -.35, 1.35), armR=(.8, -.3, .5)); camera((.35, -9.8, 1.9), (.3, 0, 1.3), 40, 7, (0, -1.5, 1)); render(f'{out}/film.png')
+    elif cover:
+        panda((-1.5, -1.6, 0), (0, 0, .35), .95, op=1, shirt='#ffc531', scarf='#3bb273', armR=(1.0, -.7, 1.1), look=(.4, .1)); k = empty((-.3, -2.35, 1.12), (0, .12, .1), .42); box(mat('#f0b27a', .6), (0, 0, 0), (1.9, .06, .95), parent=k, bevel=.02); text('20元', mat('#7a3b12', .5), (0, -.05, 0), .42, parent=k, depth=.01)
+        panda((1.2, 2.75, .2), (0, 0, -.2), 1.05, op=.9, base='#b9793f', dark='#8a5527', patch=False, muzzle='#f0d2a4', shirt='#3b9cf0', apron='#ffffff', armL=(-.95, -.7, .95)); e = empty((-.05, 1.0, 1.02)); apple((0, 0, .18), .2, e); apple((.42, -.1, .18), .2, e); banana((.95, 0, .2), .3, (0, .1, 1.3), e, 3); milk((-.5, 0, .3), .3, e)
+        camera((.1, -9.6, 2.0), (.1, 0, 1.45), 40, 8, (0, -.8, 1)); render(f'{out}/market.png')
+    else: camera((0, -9.6, 2.1), (0, 0, 1.75), 37, 9, (0, 2.0, 1)); render(f'{out}/bg-{name}.png')
 else:
     W0, H0 = (480, 560) if name not in ('props',) else (420, 420)
-    def stage(w=W0, h=H0, lens=62, cam=((0, -10, 1.5), (0, 0, 1.05))):
+    def stage(w=W0, h=H0, lens=92, cam=((0, -10, 1.5), (0, 0, 1.0))):
         reset(int(w * Q), int(h * Q), N, True); world('#cfe3f5', '#fff3df', .95); light('SUN', (-4, -6, 7), 2.9, '#fff0d2'); light('AREA', (4, -5, 3), 130, '#fff0e0', 4); camera(*cam, lens)
     PN = dict(shirt='#ffc531', scarf='#3bb273'); RB = dict(dress='#ff7fa8'); BE = dict(base='#b9793f', dark='#8a5527', patch=False, muzzle='#f0d2a4', shirt='#3b9cf0', apron='#ffffff'); MA = dict(shirt='#ff9db0', skirt='#ff9db0', apron='#fff8ea', bow='#e5484d')
     P = lambda **k: panda(**{**PN, **k}); R_ = lambda **k: rabbit(**{**RB, **k}); BEAR = lambda **k: panda(**{**BE, **k}); MOM = lambda **k: panda(**{**MA, **k})
     who = {'panda': (P, 'p', .3), 'rabbit': (R_, 'r', .3), 'bear': (BEAR, 'b', -.25), 'mom': (MOM, 'm', -.3)}
     if name in who:
         f, k, yaw = who[name]; small = name == 'rabbit'
-        def go(tag, **a): stage(); a.setdefault('rot', (0, 0, yaw)); f(**a); render(f'{out}/{k}-{tag}.png')
+        def go(tag, **a): stage(lens=82, cam=((0, -10, 1.5), (0, 0, 1.12))) if small else stage(); a.setdefault('rot', (0, 0, yaw)); f(**a); render(f'{out}/{k}-{tag}.png')
         dn = dict(armL=(-.85, -.4, .35), armR=(.85, -.4, .35))
         for tag, op, lid in (('idle', 0, 0), ('talk1', .45, 0), ('talk2', .95, 0), ('blink', 0, 1)): go(tag, op=op, lid=lid, **dn)
         if name in ('panda', 'rabbit'):

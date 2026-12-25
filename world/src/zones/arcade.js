@@ -19,18 +19,18 @@ export function buildArcade(kit, phys, cap) {
   const NS = { noShadow: true }, spin = [];
   for (const id in ARCADE) cap(ARCADE[id].island, () => {
     const s = ARCADE[id], n = kit.node('arcade-' + id, null, s.x, 0, s.z); if (s.face === 'n') n.rotation.y = Math.PI;
-    kit.shade(kit.box(s.w, 4.6, s.d, s.wall, n, 0, 2.3, 0)); phys.addBox({ minx: s.x - s.w / 2, maxx: s.x + s.w / 2, miny: -.1, maxy: 4.7, minz: s.z - s.d / 2, maxz: s.z + s.d / 2 });
-    kit.box(s.w + .7, .4, s.d + .7, s.roof, n, 0, 4.75, 0); kit.prism(s.w + .4, 1.5, s.d + .3, s.roof, n, 0, 4.95, 0);
+    kit.shade(kit.box(s.w, 4.6, s.d, s.wall, n, 0, 2.3, 0, { glow: .38 })); phys.addBox({ minx: s.x - s.w / 2, maxx: s.x + s.w / 2, miny: -.1, maxy: 4.7, minz: s.z - s.d / 2, maxz: s.z + s.d / 2 });
+    kit.box(s.w + .7, .4, s.d + .7, s.roof, n, 0, 4.75, 0, { glow: .3 }); kit.prism(s.w + .4, 1.5, s.d + .3, s.roof, n, 0, 4.95, 0);
     const f = -(s.d / 2);
     /* the cover as a big poster with a frame and light bulbs */
-    kit.box(4.9, 2.75, .14, s.roof, n, 0, 3.05, f - .05, NS); const m = MeshBuilder.CreatePlane('cover', { width: 4.6, height: 2.42 }, kit.scene), mm = new StandardMaterial('cv', kit.scene), tx = new Texture('../home/assets/' + s.img + '.webp', kit.scene); mm.diffuseTexture = tx; mm.emissiveTexture = tx; mm.emissiveColor = new Color3(.6, .6, .6); mm.disableLighting = true; mm.specularColor = Color3.Black(); m.material = mm; m.parent = n; m.position.set(0, 3.05, f - .14); m.isPickable = false;
+    kit.box(4.9, 2.75, .14, s.roof, n, 0, 3.05, f - .05, NS); const m = MeshBuilder.CreatePlane('cover', { width: 4.6, height: 2.42 }, kit.scene), mm = new StandardMaterial('cv', kit.scene), tx = new Texture('../home/assets/' + s.img + '.webp', kit.scene); mm.diffuseTexture = tx; mm.emissiveTexture = tx; mm.emissiveColor = new Color3(1, 1, 1); mm.disableLighting = true; mm.specularColor = Color3.Black(); m.material = mm; m.parent = n; m.position.set(0, 3.05, f - .14); m.isPickable = false;
     for (let i = 0; i < 9; i++) for (const y of [1.72, 4.38]) kit.ball(.17, i % 2 ? '#fff6c4' : '#ffd166', n, -2.3 + i * .575, y, f - .16, 1, 1, 1, { noShadow: true, glow: .9 });
     kit.box(1.5, 1.55, .12, '#7a4a28', n, 0, .78, f - .03, NS); kit.box(.62, 1.35, .06, '#a86a3c', n, -.35, .74, f - .1, NS); kit.box(.62, 1.35, .06, '#a86a3c', n, .35, .74, f - .1, NS);
     for (const x of [-2.1, 2.1]) { kit.box(.9, .45, .5, '#c9835a', n, x, .22, f - .5, NS); for (let k = 0; k < 3; k++) kit.ball(.34, ['#ff8fb8', '#ffd166', '#ffffff'][k], n, x - .28 + k * .28, .6, f - .5, 1, .8, 1, NS); }
     const lab = kit.label(s.zh, '', 4.6, 1.0, '#fffbea', s.roof, s.zh.length > 5 ? 84 : 98); lab.parent = n; lab.position.set(0, 6.9, f + .5); lab.billboardMode = 2;
-    kit.merge([n]);
+    kit.merge([n], m => m.name === 'prism');
     const ring = kit.torus(2.4, .16, '#ffd166', null, s.door[0], .13, s.door[1], { glow: .8, noShadow: true }); kit.disc(1.1, '#fff3c4', null, s.door[0], .07, s.door[1], NS);
-    const play = kit.label('▶', '', .95, .95, '#ff7a3d', '#ffffff', 300); play.position.set(s.door[0], 1.9, s.door[1]); play.billboardMode = 7; spin.push({ play, ring, isl: s.island });
+    const play = kit.label('▶', '', .8, .8, '#ff7a3d', '#ffffff', 300); play.position.set(s.door[0], .9, s.door[1]); play.billboardMode = 7; spin.push({ play, ring, isl: s.island });
   });
-  return { tick(T, cur) { for (const q of spin) if (q.isl === cur) { q.play.position.y = 1.95 + Math.sin(T * 3) * .14; const k = 1 + Math.sin(T * 4) * .05; q.ring.scaling.set(k, 1, k); } } };
+  return { tick(T, cur) { for (const q of spin) if (q.isl === cur) { q.play.position.y = 1.0 + Math.sin(T * 3) * .14; const k = 1 + Math.sin(T * 4) * .05; q.ring.scaling.set(k, 1, k); } } };
 }

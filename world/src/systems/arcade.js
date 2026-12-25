@@ -19,7 +19,7 @@ export function createArcade({ $, isl, audio, say, onOpen, onClose, onPlay }) {
     w.document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && a.target !== '_blank' && home(a.href)) { e.preventDefault(); e.stopPropagation(); S.close(); } }, true);
     if (/chinese\.html$/.test(w.location.pathname) && typeof w.showMenu === 'function') w.showMenu = () => S.close();   /* mini games inside the main app: their menu button */
   };
-  S.modal = () => !ask.hidden || !!S.open;
+  S.houses = ARCADE; S.modal = () => !ask.hidden || !!S.open;
   S.update = (dt, me, busy) => {
     S.cool = Math.max(0, S.cool - dt); if (busy || S.modal()) return;
     let at = null; for (const id in ARCADE) { const g = ARCADE[id]; if (g.island === isl.cur && me.grounded && Math.hypot(me.x - g.door[0], me.z - g.door[1]) < 1.35) at = id; }

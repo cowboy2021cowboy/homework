@@ -226,7 +226,7 @@ def banana(loc, s=.2, rot=(0, 0, 0), parent=None, n=1):
 def orange(loc, s=.2, parent=None): ball(mat('#ff9326', .45, coat=.3, bump=.15, bscale=60), loc, s, parent=parent, seg=24)
 def melon(loc, s=.4, parent=None): ball(tex2('#2f8f3e', '#83c94e', 2.2, 'wood', .35, 0), loc, (s, s * .92, s * .92), (0, math.pi / 2, .4), parent)
 def milk(loc, s=.3, parent=None):
-    e = empty(loc, (0, 0, 0), s, parent); box(mat('#ffffff', .35, coat=.4), (0, 0, 0), (1, 1, 1.5), parent=e, bevel=.05); box(mat('#3b9cf0', .35, coat=.4), (0, 0, -.45), (1.02, 1.02, .5), parent=e, bevel=.05); box(mat('#ffffff', .35), (0, 0, .92), (1, .14, .55), parent=e, bevel=.04); box(mat('#3b9cf0', .35), (0, 0, 1.18), (1.01, .16, .14), parent=e, bevel=.03); text('奶', mat('#2b6fc0', .5), (0, -.52, .22), .5, parent=e, depth=.01)
+    e = empty(loc, (0, 0, 0), s, parent); box(mat('#eef6ff', .35, coat=.4), (0, 0, 0), (1, 1, 1.5), parent=e, bevel=.05); box(mat('#2b7fe0', .35, coat=.4), (0, 0, -.4), (1.02, 1.02, .7), parent=e, bevel=.05); box(mat('#2b7fe0', .35), (0, 0, .88), (1, .3, .5), parent=e, bevel=.04); box(mat('#3b9cf0', .35), (0, 0, 1.18), (1.01, .16, .14), parent=e, bevel=.03); text('奶', mat('#1b5fb8', .5), (0, -.52, .3), .52, parent=e, depth=.01)
 def bread(loc, s=.3, parent=None): ball(tex2('#e0963f', '#c97a2a', 3, bump=.2), loc, (s * 1.45, s * .75, s * .72), parent=parent, seg=24)
 def carrot(loc, s=.3, rot=(0, 0, 0), parent=None):
     e = empty(loc, rot, s, parent); cyl(mat('#ff8a2b', .45, coat=.3), (0, 0, 0), .32, 1.6, (math.pi, 0, 0), e, r2=.04)

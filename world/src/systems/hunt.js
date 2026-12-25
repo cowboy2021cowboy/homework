@@ -22,11 +22,11 @@ export function createHunt(kit, cap, { audio, fx, hooks }) {
     const pole = kit.node('hp', null, H.x, 0, H.z + (H.big ? 3.4 : r0 + .5)); kit.cyl(.14, .14, 3.4, '#8a5a3a', pole, 0, 1.7, 0, 8); const l = kit.label(H.zh, '', 3.2, 1.1, '#fffbea', H.color, H.zh.length > 3 ? 100 : 140); l.parent = pole; l.position.set(0, 3.7, 0); l.billboardMode = 2;
     const ic = kit.label(H.pic, '', 1.2, 1.2, '#fffbea', '#000', 330); ic.parent = pole; ic.position.set(0, 4.95, 0); ic.billboardMode = 2;
     const toks = [0, 1, 2, 3].map(i => { const n = kit.node('ht', null, 0, -60, 0), t = { n, col: COL[i], ch: '', dead: 0, won: 0, x: 0, z: 0 };
-      if (id === 'home') { kit.cyl(1.1, .8, .7, '#c9835a', n, 0, .35, 0, 12); kit.cyl(.14, .14, 1.1, '#4a9a52', n, 0, 1.0, 0, 6); t.bloom = kit.node('bl', n, 0, 3.0, 0); for (let k = 0; k < 7; k++) kit.ball(.62, COL[i], t.bloom, Math.cos(k / 7 * 6.283) * .62, 0, Math.sin(k / 7 * 6.283) * .62, 1, .5, 1); kit.ball(.7, '#ffd166', t.bloom, 0, .1, 0, 1, .7, 1); }
-      if (id === 'park') { kit.ball(1.9, COL[i], n, 0, 3.55, 0, 1, 1.15, 1, { glow: .25 }); kit.cyl(0, .3, .25, COL[i], n, 0, 2.42, 0, 8); kit.cyl(.03, .03, 2.0, '#ffffff', n, 0, 1.3, 0, 4, NS); }
+      if (id === 'home') { kit.solidPart(n, n => { kit.cyl(1.1, .8, .7, '#c9835a', n, 0, .35, 0, 12); kit.cyl(.14, .14, 1.1, '#4a9a52', n, 0, 1.0, 0, 6); }); t.bloom = kit.node('bl', n, 0, 3.0, 0); kit.solidPart(t.bloom, B => { for (let k = 0; k < 7; k++) kit.ball(.62, COL[i], B, Math.cos(k / 7 * 6.283) * .62, 0, Math.sin(k / 7 * 6.283) * .62, 1, .5, 1); kit.ball(.7, '#ffd166', B, 0, .1, 0, 1, .7, 1); }); }
+      if (id === 'park') { kit.solidPart(n, n => { kit.ball(1.9, COL[i], n, 0, 3.55, 0, 1, 1.15, 1, { glow: .25 }); kit.cyl(0, .3, .25, COL[i], n, 0, 2.42, 0, 8); kit.cyl(.03, .03, 2.0, '#ffffff', n, 0, 1.3, 0, 4, NS); }); }
       if (id === 'shops') { kit.box(1.5, 1.1, 1.5, COL[i], n, 0, .55, 0); t.lid = kit.node('lid', n, 0, 1.15, 0); kit.box(1.65, .25, 1.65, COL[i], t.lid, 0, 0, 0); for (const s of [-1, 1]) kit.ball(.5, '#fff3c4', t.lid, s * .28, .28, 0, 1, .6, .5); kit.box(.24, 1.12, 1.52, '#fff3c4', n, 0, .55, 0, NS); }
-      if (id === 'candy') { kit.ball(1.5, COL[i], n, 0, 1.0, 0, 1, 1, 1, { glow: .25 }); for (const s of [-1, 1]) { const w = kit.cyl(1.0, .15, .6, COL[i], n, s * 1.0, 1.0, 0, 8); w.rotation.z = -s * Math.PI / 2; } kit.torus(1.3, .16, '#ffffff', n, 0, 1.0, 0, NS); }
-      if (id === 'cars') { for (const s of [-1, 1]) kit.cyl(.35, .35, 4.6, COL[i], n, s * 2.7, 2.3, 0, 10); kit.box(5.8, .7, .5, COL[i], n, 0, 4.6, 0); }
+      if (id === 'candy') { kit.solidPart(n, n => { kit.ball(1.5, COL[i], n, 0, 1.0, 0, 1, 1, 1, { glow: .25 }); for (const s of [-1, 1]) { const w = kit.cyl(1.0, .15, .6, COL[i], n, s * 1.0, 1.0, 0, 8); w.rotation.z = -s * Math.PI / 2; } kit.torus(1.3, .16, '#ffffff', n, 0, 1.0, 0, NS); }); }
+      if (id === 'cars') { kit.solidPart(n, n => { for (const s of [-1, 1]) kit.cyl(.35, .35, 4.6, COL[i], n, s * 2.7, 2.3, 0, 10); kit.box(5.8, .7, .5, COL[i], n, 0, 4.6, 0); }); }
       t.pl = kit.label('', '', H.big ? 2.7 : 1.45, H.big ? 2.7 : 1.45, '#fffdf3', '#234b40', 190); t.pl.parent = n; t.pl.position.set(0, { home: 2.2, park: 3.55, shops: 2.35, candy: 2.55, cars: 6.4 }[id], id === 'park' ? -1.12 : 0); t.pl.billboardMode = 7;
       if (id === 'park') t.pl.position.set(0, 2.05, 0);
       t.ring = kit.torus(H.big ? 6 : 2.1, H.big ? .3 : .13, '#ffd166', n, 0, .14, 0, { glow: .9, noShadow: true }); t.ring.setEnabled(false); return t; });
@@ -68,5 +68,5 @@ export function createHunt(kit, cap, { audio, fx, hooks }) {
       else t.n.scaling.setAll(t.dead > 0 ? .7 : 1);
       const near = Math.hypot(p.x - t.x, p.z - t.z); if (near > 2.9) S.safe.delete(t); if (near < (H.big ? (driving ? 2.9 : 2.3) : 1.35) && p.y < 2) choose(t); }
   };
-  S.toks = toks; return S;
+  S.toks = toks; S.info = id => HUNTS[id]; return S;
 }

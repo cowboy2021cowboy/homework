@@ -9,8 +9,8 @@ const POSES = { p: ['idle', 'talk1', 'talk2', 'blink', 'point1', 'point2', 'chee
 for (const a in POSES) { POSES[a].forEach(p => need(a + '-' + p)); if ('pr'.includes(a)) for (let w = 0; w < 8; w++) need(a + '-walk' + w); }
 scenes.forEach(s => need('bg-' + s.bg)); ['apple', 'banana', 'milk', 'money', 'cart'].forEach(need);
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); }, lerp = (a, b, x) => a + (b - a) * x, ready = im => im && im.complete && im.naturalWidth;
-const L = () => scenes[i].lines[k], dir = () => L()[5] || {}, spoken = id => (CL[id] || {}).d || 3, dur = () => Math.max(spoken(L()[0]) + .7, dir().to ? 3.4 : 0, dir().fly ? dir().fly.n * .9 + 1.4 : 0);
-const total = scenes.reduce((a, s) => a + s.lines.reduce((x, l) => x + ((CL[l[0]] || {}).d || 3) + .7, 0), 0);
+const L = () => scenes[i].lines[k], dir = () => L()[5] || {}, spoken = id => (CL[id] || {}).d || 3, dur = () => Math.max(spoken(L()[0]) + 1.2, dir().to ? 3.4 : 0, dir().fly ? dir().fly.n * .9 + 1.4 : 0);
+const total = scenes.reduce((a, s) => a + s.lines.reduce((x, l) => x + ((CL[l[0]] || {}).d || 3) + 1.2, 0), 0);
 /* ---- voice: recorded clip, device speech as a fallback ---- */
 const el = new Audio(); let ac = null, beat = 0, nextBeat = 0;
 function tts(s) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'zh-CN'; u.rate = .85; speechSynthesis.speak(u); } catch (e) {} }
@@ -65,7 +65,7 @@ function draw() {
   const order = Object.keys(s.at); if (order.includes('m')) actor('m'); if (order.includes('b')) actor('b');
   if (s.counter && ready(bg)) { const q = bg.naturalWidth / W; for (const [x, y, w, h] of [[455, 428, 712, 222], [955, 300, 138, 132]]) g.drawImage(bg, x * q, y * q, w * q, h * q, x, y, w, h); }
   if (order.includes('r')) actor('r'); if (order.includes('p')) actor('p'); drawCart();
-  if (d.list && t > .2) { const n = t / spoken(L()[0]), X = 640; g.fillStyle = '#fffdf5'; g.strokeStyle = '#e8b04a'; g.lineWidth = 6; g.beginPath(); g.roundRect(X - 150, 60, 330, 150, 24); g.fill(); g.stroke(); g.fillStyle = '#4b1a25'; g.font = 'bold 38px system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif'; g.textAlign = 'center';
+  if (d.list && t > .2 && !waiting) { const n = t / spoken(L()[0]), X = 640; g.fillStyle = '#fffdf5'; g.strokeStyle = '#e8b04a'; g.lineWidth = 6; g.beginPath(); g.roundRect(X - 150, 60, 330, 150, 24); g.fill(); g.stroke(); g.fillStyle = '#4b1a25'; g.font = 'bold 38px system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif'; g.textAlign = 'center';
     [['apple', 2, 0], ['banana', 3, .33], ['milk', 1, .66]].forEach(([c, m, at], q) => { if (n < at) return; const f = ease((n - at) * 6); thing(c, X - 85 + q * 100, 112, SIZE[c] * (c === 'milk' ? .8 : 1.15) * f); g.fillText('×' + m, X - 85 + q * 100, 192); }); }
   if (d.fly) { const f = d.fly; for (let n = 0; n < f.n; n++) { const u = (t - .8 - n * .9) / .8; if (u <= 0) continue; if (u >= 1) { if (cart.length < (s.has || []).length + priorItems() + n + 1) { cart.push(f.item); burst(cartX(), 560, 8); } continue; } const e = ease(u); thing(f.item, lerp(f.from[0] + n * 34, cartX(), e), lerp(f.from[1], 545, e) - Math.sin(u * 3.14) * 130, SIZE[f.item] * 1.25, u * 3); } }
   if (d.give) { const e = ease((t - .5) / 1.2); if (t < 3) thing('money', lerp(410, 700, e), lerp(470, 400, e) - Math.sin(e * 3.14) * 60, 100, -.1); }
@@ -80,7 +80,7 @@ function ui() { $('play').textContent = finished ? '↻ 再看一遍' : running 
 let last = 0; function tick(now) { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; advance(dt); draw(); requestAnimationFrame(tick); }
 function advance(dt) { clock += dt; fade = Math.max(0, fade - dt * 2.2); sparks = sparks.filter(q => { q.life -= dt; q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; return q.life > 0; }); if (!running) return; music(); t += dt;
   const sp = [...$('line').querySelectorAll('span')], n = Math.floor(t / spoken(L()[0]) * sp.length); sp.forEach((e, q) => { e.className = q === n ? 'now' : ''; });
-  const before = scenes.slice(0, i).reduce((a, s) => a + s.lines.reduce((x, l) => x + spoken(l[0]) + .7, 0), 0) + scenes[i].lines.slice(0, k).reduce((x, l) => x + spoken(l[0]) + .7, 0); $('progress').value = Math.min(1, (before + t) / total); if (t >= (window.QUICK ? .12 : dur())) step(); }
+  const before = scenes.slice(0, i).reduce((a, s) => a + s.lines.reduce((x, l) => x + spoken(l[0]) + 1.2, 0), 0) + scenes[i].lines.slice(0, k).reduce((x, l) => x + spoken(l[0]) + 1.2, 0); $('progress').value = Math.min(1, (before + t) / total); if (t >= (window.QUICK ? .12 : dur())) step(); }
 $('play').onclick = $('big').onclick = () => { if (waiting) return; if (!started || finished) return start(); running = !running; if (running) { if (el.src && el.currentTime < el.duration) { const p = el.play(); p && p.catch && p.catch(() => {}); } } else hush(); ui(); };
 $('again').onclick = () => { if (!started) return start(); if (waiting) return speak(scenes[i].q[0], scenes[i].q[1]); if (finished) return; t = 0; running = true; say(); };
 const go = n => { if (!started) return start(); running = true; const f = scenes.flatMap((s, a) => s.lines.map((_, b) => [a, b])), p = f.findIndex(x => x[0] === i && x[1] === k), q = f[Math.max(0, Math.min(f.length - 1, p + n))]; jump(q[0], q[1]); };

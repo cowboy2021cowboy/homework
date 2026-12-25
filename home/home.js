@@ -193,14 +193,11 @@
   }
   /* every mini game with its own cover (home/assets/<img>.webp) */
   var GAMES = [
-    ['world', '熊猫乐园 3D', "Liam's World · 五个小岛", '跑、跳、开车、盖房子，还能在岛上玩所有小游戏！', 'world/index.html'],
     ['chef', '熊猫小厨师', 'Panda Chef · 听力 · 词汇 · 数字', '听一听，做好吃的！', 'games/panda-chef/index.html'],
     ['dragon', '声音小飞龙', 'Voice Dragon · 听指令 · 上下左右', '听一听，选一选，带小飞龙去冒险', 'games/voice-dragon/index.html'],
     ['kart', '汉字赛车', 'Chinese Kart Racing · 听汉字 · 选车道', '听声音，选对车道，冲刺！', 'games/hanzi-kart/index.html'],
     ['treasure', '汉字寻宝岛', 'Hanzi Treasure Island · 听线索 · 找宝箱', '跟着线索探险，找到六把钥匙！', 'games/hanzi-treasure/index.html'],
-    ['bubbles', '戳泡泡', 'Bubble Pop · 听汉字 · 戳泡泡', '听到哪个字，就戳哪个泡泡', 'chinese.html?go=bubbles'],
-    ['jump', '跳跳闯关', 'Jump Quest · 认汉字 · 跳方块', '认对汉字，跳得更高！', 'chinese.html?go=game'],
-    ['memory', '记忆翻牌', 'Memory · 汉字配图画', '翻一翻，把汉字和图画配成对', 'chinese.html?go=memory']];
+    ['world', '熊猫乐园 3D', "Liam's World · 五个小岛", '跑、跳、开车、盖房子，还能在岛上玩所有小游戏！', 'world/index.html']];
   function drawGames(h, head, s) {
     var back = el('button', '‹ 返回首页', 'ph-backbtn'); back.type = 'button'; back.onclick = function () { setView('home', true); };
     var ban = el('section', '', 'ph-hero ph-gamehero'), im = el('img'); im.src = 'home/assets/games.webp'; im.alt = '冒险游戏岛';

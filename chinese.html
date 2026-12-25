@@ -226,6 +226,7 @@
   #v2card .choices { margin: 10px 0; }
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
+<style>/* one mini game opened by itself: no app title, stars or footer around it */ .go-mode .container>.topbar,.go-mode .container>h1,.go-mode #starsBox,.go-mode footer{display:none}.go-mode{padding-top:8px}</style>
 <link rel="stylesheet" href="home/home.css?v=9.5">
 <script src="js/voice-pref.js?v=9.5"></script><script src="js/forest-core.js?v=9.5"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
@@ -3424,7 +3425,7 @@ function showMenu() {
   $('menu').classList.add('active'); renderMenu();
 }
 /* deep links: chinese.html?go=bubbles opens one mini game (used by Game Island and by 熊猫乐园); ?go=vplan opens the video plans */
-window.addEventListener('load', () => { let go = null; try { go = new URLSearchParams(location.search).get('go'); } catch (e) {} if (['bubbles', 'game', 'memory', 'vplan'].indexOf(go) >= 0) startActivity(go); });
+window.addEventListener('load', () => { let go = null; try { go = new URLSearchParams(location.search).get('go'); } catch (e) {} if (['bubbles', 'game', 'memory', 'vplan'].indexOf(go) < 0) return; if (go === 'game') startGame('jump'); else startActivity(go); if (go !== 'vplan') document.body.classList.add('go-mode'); if (self === top) try { history.replaceState(null, '', location.pathname); } catch (e) {} });   // a reload should not reopen it
 function startActivity(id) {
   if (id !== 'story' && id !== 'reader') soloChar = null;
   stopGame();

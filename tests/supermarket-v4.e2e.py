@@ -95,6 +95,6 @@ with sync_playwright() as p:
     # phone
     ctx,pg,errs,ext=mk(b,w=390,h=800); pg.click('[data-level="2"]'); pg.evaluate("s.ch=3;s.done=false;render()"); pg.wait_for_timeout(200)
     chk('phone: no horizontal scroll, goods are tap-sized',pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1") and pg.evaluate("[...document.querySelectorAll('#task .goods button')].every(b=>b.getBoundingClientRect().height>=44)")); ctx.close()
-    ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/chinese.html'); pg.wait_for_timeout(800)
-    chk('video plan has the V4 card first',pg.locator('#vplan a[href="cartoons/supermarket-v4/index.html"]').count()==1); ctx.close(); b.close()
+    ctx=b.new_context(viewport={'width':1000,'height':800}); pg=ctx.new_page(); pg.add_init_script("window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;"); pg.goto('http://localhost:8814/cinema.html'); pg.wait_for_timeout(800)
+    chk('video plan has the V4 card first',pg.locator('main a[href="cartoons/supermarket-v4/index.html"]').count()==1); ctx.close(); b.close()
 print('%d / %d'%(ok,ok+bad)); sys.exit(1 if bad else 0)
