@@ -95,8 +95,16 @@ body.ph-on #menu>#gamesCard{display:none}
 .ph-worlds{grid-template-columns:repeat(3,1fr)}
 .ph-free{background:transparent!important;text-decoration:underline;color:#2e6b4a!important;font-weight:650;min-height:40px;text-align:left}
 @media(max-width:560px){.ph-worlds{grid-template-columns:1fr 1fr}}
-.ph-gamecard .ph-emoji{aspect-ratio:1.9;font-size:72px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#56b9ec,#e7f8d8);padding:0}
 
 .ph-who{border:0;border-radius:14px;background:#fff;color:#164f43;font:inherit;font-weight:700;padding:8px 12px;min-height:44px;cursor:pointer}
 .ph-students{display:grid;gap:8px;margin:8px 0}.ph-students button{border:2px solid #cfe3d8;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;font-size:18px;text-align:left;min-height:48px;cursor:pointer}.ph-students button.on{border-color:#23795d;background:#e8f6ee;font-weight:700}
 .ph-addstu{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ph-addstu input{flex:1;min-width:140px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #cfe3d8;border-radius:12px}.ph-addstu button{border:0;border-radius:12px;background:#23795d;color:#fff;font:inherit;font-weight:700;padding:10px 14px;min-height:48px;cursor:pointer}
+
+/* pop-up panel (choose a child, achievements): it sits outside #premiumHome, so the old page's white-on-colour button style must be undone here */
+#phPanel h2{color:#17483a;text-shadow:none;text-align:left}
+#phPanel button,#phPanel input{font-family:inherit;text-shadow:none;box-shadow:none;transform:none}
+#phPanel .ph-x{background:#e5eee4;color:#17483a;border:0;border-radius:12px;font-size:20px;min-width:44px;min-height:44px}
+#phPanel .ph-students button{background:#fff;color:#17483a;border:2px solid #a9cdbb;font-size:20px;font-weight:700}
+#phPanel .ph-students button.on{background:#1f6b4d;color:#fff;border-color:#1f6b4d}
+#phPanel .ph-addstu input{background:#fff;color:#17483a}#phPanel .ph-addstu button{background:#1f6b4d;color:#fff}
+#phPanel .ph-note{color:#4d6358;font-size:14px}

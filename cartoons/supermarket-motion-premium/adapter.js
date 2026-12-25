@@ -7,6 +7,6 @@
   window.addEventListener('liam-cartoon:complete', e => {
     const d = e.detail || {}, p = pid();
     if (!p || d.profileId !== p || d.episodeId !== 'supermarket-motion-premium') return;
-    try { const all = JSON.parse(localStorage.getItem('zhGameLast') || '{}'); (all[p] = all[p] || {})['panda-supermarket-premium'] = { done: true, questions: d.questionsCompleted, date: new Date().toISOString() }; localStorage.setItem('zhGameLast', JSON.stringify(all)); } catch (x) {}
+    try { const all = JSON.parse(localStorage.getItem('zhGameLast') || '{}'); const mine = all[p] = all[p] || {}, was = mine['panda-supermarket-premium'] || {}; mine['panda-supermarket-premium'] = { done: true, times: (was.times || (was.done ? 1 : 0)) + 1, questions: d.questionsCompleted, date: new Date().toISOString() }; localStorage.setItem('zhGameLast', JSON.stringify(all)); } catch (x) {}
   });
 })();

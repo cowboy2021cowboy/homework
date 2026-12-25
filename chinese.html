@@ -446,18 +446,7 @@ function v2Start() { location.href = 'lesson.html'; }</script>
   <!-- Video study plan -->
   <div class="activity" id="vplan">
     <h2>🎬 Video Study Plan<br><span class="zh">视频学习计划</span></h2>
-    <a href="cartoons/panda-supermarket/index.html" class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px;margin-bottom:10px;border:3px solid #ffd9a8;">
-      <img src="cartoons/panda-supermarket/assets/scene1.webp" alt="" style="width:120px;border-radius:12px;aspect-ratio:16/7;object-fit:cover;">
-      <span><b>🐼 熊猫去超市 · EP01</b><br><span class="counter">Panda goes to the supermarket · 2分34秒动画，4道小问题 / 2:34 cartoon with 4 questions</span></span>
-    </a>
-        <a href="cartoons/supermarket-v4/index.html" class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px;margin-bottom:10px;border:3px solid #f1d28a;">
-      <img src="cartoons/panda-supermarket/assets/scene3.webp" alt="" style="width:120px;border-radius:12px;aspect-ratio:16/7;object-fit:cover;">
-      <span><b>🛒 熊猫去超市 V4 · 互动冒险</b><br><span class="counter">10章故事 · 称重、预算、扫码付款 · 4个年龄难度 / 10 chapters, 4 levels, play the shopping trip</span></span>
-    </a>
-<a href="cartoons/supermarket-motion-premium/index.html" class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px;margin-bottom:10px;border:3px solid #cfe8c8;">
-      <img src="cartoons/panda-supermarket/assets/scene2.webp" alt="" style="width:120px;border-radius:12px;aspect-ratio:16/7;object-fit:cover;">
-      <span><b>🛒 熊猫去超市 · 精美动作版</b><br><span class="counter">Panda moves, picks apples &amp; shops (polished) · 约40秒动作动画，2道数量/价格小问题；手机卡顿可在页内切换轻量版 / ~40s moving cartoon, 2 questions; lite version inside</span></span>
-    </a>
+    <p style="text-align:center;"><a href="cinema.html" class="vback">‹ 回到动画电影院</a> <button class="secondary" onclick="showMenu()">⌂ 首页</button></p>
     <div class="card" style="padding:10px;">
       <div style="text-align:center;">
         <button class="green" id="vAddBtn" onclick="vShowForm()">➕ Add a video <span class="zh">添加视频</span></button>
@@ -3230,7 +3219,7 @@ function mergeWorld(a, b) {
   r.food = Object.assign({}, o.food || {}, base.food || {});
   return r;
 }
-function mergeBookResume(a, b) { const r = JSON.parse(JSON.stringify(a && a.byProfile ? a : { schema: 1, byProfile: {} })); const bp = (b && b.byProfile) || {}; Object.keys(bp).forEach(p => { r.byProfile[p] = r.byProfile[p] || {}; Object.keys(bp[p] || {}).forEach(id => { const x = r.byProfile[p][id], y = bp[p][id]; if (y && typeof y === 'object' && (!x || (y.updated || 0) > (x.updated || 0) || ((y.runs || 0) > (x.runs || 0) && (y.updated || 0) === (x.updated || 0)))) r.byProfile[p][id] = y; }); }); return r; }
+function mergeBookResume(a, b) { const r = JSON.parse(JSON.stringify(a && a.byProfile ? a : { schema: 1, byProfile: {} })); const bp = (b && b.byProfile) || {}; Object.keys(bp).forEach(p => { r.byProfile[p] = r.byProfile[p] || {}; Object.keys(bp[p] || {}).forEach(id => { const x = r.byProfile[p][id], y = bp[p][id]; if (y && typeof y === 'object' && (!x || (y.updated || 0) > (x.updated || 0) || ((y.runs || 0) > (x.runs || 0) && (y.updated || 0) === (x.updated || 0)))) { r.byProfile[p][id] = Object.assign({}, y); } const k = r.byProfile[p][id], n = Math.max(x && x.reads || 0, y && y.reads || 0); if (k && n) k.reads = n; }); }); return r; }   // reads: how many times the book was finished
 function mergeGameLast(a, b) { const r = JSON.parse(JSON.stringify(a || {})); Object.keys(b || {}).forEach(p => { r[p] = r[p] || {}; Object.keys(b[p] || {}).forEach(g => { const x = r[p][g], y = b[p][g]; if (y && typeof y === 'object' && (!x || String(y.date || '') > String(x.date || ''))) r[p][g] = y; }); }); return r; }
 function backupMake() {
   const data = progData();
@@ -3429,6 +3418,8 @@ function showMenu() {
   document.querySelectorAll('.activity').forEach(el => el.classList.remove('active'));
   $('menu').classList.add('active'); renderMenu();
 }
+/* deep links: chinese.html?go=bubbles opens one mini game (used by Game Island and by 熊猫乐园); ?go=vplan opens the video plans */
+window.addEventListener('load', () => { let go = null; try { go = new URLSearchParams(location.search).get('go'); } catch (e) {} if (['bubbles', 'game', 'memory', 'vplan'].indexOf(go) >= 0) startActivity(go); });
 function startActivity(id) {
   if (id !== 'story' && id !== 'reader') soloChar = null;
   stopGame();

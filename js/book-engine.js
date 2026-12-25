@@ -138,32 +138,42 @@
       catch (e) { host.append(el('p', 'bk-err', '书架暂时打不开 / The library could not be loaded.')); return; }
       const list = cat.books.filter(b => b.status === 'published' || opts.preview);
       if (!list.length) host.append(el('p', 'bk-empty', '新的绘本正在制作中，插画完成后会出现在这里。 New books are on the way — they appear here once the artwork is approved.'));
-      const grid = el('div', 'bk-grid'); const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {};
+      const grid = el('div', 'bk-grid'); const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {}; let total = 0, nRead = 0;
       list.forEach(b => {
         const card = el('button', 'bk-card'); card.type = 'button';
         const img = el('img', 'bk-cover'); img.alt = ''; img.src = new URL(b.cover, base).href; img.onerror = () => { img.replaceWith(el('div', 'bk-cover bk-missing', '封面待定')); };
         let pic = img; if (b.coverTitle) { pic = el('div', 'bk-coverwrap'); const ct = el('div', 'bk-covertitle'); ct.append(el('span', 'bk-ct-zh', b.title)); if (b.subtitle) ct.append(el('span', 'bk-ct-en', b.subtitle)); pic.append(img, ct); }
         card.append(pic, el('div', 'bk-title', b.title), el('div', 'bk-meta', b.theme + ' · ' + b.level + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
-        const r = resume[b.id]; if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
+        const r = resume[b.id], reads = readsOf(r, pid, b.id);
+        const badge = el('div', 'bk-reads' + (reads ? '' : ' none')); if (reads) badge.append(el('b', '', '读过 ' + reads + ' 遍'), el('span', '', '⭐'.repeat(Math.min(5, reads)))); else badge.append(el('b', '', '还没读过')); card.append(badge); if (reads) card.classList.add('read');
+        total += reads; if (reads) nRead++;
+        if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
         card.onclick = () => open(b); grid.append(card);
       });
+      if (list.length) host.append(el('p', 'bk-sum', total ? '📚 已经读完 ' + nRead + ' 本书，一共 ' + total + ' 遍。加油，每本读 5 遍就能集满 5 颗星！' : '📚 读完一本书，封面上就会记下读了几遍。加油！'));
       host.append(grid);
       if (opts.onLegacy) { const l = el('button', 'bk-btn', '旧版画本 Legacy books'); l.type = 'button'; l.onclick = opts.onLegacy; host.append(l); }
     }
 
+    /* how many times this child finished a book. `reads` is counted from v9.4 on; older readings are recovered from the finished-story events on this device */
+    function readsOf(r, pid, id) {
+      const old = new Set(); (LS.get('zhBookEvidence', { events: [] }).events || []).forEach(e => { if (e && e.profile === pid && e.book === id && e.skill === 'story_completion') old.add(e.id); });
+      return Math.max(r && r.reads || 0, old.size);
+    }
     async function open(entry) {
       let book, mbase;
       try { mbase = new URL(entry.manifest, base); book = await getJson(mbase); const er = validateBook(book); if (er.length) throw new Error(er[0]); }
       catch (e) { host.replaceChildren(el('p', 'bk-err', '这本书暂时打不开 / This book could not be opened.'), Object.assign(el('button', 'bk-btn', '← 书架'), { onclick: library })); return; }
       const pid = profile(), store = LS.get('zhBookResume', { schema: 1, byProfile: {} });
       const rec = ((store.byProfile[pid] = store.byProfile[pid] || {})[book.id] = store.byProfile[pid][book.id] || { page: 0, runs: 1 });
-      S = { book, mbase, pid, page: Math.min(rec.page || 0, book.pages.length - 1), run: rec.runs || 1, quiz: null, tries: {}, found: {}, actDone: {} };
+      S = { book, mbase, pid, page: Math.min(rec.page || 0, book.pages.length - 1), run: rec.runs || 1, quiz: null, tries: {}, found: {}, actDone: {}, counted: false, readsBefore: readsOf(rec, pid, book.id) };
       if (S.page > 0) { /* resumed: never auto-speak */ }
       renderPage(false);
     }
     function saveResume(done) {
       const st = LS.get('zhBookResume', { schema: 1, byProfile: {} }); const o = (st.byProfile[S.pid] = st.byProfile[S.pid] || {});
-      o[S.book.id] = { page: done ? 0 : S.page, runs: S.run, updated: Date.now() }; LS.set('zhBookResume', st);
+      const was = o[S.book.id]; let reads = readsOf(was, S.pid, S.book.id); if (done && !S.counted) { S.counted = true; reads = (was && was.reads || S.readsBefore || 0) + 1; } S.reads = reads;
+      o[S.book.id] = { page: done ? 0 : S.page, runs: S.run, reads, updated: Date.now() }; LS.set('zhBookResume', st);
     }
     function record(item, skill, attemptNo, correct, hint, kind) {
       const st = LS.get('zhBookEvidence', { schema: 1, events: [] });
@@ -407,8 +417,8 @@
       const d = el('div', 'bk-done'); d.append(el('div', 'bk-big', '🎉 读完了！'));
       const total = (S.book.quiz || []).length; d.append(el('p', '', total ? '第一次就答对：' + S.quiz.correct + ' / ' + total : '读完了'));
       d.append(el('p', 'bk-note', '读完故事只是练习，不等于学会。 Finishing a story is practice, not mastery.'));
-      const again = el('button', 'bk-btn bk-go', '再读一遍 Read again'); again.type = 'button'; again.onclick = () => { S.run++; S.page = 0; S.found = {}; S.seen = {}; S.tries = {}; S.quiz = null; saveResume(false); renderPage(true); };
-      const lib = el('button', 'bk-btn', '← 书架'); lib.type = 'button'; lib.onclick = library; d.append(again, lib); host.append(d);
+      const again = el('button', 'bk-btn bk-go', '再读一遍 Read again'); again.type = 'button'; again.onclick = () => { S.run++; S.counted = false; S.readsBefore = S.reads; S.page = 0; S.found = {}; S.seen = {}; S.tries = {}; S.quiz = null; saveResume(false); renderPage(true); };
+      const lib = el('button', 'bk-btn', '← 书架'); lib.type = 'button'; lib.onclick = library; d.append(el('p', 'bk-reads', '🎉 这本书你已经读完 ' + S.reads + ' 遍啦！' + '⭐'.repeat(Math.min(5, S.reads))), again, lib); host.append(d);
     }
     library();
     return { library, open, get state() { return S; } };
