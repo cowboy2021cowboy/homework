@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.4'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.5'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Liam's Chinese Lesson Player · 汉字课堂</title>
@@ -85,8 +85,8 @@ header h1{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow
 <div class="line foot"><a class="b" href="huaben.html">📖 画本</a><label>声音 <select id="voice" title="Mandarin voice"></select></label></div></dialog>
 <div id="chat"><div id="chatLog"></div><div style="text-align:center;font-size:13px;margin:4px"><a href="voice-check.html">🔧 听不到我说话？语音检测</a></div><div id="chatChips" class="row"></div><div class="row"><button class="b go" id="mic">🎙 说话 / Speak</button><input id="chatIn" placeholder="也可以打字 / or type here" autocomplete="off"><button class="b" id="chatSend">发送</button><button class="b" id="chatEnd">结束</button></div><div id="micLvl" hidden><i></i></div><div class="row" style="font-size:13px"><label><input type="checkbox" id="autoMic" checked style="min-width:0;flex:none"> 自动听 / auto-listen</label><button class="b" id="micTest" style="font-size:13px;padding:4px 10px">🎚 测试麦克风</button></div><div class="en" id="chatNote" style="min-height:18px"></div></div>
 </div>
-<script src="js/voice-pref.js?v=9.4"></script>
-<script src="js/forest-core.js?v=9.4"></script>
+<script src="js/voice-pref.js?v=9.5"></script>
+<script src="js/forest-core.js?v=9.5"></script>
 <script src="lesson-data.js"></script>
 <script>
 /* ===== 1. CHARACTER DATABASE (characters.js) ===== */
