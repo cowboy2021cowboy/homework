@@ -14,7 +14,7 @@ export function buildStation(kit, id) {
   const ar = kit.node('ring', null, d[0], 0, d[1]); const bell = kit.label('🔔', '', .9, .9, '#ffffff', '#000', 160); bell.parent = ar; bell.position.set(0, 2.3, 0); bell.billboardMode = 7;
   return n;
 }
-export function createTravel({ $, isl, say, audio, fx, getMe, onArrive, story }) {
+export function createTravel({ $, isl, say, audio, fx, getMe, onArrive, story, badge }) {
   const T = { open: false, trip: null };
   const ov = document.createElement('div'); ov.id = 'travel'; ov.className = 'overlay'; ov.hidden = true;
   ov.innerHTML = '<div class="box"><div class="sTop"><span>🗺️</span><h2>去哪里？</h2></div><div id="travelGrid"></div><button id="travelX" class="gbtn go">不去了</button></div>';
@@ -24,7 +24,7 @@ export function createTravel({ $, isl, say, audio, fx, getMe, onArrive, story })
   function fill() {
     const g = $('travelGrid'); g.innerHTML = '';
     for (const id in ISLANDS) { const I = ISLANDS[id], here = id === isl.cur, b = mk('button', 'item travelCard' + (here ? ' here' : ''));
-      b.append(mk('span', 'ti', I.pic), mk('b', '', I.zh), mk('small', '', I.py), mk('small', 'ab', here ? '你在这里' : I.about));
+      b.append(mk('span', 'ti', I.pic), mk('b', '', I.zh), mk('small', '', I.py), mk('small', 'ab', here ? '你在这里' : I.about), mk('i', 'st', badge ? badge(id) : ''));
       if (!here) b.onclick = () => depart(id); else b.disabled = true; g.append(b); }
   }
   T.show = () => { if (T.trip) return; fill(); ov.hidden = false; T.open = true; audio.pop(); };
