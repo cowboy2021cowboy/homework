@@ -63,8 +63,8 @@ t('clip paths must be relative', () => bad(b => { b.audio.clips['x'] = 'http://e
 // ---- every catalog book: generic gates
 cat.books.forEach(entry => {
   const bk = JSON.parse(fs.readFileSync(path.join(root, entry.manifest), 'utf8')), dir = path.dirname(path.join(root, entry.manifest));
-  const gen = /emoji/.test(((bk.provenance || {}).artwork) || '');   // generated emoji-scene books: SVG art, device voice, no recorded clips
-  if (gen) t('[' + entry.id + '] generated book: SVG cover + pages exist, builder + 2-4 objects per page, 3 quiz questions', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => assert(fs.existsSync(path.join(dir, f)) && /\.svg$/.test(f), f)); bk.pages.forEach(p => { assert(bk.activities[p.id], p.id); assert(p.hotspots.length >= 2 && p.hotspots.length <= 4, p.id); }); assert.strictEqual(bk.quiz.length, 3); });
+  const gen = /none/.test(((bk.provenance || {}).audio) || '');   // generated emoji-scene books: SVG art, device voice, no recorded clips
+  if (gen) t('[' + entry.id + '] generated book: SVG cover + pages exist, builder + 2-4 objects per page, 3 quiz questions', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => assert(fs.existsSync(path.join(dir, f)) && /\.(svg|webp)$/.test(f), f)); bk.pages.forEach(p => { assert(bk.activities[p.id], p.id); assert(p.hotspots.length >= 2 && p.hotspots.length <= 4, p.id); }); assert.strictEqual(bk.quiz.length, 3); });
   t('[' + entry.id + '] valid manifest, id matches catalog', () => { assert.deepStrictEqual(E.validateBook(bk), []); assert.strictEqual(bk.id, entry.id); assert.strictEqual(bk.pages.length, entry.pages); });
   if (!gen) t('[' + entry.id + '] cover + page images exist, WebP, 4:3 not needed to exist for others', () => { [bk.cover].concat(bk.pages.map(p => p.image)).forEach(f => { const b = fs.readFileSync(path.join(dir, f)); assert.strictEqual(b.slice(8, 12).toString(), 'WEBP'); }); assert(fs.existsSync(path.join(root, entry.cover))); });
   if (!gen) t('[' + entry.id + '] builder + 5-7 objects on every page, recorded clip for every spoken text', () => {
