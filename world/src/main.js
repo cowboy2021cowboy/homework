@@ -33,6 +33,7 @@ import { buildArcade } from './zones/arcade.js';
 import { createArcade } from './systems/arcade.js';
 import { createHunt } from './systems/hunt.js';
 import { createTasks } from './systems/tasks.js';
+import { createVoice, replyFor } from './systems/voice.js';
 
 const $ = id => document.getElementById(id), canvas = $('world');
 const profile = activeProfile(localStorage), Q = new URLSearchParams(location.search);
@@ -102,8 +103,8 @@ const input = createInput(document);
 for (const p of W.pickups) if (st.coins.includes(p.id)) { p.got = true; p.m.setEnabled(false); }
 
 /* ---- HUD ---- */
-const toastEl = $('toast'); let toastT = 0;
-function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; }
+const toastEl = $('toast'); let toastT = 0; let voice = null;
+function say(t, ms = 2200) { toastEl.textContent = t; toastEl.classList.add('on'); toastT = ms / 1000; if (voice) voice.toast(t); }
 const play = iso.cap('park', () => createPlay({ kit, phys, W, audio, fx, say, low: LOW }));
 const shop = createShop({ kit, st, play, cars, pets, audio, fx, say, hud: () => hud(), touch: () => touch(), persist: () => persist(), av, getMe: () => me, getYaw: () => yaw, locker: lockerV, cap: iso.cap, isl: iso, $ });
 const rides = iso.cap('park', () => createRides({ kit, W, audio, fx, say, play, hooks: { onStart: id => story.event('r_' + id) }, $ }));
@@ -111,7 +112,9 @@ rides.onStop = () => rides.stop(me); iso.init();
 const nearCar = () => iso.cur === 'cars' ? cars.nearest(me.x, me.z) : null;
 iso.cap('home', () => st.toys.forEach((k, i) => play.addYardToy(k, i))); if (st.carColor) cars.paint(st.carColor);
 const speak = createSpeak();
-function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); touch(); }
+voice = createVoice({ audio, busy: () => !!(gate.active || learn.active || hunt.active || speak.mode === 'listening' || listening) });
+let listening = false;
+function reward(n) { if (!(n > 0)) return; st.wallet += n; st.earned += n; hud(); say('+' + n + ' 🪙', 1100); voice.coins(n); touch(); }
 const gate = createGate({ audio, play, speak, $, hooks: { profile, reward, event: id => { story.event(id); tasks.event(id); }, touch: () => touch(), toast: say, burst: g => fx.burst(g.x, 2, g.z, 36, 7) } });
 const story = createStory({ st, hooks: { touch: () => touch(), reward, say: c => audio.playChar(c), expose: w => exposure(w), persist: () => persist(), cheer: all => { audio.win(); fx.burst(me.x, 2.4, me.z, all ? 80 : 40, 8); } }, $ });
 shop.ev = id => story.event(id); shop.onEat = () => story.event('eat'); story.sync({});
@@ -136,6 +139,34 @@ let dirty = false; const persist = () => { st.blocks = build.serialize(); if (sa
 setInterval(() => { if (dirty) persist(); }, 15000); addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
 /* ---- word signs: exposure only (never a right/wrong answer) ---- */
+/* ---- spoken guidance (v9.8): welcome, new tasks, idle hints, 问问熊猫 button, answering friends ---- */
+let vStoryId = null, vIdle = 0, vWelcomed = false, vAuto = 0, replyT = 0, replyLine = '';
+const goalLine = () => voice.guideText(map.goalInfo(), me, camera.yaw);
+function askGuide() { const t = goalLine(); say('🐼 ' + t, 3400); voice.say(t, { key: 'guide', gap: 0, force: true }); }
+$('guideBtn').onclick = () => { audio.unlock(); askGuide(); };
+addEventListener('pointerdown', () => { if (vWelcomed) return; vWelcomed = true; audio.unlock(); voice.say('欢迎来到熊猫乐园！', { force: true, gap: 0 }); setTimeout(() => voice.say(goalLine(), { key: 'guide', force: true, gap: 0 }), 3200); }, { once: true });
+function voiceTick(dt) {
+  const c = story.cur(); const id = c ? c.id : '#done';
+  if (vStoryId === null) vStoryId = id; else if (id !== vStoryId) { vStoryId = id; if (c) setTimeout(() => voice.say('新任务！' + c.zh, { key: 'task-' + id, gap: 60000 }), 1800); }
+  const moving = Math.abs(me.vx) + Math.abs(me.vz) > .3 || driving || !me.grounded;
+  const modal = gate.active || shop.modal() || travel.modal() || rides.riding || arcade.modal() || tasks.modal() || learn.active || buildOn;
+  if (moving || modal) vIdle = 0; else vIdle += dt;
+  if (vWelcomed && vIdle > 25 && vAuto < 4 && performance.now() - voice.lastAuto > 60000) { voice.lastAuto = performance.now(); vAuto++; vIdle = 0; const t = vAuto % 2 ? goalLine() : '想去别的地方吗？点一点地图吧！'; say('🐼 ' + t, 3400); voice.say(t, { key: 'idle' + vAuto, force: true }); }
+  if (replyT > 0 && (replyT -= dt) <= 0) $('reply').hidden = true;
+}
+addEventListener('liam-world:friend', e => {
+  const d = e.detail || {}; if (!d.line || gate.active || learn.active) return; replyLine = replyFor(d.line); replyT = 9;
+  $('replyWho').textContent = d.n + '：' + d.line; $('replySay').textContent = replyLine; $('replyHear').hidden = false; $('replyMic').hidden = false; $('reply').hidden = false; $('replyMic').textContent = speak.supported ? '🎤 我来说' : '👍 我说了';
+});
+$('replyHear').onclick = () => { replyT = 9; audio.clip(replyLine); };
+$('replyX').onclick = () => { $('reply').hidden = true; replyT = 0; };
+$('replyMic').onclick = async () => {
+  replyT = 20; const target = [...replyLine.replace(/[^\u4e00-\u9fff]/g, '')].pop();
+  if (!(speak.confirmed && speak.supported)) { $('reply').hidden = true; setTimeout(() => voice.say('说得真好！', { key: 'nice', force: true, gap: 0 }), 200); return; }
+  listening = true; $('replyMic').textContent = '🎧 请说：' + replyLine; const r = await speak.listen(target); listening = false; $('replyMic').textContent = '🎤 再说一次';
+  if (r.ok) { $('reply').hidden = true; replyT = 0; audio.win(); say('🌟 说得真好！', 1600); voice.say('说得真好！', { key: 'nice', force: true, gap: 0 }); }
+  else if (r.err === 'silent') say('没听到，再说一次吧', 1600); else if (r.err === 'denied') { $('replyMic').textContent = '👍 我说了'; speak.stop(); } else say('再说一次吧', 1600);
+};
 const seen = new Map(); let qTick = 0; tasks.sync(); learnHud();
 function exposure(word) { const now = performance.now(); if (now - (seen.get(word) || -1e9) < 90000) return; seen.set(word, now); st.words++; touch(); const d = exposureEvent(word, profile); window.dispatchEvent(new CustomEvent('liam-world:exposure', { detail: d })); say(word + '  ' + WORDS[word][0], 2600); audio.clip(word); }
 
@@ -228,6 +259,7 @@ function step(dt) {
   { const away = buildOn || shop.modal() || travel.modal() || !!gate.active || rides.riding || tasks.modal() || learn.active; hunt.update(dt, me, away, driving, iso.cur); tasks.update(dt, driving ? driving.body : me, away, T); arcade.update(dt, me, away || !!driving || !!hunt.active); if (shop.open) tasks.event('shop'); }
   learn.update(dt, me, !!driving || buildOn || iso.cur !== 'home' || !!hunt.active || arcade.modal());
   if (qTick % 20 === 0) { if (learn.flags.drove) story.event('drive'); if (st.outfit > 0 || st.hat !== 'none') story.event('wear'); if (st.best >= 1) story.event('run'); }
+  voiceTick(dt);
   if (++qTick % 20 === 0) { const q = learn.check({ cat: st.pets.includes(0), drove: learn.flags.drove, bounced: learn.flags.bounced, blocks: build.count(), coins: st.coins.length, best: st.best }); if (q) { audio.win(); fx.burst(me.x, me.y + 1.5, me.z, 36, 7); say('✅ ' + q.zh + '！', 2800); learn.say(q.zh); learnHud(); persist(); } }
   fx.update(dt);
   build.update(buildOn, me.x, me.z, yaw);
@@ -273,4 +305,4 @@ addEventListener('resize', () => engine.resize());
 $('loading') && ($('loading').hidden = true);
 say('左边摇杆跑，右边按钮跳！', 4000);
 loop.start();
-window.__world = { arcade, hunt, tasks, iso, travel, rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };
+window.__world = { voice, arcade, hunt, tasks, iso, travel, rides, story, map, lockerV, shop, content, speak, reward, gate, play, net, learn, audio, shadows, paws, setView, BASE_SCALE, TILE_CYCLE, TILE_SOLID, phys, me, st, W, cars, build, camera, loop, scene, engine, av, pets, step: n => { for (let i = 0; i < n; i++) { readInput(); step(1 / 60); } render(0, 1 / 60); }, tp: (x, y, z) => { Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0 }); camera.snap(x, y, z); }, getYaw: () => yaw, driving: () => driving, buildOn: () => buildOn, say, persist, LOW, profile };

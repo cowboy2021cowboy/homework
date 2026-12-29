@@ -89,3 +89,6 @@ Real multiplayer (needs a backend + parent approval; `net.js` is the seam), glTF
 - `systems/hunt.js`: one hear-and-find game per island (种花 抓气球 拆礼物 接糖果 开车找字), 6 rounds. Evidence and coin rules are the same as the 字亭.
 - `systems/tasks.js`: daily card with five tasks per island, 6 things to find (counted aloud), two friends with two sentences each, the train. Saved as `tasks: {d, done, found, met}` and `stamps`; a new day starts a new card. Deeds only, never Forest evidence. All five = a stamp on the travel map.
 - `islandDecor.js` keeps decoration away from all of these. Test: `tests/islands.e2e.py`.
+
+## v9.8 spoken guidance (`src/systems/voice.js`)
+Speaks toasts (Chinese only), coin rewards, new story tasks, an idle hint (max 4 per session, 60 s apart), the 🐼 button (goal + direction + distance) and a reply card for friends (`liam-world:friend` event from tasks.js). Uses `audio.clip` (recorded clip or device TTS); silent when sound is off or while a gate/learn/hunt/listening is active. No mic of its own; the reply 🎤 only uses `speak` when the parent switch confirmed it. No scoring, no coins, no new storage keys.
