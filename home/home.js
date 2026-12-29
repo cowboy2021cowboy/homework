@@ -197,7 +197,7 @@
     ['dragon', '声音小飞龙', 'Voice Dragon · 听指令 · 上下左右', '听一听，选一选，带小飞龙去冒险', 'games/voice-dragon/index.html'],
     ['kart', '汉字赛车', 'Chinese Kart Racing · 听汉字 · 选车道', '听声音，选对车道，冲刺！', 'games/hanzi-kart/index.html'],
     ['treasure', '汉字寻宝岛', 'Hanzi Treasure Island · 听线索 · 找宝箱', '跟着线索探险，找到六把钥匙！', 'games/hanzi-treasure/index.html'],
-    ['world', '熊猫乐园 3D', "Liam's World · 五个小岛", '跑、跳、开车、盖房子，还能在岛上玩所有小游戏！', 'world/index.html']];
+    ['world', '熊猫乐园 3D', "Liam's World · 五个小岛", '跑、跳、开车、盖房子，还能在岛上玩所有小游戏！', 'world/index.html', 'assets/cover-refresh/world.webp']];
   function drawGames(h, head, s) {
     var back = el('button', '‹ 返回首页', 'ph-backbtn'); back.type = 'button'; back.onclick = function () { setView('home', true); };
     var ban = el('section', '', 'ph-hero ph-gamehero'), im = el('img'); im.src = 'home/assets/games.webp'; im.alt = '冒险游戏岛';
@@ -205,7 +205,7 @@
     ban.append(im, cp);
     var grid = el('section', '', 'ph-gamegrid');
     GAMES.forEach(function (g) {
-      var a = el('a', '', 'ph-gamecard'), im2 = el('img'), d = el('div'); a.href = g[4]; im2.src = 'home/assets/' + g[0] + '.webp'; im2.alt = g[1]; im2.loading = 'lazy';
+      var a = el('a', '', 'ph-gamecard'), im2 = el('img'), d = el('div'); a.href = g[4]; im2.src = g[5] || 'home/assets/' + g[0] + '.webp'; im2.alt = g[1]; im2.loading = 'lazy';
       d.append(el('strong', g[1]), el('small', g[2]), el('span', g[0] === 'chef' && s.chefStars != null ? '上次得了 ' + s.chefStars + ' 颗星' : g[3], 'ph-note'), el('b', '开始玩 ▶', 'ph-play')); a.append(im2, d); grid.append(a);
     });
     h.append(head, back, ban, el('h2', '选一个游戏', 'ph-h2'), grid);
