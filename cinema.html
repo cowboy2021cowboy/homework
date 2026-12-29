@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh"><head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '9.8'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '9.9'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动画电影院</title>
 <style>
@@ -25,10 +25,10 @@ a:focus-visible,summary:focus-visible{outline:4px solid #ffd166;outline-offset:3
 @media(max-width:700px){.big{grid-template-columns:1fr}.big b{font-size:25px}h1{font-size:22px}.app{padding:8px 12px 30px}}
 </style></head><body><div class="app">
 <header><a class="home" href="chinese.html">‹ 返回首页</a><h1>动画电影院</h1></header>
-<main><a class="big" href="cartoons/supermarket-motion-premium/index.html"><img src="home/assets/film.webp" alt="乐乐和兔兔推着购物车逛超市"><div><b>熊猫去超市</b><span>乐乐第一次帮妈妈买东西！六集小故事，边看边答题，约 2 分半。</span><span class="tag" data-seen="panda-supermarket-premium" hidden></span><span class="go">▶ 开始看</span></div></a>
+<main><a class="big" href="cartoons/supermarket-motion-premium/index.html"><img src="assets/cover-refresh/supermarket.webp" alt="熊猫去超市"><div><b>熊猫去超市</b><span>乐乐第一次帮妈妈买东西！六集小故事，边看边答题，约 2 分半。</span><span class="tag" data-seen="panda-supermarket-premium" hidden></span><span class="go">▶ 开始看</span></div></a>
 <h2>更多动画</h2><div class="row">
 <a class="card" href="cartoons/panda-supermarket/index.html"><img src="cartoons/panda-supermarket/assets/scene1.webp" alt=""><div><b>认识水果</b>苹果、香蕉和西瓜 · 2 分半 <span class="tag" data-seen="panda-supermarket-01" hidden></span></div></a>
-<a class="card" href="cartoons/supermarket-v4/index.html"><img src="home/assets/market.webp" alt=""><div><b>我来当小顾客</b>自己称重、算钱、付款 · 互动故事 <span class="tag" data-seen="panda-supermarket-v4" hidden></span></div></a></div>
+<a class="card" href="cartoons/supermarket-v4/index.html"><img src="assets/cover-refresh/supermarket.webp" alt="熊猫去超市：我来当小顾客"><div><b>我来当小顾客</b>自己称重、算钱、付款 · 互动故事 <span class="tag" data-seen="panda-supermarket-v4" hidden></span></div></a></div>
 <section id="mine" hidden><h2>我的视频</h2><div class="row" id="vids"></div></section>
 <p class="par">给家长：<a href="chinese.html?go=vplan">添加视频和学习计划</a></p></main></div>
 <script>
