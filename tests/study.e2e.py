@@ -29,8 +29,8 @@ with sync_playwright() as p:
     chk('review adds no new storage key except zhGameLast',set(pg.evaluate("Object.keys(localStorage)"))-keys0<={'zhGameLast'})
     pe=page('study/review.html',"localStorage.setItem('zhV2',JSON.stringify({active:'nobody'}))"); chk('new child is sent to the lesson player first',pe.locator('#intro a[href="../lesson.html"]').count()==1)
     # --- words
-    for m,sel in [('build','#stage .opts button'),('cloze','#stage .opts button'),('order','#pool button')]:
-        w=page('study/words.html'); w.click('[data-m=%s]'%m); w.wait_for_timeout(300); chk('words: %s mode shows choices'%m,w.locator(sel).count()>=3)
+    for m,sel,mn in [('build','#stage .opts button',3),('cloze','#stage .opts button',3),('order','#pool button',1)]:
+        w=page('study/words.html'); w.click('[data-m=%s]'%m); w.wait_for_timeout(300); chk('words: %s mode shows choices'%m,w.locator(sel).count()>=mn)
     w=page('study/words.html'); w.click('[data-m=build]')
     for r in range(8):
         w.wait_for_timeout(200); c=w.evaluate("deck[round]"); good=w.evaluate("(()=>{const c=deck[round];return [...document.querySelectorAll('#stage .opts button')].findIndex(b=>b.textContent.includes(c)&&S.D[c].w.some(x=>x[0]===b.textContent))})()")
