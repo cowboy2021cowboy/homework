@@ -17,7 +17,7 @@ try:
         ctx=b.new_context(viewport={'width':430,'height':900},permissions=[] if deny else ['microphone']); pg=ctx.new_page(); pg.errs=[]; pg.on('pageerror',lambda e:pg.errs.append(str(e)))
         pg.add_init_script(STUB+("" if sr else "window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;")+(f"window.__avail={avail!r};" if avail else "")+("Object.defineProperty(R.prototype,'processLocally',{get(){return false},set(v){}});" if ignore else ""))
         pg.goto('http://localhost:8778/huaben.html'); pg.click('#tWorld'); pg.wait_for_selector('#world h2'); pg.wait_for_timeout(2800)
-        pg.click('.bk-card >> nth=3'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300); pg.b=b; return pg   # 我的一天, p1 "早上，我起床了。"
+        pg.click('.bk-card:has-text("我的一天") >> nth=0'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300); pg.b=b; return pg   # 我的一天, p1 "早上，我起床了。"
     txt=lambda pg:pg.inner_text('.bk-rmsg')
     pg=new(); chk('read panel on page, privacy note shown',pg.locator('.bk-read').count()==1 and '不会上传' in pg.inner_text('.bk-rfine'))
     chk('one word chip per non-punctuation word',pg.locator('.bk-rw').count()==4)

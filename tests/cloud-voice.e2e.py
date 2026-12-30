@@ -45,7 +45,7 @@ with sync_playwright() as p:
     chk('desktop + OFF + no local pack: never online',g.evaluate("window.__sr.start")==0 and g.is_hidden('#mic')); c.close()
     # --- picture book read-along on a phone
     def book(init,ua=None,touch=False):
-        c,g,e=mk('http://localhost:8812/huaben.html',init,ua,touch); g.click('#tWorld'); g.wait_for_selector('#world h2'); g.wait_for_timeout(2500); g.click('.bk-card >> nth=3'); g.wait_for_selector('.bk-stage'); g.wait_for_timeout(300); return c,g,e
+        c,g,e=mk('http://localhost:8812/huaben.html',init,ua,touch); g.click('#tWorld'); g.wait_for_selector('#world h2'); g.wait_for_timeout(2500); g.click('.bk-card:has-text("我的一天") >> nth=0'); g.wait_for_selector('.bk-stage'); g.wait_for_timeout(300); return c,g,e
     c,g,e=book(trap('早上我起床了')+"localStorage.setItem('zhVoiceCloud','1');",ANDROID,True)
     chk('book (phone, ON): privacy note says online recognition',('在线识别' in g.inner_text('.bk-rfine')))
     g.click('.bk-rbtn'); g.wait_for_timeout(2500); sr=g.evaluate("window.__sr")
