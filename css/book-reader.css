@@ -54,3 +54,5 @@
 .bk-sum{margin:0 0 12px;font-size:16px;font-weight:700;color:#7a4b00;background:#fff0c4;border-radius:14px;padding:9px 14px}
 .bk-reads{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;justify-content:center;margin-top:6px;border-radius:10px;padding:4px 8px;background:#dcf5e3;color:#17603a;font-size:14px}
 .bk-reads.none{background:#eef1f3;color:#53636d}.bk-reads b{font-weight:700}.bk-card.read{border-color:#58b97c}
+
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.bk-chip{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:22px;border:3px solid #ffd9a8;background:#fff;color:#234b40;cursor:pointer}.bk-chip[aria-pressed=true]{background:#ff8a3d;border-color:#ff8a3d;color:#fff;font-weight:700}.bk-chip:focus-visible{outline:4px solid #1b6fd1;outline-offset:2px}.bk-gh{font-size:20px;margin:16px 0 2px;color:#234b40}.bk-group[hidden],.bk-card[hidden]{display:none}

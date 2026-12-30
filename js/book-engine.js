@@ -138,20 +138,34 @@
       catch (e) { host.append(el('p', 'bk-err', '书架暂时打不开 / The library could not be loaded.')); return; }
       const list = cat.books.filter(b => b.status === 'published' || opts.preview);
       if (!list.length) host.append(el('p', 'bk-empty', '新的绘本正在制作中，插画完成后会出现在这里。 New books are on the way — they appear here once the artwork is approved.'));
-      const grid = el('div', 'bk-grid'); const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {}; let total = 0, nRead = 0;
-      list.forEach(b => {
-        const card = el('button', 'bk-card'); card.type = 'button';
-        const img = el('img', 'bk-cover'); img.alt = ''; img.src = new URL(b.cover, base).href; img.onerror = () => { img.replaceWith(el('div', 'bk-cover bk-missing', '封面待定')); };
-        let pic = img; if (b.coverTitle) { pic = el('div', 'bk-coverwrap'); const ct = el('div', 'bk-covertitle'); ct.append(el('span', 'bk-ct-zh', b.title)); if (b.subtitle) ct.append(el('span', 'bk-ct-en', b.subtitle)); pic.append(img, ct); }
-        card.append(pic, el('div', 'bk-title', b.title), el('div', 'bk-meta', b.theme + ' · ' + b.level + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
-        const r = resume[b.id], reads = readsOf(r, pid, b.id);
-        const badge = el('div', 'bk-reads' + (reads ? '' : ' none')); if (reads) badge.append(el('b', '', '读过 ' + reads + ' 遍'), el('span', '', '⭐'.repeat(Math.min(5, reads)))); else badge.append(el('b', '', '还没读过')); card.append(badge); if (reads) card.classList.add('read');
-        total += reads; if (reads) nRead++;
-        if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
-        card.onclick = () => open(b); grid.append(card);
+      const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {}; let total = 0, nRead = 0;
+      const LV = { beginner: '入门', explorer: '进阶' }, ORDER = ['🐼 动物故事', '🤝 朋友与分享', '🏡 日常生活', '🚦 安全与交通', '🚀 冒险与想象', '🌿 自然与季节'];
+      const groups = {}; list.forEach(b => { (groups[b.group || '📚 更多故事'] = groups[b.group || '📚 更多故事'] || []).push(b); });
+      const names = ORDER.filter(n => groups[n]).concat(Object.keys(groups).filter(n => ORDER.indexOf(n) < 0));
+      const chips = el('div', 'bk-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', '绘本分类');
+      const sections = []; let filter = 'all';
+      const apply = () => { chips.querySelectorAll('button').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === filter))); sections.forEach(s => { let any = 0; s.sec.querySelectorAll('.bk-card').forEach(c => { const show = filter === 'all' || filter === s.name || (filter === 'new' && !c.classList.contains('read')); c.hidden = !show; if (show) any++; }); s.sec.hidden = !any; }); };
+      const chip = (f, label) => { const b = el('button', 'bk-chip', label); b.type = 'button'; b.dataset.f = f; b.onclick = () => { filter = f; apply(); }; chips.append(b); };
+      chip('all', '全部 ' + list.length); chip('new', '🆕 还没读过'); names.forEach(n => chip(n, n + ' ' + groups[n].length));
+      const wrap = el('div', 'bk-groups');
+      names.forEach(n => {
+        const sec = el('section', 'bk-group'); sec.append(el('h3', 'bk-gh', n)); const grid = el('div', 'bk-grid');
+        groups[n].forEach(b => {
+          const card = el('button', 'bk-card'); card.type = 'button';
+          const img = el('img', 'bk-cover'); img.alt = ''; img.src = new URL(b.cover, base).href; img.onerror = () => { img.replaceWith(el('div', 'bk-cover bk-missing', '封面待定')); };
+          let pic = img; if (b.coverTitle) { pic = el('div', 'bk-coverwrap'); const ct = el('div', 'bk-covertitle'); ct.append(el('span', 'bk-ct-zh', b.title)); if (b.subtitle) ct.append(el('span', 'bk-ct-en', b.subtitle)); pic.append(img, ct); }
+          card.append(pic, el('div', 'bk-title', b.title), el('div', 'bk-meta', (LV[b.level] || b.level) + ' · ' + b.pages + ' 页' + (b.status !== 'published' ? ' · 预览 preview' : '')));
+          const r = resume[b.id], reads = readsOf(r, pid, b.id);
+          const badge = el('div', 'bk-reads' + (reads ? '' : ' none')); if (reads) badge.append(el('b', '', '读过 ' + reads + ' 遍'), el('span', '', '⭐'.repeat(Math.min(5, reads)))); else badge.append(el('b', '', '还没读过')); card.append(badge); if (reads) card.classList.add('read');
+          total += reads; if (reads) nRead++;
+          if (r && r.page > 0) card.append(el('div', 'bk-resume', '继续：第 ' + (r.page + 1) + ' 页'));
+          card.onclick = () => open(b); grid.append(card);
+        });
+        sec.append(grid); wrap.append(sec); sections.push({ name: n, sec });
       });
       if (list.length) host.append(el('p', 'bk-sum', total ? '📚 已经读完 ' + nRead + ' 本书，一共 ' + total + ' 遍。加油，每本读 5 遍就能集满 5 颗星！' : '📚 读完一本书，封面上就会记下读了几遍。加油！'));
-      host.append(grid);
+      if (list.length) host.append(chips);
+      host.append(wrap); apply();
       if (opts.onLegacy) { const l = el('button', 'bk-btn', '旧版画本 Legacy books'); l.type = 'button'; l.onclick = opts.onLegacy; host.append(l); }
     }
 
