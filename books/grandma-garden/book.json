@@ -14,7 +14,8 @@
   "provenance": {
     "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
     "artwork": "AI-generated illustrations supplied by the owner (art preview pack, Dec 2026); thin panel-border lines trimmed; not reviewed by a third party",
-    "audio": "none; uses the device voice"
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
   },
   "targetWords": [
     "奶奶",
@@ -653,5 +654,67 @@
       "answer": "小鸟",
       "skill": "reading_comprehension"
     }
-  ]
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "奶奶有一个小花园。": "audio/c000.mp3",
+      "奶奶": "audio/c001.mp3",
+      "有": "audio/c002.mp3",
+      "一个": "audio/c003.mp3",
+      "小": "audio/c004.mp3",
+      "花园": "audio/c005.mp3",
+      "春天，奶奶种了红花和黄花。": "audio/c006.mp3",
+      "春天": "audio/c007.mp3",
+      "种": "audio/c008.mp3",
+      "了": "audio/c009.mp3",
+      "红花": "audio/c010.mp3",
+      "和": "audio/c011.mp3",
+      "黄花": "audio/c012.mp3",
+      "我给花浇水。": "audio/c013.mp3",
+      "我": "audio/c014.mp3",
+      "给": "audio/c015.mp3",
+      "花": "audio/c016.mp3",
+      "浇水": "audio/c017.mp3",
+      "太阳出来了，花长大了。": "audio/c018.mp3",
+      "太阳": "audio/c019.mp3",
+      "出来": "audio/c020.mp3",
+      "长大": "audio/c021.mp3",
+      "小鸟来了，小鸟在树上唱歌。": "audio/c022.mp3",
+      "小鸟": "audio/c023.mp3",
+      "来": "audio/c024.mp3",
+      "在": "audio/c025.mp3",
+      "树": "audio/c026.mp3",
+      "上": "audio/c027.mp3",
+      "唱歌": "audio/c028.mp3",
+      "夏天，花园里有很多花。": "audio/c029.mp3",
+      "夏天": "audio/c030.mp3",
+      "里": "audio/c031.mp3",
+      "很多": "audio/c032.mp3",
+      "我和奶奶一起看花。": "audio/c033.mp3",
+      "一起": "audio/c034.mp3",
+      "看": "audio/c035.mp3",
+      "奶奶说：“你是我的小帮手。”": "audio/c036.mp3",
+      "说": "audio/c037.mp3",
+      "你": "audio/c038.mp3",
+      "是": "audio/c039.mp3",
+      "我的": "audio/c040.mp3",
+      "帮手": "audio/c041.mp3",
+      "奶奶种了什么花？？": "audio/c042.mp3",
+      "奶奶种了什么花？": "audio/c042.mp3",
+      "红花和黄花": "audio/c043.mp3",
+      "白花": "audio/c044.mp3",
+      "蓝花": "audio/c045.mp3",
+      "我做什么？？": "audio/c046.mp3",
+      "我做什么？": "audio/c046.mp3",
+      "吃饭": "audio/c047.mp3",
+      "睡觉": "audio/c048.mp3",
+      "谁在树上唱歌？？": "audio/c049.mp3",
+      "谁在树上唱歌？": "audio/c049.mp3",
+      "小狗": "audio/c050.mp3",
+      "小鱼": "audio/c051.mp3"
+    }
+  }
 }
