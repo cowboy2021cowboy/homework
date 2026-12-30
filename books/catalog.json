@@ -9,7 +9,8 @@
       "level": "beginner",
       "pages": 8,
       "cover": "fruit-market/images/cover.webp",
-      "status": "published"
+      "status": "published",
+      "group": "🏡 日常生活"
     },
     {
       "id": "panda-space-v1",
@@ -19,7 +20,8 @@
       "level": "explorer",
       "pages": 8,
       "cover": "panda-space/images/cover.webp",
-      "status": "published"
+      "status": "published",
+      "group": "🚀 冒险与想象"
     },
     {
       "id": "dinosaur-find-mom",
@@ -31,7 +33,8 @@
       "cover": "dinosaur-find-mom/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Dinosaur Finds Mom"
+      "subtitle": "Little Dinosaur Finds Mom",
+      "group": "🐼 动物故事"
     },
     {
       "id": "my-day",
@@ -43,7 +46,8 @@
       "cover": "my-day/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "My Day"
+      "subtitle": "My Day",
+      "group": "🏡 日常生活"
     },
     {
       "id": "find-my-puppy",
@@ -55,7 +59,8 @@
       "cover": "find-my-puppy/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Where Is My Puppy?"
+      "subtitle": "Where Is My Puppy?",
+      "group": "🐼 动物故事"
     },
     {
       "id": "supermarket-helper",
@@ -67,7 +72,8 @@
       "cover": "supermarket-helper/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Supermarket Helper"
+      "subtitle": "Little Supermarket Helper",
+      "group": "🏡 日常生活"
     },
     {
       "id": "rabbit-four-seasons",
@@ -79,7 +85,8 @@
       "cover": "rabbit-four-seasons/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Rabbit’s Four Seasons"
+      "subtitle": "Little Rabbit’s Four Seasons",
+      "group": "🌿 自然与季节"
     },
     {
       "id": "fox-sharing",
@@ -91,7 +98,8 @@
       "cover": "fox-sharing/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Fox Learns to Share"
+      "subtitle": "Little Fox Learns to Share",
+      "group": "🤝 朋友与分享"
     },
     {
       "id": "dream-city",
@@ -103,7 +111,8 @@
       "cover": "dream-city/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "My Dream City"
+      "subtitle": "My Dream City",
+      "group": "🚀 冒险与想象"
     },
     {
       "id": "brick-train",
@@ -115,7 +124,8 @@
       "cover": "brick-train/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Brick Train Adventure"
+      "subtitle": "Little Brick Train Adventure",
+      "group": "🚦 安全与交通"
     },
     {
       "id": "brick-firefighters",
@@ -127,7 +137,8 @@
       "cover": "brick-firefighters/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Brick Firefighters"
+      "subtitle": "Little Brick Firefighters",
+      "group": "🚦 安全与交通"
     },
     {
       "id": "block-adventure",
@@ -139,7 +150,8 @@
       "cover": "block-adventure/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Block World Adventure"
+      "subtitle": "Block World Adventure",
+      "group": "🚀 冒险与想象"
     },
     {
       "id": "rabbit-birthday",
@@ -151,7 +163,8 @@
       "cover": "rabbit-birthday/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Rabbit's Birthday"
+      "subtitle": "Little Rabbit's Birthday",
+      "group": "🤝 朋友与分享"
     },
     {
       "id": "my-good-friend",
@@ -163,7 +176,8 @@
       "cover": "my-good-friend/images/cover.svg",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "My Good Friend"
+      "subtitle": "My Good Friend",
+      "group": "🤝 朋友与分享"
     },
     {
       "id": "zoo-day",
@@ -175,7 +189,8 @@
       "cover": "zoo-day/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "A Day at the Zoo"
+      "subtitle": "A Day at the Zoo",
+      "group": "🐼 动物故事"
     },
     {
       "id": "panda-swim",
@@ -187,7 +202,8 @@
       "cover": "panda-swim/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Little Panda Learns to Swim"
+      "subtitle": "Little Panda Learns to Swim",
+      "group": "🐼 动物故事"
     },
     {
       "id": "cross-the-road",
@@ -199,7 +215,8 @@
       "cover": "cross-the-road/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Crossing the Road"
+      "subtitle": "Crossing the Road",
+      "group": "🚦 安全与交通"
     },
     {
       "id": "grandma-garden",
@@ -211,7 +228,8 @@
       "cover": "grandma-garden/images/cover.webp",
       "status": "published",
       "coverTitle": true,
-      "subtitle": "Grandma's Garden"
+      "subtitle": "Grandma's Garden",
+      "group": "🌿 自然与季节"
     }
   ]
 }
