@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <script>/* auto-update: if the server has a newer version than this (possibly cached) page, reload once with a fresh URL. Learning data lives in localStorage and is not touched. */
-(function () { var V = '10.8'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
+(function () { var V = '10.9'; window.APP_VERSION = V; function chk() { try { fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.v && j.v !== V) { var k = 'zhReloaded-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); } } }).catch(function () {}); } catch (e) {} } chk(); window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); }); })();
 </script>
 
 <meta charset="UTF-8">
@@ -227,8 +227,8 @@
   footer { text-align: center; color: #888; margin-top: 25px; }
 </style>
 <style>/* one mini game opened by itself: no app title, stars or footer around it */ .go-mode .container>.topbar,.go-mode .container>h1,.go-mode #starsBox,.go-mode footer{display:none}.go-mode{padding-top:8px}</style>
-<link rel="stylesheet" href="home/home.css?v=10.8">
-<script src="js/voice-pref.js?v=10.8"></script><script src="js/forest-core.js?v=10.8"></script>
+<link rel="stylesheet" href="home/home.css?v=10.9">
+<script src="js/voice-pref.js?v=10.9"></script><script src="js/forest-core.js?v=10.9"></script>
 <script>/* compatibility: a stale cached home.js may still call the removed Daily Adventure entry; send it to the Character Forest */
 function v2Start() { location.href = 'lesson.html'; }</script>
 </head>
@@ -274,7 +274,7 @@ function v2Start() { location.href = 'lesson.html'; }</script>
       <div id="menuTop"></div>
       <div id="menuSub" style="display:none;"></div>
     </div>
-    <p style="text-align:center;font-size:.85em;margin:10px 0 0;"><a href="credits.html">Credits &amp; data sources / 致谢</a></p>
+    <p style="text-align:center;font-size:.85em;margin:10px 0 0;"><a href="credits.html">Credits &amp; data sources / 致谢</a> · <a href="privacy.html">隐私说明 Privacy</a></p>
     <details style="margin-top:14px;text-align:center;">
       <summary style="cursor:pointer;font-weight:bold;">☁️ Sync &amp; backup / 同步与备份 <span id="syncBadge" style="font-weight:normal;font-size:.85em;"></span></summary>
       <div id="syncBox" style="background:#eef7ff;border:2px solid #cfe6ff;border-radius:12px;padding:10px;margin:8px 0;text-align:left;"></div>
@@ -3313,6 +3313,16 @@ const SYNC_URL = 'https://' + SYNC_HOST + '/sql';
 // This login can ONLY run the two sync functions (it cannot read or list any table); your family code is the key.
 const SYNC_CONN = 'postgresql://syncclient:5BC6yazywtMyjverRNPTjJVIVR6jqXno@' + SYNC_HOST + '/neondb?sslmode=require';
 let syncCode = '', syncBusy = false, syncTimer = null, syncLast = 0, syncStatus = '';
+// ----- Online account (v11): invited families sign in with an email code. Progress only; no photos, no audio. -----
+let acctOn = false, acctEmail = '', acctLoading = null, acctStep = '', acctMsg = '', acctMail = '';
+try { acctOn = localStorage.getItem('zhAcct') === '1'; } catch (e) {}
+function syncActive() { return !!(syncCode || acctOn); }
+function acctLoad() {
+  if (window.Account) return Promise.resolve(window.Account);
+  if (acctLoading) return acctLoading;
+  acctLoading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/account.js?v=' + (window.APP_VERSION || ''); s.onload = () => ok(window.Account); s.onerror = () => { acctLoading = null; no(new Error('offline')); }; document.head.appendChild(s); });
+  return acctLoading;
+}
 try { syncCode = localStorage.getItem('zhSyncCode') || ''; } catch (e) {}
 function syncNormalize(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function syncPretty(c) { return c.replace(/(.{4})/g, '$1-').replace(/-$/, ''); }
@@ -3321,6 +3331,11 @@ function syncNewCode() {
   return Array.from(bytes, b => alpha[b % alpha.length]).join('');
 }
 async function syncRpc(fn, body) {
+  if (acctOn) {
+    const A = await acctLoad();
+    if (fn === 'pull') { const r = await A.pull(); return r ? { data: r.data } : null; }
+    await A.push(body.p_data); return { ok: true };
+  }
   const q = fn === 'pull' ? { query: 'select sync.pull($1) as r', params: [body.p_code] }
                           : { query: 'select sync.push($1, $2::jsonb) as r', params: [body.p_code, JSON.stringify(body.p_data)] };
   const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Neon-Connection-String': SYNC_CONN }, body: JSON.stringify(q) });
@@ -3336,30 +3351,82 @@ function syncPayload(stored) {
   return data;
 }
 async function syncNow(manual) {
-  if (!syncCode || syncBusy) return; syncBusy = true; syncSet('⏳ Syncing… / 同步中…');
+  if (!syncActive() || syncBusy) return; syncBusy = true; syncSet('⏳ Syncing… / 同步中…');
   try {
     const remote = await syncRpc('pull', { p_code: syncCode });
     if (remote && remote.data) { const before = JSON.stringify(syncPayload()); mergeIncoming(remote.data); if (JSON.stringify(syncPayload(true)) !== before) applyLocalState(); }   // true: do not write the old in-memory V2 over the profiles just merged
     await syncRpc('push', { p_code: syncCode, p_data: syncPayload() });
     syncLast = Date.now(); syncSet('✅ Synced / 已同步 ' + new Date(syncLast).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-  } catch (e) { syncSet('⚠️ Could not sync (' + (e.message || 'offline') + '). Will try again. / 暂时无法同步', true); }
+  } catch (e) { const m = String(e.message || 'offline'); syncSet(/row-level|policy|permission|42501/i.test(m) ? '🔒 This email has not been invited yet. 这个邮箱还没有被邀请试玩。' : '⚠️ Could not sync (' + m + '). Will try again. / 暂时无法同步', true); }
   syncBusy = false;
 }
-function scheduleSync() { if (!syncCode) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), 2500); }
-function syncSet(t, bad) { syncStatus = t; const b = $('syncBadge'); if (b) b.textContent = syncCode ? (bad ? '⚠️' : (t.indexOf('✅') === 0 ? '✅' : '⏳')) : ''; const m = $('syncMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#c0392b' : ''; } }
+function scheduleSync() { if (!syncActive()) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), 2500); }
+function syncSet(t, bad) { syncStatus = t; const b = $('syncBadge'); if (b) b.textContent = syncActive() ? (bad ? '⚠️' : (t.indexOf('✅') === 0 ? '✅' : '⏳')) : ''; const m = $('syncMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#c0392b' : ''; } }
+function acctBoxHtml() {
+  const st = 'width:100%;box-sizing:border-box;font-size:1em;padding:8px;margin:4px 0;';
+  if (acctOn) return '<div id="acctBox"><b>👤 账号 Account</b><p style="font-size:.9em;margin:4px 0;">已登录：<b>' + escapeHtml(acctEmail || '…') + '</b><br>进度会自动保存到你的账号，换设备登录即可继续。只保存学习进度，不保存照片和声音。</p>' +
+    '<button class="chip" onclick="syncNow(true)">🔄 立即同步</button> <button class="chip" onclick="acctExport()">⬇️ 导出数据</button> <button class="chip" onclick="acctSignOut()">🚪 退出登录</button><br>' +
+    '<button class="chip" onclick="acctDelete()" style="color:#c0392b;">🗑️ 删除账号和云端数据</button> <a href="privacy.html" style="font-size:.85em;">隐私说明</a>' +
+    '<div id="syncMsg" class="counter">' + escapeHtml(syncStatus) + '</div></div>';
+  if (acctStep === 'code') return '<div id="acctBox"><b>👤 输入验证码</b><p style="font-size:.9em;margin:4px 0;">验证码已发到 <b>' + escapeHtml(acctMail) + '</b>，请查收（也看看垃圾邮件）。</p>' +
+    '<input id="acctOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码" style="' + st + 'letter-spacing:3px;"><button class="green" onclick="acctVerify()">✅ 登录</button> <button class="chip" onclick="acctStep=\'\';acctMsg=\'\';renderSyncBox()">换个邮箱</button>' +
+    '<div id="acctMsg" class="counter">' + escapeHtml(acctMsg) + '</div></div>';
+  return '<div id="acctBox"><b>👤 家长登录 Parent sign-in</b><p style="font-size:.9em;margin:4px 0;">受邀试玩的家庭，用邮箱登录，进度保存在自己的账号里，换设备也不会丢。没有密码，只需要收一次验证码。</p>' +
+    '<input id="acctEmail" type="email" autocomplete="email" placeholder="家长邮箱 you@example.com" style="' + st + '"><button class="blue" onclick="acctSend()">📧 发送验证码</button> <a href="privacy.html" style="font-size:.85em;">隐私说明</a>' +
+    '<div id="acctMsg" class="counter">' + escapeHtml(acctMsg) + '</div></div>';
+}
+function acctSay(t, bad) { acctMsg = t; const m = $('acctMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#c0392b' : ''; } }
+async function acctSend() {
+  const e = String(($('acctEmail') || {}).value || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return acctSay('❌ 邮箱格式不对。', true);
+  acctSay('⏳ 发送中…');
+  try { const A = await acctLoad(); await A.sendCode(e); acctMail = e; acctStep = 'code'; acctMsg = ''; renderSyncBox(); }
+  catch (x) { acctSay('⚠️ 暂时发不出验证码，请检查网络后再试。', true); }
+}
+async function acctVerify() {
+  const o = String(($('acctOtp') || {}).value || '').trim(); if (o.length < 4) return acctSay('❌ 请输入验证码。', true);
+  acctSay('⏳ 登录中…');
+  try {
+    const A = await acctLoad(); await A.verify(acctMail, o);
+    if (!(await A.invited())) { try { await A.signOut(); } catch (x) {} acctStep = ''; acctSay('🔒 这个邮箱还没有被邀请试玩。请联系邀请你的人。', true); renderSyncBox(); return; }
+    acctOn = true; acctEmail = acctMail; acctStep = ''; lsPut('zhAcct', '1'); renderSyncBox(); syncNow(true);
+  } catch (x) { acctSay('❌ 验证码不对或已过期，请重新发送。', true); }
+}
+async function acctRestore() {
+  if (!acctOn) return;
+  try { const A = await acctLoad(); const u = await A.user(); if (!u) { acctOn = false; try { localStorage.removeItem('zhAcct'); } catch (e) {} renderSyncBox(); return; } acctEmail = u.email; renderSyncBox(); syncNow(false); } catch (e) { /* offline: keep the flag, try again later */ }
+}
+async function acctSignOut() {
+  if (!confirm('退出登录？数据会保留在这台设备上。')) return;
+  try { const A = await acctLoad(); await A.signOut(); } catch (e) {}
+  acctOn = false; acctEmail = ''; try { localStorage.removeItem('zhAcct'); } catch (e) {} syncStatus = ''; renderSyncBox(); syncSet('');
+}
+function acctExport() {
+  const blob = new Blob([JSON.stringify({ app: 'liam-chinese', exported: new Date().toISOString(), data: progData() })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'liam-chinese-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function acctDelete() {
+  if (!confirm('删除云端数据和账号？\n这台设备上的进度会保留，但云端的会被永久删除，无法恢复。')) return;
+  try {
+    const A = await acctLoad(); await A.deleteCloud(); const gone = await A.deleteAccount(); await A.signOut().catch(() => {});
+    acctOn = false; acctEmail = ''; try { localStorage.removeItem('zhAcct'); } catch (e) {} syncStatus = gone ? '' : '云端数据已删除。账号本身需要联系邀请你的人移除。'; renderSyncBox();
+  } catch (e) { syncSet('⚠️ 暂时无法删除，请检查网络后再试。', true); }
+}
 function renderSyncBox() {
   const box = $('syncBox'); if (!box) return;
+  const legacy = !!syncCode || /[?&]legacy=1/.test(location.search);
+  if (!legacy) { box.innerHTML = acctBoxHtml(); return; }
   if (!syncCode) {
     box.innerHTML = '<b>☁️ Automatic sync / 自动同步</b><p style="font-size:.9em;margin:4px 0;">Keep plans and progress the same on all your devices. 让所有设备的计划和进度保持一致。</p>' +
       '<button class="green" onclick="syncStart()">✨ Start sync on this device<br><span class="zh">在这台设备上开启</span></button>' +
       '<p style="font-size:.9em;margin:8px 0 4px;">Already have a family code from another device? 已有家庭码？</p>' +
       '<input id="syncInput" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:1em;padding:8px;letter-spacing:1px;">' +
-      '<button class="blue" onclick="syncConnect()">🔗 Connect / 连接</button><div id="syncMsg" class="counter"></div>';
+      '<button class="blue" onclick="syncConnect()">🔗 Connect / 连接</button><div id="syncMsg" class="counter"></div>' + '<hr>' + acctBoxHtml();
   } else {
     box.innerHTML = '<b>☁️ Sync is ON / 同步已开启</b><p style="font-size:.9em;margin:4px 0;">Your family code — type it on your other devices (keep it private): 家庭码：</p>' +
       '<div class="hanzi" style="font-family:monospace;font-size:1.15em;letter-spacing:1px;background:#fff;border-radius:8px;padding:8px;text-align:center;word-break:break-all;">' + syncPretty(syncCode) + '</div>' +
       '<button class="chip" onclick="syncCopyCode()">📋 Copy code</button> <button class="chip" onclick="syncNow(true)">🔄 Sync now</button> <button class="chip" onclick="syncOff()">⏹ Turn off</button>' +
-      '<div id="syncMsg" class="counter">' + escapeHtml(syncStatus) + '</div>';
+      '<div id="syncMsg" class="counter">' + escapeHtml(syncStatus) + '</div>' + '<hr>' + acctBoxHtml();
   }
 }
 function syncStart() { syncCode = syncNewCode(); lsPut('zhSyncCode', syncCode); renderSyncBox(); syncNow(true); }
@@ -3373,8 +3440,8 @@ function syncOff() { if (!confirm('Turn off sync on this device? Your data stays
 // save changes automatically; pull when the app is opened or comes back to the foreground
 (function () {
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (!syncBusy && isProgKey(k) && k !== 'zhSyncCode') scheduleSync(); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && syncCode && Date.now() - syncLast > 20000) syncNow(false); });
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (!syncBusy && isProgKey(k) && k !== 'zhSyncCode' && k !== 'zhAcct') scheduleSync(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && syncActive() && Date.now() - syncLast > 20000) syncNow(false); });
   window.addEventListener('online', () => syncNow(false));
 })();
 
@@ -4402,8 +4469,9 @@ function weeklyHtml() {
     row('学习天数', w.active + ' / 7') + row('新认识的字', w.fresh.length + (w.fresh.length ? ' · ' + w.fresh.slice(0, 12).map(v2E).join('') : '')) +
     row('不看提示答对率', w.acc == null ? '—' : w.acc + '%（' + w.ok + '/' + w.n + '）') + row('获得星星', '⭐ ' + w.stars) + row('读过的绘本', w.books + ' 本') + row('玩过的游戏', w.games.length ? w.games.map(v2E).join('、') : '—') + row('待复习', w.sum.due + ' 个') +
     '<div style="margin-top:8px;"><b>建议</b><ul style="margin:4px 0 0 18px;padding:0;">' + w.tips.map(t => '<li>' + v2E(t) + '</li>').join('') + '</ul></div>' +
-    '<button class="chip" style="margin-top:8px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._weeklyText).then(()=>{this.textContent=\'✅ 已复制\'})">📋 复制本周总结</button></div>';
+    '<button class="chip" style="margin-top:8px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._weeklyText).then(()=>{this.textContent=\'✅ 已复制\'})">📋 复制本周总结</button> <button class="chip" style="margin-top:8px;" onclick="weeklyMail()">✉️ 发到邮箱</button></div>';
 }
+function weeklyMail() { const t = String(window._weeklyText || '').slice(0, 1500); const to = acctOn && acctEmail ? acctEmail : ''; location.href = 'mailto:' + encodeURIComponent(to).replace('%40', '@') + '?subject=' + encodeURIComponent('本周学习总结') + '&body=' + encodeURIComponent(t); }
 function v2DashHtml() {
   const p = v2P(), today = ForestCore.dateStr(), P = forestP(), sum = ForestCore.summary(P, today), T = ForestCore.TREE;
   const weak = Object.keys(P.trees).map(c => { let n = 0, ok = 0; Object.keys(P.trees[c].skills).forEach(k => { n += P.trees[c].skills[k].n; ok += P.trees[c].skills[k].ok; }); return { c, n, ok }; }).filter(x => x.n >= 2 && x.ok / x.n < 0.7).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 8);
@@ -4494,7 +4562,7 @@ v2Load();
 loadGroupState();
 renderSets();
 renderMenu();
-renderSyncBox(); syncSet('');
+renderSyncBox(); syncSet(''); acctRestore();
 if (syncCode) syncNow(false);
 // text sent over from the "Video to Text" tool
 (function () { try {
@@ -4505,6 +4573,7 @@ if (syncCode) syncNow(false);
   const n = $('vNote'); if (n) { n.style.display = ''; n.textContent = '📝 Text received from Video to Text — add a video name, then tap “Find the characters”. / 文字已收到，请填视频名称，再点“找出汉字”。'; }
 } catch (e) {} })();
 </script>
-<script src="home/home.js?v=10.8"></script>
+<script src="home/home.js?v=10.9"></script>
+<script src="home/onboard.js?v=10.9"></script>
 </body>
 </html>
