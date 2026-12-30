@@ -7,13 +7,13 @@
   "level": "beginner",
   "ageRange": "4-7",
   "status": "published",
-  "cover": "images/cover.svg",
+  "cover": "images/cover.webp",
   "review": {
     "status": "not reviewed by a native speaker"
   },
   "provenance": {
     "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
-    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "artwork": "AI-generated illustrations supplied by the owner (cross-the-road art pack and follow-up pages, Dec 2026); the boy backpack differs slightly between pages; traffic-safety details reviewed by the app author only; not reviewed by a third party",
     "audio": "Google Translate zh-CN voice (gTTS), family use only",
     "series": "short-books"
   },
@@ -57,7 +57,7 @@
   "pages": [
     {
       "id": "p01",
-      "image": "images/01.svg",
+      "image": "images/01.webp",
       "alt": "妈妈和我去商店",
       "text": "我和妈妈去商店。",
       "pinyin": "Wǒ hé mā mā qù shāng diàn。",
@@ -89,21 +89,21 @@
           "pinyin": "mā mā",
           "english": "mom",
           "x": 0.28,
-          "y": 0.68
+          "y": 0.22
         },
         {
           "id": "h01",
           "word": "商店",
           "pinyin": "shāng diàn",
           "english": "store",
-          "x": 0.78,
-          "y": 0.56
+          "x": 0.82,
+          "y": 0.3
         }
       ]
     },
     {
       "id": "p02",
-      "image": "images/02.svg",
+      "image": "images/02.webp",
       "alt": "马路上有很多车",
       "text": "前面有一条马路，有很多车。",
       "pinyin": "Qián miàn yǒu yī tiáo mǎ lù， yǒu hěn duō chē。",
@@ -141,22 +141,22 @@
           "word": "马路",
           "pinyin": "mǎ lù",
           "english": "road",
-          "x": 0.52,
-          "y": 0.74
+          "x": 0.75,
+          "y": 0.8
         },
         {
           "id": "h01",
           "word": "车",
           "pinyin": "chē",
           "english": "car",
-          "x": 0.25,
-          "y": 0.76
+          "x": 0.51,
+          "y": 0.38
         }
       ]
     },
     {
       "id": "p03",
-      "image": "images/03.svg",
+      "image": "images/03.webp",
       "alt": "红灯亮了，要停下来",
       "text": "红灯亮了，我们不走。",
       "pinyin": "Hóng dēng liàng le， wǒ men bù zǒu。",
@@ -191,22 +191,22 @@
           "word": "红灯",
           "pinyin": "hóng dēng",
           "english": "red light",
-          "x": 0.5,
-          "y": 0.54
+          "x": 0.87,
+          "y": 0.11
         },
         {
           "id": "h01",
           "word": "不走",
           "pinyin": "bù zǒu",
           "english": "do not go",
-          "x": 0.22,
-          "y": 0.58
+          "x": 0.32,
+          "y": 0.6
         }
       ]
     },
     {
       "id": "p04",
-      "image": "images/04.svg",
+      "image": "images/04.webp",
       "alt": "妈妈和我站着等",
       "text": "我们站在这里，等一等。",
       "pinyin": "Wǒ men zhàn zài zhè lǐ， děng yī děng。",
@@ -241,22 +241,22 @@
           "word": "等",
           "pinyin": "děng",
           "english": "wait",
-          "x": 0.5,
-          "y": 0.34
+          "x": 0.45,
+          "y": 0.55
         },
         {
           "id": "h01",
           "word": "站",
           "pinyin": "zhàn",
           "english": "stand",
-          "x": 0.36,
-          "y": 0.72
+          "x": 0.5,
+          "y": 0.9
         }
       ]
     },
     {
       "id": "p05",
-      "image": "images/05.svg",
+      "image": "images/05.webp",
       "alt": "绿灯亮了，车都停下来了",
       "text": "绿灯亮了，车都停了。",
       "pinyin": "Lǜ dēng liàng le， chē dōu tíng le。",
@@ -292,22 +292,22 @@
           "word": "绿灯",
           "pinyin": "lǜ dēng",
           "english": "green light",
-          "x": 0.5,
-          "y": 0.54
+          "x": 0.3,
+          "y": 0.24
         },
         {
           "id": "h01",
           "word": "停",
           "pinyin": "tíng",
           "english": "stop",
-          "x": 0.22,
-          "y": 0.78
+          "x": 0.7,
+          "y": 0.4
         }
       ]
     },
     {
       "id": "p06",
-      "image": "images/06.svg",
+      "image": "images/06.webp",
       "alt": "过马路前左右看一看",
       "text": "我们看左边，看右边。",
       "pinyin": "Wǒ men kàn zuǒ biān， kàn yòu biān。",
@@ -339,22 +339,22 @@
           "word": "左边",
           "pinyin": "zuǒ biān",
           "english": "left",
-          "x": 0.14,
-          "y": 0.4
+          "x": 0.17,
+          "y": 0.46
         },
         {
           "id": "h01",
           "word": "右边",
           "pinyin": "yòu biān",
           "english": "right",
-          "x": 0.86,
-          "y": 0.4
+          "x": 0.88,
+          "y": 0.43
         }
       ]
     },
     {
       "id": "p07",
-      "image": "images/07.svg",
+      "image": "images/07.webp",
       "alt": "我们走过了马路",
       "text": "现在可以走了！我们走过马路。",
       "pinyin": "Xiàn zài kě yǐ zǒu le！ wǒ men zǒu guò mǎ lù。",
@@ -390,22 +390,22 @@
           "word": "走",
           "pinyin": "zǒu",
           "english": "walk",
-          "x": 0.3,
-          "y": 0.72
+          "x": 0.66,
+          "y": 0.78
         },
         {
           "id": "h01",
           "word": "马路",
           "pinyin": "mǎ lù",
           "english": "road",
-          "x": 0.5,
-          "y": 0.88
+          "x": 0.3,
+          "y": 0.86
         }
       ]
     },
     {
       "id": "p08",
-      "image": "images/08.svg",
+      "image": "images/08.webp",
       "alt": "到了商店，妈妈买了苹果",
       "text": "到商店了，妈妈买了一个苹果。",
       "pinyin": "Dào shāng diàn le， mā mā mǎi le yí gè píng guǒ。",
@@ -444,16 +444,16 @@
           "word": "商店",
           "pinyin": "shāng diàn",
           "english": "store",
-          "x": 0.36,
-          "y": 0.54
+          "x": 0.88,
+          "y": 0.12
         },
         {
           "id": "h01",
           "word": "苹果",
           "pinyin": "píng guǒ",
           "english": "apple",
-          "x": 0.74,
-          "y": 0.4
+          "x": 0.47,
+          "y": 0.38
         }
       ]
     }

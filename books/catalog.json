@@ -196,7 +196,7 @@
       "theme": "safety",
       "level": "beginner",
       "pages": 8,
-      "cover": "cross-the-road/images/cover.svg",
+      "cover": "cross-the-road/images/cover.webp",
       "status": "published",
       "coverTitle": true,
       "subtitle": "Crossing the Road"
