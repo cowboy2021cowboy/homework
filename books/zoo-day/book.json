@@ -7,13 +7,13 @@
   "level": "beginner",
   "ageRange": "4-7",
   "status": "published",
-  "cover": "images/cover.svg",
+  "cover": "images/cover.webp",
   "review": {
     "status": "not reviewed by a native speaker"
   },
   "provenance": {
     "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
-    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "artwork": "AI-generated illustrations supplied by the owner (zoo-day art pack and two follow-up pages, Dec 2026); father accessory details differ slightly between pages; not reviewed by a third party",
     "audio": "Google Translate zh-CN voice (gTTS), family use only",
     "series": "short-books"
   },
@@ -66,7 +66,7 @@
   "pages": [
     {
       "id": "p01",
-      "image": "images/01.svg",
+      "image": "images/01.webp",
       "alt": "爸爸和我去动物园",
       "text": "今天，我和爸爸去动物园。",
       "pinyin": "Jīn tiān， wǒ hé bà bà qù dòng wù yuán。",
@@ -101,22 +101,22 @@
           "word": "爸爸",
           "pinyin": "bà bà",
           "english": "dad",
-          "x": 0.62,
-          "y": 0.68
+          "x": 0.2,
+          "y": 0.3
         },
         {
           "id": "h01",
           "word": "动物园",
           "pinyin": "dòng wù yuán",
           "english": "zoo",
-          "x": 0.82,
-          "y": 0.42
+          "x": 0.6,
+          "y": 0.1
         }
       ]
     },
     {
       "id": "p02",
-      "image": "images/02.svg",
+      "image": "images/02.webp",
       "alt": "一只大象，鼻子很长",
       "text": "我看见一只大象，它的鼻子很长。",
       "pinyin": "Wǒ kàn jiàn yī zhī dà xiàng， tā de bí zi hěn zhǎng。",
@@ -157,22 +157,22 @@
           "word": "大象",
           "pinyin": "dà xiàng",
           "english": "elephant",
-          "x": 0.5,
-          "y": 0.64
+          "x": 0.65,
+          "y": 0.4
         },
         {
           "id": "h01",
           "word": "鼻子",
           "pinyin": "bí zi",
           "english": "nose / trunk",
-          "x": 0.64,
-          "y": 0.64
+          "x": 0.92,
+          "y": 0.13
         }
       ]
     },
     {
       "id": "p03",
-      "image": "images/03.svg",
+      "image": "images/03.webp",
       "alt": "猴子在树上，旁边有香蕉",
       "text": "猴子在树上，它爱吃香蕉。",
       "pinyin": "Hóu zi zài shù shàng， tā ài chī xiāng jiāo。",
@@ -211,22 +211,22 @@
           "word": "猴子",
           "pinyin": "hóu zi",
           "english": "monkey",
-          "x": 0.38,
-          "y": 0.42
+          "x": 0.23,
+          "y": 0.2
         },
         {
           "id": "h01",
           "word": "香蕉",
           "pinyin": "xiāng jiāo",
           "english": "banana",
-          "x": 0.76,
-          "y": 0.68
+          "x": 0.68,
+          "y": 0.21
         }
       ]
     },
     {
       "id": "p04",
-      "image": "images/04.svg",
+      "image": "images/04.webp",
       "alt": "大老虎在睡觉",
       "text": "老虎很大，它在睡觉。",
       "pinyin": "Lǎo hǔ hěn dà， tā zài shuì jiào。",
@@ -261,22 +261,22 @@
           "word": "老虎",
           "pinyin": "lǎo hǔ",
           "english": "tiger",
-          "x": 0.5,
-          "y": 0.66
+          "x": 0.52,
+          "y": 0.62
         },
         {
           "id": "h01",
           "word": "睡觉",
           "pinyin": "shuì jiào",
           "english": "sleep",
-          "x": 0.74,
-          "y": 0.38
+          "x": 0.8,
+          "y": 0.36
         }
       ]
     },
     {
       "id": "p05",
-      "image": "images/05.svg",
+      "image": "images/05.webp",
       "alt": "熊猫在吃竹子",
       "text": "熊猫在吃竹子，我最喜欢它。",
       "pinyin": "Xióng māo zài chī zhú zi， wǒ zuì xǐ huān tā。",
@@ -315,22 +315,22 @@
           "word": "熊猫",
           "pinyin": "xióng māo",
           "english": "panda",
-          "x": 0.4,
-          "y": 0.64
+          "x": 0.27,
+          "y": 0.33
         },
         {
           "id": "h01",
           "word": "竹子",
           "pinyin": "zhú zi",
           "english": "bamboo",
-          "x": 0.76,
-          "y": 0.58
+          "x": 0.3,
+          "y": 0.76
         }
       ]
     },
     {
       "id": "p06",
-      "image": "images/06.svg",
+      "image": "images/06.webp",
       "alt": "鸟在天上飞，鱼在水里游",
       "text": "小鸟在天上飞，鱼在水里游。",
       "pinyin": "Xiǎo niǎo zài tiān shàng fēi， yú zài shuǐ lǐ yóu。",
@@ -370,22 +370,22 @@
           "word": "小鸟",
           "pinyin": "xiǎo niǎo",
           "english": "bird",
-          "x": 0.28,
-          "y": 0.26
+          "x": 0.23,
+          "y": 0.08
         },
         {
           "id": "h01",
           "word": "鱼",
           "pinyin": "yú",
           "english": "fish",
-          "x": 0.4,
-          "y": 0.76
+          "x": 0.23,
+          "y": 0.78
         }
       ]
     },
     {
       "id": "p07",
-      "image": "images/07.svg",
+      "image": "images/07.webp",
       "alt": "爸爸和我在树下吃面包",
       "text": "我们坐在树下，吃面包。",
       "pinyin": "Wǒ men zuò zài shù xià， chī miàn bāo。",
@@ -421,22 +421,22 @@
           "word": "面包",
           "pinyin": "miàn bāo",
           "english": "bread",
-          "x": 0.5,
-          "y": 0.86
+          "x": 0.66,
+          "y": 0.52
         },
         {
           "id": "h01",
           "word": "树",
           "pinyin": "shù",
           "english": "tree",
-          "x": 0.5,
-          "y": 0.42
+          "x": 0.12,
+          "y": 0.3
         }
       ]
     },
     {
       "id": "p08",
-      "image": "images/08.svg",
+      "image": "images/08.webp",
       "alt": "向动物朋友挥手再见",
       "text": "再见，动物朋友！明天再来。",
       "pinyin": "Zài jiàn， dòng wù péng yǒu！ míng tiān zài lái。",
@@ -472,16 +472,16 @@
           "word": "再见",
           "pinyin": "zài jiàn",
           "english": "goodbye",
-          "x": 0.5,
-          "y": 0.3
+          "x": 0.45,
+          "y": 0.45
         },
         {
           "id": "h01",
           "word": "动物",
           "pinyin": "dòng wù",
           "english": "animal",
-          "x": 0.5,
-          "y": 0.68
+          "x": 0.7,
+          "y": 0.4
         }
       ]
     }
