@@ -68,7 +68,7 @@ with sync_playwright() as p:
     txt=h.evaluate("(()=>{try{return weeklyText(weeklyData(),'T')}catch(e){return 'ERR'}})()"); chk('weekly report builds a plain-text summary',txt!='ERR' and '学习天数' in txt and '建议' in txt)
     chk('weekly report derives from existing data only (no new key)',not any('week' in k.lower() for k in h.evaluate("Object.keys(localStorage)")))
     # --- books
-    bk=page('huaben.html',None); bk.wait_for_selector('.bk-card'); chk('picture book park lists 18 books (12 + 6 new)',bk.locator('.bk-card').count()==18)
+    bk=page('huaben.html',None); bk.wait_for_selector('.bk-card'); chk('picture book park lists 28 books (18 + 10 encyclopedia)',bk.locator('.bk-card').count()==28)
     bk.locator('.bk-card',has_text='小熊猫学游泳').click(); bk.wait_for_selector('.bk-stage'); bk.wait_for_function("document.querySelector('.bk-stage img')&&document.querySelector('.bk-stage img').naturalWidth>0",timeout=8000); chk('new-art book opens with a picture',True)
     chk('no page errors',not errs); print(errs[:3]); b.close()
 print('%d / %d'%tuple(ok)); sys.exit(0 if ok[0]==ok[1] else 1)

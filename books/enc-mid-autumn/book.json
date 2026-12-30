@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-mid-autumn",
+  "title": "中秋节",
+  "titleEnglish": "Mid-Autumn Festival",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "中秋节",
+    "秋天",
+    "月亮",
+    "圆",
+    "月饼",
+    "全家",
+    "像"
+  ],
+  "targetCharacters": [
+    "中",
+    "秋",
+    "节",
+    "天",
+    "月",
+    "亮",
+    "圆",
+    "饼",
+    "全",
+    "家",
+    "像"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "秋天的中秋节",
+      "text": "中秋节在秋天。",
+      "pinyin": "Zhōng qiū jié zài qiū tiān。",
+      "english": "Mid-Autumn Festival is in autumn.",
+      "segments": [
+        "中秋节",
+        "在",
+        "秋天",
+        "。"
+      ],
+      "words": [
+        "中秋节",
+        "在",
+        "秋天"
+      ],
+      "targetCharacters": [
+        "中",
+        "秋",
+        "节",
+        "天"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "中秋节",
+          "pinyin": "zhōng qiū jié",
+          "english": "Mid-Autumn Festival",
+          "x": 0.5,
+          "y": 0.42
+        },
+        {
+          "id": "h01",
+          "word": "秋天",
+          "pinyin": "qiū tiān",
+          "english": "autumn",
+          "x": 0.24,
+          "y": 0.8
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "又大又圆的月亮",
+      "text": "晚上，月亮又大又圆。",
+      "pinyin": "Wǎn shàng， yuè liàng yòu dà yòu yuán。",
+      "english": "At night, the moon is big and round.",
+      "segments": [
+        "晚上",
+        "，",
+        "月亮",
+        "又",
+        "大",
+        "又",
+        "圆",
+        "。"
+      ],
+      "words": [
+        "晚上",
+        "月亮",
+        "又",
+        "大",
+        "又",
+        "圆"
+      ],
+      "targetCharacters": [
+        "月",
+        "亮",
+        "圆"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "月亮",
+          "pinyin": "yuè liàng",
+          "english": "moon",
+          "x": 0.5,
+          "y": 0.44
+        },
+        {
+          "id": "h01",
+          "word": "圆",
+          "pinyin": "yuán",
+          "english": "round",
+          "x": 0.64,
+          "y": 0.44
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "全家一起吃月饼",
+      "text": "全家一起吃月饼。",
+      "pinyin": "Quán jiā yì qǐ chī yuè bǐng。",
+      "english": "The whole family eats mooncakes together.",
+      "segments": [
+        "全家",
+        "一起",
+        "吃",
+        "月饼",
+        "。"
+      ],
+      "words": [
+        "全家",
+        "一起",
+        "吃",
+        "月饼"
+      ],
+      "targetCharacters": [
+        "月",
+        "饼",
+        "全",
+        "家"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "月饼",
+          "pinyin": "yuè bǐng",
+          "english": "mooncake",
+          "x": 0.5,
+          "y": 0.68
+        },
+        {
+          "id": "h01",
+          "word": "全家",
+          "pinyin": "quán jiā",
+          "english": "whole family",
+          "x": 0.5,
+          "y": 0.36
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "月饼像月亮",
+      "text": "月饼圆圆的，像月亮。",
+      "pinyin": "Yuè bǐng yuán yuán de， xiàng yuè liàng。",
+      "english": "Mooncakes are round, like the moon.",
+      "segments": [
+        "月饼",
+        "圆圆",
+        "的",
+        "，",
+        "像",
+        "月亮",
+        "。"
+      ],
+      "words": [
+        "月饼",
+        "圆圆",
+        "的",
+        "像",
+        "月亮"
+      ],
+      "targetCharacters": [
+        "月",
+        "饼",
+        "像"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "月饼",
+          "pinyin": "yuè bǐng",
+          "english": "mooncake",
+          "x": 0.36,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "像",
+          "pinyin": "xiàng",
+          "english": "like",
+          "x": 0.72,
+          "y": 0.38
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "中秋节",
+        "在",
+        "秋天"
+      ],
+      "answer": [
+        "中秋节",
+        "在",
+        "秋天"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "晚上",
+        "月亮",
+        "又",
+        "大",
+        "又",
+        "圆"
+      ],
+      "answer": [
+        "晚上",
+        "月亮",
+        "又",
+        "大",
+        "又",
+        "圆"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "全家",
+        "一起",
+        "吃",
+        "月饼"
+      ],
+      "answer": [
+        "全家",
+        "一起",
+        "吃",
+        "月饼"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "月饼",
+        "圆圆",
+        "的",
+        "像",
+        "月亮"
+      ],
+      "answer": [
+        "月饼",
+        "圆圆",
+        "的",
+        "像",
+        "月亮"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "中秋节的月亮怎么样？",
+      "options": [
+        "又大又圆",
+        "很小",
+        "看不见"
+      ],
+      "answer": "又大又圆",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "中秋节吃什么？",
+      "options": [
+        "月饼",
+        "粽子",
+        "冰"
+      ],
+      "answer": "月饼",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "中秋节在哪个季节？",
+      "options": [
+        "秋天",
+        "春天",
+        "冬天"
+      ],
+      "answer": "秋天",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "中秋节在秋天。": "audio/c000.mp3",
+      "中秋节": "audio/c001.mp3",
+      "在": "audio/c002.mp3",
+      "秋天": "audio/c003.mp3",
+      "晚上，月亮又大又圆。": "audio/c004.mp3",
+      "晚上": "audio/c005.mp3",
+      "月亮": "audio/c006.mp3",
+      "又": "audio/c007.mp3",
+      "大": "audio/c008.mp3",
+      "圆": "audio/c009.mp3",
+      "全家一起吃月饼。": "audio/c010.mp3",
+      "全家": "audio/c011.mp3",
+      "一起": "audio/c012.mp3",
+      "吃": "audio/c013.mp3",
+      "月饼": "audio/c014.mp3",
+      "月饼圆圆的，像月亮。": "audio/c015.mp3",
+      "圆圆": "audio/c016.mp3",
+      "的": "audio/c017.mp3",
+      "像": "audio/c018.mp3",
+      "中秋节的月亮怎么样？？": "audio/c019.mp3",
+      "中秋节的月亮怎么样？": "audio/c019.mp3",
+      "又大又圆": "audio/c020.mp3",
+      "很小": "audio/c021.mp3",
+      "看不见": "audio/c022.mp3",
+      "中秋节吃什么？？": "audio/c023.mp3",
+      "中秋节吃什么？": "audio/c023.mp3",
+      "粽子": "audio/c024.mp3",
+      "冰": "audio/c025.mp3",
+      "中秋节在哪个季节？？": "audio/c026.mp3",
+      "中秋节在哪个季节？": "audio/c026.mp3",
+      "春天": "audio/c027.mp3",
+      "冬天": "audio/c028.mp3"
+    }
+  }
+}

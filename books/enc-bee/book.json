@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-bee",
+  "title": "小蜜蜂",
+  "titleEnglish": "The Little Bee",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "蜜蜂",
+    "飞",
+    "花蜜",
+    "采",
+    "家",
+    "蜂蜜",
+    "甜"
+  ],
+  "targetCharacters": [
+    "蜜",
+    "蜂",
+    "飞",
+    "花",
+    "采",
+    "家",
+    "甜"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "蜜蜂飞到花上",
+      "text": "小蜜蜂飞到花上。",
+      "pinyin": "Xiǎo mì fēng fēi dào huā shàng。",
+      "english": "The little bee flies to a flower.",
+      "segments": [
+        "小蜜蜂",
+        "飞",
+        "到",
+        "花",
+        "上",
+        "。"
+      ],
+      "words": [
+        "小蜜蜂",
+        "飞",
+        "到",
+        "花",
+        "上"
+      ],
+      "targetCharacters": [
+        "蜜",
+        "蜂",
+        "飞"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "蜜蜂",
+          "pinyin": "mì fēng",
+          "english": "bee",
+          "x": 0.4,
+          "y": 0.42
+        },
+        {
+          "id": "h01",
+          "word": "飞",
+          "pinyin": "fēi",
+          "english": "fly",
+          "x": 0.54,
+          "y": 0.42
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "蜜蜂采花蜜",
+      "text": "它采花蜜。",
+      "pinyin": "Tā cǎi huā mì。",
+      "english": "It collects nectar.",
+      "segments": [
+        "它",
+        "采",
+        "花蜜",
+        "。"
+      ],
+      "words": [
+        "它",
+        "采",
+        "花蜜"
+      ],
+      "targetCharacters": [
+        "花",
+        "蜜",
+        "采"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "花蜜",
+          "pinyin": "huā mì",
+          "english": "nectar",
+          "x": 0.56,
+          "y": 0.72
+        },
+        {
+          "id": "h01",
+          "word": "采",
+          "pinyin": "cǎi",
+          "english": "collect",
+          "x": 0.4,
+          "y": 0.46
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "花蜜变成了蜂蜜",
+      "text": "花蜜回到家，变成蜂蜜。",
+      "pinyin": "Huā mì huí dào jiā， biàn chéng fēng mì。",
+      "english": "The nectar goes home and becomes honey.",
+      "segments": [
+        "花蜜",
+        "回",
+        "到",
+        "家",
+        "，",
+        "变成",
+        "蜂蜜",
+        "。"
+      ],
+      "words": [
+        "花蜜",
+        "回",
+        "到",
+        "家",
+        "变成",
+        "蜂蜜"
+      ],
+      "targetCharacters": [
+        "家",
+        "蜂",
+        "蜜"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "家",
+          "pinyin": "jiā",
+          "english": "home",
+          "x": 0.28,
+          "y": 0.58
+        },
+        {
+          "id": "h01",
+          "word": "蜂蜜",
+          "pinyin": "fēng mì",
+          "english": "honey",
+          "x": 0.74,
+          "y": 0.76
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "甜甜的蜂蜜",
+      "text": "蜂蜜很甜。",
+      "pinyin": "Fēng mì hěn tián。",
+      "english": "Honey is very sweet.",
+      "segments": [
+        "蜂蜜",
+        "很",
+        "甜",
+        "。"
+      ],
+      "words": [
+        "蜂蜜",
+        "很",
+        "甜"
+      ],
+      "targetCharacters": [
+        "蜂",
+        "蜜",
+        "甜"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "蜂蜜",
+          "pinyin": "fēng mì",
+          "english": "honey",
+          "x": 0.5,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "甜",
+          "pinyin": "tián",
+          "english": "sweet",
+          "x": 0.8,
+          "y": 0.32
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小蜜蜂",
+        "飞",
+        "到",
+        "花",
+        "上"
+      ],
+      "answer": [
+        "小蜜蜂",
+        "飞",
+        "到",
+        "花",
+        "上"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "它",
+        "采",
+        "花蜜"
+      ],
+      "answer": [
+        "它",
+        "采",
+        "花蜜"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "花蜜",
+        "回",
+        "到",
+        "家",
+        "变成",
+        "蜂蜜"
+      ],
+      "answer": [
+        "花蜜",
+        "回",
+        "到",
+        "家",
+        "变成",
+        "蜂蜜"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "蜂蜜",
+        "很",
+        "甜"
+      ],
+      "answer": [
+        "蜂蜜",
+        "很",
+        "甜"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "小蜜蜂采什么？",
+      "options": [
+        "花蜜",
+        "雨水",
+        "草"
+      ],
+      "answer": "花蜜",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "蜂蜜是什么味道？",
+      "options": [
+        "甜",
+        "酸",
+        "苦"
+      ],
+      "answer": "甜",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "小蜜蜂飞到哪里？",
+      "options": [
+        "花上",
+        "水里",
+        "地下"
+      ],
+      "answer": "花上",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "小蜜蜂飞到花上。": "audio/c000.mp3",
+      "小蜜蜂": "audio/c001.mp3",
+      "飞": "audio/c002.mp3",
+      "到": "audio/c003.mp3",
+      "花": "audio/c004.mp3",
+      "上": "audio/c005.mp3",
+      "蜜蜂": "audio/c006.mp3",
+      "它采花蜜。": "audio/c007.mp3",
+      "它": "audio/c008.mp3",
+      "采": "audio/c009.mp3",
+      "花蜜": "audio/c010.mp3",
+      "花蜜回到家，变成蜂蜜。": "audio/c011.mp3",
+      "回": "audio/c012.mp3",
+      "家": "audio/c013.mp3",
+      "变成": "audio/c014.mp3",
+      "蜂蜜": "audio/c015.mp3",
+      "蜂蜜很甜。": "audio/c016.mp3",
+      "很": "audio/c017.mp3",
+      "甜": "audio/c018.mp3",
+      "小蜜蜂采什么？？": "audio/c019.mp3",
+      "小蜜蜂采什么？": "audio/c019.mp3",
+      "雨水": "audio/c020.mp3",
+      "草": "audio/c021.mp3",
+      "蜂蜜是什么味道？？": "audio/c022.mp3",
+      "蜂蜜是什么味道？": "audio/c022.mp3",
+      "酸": "audio/c023.mp3",
+      "苦": "audio/c024.mp3",
+      "小蜜蜂飞到哪里？？": "audio/c025.mp3",
+      "小蜜蜂飞到哪里？": "audio/c025.mp3",
+      "花上": "audio/c026.mp3",
+      "水里": "audio/c027.mp3",
+      "地下": "audio/c028.mp3"
+    }
+  }
+}

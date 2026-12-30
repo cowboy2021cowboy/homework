@@ -29,10 +29,10 @@ try:
     pg.click('#tMake'); chk('personal photo maker tab still opens',pg.locator('#file').count()==1 and pg.locator('#maker').is_visible())
     # --- preview + missing art
     pg=new(hidden=True,prev=True); pg.wait_for_timeout(600); chk('?preview=1 shows an unpublished book',pg.locator('.bk-card').count()==1)
-    pg=new(); pg.wait_for_timeout(600); chk('published pilot card shown',pg.locator('.bk-card').count()==18 and pg.locator('.bk-cover.bk-missing').count()==0)
-    chk('books are grouped into 6 labelled sections covering all 18',pg.locator('.bk-group').count()==6 and pg.locator('.bk-group .bk-card').count()==18 and pg.locator('.bk-gh').count()==6)
+    pg=new(); pg.wait_for_timeout(600); chk('published pilot card shown',pg.locator('.bk-card').count()==28 and pg.locator('.bk-cover.bk-missing').count()==0)
+    chk('books are grouped into 6 labelled sections covering all 28',pg.locator('.bk-group').count()==7 and pg.locator('.bk-group .bk-card').count()==28 and pg.locator('.bk-gh').count()==7)
     pg.click('.bk-chip:has-text("安全与交通")'); chk('category chip shows only that group (3 books)',pg.locator('.bk-card:visible').count()==3 and pg.locator('.bk-group:visible').count()==1)
-    pg.click('.bk-chip:has-text("全部")'); chk('all chip restores 18',pg.locator('.bk-card:visible').count()==18)
+    pg.click('.bk-chip:has-text("全部")'); chk('all chip restores 28',pg.locator('.bk-card:visible').count()==28)
     chk('every card shows a Chinese level, no English theme words',not any(w in pg.inner_text('.bk-grid') for w in ['beginner','friendship','safety','animals']))
     pg=new(noart=True); pg.wait_for_timeout(500); chk('missing cover → neutral placeholder (no emoji art)',pg.locator('.bk-cover.bk-missing').count()==1)
     pg.click('.bk-card:has-text("乐乐去买水果")'); pg.wait_for_selector('.bk-stage')
@@ -119,7 +119,7 @@ try:
     chk('evidence kept per book',{x['book'] for x in ev(pg)}=={'panda-space-v1'})
     # --- third book: Little Dinosaur Finds Mom
     pg=new(); pg.wait_for_timeout(800)
-    chk('library: 18 books, cover title is web text over the art',pg.locator('.bk-card').count()==18 and pg.locator('.bk-covertitle .bk-ct-zh').nth(0).inner_text()=='小恐龙找妈妈')
+    chk('library: 28 books, cover title is web text over the art',pg.locator('.bk-card').count()==28 and pg.locator('.bk-covertitle .bk-ct-zh').nth(0).inner_text()=='小恐龙找妈妈')
     pg.click('.bk-card:has-text("小恐龙找妈妈")'); pg.wait_for_selector('.bk-stage'); pg.wait_for_timeout(300)
     chk('dino p1: art loads, text-free image, 6 objects, builder',pg.evaluate("document.querySelector('.bk-img').naturalWidth")==1200 and pg.locator('.bk-hot').count()==6 and pg.locator('.bk-tile').count()==5)
     chk('dino stage is 4:3 and image not stretched',abs(pg.locator('.bk-stage').bounding_box()['width']/pg.locator('.bk-stage').bounding_box()['height']-4/3)<.02 and pg.evaluate("getComputedStyle(document.querySelector('.bk-img')).objectFit")=='contain')
