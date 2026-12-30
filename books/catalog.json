@@ -184,7 +184,7 @@
       "theme": "sports",
       "level": "beginner",
       "pages": 8,
-      "cover": "panda-swim/images/cover.svg",
+      "cover": "panda-swim/images/cover.webp",
       "status": "published",
       "coverTitle": true,
       "subtitle": "Little Panda Learns to Swim"
