@@ -7,13 +7,13 @@
   "level": "beginner",
   "ageRange": "4-7",
   "status": "published",
-  "cover": "images/cover.svg",
+  "cover": "images/cover.webp",
   "review": {
     "status": "not reviewed by a native speaker"
   },
   "provenance": {
     "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
-    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "artwork": "AI-generated illustrations supplied by the owner (my-good-friend art pack, Dec 2026); shoes and small details differ slightly between pages; not reviewed by a third party",
     "audio": "Google Translate zh-CN voice (gTTS), family use only",
     "series": "short-books"
   },
@@ -62,7 +62,7 @@
   "pages": [
     {
       "id": "p01",
-      "image": "images/01.svg",
+      "image": "images/01.webp",
       "alt": "两个小朋友站在一起",
       "text": "我有一个好朋友，他叫小明。",
       "pinyin": "Wǒ yǒu yí gè hǎo péng yǒu， tā jiào xiǎo míng。",
@@ -100,22 +100,22 @@
           "word": "朋友",
           "pinyin": "péng yǒu",
           "english": "friend",
-          "x": 0.68,
-          "y": 0.66
+          "x": 0.735,
+          "y": 0.63
         },
         {
           "id": "h01",
           "word": "我",
           "pinyin": "wǒ",
           "english": "me",
-          "x": 0.3,
-          "y": 0.66
+          "x": 0.27,
+          "y": 0.63
         }
       ]
     },
     {
       "id": "p02",
-      "image": "images/02.svg",
+      "image": "images/02.webp",
       "alt": "两个小朋友一起走向学校",
       "text": "我们一起上学。",
       "pinyin": "Wǒ men yì qǐ shàng xué。",
@@ -143,22 +143,22 @@
           "word": "上学",
           "pinyin": "shàng xué",
           "english": "go to school",
-          "x": 0.74,
-          "y": 0.58
+          "x": 0.59,
+          "y": 0.13
         },
         {
           "id": "h01",
           "word": "一起",
           "pinyin": "yì qǐ",
           "english": "together",
-          "x": 0.22,
-          "y": 0.68
+          "x": 0.48,
+          "y": 0.55
         }
       ]
     },
     {
       "id": "p03",
-      "image": "images/03.svg",
+      "image": "images/03.webp",
       "alt": "下课了，小朋友们在玩滑梯",
       "text": "下课了，我们玩滑梯。",
       "pinyin": "Xià kè le， wǒ men wán huá tī。",
@@ -191,22 +191,22 @@
           "word": "滑梯",
           "pinyin": "huá tī",
           "english": "slide",
-          "x": 0.62,
-          "y": 0.6
+          "x": 0.6,
+          "y": 0.87
         },
         {
           "id": "h01",
           "word": "下课",
           "pinyin": "xià kè",
           "english": "class is over",
-          "x": 0.28,
-          "y": 0.72
+          "x": 0.32,
+          "y": 0.36
         }
       ]
     },
     {
       "id": "p04",
-      "image": "images/04.svg",
+      "image": "images/04.webp",
       "alt": "小明哭了，他不高兴",
       "text": "小明哭了，他不高兴。",
       "pinyin": "Xiǎo míng kū le， tā bù gāo xìng。",
@@ -241,22 +241,22 @@
           "word": "哭",
           "pinyin": "kū",
           "english": "cry",
-          "x": 0.5,
-          "y": 0.52
+          "x": 0.69,
+          "y": 0.47
         },
         {
           "id": "h01",
           "word": "不高兴",
           "pinyin": "bù gāo xìng",
           "english": "not happy",
-          "x": 0.64,
-          "y": 0.52
+          "x": 0.8,
+          "y": 0.66
         }
       ]
     },
     {
       "id": "p05",
-      "image": "images/05.svg",
+      "image": "images/05.webp",
       "alt": "我走过去安慰小明",
       "text": "我对他说：“别哭，我帮你。”",
       "pinyin": "Wǒ duì tā shuō：“ bié kū， wǒ bāng nǐ。”",
@@ -299,22 +299,22 @@
           "word": "帮",
           "pinyin": "bāng",
           "english": "help",
-          "x": 0.5,
-          "y": 0.38
+          "x": 0.59,
+          "y": 0.5
         },
         {
           "id": "h01",
           "word": "别哭",
           "pinyin": "bié kū",
           "english": "don't cry",
-          "x": 0.7,
-          "y": 0.68
+          "x": 0.72,
+          "y": 0.62
         }
       ]
     },
     {
       "id": "p06",
-      "image": "images/06.svg",
+      "image": "images/06.webp",
       "alt": "我把玩具给小明",
       "text": "我拿出我的玩具给他。",
       "pinyin": "Wǒ ná chū wǒ de wán jù gěi tā。",
@@ -347,22 +347,22 @@
           "word": "玩具",
           "pinyin": "wán jù",
           "english": "toy",
-          "x": 0.52,
-          "y": 0.64
+          "x": 0.475,
+          "y": 0.51
         },
         {
           "id": "h01",
           "word": "给",
           "pinyin": "gěi",
           "english": "give",
-          "x": 0.25,
-          "y": 0.66
+          "x": 0.27,
+          "y": 0.6
         }
       ]
     },
     {
       "id": "p07",
-      "image": "images/07.svg",
+      "image": "images/07.webp",
       "alt": "小明笑了，很高兴",
       "text": "小明笑了，他很高兴。",
       "pinyin": "Xiǎo míng xiào le， tā hěn gāo xìng。",
@@ -396,22 +396,22 @@
           "word": "笑",
           "pinyin": "xiào",
           "english": "smile",
-          "x": 0.5,
-          "y": 0.52
+          "x": 0.79,
+          "y": 0.41
         },
         {
           "id": "h01",
           "word": "高兴",
           "pinyin": "gāo xìng",
           "english": "happy",
-          "x": 0.64,
-          "y": 0.52
+          "x": 0.43,
+          "y": 0.53
         }
       ]
     },
     {
       "id": "p08",
-      "image": "images/08.svg",
+      "image": "images/08.webp",
       "alt": "两个好朋友开心地在一起",
       "text": "好朋友在一起，真开心！",
       "pinyin": "Hǎo péng yǒu zài yì qǐ， zhēn kāi xīn！",
@@ -446,16 +446,16 @@
           "word": "开心",
           "pinyin": "kāi xīn",
           "english": "happy",
-          "x": 0.5,
-          "y": 0.28
+          "x": 0.33,
+          "y": 0.65
         },
         {
           "id": "h01",
           "word": "朋友",
           "pinyin": "péng yǒu",
           "english": "friend",
-          "x": 0.28,
-          "y": 0.66
+          "x": 0.68,
+          "y": 0.7
         }
       ]
     }
