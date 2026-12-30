@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-whale",
+  "title": "大鲸鱼",
+  "titleEnglish": "The Big Whale",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "鲸鱼",
+    "大海",
+    "大",
+    "动物",
+    "呼吸",
+    "浮",
+    "水柱",
+    "喷"
+  ],
+  "targetCharacters": [
+    "鲸",
+    "鱼",
+    "大",
+    "海",
+    "动",
+    "物",
+    "呼",
+    "吸",
+    "浮",
+    "水",
+    "柱",
+    "喷"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "大海里的鲸鱼",
+      "text": "鲸鱼住在大海里。",
+      "pinyin": "Jīng yú zhù zài dà hǎi lǐ。",
+      "english": "Whales live in the sea.",
+      "segments": [
+        "鲸鱼",
+        "住",
+        "在",
+        "大海",
+        "里",
+        "。"
+      ],
+      "words": [
+        "鲸鱼",
+        "住",
+        "在",
+        "大海",
+        "里"
+      ],
+      "targetCharacters": [
+        "鲸",
+        "鱼",
+        "大",
+        "海"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "鲸鱼",
+          "pinyin": "jīng yú",
+          "english": "whale",
+          "x": 0.5,
+          "y": 0.58
+        },
+        {
+          "id": "h01",
+          "word": "大海",
+          "pinyin": "dà hǎi",
+          "english": "sea",
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "鲸鱼非常大",
+      "text": "鲸鱼是很大的动物。",
+      "pinyin": "Jīng yú shì hěn dà de dòng wù。",
+      "english": "Whales are very big animals.",
+      "segments": [
+        "鲸鱼",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物",
+        "。"
+      ],
+      "words": [
+        "鲸鱼",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ],
+      "targetCharacters": [
+        "大",
+        "动",
+        "物"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "大",
+          "pinyin": "dà",
+          "english": "big",
+          "x": 0.5,
+          "y": 0.58
+        },
+        {
+          "id": "h01",
+          "word": "动物",
+          "pinyin": "dòng wù",
+          "english": "animal",
+          "x": 0.64,
+          "y": 0.58
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "鲸鱼浮上来呼吸",
+      "text": "鲸鱼要浮上来呼吸。",
+      "pinyin": "Jīng yú yào fú shàng lái hū xī。",
+      "english": "Whales come up to breathe.",
+      "segments": [
+        "鲸鱼",
+        "要",
+        "浮",
+        "上",
+        "来",
+        "呼吸",
+        "。"
+      ],
+      "words": [
+        "鲸鱼",
+        "要",
+        "浮",
+        "上",
+        "来",
+        "呼吸"
+      ],
+      "targetCharacters": [
+        "呼",
+        "吸",
+        "浮"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "呼吸",
+          "pinyin": "hū xī",
+          "english": "breathe",
+          "x": 0.72,
+          "y": 0.32
+        },
+        {
+          "id": "h01",
+          "word": "浮",
+          "pinyin": "fú",
+          "english": "float",
+          "x": 0.4,
+          "y": 0.62
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "鲸鱼喷出水柱",
+      "text": "它会喷出高高的水柱。",
+      "pinyin": "Tā huì pēn chū gāo gāo de shuǐ zhù。",
+      "english": "It sprays a tall column of water.",
+      "segments": [
+        "它",
+        "会",
+        "喷",
+        "出",
+        "高高",
+        "的",
+        "水柱",
+        "。"
+      ],
+      "words": [
+        "它",
+        "会",
+        "喷",
+        "出",
+        "高高",
+        "的",
+        "水柱"
+      ],
+      "targetCharacters": [
+        "水",
+        "柱",
+        "喷"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "水柱",
+          "pinyin": "shuǐ zhù",
+          "english": "water spout",
+          "x": 0.72,
+          "y": 0.36
+        },
+        {
+          "id": "h01",
+          "word": "喷",
+          "pinyin": "pēn",
+          "english": "spray",
+          "x": 0.58,
+          "y": 0.36
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "鲸鱼",
+        "住",
+        "在",
+        "大海",
+        "里"
+      ],
+      "answer": [
+        "鲸鱼",
+        "住",
+        "在",
+        "大海",
+        "里"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "鲸鱼",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ],
+      "answer": [
+        "鲸鱼",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "鲸鱼",
+        "要",
+        "浮",
+        "上",
+        "来",
+        "呼吸"
+      ],
+      "answer": [
+        "鲸鱼",
+        "要",
+        "浮",
+        "上",
+        "来",
+        "呼吸"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "它",
+        "会",
+        "喷",
+        "出",
+        "高高",
+        "的",
+        "水柱"
+      ],
+      "answer": [
+        "它",
+        "会",
+        "喷",
+        "出",
+        "高高",
+        "的",
+        "水柱"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "鲸鱼住在哪里？",
+      "options": [
+        "大海里",
+        "树上",
+        "沙漠"
+      ],
+      "answer": "大海里",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "鲸鱼要浮上来做什么？",
+      "options": [
+        "呼吸",
+        "睡觉",
+        "吃草"
+      ],
+      "answer": "呼吸",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "鲸鱼会喷出什么？",
+      "options": [
+        "水柱",
+        "火",
+        "雪"
+      ],
+      "answer": "水柱",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "鲸鱼住在大海里。": "audio/c000.mp3",
+      "鲸鱼": "audio/c001.mp3",
+      "住": "audio/c002.mp3",
+      "在": "audio/c003.mp3",
+      "大海": "audio/c004.mp3",
+      "里": "audio/c005.mp3",
+      "鲸鱼是很大的动物。": "audio/c006.mp3",
+      "是": "audio/c007.mp3",
+      "很": "audio/c008.mp3",
+      "大": "audio/c009.mp3",
+      "的": "audio/c010.mp3",
+      "动物": "audio/c011.mp3",
+      "鲸鱼要浮上来呼吸。": "audio/c012.mp3",
+      "要": "audio/c013.mp3",
+      "浮": "audio/c014.mp3",
+      "上": "audio/c015.mp3",
+      "来": "audio/c016.mp3",
+      "呼吸": "audio/c017.mp3",
+      "它会喷出高高的水柱。": "audio/c018.mp3",
+      "它": "audio/c019.mp3",
+      "会": "audio/c020.mp3",
+      "喷": "audio/c021.mp3",
+      "出": "audio/c022.mp3",
+      "高高": "audio/c023.mp3",
+      "水柱": "audio/c024.mp3",
+      "鲸鱼住在哪里？？": "audio/c025.mp3",
+      "鲸鱼住在哪里？": "audio/c025.mp3",
+      "大海里": "audio/c026.mp3",
+      "树上": "audio/c027.mp3",
+      "沙漠": "audio/c028.mp3",
+      "鲸鱼要浮上来做什么？？": "audio/c029.mp3",
+      "鲸鱼要浮上来做什么？": "audio/c029.mp3",
+      "睡觉": "audio/c030.mp3",
+      "吃草": "audio/c031.mp3",
+      "鲸鱼会喷出什么？？": "audio/c032.mp3",
+      "鲸鱼会喷出什么？": "audio/c032.mp3",
+      "火": "audio/c033.mp3",
+      "雪": "audio/c034.mp3"
+    }
+  }
+}

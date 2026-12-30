@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-penguin",
+  "title": "企鹅",
+  "titleEnglish": "The Penguin",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "企鹅",
+    "鸟",
+    "飞",
+    "不会",
+    "游泳",
+    "会",
+    "冷",
+    "地方"
+  ],
+  "targetCharacters": [
+    "企",
+    "鹅",
+    "鸟",
+    "飞",
+    "不",
+    "会",
+    "游",
+    "泳",
+    "冷",
+    "地",
+    "方"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "一只企鹅",
+      "text": "企鹅是一种鸟。",
+      "pinyin": "Qǐ é shì yī zhǒng niǎo。",
+      "english": "A penguin is a kind of bird.",
+      "segments": [
+        "企鹅",
+        "是",
+        "一",
+        "种",
+        "鸟",
+        "。"
+      ],
+      "words": [
+        "企鹅",
+        "是",
+        "一",
+        "种",
+        "鸟"
+      ],
+      "targetCharacters": [
+        "企",
+        "鹅",
+        "鸟"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "企鹅",
+          "pinyin": "qǐ é",
+          "english": "penguin",
+          "x": 0.5,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "鸟",
+          "pinyin": "niǎo",
+          "english": "bird",
+          "x": 0.64,
+          "y": 0.64
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "企鹅不会飞",
+      "text": "企鹅不会飞。",
+      "pinyin": "Qǐ é bù huì fēi。",
+      "english": "Penguins cannot fly.",
+      "segments": [
+        "企鹅",
+        "不",
+        "会",
+        "飞",
+        "。"
+      ],
+      "words": [
+        "企鹅",
+        "不",
+        "会",
+        "飞"
+      ],
+      "targetCharacters": [
+        "飞",
+        "不",
+        "会"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "飞",
+          "pinyin": "fēi",
+          "english": "fly",
+          "x": 0.78,
+          "y": 0.32
+        },
+        {
+          "id": "h01",
+          "word": "不会",
+          "pinyin": "bú huì",
+          "english": "cannot",
+          "x": 0.64,
+          "y": 0.32
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "企鹅在游泳",
+      "text": "企鹅会游泳。",
+      "pinyin": "Qǐ é huì yóu yǒng。",
+      "english": "Penguins can swim.",
+      "segments": [
+        "企鹅",
+        "会",
+        "游泳",
+        "。"
+      ],
+      "words": [
+        "企鹅",
+        "会",
+        "游泳"
+      ],
+      "targetCharacters": [
+        "游",
+        "泳",
+        "会"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "游泳",
+          "pinyin": "yóu yǒng",
+          "english": "swim",
+          "x": 0.4,
+          "y": 0.54
+        },
+        {
+          "id": "h01",
+          "word": "会",
+          "pinyin": "huì",
+          "english": "can",
+          "x": 0.54,
+          "y": 0.54
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "企鹅住在很冷的地方",
+      "text": "企鹅住在很冷的地方。",
+      "pinyin": "Qǐ é zhù zài hěn lěng de dì fāng。",
+      "english": "Penguins live in very cold places.",
+      "segments": [
+        "企鹅",
+        "住",
+        "在",
+        "很",
+        "冷",
+        "的",
+        "地方",
+        "。"
+      ],
+      "words": [
+        "企鹅",
+        "住",
+        "在",
+        "很",
+        "冷",
+        "的",
+        "地方"
+      ],
+      "targetCharacters": [
+        "冷",
+        "地",
+        "方"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "冷",
+          "pinyin": "lěng",
+          "english": "cold",
+          "x": 0.72,
+          "y": 0.72
+        },
+        {
+          "id": "h01",
+          "word": "地方",
+          "pinyin": "dì fāng",
+          "english": "place",
+          "x": 0.58,
+          "y": 0.72
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "企鹅",
+        "是",
+        "一",
+        "种",
+        "鸟"
+      ],
+      "answer": [
+        "企鹅",
+        "是",
+        "一",
+        "种",
+        "鸟"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "企鹅",
+        "不",
+        "会",
+        "飞"
+      ],
+      "answer": [
+        "企鹅",
+        "不",
+        "会",
+        "飞"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "企鹅",
+        "会",
+        "游泳"
+      ],
+      "answer": [
+        "企鹅",
+        "会",
+        "游泳"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "企鹅",
+        "住",
+        "在",
+        "很",
+        "冷",
+        "的",
+        "地方"
+      ],
+      "answer": [
+        "企鹅",
+        "住",
+        "在",
+        "很",
+        "冷",
+        "的",
+        "地方"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "企鹅会做什么？",
+      "options": [
+        "游泳",
+        "飞",
+        "爬树"
+      ],
+      "answer": "游泳",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "企鹅住在哪里？",
+      "options": [
+        "很冷的地方",
+        "很热的地方",
+        "沙漠"
+      ],
+      "answer": "很冷的地方",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "企鹅是什么？",
+      "options": [
+        "一种鸟",
+        "一种鱼",
+        "一种花"
+      ],
+      "answer": "一种鸟",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "企鹅是一种鸟。": "audio/c000.mp3",
+      "企鹅": "audio/c001.mp3",
+      "是": "audio/c002.mp3",
+      "一": "audio/c003.mp3",
+      "种": "audio/c004.mp3",
+      "鸟": "audio/c005.mp3",
+      "企鹅不会飞。": "audio/c006.mp3",
+      "不": "audio/c007.mp3",
+      "会": "audio/c008.mp3",
+      "飞": "audio/c009.mp3",
+      "不会": "audio/c010.mp3",
+      "企鹅会游泳。": "audio/c011.mp3",
+      "游泳": "audio/c012.mp3",
+      "企鹅住在很冷的地方。": "audio/c013.mp3",
+      "住": "audio/c014.mp3",
+      "在": "audio/c015.mp3",
+      "很": "audio/c016.mp3",
+      "冷": "audio/c017.mp3",
+      "的": "audio/c018.mp3",
+      "地方": "audio/c019.mp3",
+      "企鹅会做什么？？": "audio/c020.mp3",
+      "企鹅会做什么？": "audio/c020.mp3",
+      "爬树": "audio/c021.mp3",
+      "企鹅住在哪里？？": "audio/c022.mp3",
+      "企鹅住在哪里？": "audio/c022.mp3",
+      "很冷的地方": "audio/c023.mp3",
+      "很热的地方": "audio/c024.mp3",
+      "沙漠": "audio/c025.mp3",
+      "企鹅是什么？？": "audio/c026.mp3",
+      "企鹅是什么？": "audio/c026.mp3",
+      "一种鸟": "audio/c027.mp3",
+      "一种鱼": "audio/c028.mp3",
+      "一种花": "audio/c029.mp3"
+    }
+  }
+}

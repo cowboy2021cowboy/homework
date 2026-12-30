@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-sun-moon",
+  "title": "太阳和月亮",
+  "titleEnglish": "The Sun and the Moon",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "白天",
+    "太阳",
+    "光",
+    "热",
+    "晚上",
+    "月亮",
+    "星星",
+    "旁边"
+  ],
+  "targetCharacters": [
+    "白",
+    "天",
+    "太",
+    "阳",
+    "光",
+    "热",
+    "晚",
+    "上",
+    "月",
+    "亮",
+    "星",
+    "旁",
+    "边"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "白天的太阳",
+      "text": "白天，天上有太阳。",
+      "pinyin": "Bái tiān， tiān shàng yǒu tài yáng。",
+      "english": "In the day, there is the sun in the sky.",
+      "segments": [
+        "白天",
+        "，",
+        "天上",
+        "有",
+        "太阳",
+        "。"
+      ],
+      "words": [
+        "白天",
+        "天上",
+        "有",
+        "太阳"
+      ],
+      "targetCharacters": [
+        "白",
+        "天",
+        "太",
+        "阳"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "白天",
+          "pinyin": "bái tiān",
+          "english": "daytime",
+          "x": 0.6,
+          "y": 0.38
+        },
+        {
+          "id": "h01",
+          "word": "太阳",
+          "pinyin": "tài yáng",
+          "english": "sun",
+          "x": 0.74,
+          "y": 0.38
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "太阳给我们光和热",
+      "text": "太阳给我们光和热。",
+      "pinyin": "Tài yáng gěi wǒ men guāng hé rè。",
+      "english": "The sun gives us light and warmth.",
+      "segments": [
+        "太阳",
+        "给",
+        "我们",
+        "光",
+        "和",
+        "热",
+        "。"
+      ],
+      "words": [
+        "太阳",
+        "给",
+        "我们",
+        "光",
+        "和",
+        "热"
+      ],
+      "targetCharacters": [
+        "光",
+        "热"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "光",
+          "pinyin": "guāng",
+          "english": "light",
+          "x": 0.24,
+          "y": 0.76
+        },
+        {
+          "id": "h01",
+          "word": "热",
+          "pinyin": "rè",
+          "english": "warm / hot",
+          "x": 0.78,
+          "y": 0.76
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "晚上的月亮",
+      "text": "晚上，天上有月亮。",
+      "pinyin": "Wǎn shàng， tiān shàng yǒu yuè liàng。",
+      "english": "At night, there is the moon in the sky.",
+      "segments": [
+        "晚上",
+        "，",
+        "天上",
+        "有",
+        "月亮",
+        "。"
+      ],
+      "words": [
+        "晚上",
+        "天上",
+        "有",
+        "月亮"
+      ],
+      "targetCharacters": [
+        "晚",
+        "上",
+        "月",
+        "亮"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "晚上",
+          "pinyin": "wǎn shàng",
+          "english": "night",
+          "x": 0.56,
+          "y": 0.38
+        },
+        {
+          "id": "h01",
+          "word": "月亮",
+          "pinyin": "yuè liàng",
+          "english": "moon",
+          "x": 0.7,
+          "y": 0.38
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "月亮旁边有很多星星",
+      "text": "月亮旁边有很多星星。",
+      "pinyin": "Yuè liàng páng biān yǒu hěn duō xīng xīng。",
+      "english": "There are many stars next to the moon.",
+      "segments": [
+        "月亮",
+        "旁边",
+        "有",
+        "很",
+        "多",
+        "星星",
+        "。"
+      ],
+      "words": [
+        "月亮",
+        "旁边",
+        "有",
+        "很",
+        "多",
+        "星星"
+      ],
+      "targetCharacters": [
+        "星",
+        "旁",
+        "边"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "星星",
+          "pinyin": "xīng xīng",
+          "english": "stars",
+          "x": 0.7,
+          "y": 0.32
+        },
+        {
+          "id": "h01",
+          "word": "旁边",
+          "pinyin": "páng biān",
+          "english": "beside",
+          "x": 0.4,
+          "y": 0.42
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "白天",
+        "天上",
+        "有",
+        "太阳"
+      ],
+      "answer": [
+        "白天",
+        "天上",
+        "有",
+        "太阳"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "太阳",
+        "给",
+        "我们",
+        "光",
+        "和",
+        "热"
+      ],
+      "answer": [
+        "太阳",
+        "给",
+        "我们",
+        "光",
+        "和",
+        "热"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "晚上",
+        "天上",
+        "有",
+        "月亮"
+      ],
+      "answer": [
+        "晚上",
+        "天上",
+        "有",
+        "月亮"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "月亮",
+        "旁边",
+        "有",
+        "很",
+        "多",
+        "星星"
+      ],
+      "answer": [
+        "月亮",
+        "旁边",
+        "有",
+        "很",
+        "多",
+        "星星"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "白天天上有什么？",
+      "options": [
+        "太阳",
+        "月亮",
+        "星星"
+      ],
+      "answer": "太阳",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "太阳给我们什么？",
+      "options": [
+        "光和热",
+        "雨",
+        "雪"
+      ],
+      "answer": "光和热",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "晚上天上有什么？",
+      "options": [
+        "月亮",
+        "太阳",
+        "彩虹"
+      ],
+      "answer": "月亮",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "白天，天上有太阳。": "audio/c000.mp3",
+      "白天": "audio/c001.mp3",
+      "天上": "audio/c002.mp3",
+      "有": "audio/c003.mp3",
+      "太阳": "audio/c004.mp3",
+      "太阳给我们光和热。": "audio/c005.mp3",
+      "给": "audio/c006.mp3",
+      "我们": "audio/c007.mp3",
+      "光": "audio/c008.mp3",
+      "和": "audio/c009.mp3",
+      "热": "audio/c010.mp3",
+      "晚上，天上有月亮。": "audio/c011.mp3",
+      "晚上": "audio/c012.mp3",
+      "月亮": "audio/c013.mp3",
+      "月亮旁边有很多星星。": "audio/c014.mp3",
+      "旁边": "audio/c015.mp3",
+      "很": "audio/c016.mp3",
+      "多": "audio/c017.mp3",
+      "星星": "audio/c018.mp3",
+      "白天天上有什么？？": "audio/c019.mp3",
+      "白天天上有什么？": "audio/c019.mp3",
+      "太阳给我们什么？？": "audio/c020.mp3",
+      "太阳给我们什么？": "audio/c020.mp3",
+      "光和热": "audio/c021.mp3",
+      "雨": "audio/c022.mp3",
+      "雪": "audio/c023.mp3",
+      "晚上天上有什么？？": "audio/c024.mp3",
+      "晚上天上有什么？": "audio/c024.mp3",
+      "彩虹": "audio/c025.mp3"
+    }
+  }
+}

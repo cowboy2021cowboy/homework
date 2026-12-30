@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-turtle",
+  "title": "小海龟",
+  "titleEnglish": "The Little Sea Turtle",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "海龟",
+    "海",
+    "壳",
+    "硬",
+    "沙滩",
+    "蛋",
+    "小海龟",
+    "大海"
+  ],
+  "targetCharacters": [
+    "海",
+    "龟",
+    "壳",
+    "硬",
+    "沙",
+    "滩",
+    "蛋",
+    "小",
+    "大"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "海里的海龟",
+      "text": "海龟住在海里。",
+      "pinyin": "Hǎi guī zhù zài hǎi lǐ。",
+      "english": "Sea turtles live in the sea.",
+      "segments": [
+        "海龟",
+        "住",
+        "在",
+        "海",
+        "里",
+        "。"
+      ],
+      "words": [
+        "海龟",
+        "住",
+        "在",
+        "海",
+        "里"
+      ],
+      "targetCharacters": [
+        "海",
+        "龟"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "海龟",
+          "pinyin": "hǎi guī",
+          "english": "sea turtle",
+          "x": 0.5,
+          "y": 0.6
+        },
+        {
+          "id": "h01",
+          "word": "海",
+          "pinyin": "hǎi",
+          "english": "sea",
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "海龟的壳硬硬的",
+      "text": "海龟有硬硬的壳。",
+      "pinyin": "Hǎi guī yǒu yìng yìng de ké。",
+      "english": "Sea turtles have a hard shell.",
+      "segments": [
+        "海龟",
+        "有",
+        "硬硬",
+        "的",
+        "壳",
+        "。"
+      ],
+      "words": [
+        "海龟",
+        "有",
+        "硬硬",
+        "的",
+        "壳"
+      ],
+      "targetCharacters": [
+        "壳",
+        "硬"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "壳",
+          "pinyin": "ké",
+          "english": "shell",
+          "x": 0.5,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "硬",
+          "pinyin": "yìng",
+          "english": "hard",
+          "x": 0.64,
+          "y": 0.64
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "海龟妈妈在沙滩下蛋",
+      "text": "海龟妈妈在沙滩上下蛋。",
+      "pinyin": "Hǎi guī mā mā zài shā tān shàng xià dàn。",
+      "english": "The mother turtle lays eggs on the beach.",
+      "segments": [
+        "海龟",
+        "妈妈",
+        "在",
+        "沙滩",
+        "上",
+        "下蛋",
+        "。"
+      ],
+      "words": [
+        "海龟",
+        "妈妈",
+        "在",
+        "沙滩",
+        "上",
+        "下蛋"
+      ],
+      "targetCharacters": [
+        "沙",
+        "滩",
+        "蛋"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "沙滩",
+          "pinyin": "shā tān",
+          "english": "beach",
+          "x": 0.5,
+          "y": 0.58
+        },
+        {
+          "id": "h01",
+          "word": "蛋",
+          "pinyin": "dàn",
+          "english": "egg",
+          "x": 0.7,
+          "y": 0.78
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "小海龟爬回大海",
+      "text": "小海龟爬回大海。",
+      "pinyin": "Xiǎo hǎi guī pá huí dà hǎi。",
+      "english": "The baby turtles crawl back to the sea.",
+      "segments": [
+        "小",
+        "海龟",
+        "爬",
+        "回",
+        "大海",
+        "。"
+      ],
+      "words": [
+        "小",
+        "海龟",
+        "爬",
+        "回",
+        "大海"
+      ],
+      "targetCharacters": [
+        "小",
+        "海",
+        "龟",
+        "大"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "小海龟",
+          "pinyin": "xiǎo hǎi guī",
+          "english": "baby sea turtle",
+          "x": 0.36,
+          "y": 0.68
+        },
+        {
+          "id": "h01",
+          "word": "大海",
+          "pinyin": "dà hǎi",
+          "english": "sea",
+          "x": 0.78,
+          "y": 0.62
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "海龟",
+        "住",
+        "在",
+        "海",
+        "里"
+      ],
+      "answer": [
+        "海龟",
+        "住",
+        "在",
+        "海",
+        "里"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "海龟",
+        "有",
+        "硬硬",
+        "的",
+        "壳"
+      ],
+      "answer": [
+        "海龟",
+        "有",
+        "硬硬",
+        "的",
+        "壳"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "海龟",
+        "妈妈",
+        "在",
+        "沙滩",
+        "上",
+        "下蛋"
+      ],
+      "answer": [
+        "海龟",
+        "妈妈",
+        "在",
+        "沙滩",
+        "上",
+        "下蛋"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小",
+        "海龟",
+        "爬",
+        "回",
+        "大海"
+      ],
+      "answer": [
+        "小",
+        "海龟",
+        "爬",
+        "回",
+        "大海"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "海龟有什么？",
+      "options": [
+        "硬硬的壳",
+        "翅膀",
+        "长鼻子"
+      ],
+      "answer": "硬硬的壳",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "海龟妈妈在哪里下蛋？",
+      "options": [
+        "沙滩上",
+        "树上",
+        "云上"
+      ],
+      "answer": "沙滩上",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "小海龟爬回哪里？",
+      "options": [
+        "大海",
+        "森林",
+        "家里"
+      ],
+      "answer": "大海",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "海龟住在海里。": "audio/c000.mp3",
+      "海龟": "audio/c001.mp3",
+      "住": "audio/c002.mp3",
+      "在": "audio/c003.mp3",
+      "海": "audio/c004.mp3",
+      "里": "audio/c005.mp3",
+      "海龟有硬硬的壳。": "audio/c006.mp3",
+      "有": "audio/c007.mp3",
+      "硬硬": "audio/c008.mp3",
+      "的": "audio/c009.mp3",
+      "壳": "audio/c010.mp3",
+      "硬": "audio/c011.mp3",
+      "海龟妈妈在沙滩上下蛋。": "audio/c012.mp3",
+      "妈妈": "audio/c013.mp3",
+      "沙滩": "audio/c014.mp3",
+      "上": "audio/c015.mp3",
+      "下蛋": "audio/c016.mp3",
+      "蛋": "audio/c017.mp3",
+      "小海龟爬回大海。": "audio/c018.mp3",
+      "小": "audio/c019.mp3",
+      "爬": "audio/c020.mp3",
+      "回": "audio/c021.mp3",
+      "大海": "audio/c022.mp3",
+      "小海龟": "audio/c023.mp3",
+      "海龟有什么？？": "audio/c024.mp3",
+      "海龟有什么？": "audio/c024.mp3",
+      "硬硬的壳": "audio/c025.mp3",
+      "翅膀": "audio/c026.mp3",
+      "长鼻子": "audio/c027.mp3",
+      "海龟妈妈在哪里下蛋？？": "audio/c028.mp3",
+      "海龟妈妈在哪里下蛋？": "audio/c028.mp3",
+      "沙滩上": "audio/c029.mp3",
+      "树上": "audio/c030.mp3",
+      "云上": "audio/c031.mp3",
+      "小海龟爬回哪里？？": "audio/c032.mp3",
+      "小海龟爬回哪里？": "audio/c032.mp3",
+      "森林": "audio/c033.mp3",
+      "家里": "audio/c034.mp3"
+    }
+  }
+}

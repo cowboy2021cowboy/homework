@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-elephant",
+  "title": "大象",
+  "titleEnglish": "The Elephant",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "大象",
+    "鼻子",
+    "喝水",
+    "草",
+    "树叶",
+    "大",
+    "动物"
+  ],
+  "targetCharacters": [
+    "大",
+    "象",
+    "鼻",
+    "子",
+    "喝",
+    "水",
+    "草",
+    "树",
+    "叶",
+    "动",
+    "物"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "一头大象",
+      "text": "大象有一条长鼻子。",
+      "pinyin": "Dà xiàng yǒu yī tiáo zhǎng bí zi。",
+      "english": "The elephant has a long trunk.",
+      "segments": [
+        "大象",
+        "有",
+        "一",
+        "条",
+        "长",
+        "鼻子",
+        "。"
+      ],
+      "words": [
+        "大象",
+        "有",
+        "一",
+        "条",
+        "长",
+        "鼻子"
+      ],
+      "targetCharacters": [
+        "大",
+        "象",
+        "鼻",
+        "子"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "大象",
+          "pinyin": "dà xiàng",
+          "english": "elephant",
+          "x": 0.5,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "鼻子",
+          "pinyin": "bí zi",
+          "english": "trunk / nose",
+          "x": 0.64,
+          "y": 0.64
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "大象用鼻子喝水",
+      "text": "大象用鼻子喝水。",
+      "pinyin": "Dà xiàng yòng bí zi hē shuǐ。",
+      "english": "The elephant drinks water with its trunk.",
+      "segments": [
+        "大象",
+        "用",
+        "鼻子",
+        "喝水",
+        "。"
+      ],
+      "words": [
+        "大象",
+        "用",
+        "鼻子",
+        "喝水"
+      ],
+      "targetCharacters": [
+        "喝",
+        "水",
+        "鼻",
+        "子"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "喝水",
+          "pinyin": "hē shuǐ",
+          "english": "drink water",
+          "x": 0.7,
+          "y": 0.52
+        },
+        {
+          "id": "h01",
+          "word": "鼻子",
+          "pinyin": "bí zi",
+          "english": "trunk",
+          "x": 0.36,
+          "y": 0.64
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "大象吃草和树叶",
+      "text": "大象吃草和树叶。",
+      "pinyin": "Dà xiàng chī cǎo hé shù yè。",
+      "english": "Elephants eat grass and leaves.",
+      "segments": [
+        "大象",
+        "吃",
+        "草",
+        "和",
+        "树叶",
+        "。"
+      ],
+      "words": [
+        "大象",
+        "吃",
+        "草",
+        "和",
+        "树叶"
+      ],
+      "targetCharacters": [
+        "草",
+        "树",
+        "叶"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "草",
+          "pinyin": "cǎo",
+          "english": "grass",
+          "x": 0.68,
+          "y": 0.74
+        },
+        {
+          "id": "h01",
+          "word": "树叶",
+          "pinyin": "shù yè",
+          "english": "leaves",
+          "x": 0.82,
+          "y": 0.46
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "大象比小朋友大很多",
+      "text": "大象是很大的动物。",
+      "pinyin": "Dà xiàng shì hěn dà de dòng wù。",
+      "english": "The elephant is a very big animal.",
+      "segments": [
+        "大象",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物",
+        "。"
+      ],
+      "words": [
+        "大象",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ],
+      "targetCharacters": [
+        "大",
+        "动",
+        "物"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "大",
+          "pinyin": "dà",
+          "english": "big",
+          "x": 0.5,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "动物",
+          "pinyin": "dòng wù",
+          "english": "animal",
+          "x": 0.64,
+          "y": 0.64
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "大象",
+        "有",
+        "一",
+        "条",
+        "长",
+        "鼻子"
+      ],
+      "answer": [
+        "大象",
+        "有",
+        "一",
+        "条",
+        "长",
+        "鼻子"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "大象",
+        "用",
+        "鼻子",
+        "喝水"
+      ],
+      "answer": [
+        "大象",
+        "用",
+        "鼻子",
+        "喝水"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "大象",
+        "吃",
+        "草",
+        "和",
+        "树叶"
+      ],
+      "answer": [
+        "大象",
+        "吃",
+        "草",
+        "和",
+        "树叶"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "大象",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ],
+      "answer": [
+        "大象",
+        "是",
+        "很",
+        "大",
+        "的",
+        "动物"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "大象有什么长长的？",
+      "options": [
+        "鼻子",
+        "耳朵",
+        "尾巴"
+      ],
+      "answer": "鼻子",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "大象吃什么？",
+      "options": [
+        "草和树叶",
+        "肉",
+        "糖"
+      ],
+      "answer": "草和树叶",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "大象用鼻子做什么？",
+      "options": [
+        "喝水",
+        "唱歌",
+        "睡觉"
+      ],
+      "answer": "喝水",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "大象有一条长鼻子。": "audio/c000.mp3",
+      "大象": "audio/c001.mp3",
+      "有": "audio/c002.mp3",
+      "一": "audio/c003.mp3",
+      "条": "audio/c004.mp3",
+      "长": "audio/c005.mp3",
+      "鼻子": "audio/c006.mp3",
+      "大象用鼻子喝水。": "audio/c007.mp3",
+      "用": "audio/c008.mp3",
+      "喝水": "audio/c009.mp3",
+      "大象吃草和树叶。": "audio/c010.mp3",
+      "吃": "audio/c011.mp3",
+      "草": "audio/c012.mp3",
+      "和": "audio/c013.mp3",
+      "树叶": "audio/c014.mp3",
+      "大象是很大的动物。": "audio/c015.mp3",
+      "是": "audio/c016.mp3",
+      "很": "audio/c017.mp3",
+      "大": "audio/c018.mp3",
+      "的": "audio/c019.mp3",
+      "动物": "audio/c020.mp3",
+      "大象有什么长长的？？": "audio/c021.mp3",
+      "大象有什么长长的？": "audio/c021.mp3",
+      "耳朵": "audio/c022.mp3",
+      "尾巴": "audio/c023.mp3",
+      "大象吃什么？？": "audio/c024.mp3",
+      "大象吃什么？": "audio/c024.mp3",
+      "草和树叶": "audio/c025.mp3",
+      "肉": "audio/c026.mp3",
+      "糖": "audio/c027.mp3",
+      "大象用鼻子做什么？？": "audio/c028.mp3",
+      "大象用鼻子做什么？": "audio/c028.mp3",
+      "唱歌": "audio/c029.mp3",
+      "睡觉": "audio/c030.mp3"
+    }
+  }
+}

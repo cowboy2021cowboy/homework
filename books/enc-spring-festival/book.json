@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "id": "enc-spring-festival",
+  "title": "春节",
+  "titleEnglish": "Spring Festival",
+  "theme": "science",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.svg",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
+    "artwork": "generated emoji scenes (SVG, no third-party artwork)",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "春节",
+    "新年",
+    "春联",
+    "贴",
+    "全家",
+    "饺子",
+    "红包",
+    "小朋友"
+  ],
+  "targetCharacters": [
+    "春",
+    "节",
+    "新",
+    "年",
+    "联",
+    "贴",
+    "全",
+    "家",
+    "饺",
+    "子",
+    "红",
+    "包",
+    "小",
+    "朋",
+    "友"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.svg",
+      "alt": "春节挂着红灯笼",
+      "text": "春节是中国的新年。",
+      "pinyin": "Chūn jié shì zhōng guó de xīn nián。",
+      "english": "Spring Festival is the Chinese New Year.",
+      "segments": [
+        "春节",
+        "是",
+        "中国",
+        "的",
+        "新年",
+        "。"
+      ],
+      "words": [
+        "春节",
+        "是",
+        "中国",
+        "的",
+        "新年"
+      ],
+      "targetCharacters": [
+        "春",
+        "节",
+        "新",
+        "年"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "春节",
+          "pinyin": "chūn jié",
+          "english": "Spring Festival",
+          "x": 0.3,
+          "y": 0.42
+        },
+        {
+          "id": "h01",
+          "word": "新年",
+          "pinyin": "xīn nián",
+          "english": "New Year",
+          "x": 0.5,
+          "y": 0.76
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.svg",
+      "alt": "家门口贴着春联",
+      "text": "大家贴红红的春联。",
+      "pinyin": "Dà jiā tiē hóng hóng de chūn lián。",
+      "english": "Everyone puts up red couplets.",
+      "segments": [
+        "大家",
+        "贴",
+        "红红",
+        "的",
+        "春联",
+        "。"
+      ],
+      "words": [
+        "大家",
+        "贴",
+        "红红",
+        "的",
+        "春联"
+      ],
+      "targetCharacters": [
+        "春",
+        "联",
+        "贴"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "春联",
+          "pinyin": "chūn lián",
+          "english": "couplets",
+          "x": 0.28,
+          "y": 0.62
+        },
+        {
+          "id": "h01",
+          "word": "贴",
+          "pinyin": "tiē",
+          "english": "stick up",
+          "x": 0.42,
+          "y": 0.62
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.svg",
+      "alt": "全家一起吃饺子",
+      "text": "全家一起吃饺子。",
+      "pinyin": "Quán jiā yì qǐ chī jiǎo zi。",
+      "english": "The whole family eats dumplings together.",
+      "segments": [
+        "全家",
+        "一起",
+        "吃",
+        "饺子",
+        "。"
+      ],
+      "words": [
+        "全家",
+        "一起",
+        "吃",
+        "饺子"
+      ],
+      "targetCharacters": [
+        "全",
+        "家",
+        "饺",
+        "子"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "全家",
+          "pinyin": "quán jiā",
+          "english": "whole family",
+          "x": 0.5,
+          "y": 0.36
+        },
+        {
+          "id": "h01",
+          "word": "饺子",
+          "pinyin": "jiǎo zi",
+          "english": "dumplings",
+          "x": 0.5,
+          "y": 0.68
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.svg",
+      "alt": "小朋友收到红包",
+      "text": "小朋友会收到红包。",
+      "pinyin": "Xiǎo péng yǒu huì shōu dào hóng bāo。",
+      "english": "Children receive red envelopes.",
+      "segments": [
+        "小朋友",
+        "会",
+        "收到",
+        "红包",
+        "。"
+      ],
+      "words": [
+        "小朋友",
+        "会",
+        "收到",
+        "红包"
+      ],
+      "targetCharacters": [
+        "红",
+        "包",
+        "小",
+        "朋",
+        "友"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "红包",
+          "pinyin": "hóng bāo",
+          "english": "red envelope",
+          "x": 0.68,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "小朋友",
+          "pinyin": "xiǎo péng yǒu",
+          "english": "child",
+          "x": 0.36,
+          "y": 0.68
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "春节",
+        "是",
+        "中国",
+        "的",
+        "新年"
+      ],
+      "answer": [
+        "春节",
+        "是",
+        "中国",
+        "的",
+        "新年"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "大家",
+        "贴",
+        "红红",
+        "的",
+        "春联"
+      ],
+      "answer": [
+        "大家",
+        "贴",
+        "红红",
+        "的",
+        "春联"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "全家",
+        "一起",
+        "吃",
+        "饺子"
+      ],
+      "answer": [
+        "全家",
+        "一起",
+        "吃",
+        "饺子"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小朋友",
+        "会",
+        "收到",
+        "红包"
+      ],
+      "answer": [
+        "小朋友",
+        "会",
+        "收到",
+        "红包"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "春节是什么节日？",
+      "options": [
+        "新年",
+        "生日",
+        "夏天"
+      ],
+      "answer": "新年",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "春节全家一起吃什么？",
+      "options": [
+        "饺子",
+        "冰淇淋",
+        "汉堡"
+      ],
+      "answer": "饺子",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "小朋友会收到什么？",
+      "options": [
+        "红包",
+        "书包",
+        "帽子"
+      ],
+      "answer": "红包",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "春节是中国的新年。": "audio/c000.mp3",
+      "春节": "audio/c001.mp3",
+      "是": "audio/c002.mp3",
+      "中国": "audio/c003.mp3",
+      "的": "audio/c004.mp3",
+      "新年": "audio/c005.mp3",
+      "大家贴红红的春联。": "audio/c006.mp3",
+      "大家": "audio/c007.mp3",
+      "贴": "audio/c008.mp3",
+      "红红": "audio/c009.mp3",
+      "春联": "audio/c010.mp3",
+      "全家一起吃饺子。": "audio/c011.mp3",
+      "全家": "audio/c012.mp3",
+      "一起": "audio/c013.mp3",
+      "吃": "audio/c014.mp3",
+      "饺子": "audio/c015.mp3",
+      "小朋友会收到红包。": "audio/c016.mp3",
+      "小朋友": "audio/c017.mp3",
+      "会": "audio/c018.mp3",
+      "收到": "audio/c019.mp3",
+      "红包": "audio/c020.mp3",
+      "春节是什么节日？？": "audio/c021.mp3",
+      "春节是什么节日？": "audio/c021.mp3",
+      "生日": "audio/c022.mp3",
+      "夏天": "audio/c023.mp3",
+      "春节全家一起吃什么？？": "audio/c024.mp3",
+      "春节全家一起吃什么？": "audio/c024.mp3",
+      "冰淇淋": "audio/c025.mp3",
+      "汉堡": "audio/c026.mp3",
+      "小朋友会收到什么？？": "audio/c027.mp3",
+      "小朋友会收到什么？": "audio/c027.mp3",
+      "书包": "audio/c028.mp3",
+      "帽子": "audio/c029.mp3"
+    }
+  }
+}
