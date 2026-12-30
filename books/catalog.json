@@ -173,9 +173,9 @@
       "theme": "friendship",
       "level": "beginner",
       "pages": 8,
-      "cover": "my-good-friend/images/cover.svg",
+      "cover": "my-good-friend/images/cover.webp",
       "status": "published",
-      "coverTitle": true,
+      "coverTitle": false,
       "subtitle": "My Good Friend",
       "group": "🤝 朋友与分享"
     },
