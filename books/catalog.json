@@ -172,7 +172,7 @@
       "theme": "animals",
       "level": "beginner",
       "pages": 8,
-      "cover": "zoo-day/images/cover.svg",
+      "cover": "zoo-day/images/cover.webp",
       "status": "published",
       "coverTitle": true,
       "subtitle": "A Day at the Zoo"
