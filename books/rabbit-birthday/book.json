@@ -14,7 +14,8 @@
   "provenance": {
     "text": "written for this app (Dec 2026); not yet reviewed by a native speaker",
     "artwork": "AI-generated illustrations supplied by the owner (art preview pack, Dec 2026); thin panel-border lines trimmed; not reviewed by a third party",
-    "audio": "none; uses the device voice"
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
   },
   "targetWords": [
     "小兔子",
@@ -593,5 +594,61 @@
       "answer": "唱歌",
       "skill": "reading_comprehension"
     }
-  ]
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "30 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "今天是小兔子的生日。": "audio/c000.mp3",
+      "今天": "audio/c001.mp3",
+      "是": "audio/c002.mp3",
+      "小兔子": "audio/c003.mp3",
+      "的": "audio/c004.mp3",
+      "生日": "audio/c005.mp3",
+      "妈妈做了一个大蛋糕。": "audio/c006.mp3",
+      "妈妈": "audio/c007.mp3",
+      "做": "audio/c008.mp3",
+      "了": "audio/c009.mp3",
+      "一个": "audio/c010.mp3",
+      "大": "audio/c011.mp3",
+      "蛋糕": "audio/c012.mp3",
+      "小熊和小猫来了。": "audio/c013.mp3",
+      "小熊": "audio/c014.mp3",
+      "和": "audio/c015.mp3",
+      "小猫": "audio/c016.mp3",
+      "来": "audio/c017.mp3",
+      "他们送来很多礼物。": "audio/c018.mp3",
+      "他们": "audio/c019.mp3",
+      "送来": "audio/c020.mp3",
+      "很多": "audio/c021.mp3",
+      "礼物": "audio/c022.mp3",
+      "大家一起唱生日歌。": "audio/c023.mp3",
+      "大家": "audio/c024.mp3",
+      "一起": "audio/c025.mp3",
+      "唱": "audio/c026.mp3",
+      "生日歌": "audio/c027.mp3",
+      "小兔子吹蜡烛。": "audio/c028.mp3",
+      "吹": "audio/c029.mp3",
+      "蜡烛": "audio/c030.mp3",
+      "大家吃蛋糕，真好吃！": "audio/c031.mp3",
+      "吃": "audio/c032.mp3",
+      "真": "audio/c033.mp3",
+      "好吃": "audio/c034.mp3",
+      "小兔子说：“谢谢大家！”": "audio/c035.mp3",
+      "说": "audio/c036.mp3",
+      "谢谢": "audio/c037.mp3",
+      "谁的生日？？": "audio/c038.mp3",
+      "谁的生日？": "audio/c038.mp3",
+      "妈妈做了什么？？": "audio/c039.mp3",
+      "妈妈做了什么？": "audio/c039.mp3",
+      "面包": "audio/c040.mp3",
+      "米饭": "audio/c041.mp3",
+      "大家一起做什么？？": "audio/c042.mp3",
+      "大家一起做什么？": "audio/c042.mp3",
+      "唱歌": "audio/c043.mp3",
+      "睡觉": "audio/c044.mp3",
+      "跑步": "audio/c045.mp3"
+    }
+  }
 }
