@@ -139,7 +139,7 @@
       const list = cat.books.filter(b => b.status === 'published' || opts.preview);
       if (!list.length) host.append(el('p', 'bk-empty', '新的绘本正在制作中，插画完成后会出现在这里。 New books are on the way — they appear here once the artwork is approved.'));
       const pid = profile(); const resume = LS.get('zhBookResume', { byProfile: {} }).byProfile[pid] || {}; let total = 0, nRead = 0;
-      const LV = { beginner: '入门', explorer: '进阶' }, ORDER = ['🐼 动物故事', '🤝 朋友与分享', '🏡 日常生活', '🚦 安全与交通', '🚀 冒险与想象', '🌿 自然与季节', '🔭 百科小课堂'];
+      const LV = { beginner: '入门', explorer: '进阶' }, ORDER = ['🌟 我会自己读', '🐼 动物故事', '🤝 朋友与分享', '🏡 日常生活', '🚦 安全与交通', '🚀 冒险与想象', '🌿 自然与季节', '🔭 百科小课堂'];
       const groups = {}; list.forEach(b => { (groups[b.group || '📚 更多故事'] = groups[b.group || '📚 更多故事'] || []).push(b); });
       const names = ORDER.filter(n => groups[n]).concat(Object.keys(groups).filter(n => ORDER.indexOf(n) < 0));
       const chips = el('div', 'bk-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', '绘本分类');
@@ -405,7 +405,7 @@
     }
     function renderQ() {
       const q = S.book.quiz[S.quiz.i]; host.replaceChildren(); host.append(topbar(S.book.title, '问答 ' + (S.quiz.i + 1) + ' / ' + S.book.quiz.length));
-      const card = el('div', 'bk-q'); const qt = el('div', 'bk-qt', q.question + '？'); qt.lang = 'zh-CN';
+      const card = el('div', 'bk-q'); const qt = el('div', 'bk-qt', q.question.replace(/？+$/, '') + '？'); qt.lang = 'zh-CN';
       const sp = el('button', 'bk-btn bk-go', '🔊 听问题'); sp.type = 'button'; sp.onclick = () => speak(q.question);
       card.append(qt, sp); const opts = el('div', 'bk-opts'); let attempts = 0, hinted = false;
       shuffled(q.options, 11 + S.quiz.i * 5).forEach(o => {

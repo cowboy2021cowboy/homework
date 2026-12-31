@@ -2,6 +2,19 @@
  "schemaVersion": 1,
  "books": [
   {
+   "id": "hungry-cat",
+   "manifest": "hungry-cat/book.json",
+   "title": "小猫饿了",
+   "theme": "friendship",
+   "level": "beginner",
+   "pages": 8,
+   "cover": "hungry-cat/images/cover.webp",
+   "status": "published",
+   "coverTitle": false,
+   "subtitle": "Little Cat Is Hungry",
+   "group": "🌟 我会自己读"
+  },
+  {
    "id": "fruit-market-v1",
    "manifest": "fruit-market/book.json",
    "title": "乐乐去买水果",

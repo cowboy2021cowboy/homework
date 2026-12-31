@@ -1,0 +1,704 @@
+{
+  "schemaVersion": 1,
+  "id": "hungry-cat",
+  "title": "小猫饿了",
+  "titleEnglish": "Little Cat Is Hungry",
+  "theme": "friendship",
+  "level": "beginner",
+  "ageRange": "4-7",
+  "status": "published",
+  "cover": "images/cover.webp",
+  "review": {
+    "status": "not reviewed by a native speaker"
+  },
+  "provenance": {
+    "text": "written for this app (Dec 2026) from characters Liam has already studied, plus two new ones (有, 鱼); not yet reviewed by a native speaker",
+    "artwork": "AI-generated illustrations supplied by the owner (hungry-cat art pack, Dec 2026); on page 7 the cow and dog differ from the other pages",
+    "audio": "Google Translate zh-CN voice (gTTS), family use only",
+    "series": "short-books"
+  },
+  "targetWords": [
+    "饿",
+    "早上",
+    "水",
+    "小狗",
+    "瓜",
+    "小牛",
+    "上山",
+    "下山",
+    "山",
+    "大鱼",
+    "小鱼",
+    "鱼",
+    "晚上",
+    "不饿"
+  ],
+  "targetCharacters": [
+    "饿",
+    "早",
+    "上",
+    "水",
+    "小",
+    "狗",
+    "瓜",
+    "牛",
+    "山",
+    "下",
+    "有",
+    "大",
+    "鱼",
+    "晚",
+    "不"
+  ],
+  "pages": [
+    {
+      "id": "p01",
+      "image": "images/01.webp",
+      "alt": "早上，小猫站在门口，摸着肚子",
+      "text": "早上，小猫饿了。",
+      "pinyin": "Zǎo shang， xiǎo māo è le。",
+      "english": "In the morning, Little Cat is hungry.",
+      "segments": [
+        "早上",
+        "，",
+        "小猫",
+        "饿",
+        "了",
+        "。"
+      ],
+      "words": [
+        "早上",
+        "小猫",
+        "饿",
+        "了"
+      ],
+      "targetCharacters": [
+        "饿",
+        "早",
+        "上"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "饿",
+          "pinyin": "è",
+          "english": "hungry",
+          "x": 0.49,
+          "y": 0.62
+        },
+        {
+          "id": "h01",
+          "word": "早上",
+          "pinyin": "zǎo shang",
+          "english": "morning",
+          "x": 0.86,
+          "y": 0.31
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "image": "images/02.webp",
+      "alt": "小狗端来一碗水，小猫摆手说不要",
+      "text": "小狗说：“要不要水？”小猫说：“不要，不要！”",
+      "pinyin": "Xiǎo gǒu shuō：“yào bu yào shuǐ？” xiǎo māo shuō：“bú yào， bú yào！”",
+      "english": "Little Dog says, \"Do you want water?\" Little Cat says, \"No, no!\"",
+      "segments": [
+        "小狗",
+        "说",
+        "：",
+        "“",
+        "要不要",
+        "水",
+        "？",
+        "”",
+        "小猫",
+        "说",
+        "：",
+        "“",
+        "不要",
+        "，",
+        "不要",
+        "！",
+        "”"
+      ],
+      "words": [
+        "小狗",
+        "说",
+        "要不要",
+        "水",
+        "小猫",
+        "不要"
+      ],
+      "targetCharacters": [
+        "水",
+        "小",
+        "狗"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "水",
+          "pinyin": "shuǐ",
+          "english": "water",
+          "x": 0.44,
+          "y": 0.57
+        },
+        {
+          "id": "h01",
+          "word": "小狗",
+          "pinyin": "xiǎo gǒu",
+          "english": "little dog",
+          "x": 0.18,
+          "y": 0.62
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "image": "images/03.webp",
+      "alt": "小牛抱来一个大西瓜，小猫摆手说不要",
+      "text": "小牛说：“要不要瓜？”小猫说：“不要，不要！”",
+      "pinyin": "Xiǎo niú shuō：“yào bu yào guā？” xiǎo māo shuō：“bú yào， bú yào！”",
+      "english": "Little Cow says, \"Do you want melon?\" Little Cat says, \"No, no!\"",
+      "segments": [
+        "小牛",
+        "说",
+        "：",
+        "“",
+        "要不要",
+        "瓜",
+        "？",
+        "”",
+        "小猫",
+        "说",
+        "：",
+        "“",
+        "不要",
+        "，",
+        "不要",
+        "！",
+        "”"
+      ],
+      "words": [
+        "小牛",
+        "说",
+        "要不要",
+        "瓜",
+        "小猫",
+        "不要"
+      ],
+      "targetCharacters": [
+        "瓜",
+        "小",
+        "牛"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "瓜",
+          "pinyin": "guā",
+          "english": "melon",
+          "x": 0.45,
+          "y": 0.52
+        },
+        {
+          "id": "h01",
+          "word": "小牛",
+          "pinyin": "xiǎo niú",
+          "english": "little cow",
+          "x": 0.23,
+          "y": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "image": "images/04.webp",
+      "alt": "小猫上山，又下山",
+      "text": "小猫上山，小猫下山。",
+      "pinyin": "Xiǎo māo shàng shān， xiǎo māo xià shān。",
+      "english": "Little Cat goes up the hill. Little Cat goes down the hill.",
+      "segments": [
+        "小猫",
+        "上山",
+        "，",
+        "小猫",
+        "下山",
+        "。"
+      ],
+      "words": [
+        "小猫",
+        "上山",
+        "下山"
+      ],
+      "targetCharacters": [
+        "上",
+        "山",
+        "下"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "上山",
+          "pinyin": "shàng shān",
+          "english": "go up the hill",
+          "x": 0.17,
+          "y": 0.64
+        },
+        {
+          "id": "h01",
+          "word": "下山",
+          "pinyin": "xià shān",
+          "english": "go down the hill",
+          "x": 0.89,
+          "y": 0.78
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "image": "images/05.webp",
+      "alt": "小猫趴在水边往水里看",
+      "text": "山下有水。水下有什么？",
+      "pinyin": "Shān xià yǒu shuǐ。 shuǐ xià yǒu shén me？",
+      "english": "There is water below the hill. What is under the water?",
+      "segments": [
+        "山下",
+        "有",
+        "水",
+        "。",
+        "水下",
+        "有",
+        "什么",
+        "？"
+      ],
+      "words": [
+        "山下",
+        "有",
+        "水",
+        "水下",
+        "什么"
+      ],
+      "targetCharacters": [
+        "水",
+        "山",
+        "有"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "水",
+          "pinyin": "shuǐ",
+          "english": "water",
+          "x": 0.8,
+          "y": 0.7
+        },
+        {
+          "id": "h01",
+          "word": "山",
+          "pinyin": "shān",
+          "english": "hill",
+          "x": 0.9,
+          "y": 0.27
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "image": "images/06.webp",
+      "alt": "水下有一条大鱼和三条小鱼",
+      "text": "有鱼！有大鱼，也有小鱼！",
+      "pinyin": "Yǒu yú！ yǒu dà yú， yě yǒu xiǎo yú！",
+      "english": "Fish! There is a big fish, and there are little fish too!",
+      "segments": [
+        "有",
+        "鱼",
+        "！",
+        "有",
+        "大鱼",
+        "，",
+        "也",
+        "有",
+        "小鱼",
+        "！"
+      ],
+      "words": [
+        "有",
+        "鱼",
+        "大鱼",
+        "也",
+        "小鱼"
+      ],
+      "targetCharacters": [
+        "大",
+        "鱼",
+        "小",
+        "有"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "大鱼",
+          "pinyin": "dà yú",
+          "english": "big fish",
+          "x": 0.76,
+          "y": 0.5
+        },
+        {
+          "id": "h01",
+          "word": "小鱼",
+          "pinyin": "xiǎo yú",
+          "english": "little fish",
+          "x": 0.61,
+          "y": 0.72
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "image": "images/07.webp",
+      "alt": "三个朋友野餐，小狗吃鱼，小牛吃西瓜",
+      "text": "小狗要鱼，小牛要什么？小牛要瓜！",
+      "pinyin": "Xiǎo gǒu yào yú， xiǎo niú yào shén me？ xiǎo niú yào guā！",
+      "english": "Little Dog wants fish. What does Little Cow want? Melon!",
+      "segments": [
+        "小狗",
+        "要",
+        "鱼",
+        "，",
+        "小牛",
+        "要",
+        "什么",
+        "？",
+        "小牛",
+        "要",
+        "瓜",
+        "！"
+      ],
+      "words": [
+        "小狗",
+        "要",
+        "鱼",
+        "小牛",
+        "什么",
+        "瓜"
+      ],
+      "targetCharacters": [
+        "鱼",
+        "瓜"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "鱼",
+          "pinyin": "yú",
+          "english": "fish",
+          "x": 0.27,
+          "y": 0.76
+        },
+        {
+          "id": "h01",
+          "word": "瓜",
+          "pinyin": "guā",
+          "english": "melon",
+          "x": 0.81,
+          "y": 0.48
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "image": "images/08.webp",
+      "alt": "晚上，小猫肚子圆圆地睡着了",
+      "text": "晚上，小猫不饿了。",
+      "pinyin": "Wǎn shang， xiǎo māo bú è le。",
+      "english": "At night, Little Cat is not hungry anymore.",
+      "segments": [
+        "晚上",
+        "，",
+        "小猫",
+        "不",
+        "饿",
+        "了",
+        "。"
+      ],
+      "words": [
+        "晚上",
+        "小猫",
+        "不",
+        "饿",
+        "了"
+      ],
+      "targetCharacters": [
+        "晚",
+        "上",
+        "不",
+        "饿"
+      ],
+      "hotspots": [
+        {
+          "id": "h00",
+          "word": "晚上",
+          "pinyin": "wǎn shang",
+          "english": "night",
+          "x": 0.88,
+          "y": 0.105
+        },
+        {
+          "id": "h01",
+          "word": "不饿",
+          "pinyin": "bú è",
+          "english": "not hungry",
+          "x": 0.58,
+          "y": 0.67
+        }
+      ]
+    }
+  ],
+  "activities": {
+    "p01": {
+      "type": "sentence-builder",
+      "tiles": [
+        "早上",
+        "小猫",
+        "饿",
+        "了"
+      ],
+      "answer": [
+        "早上",
+        "小猫",
+        "饿",
+        "了"
+      ]
+    },
+    "p02": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小狗",
+        "说",
+        "要不要",
+        "水",
+        "小猫",
+        "说",
+        "不要",
+        "不要"
+      ],
+      "answer": [
+        "小狗",
+        "说",
+        "要不要",
+        "水",
+        "小猫",
+        "说",
+        "不要",
+        "不要"
+      ]
+    },
+    "p03": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小牛",
+        "说",
+        "要不要",
+        "瓜",
+        "小猫",
+        "说",
+        "不要",
+        "不要"
+      ],
+      "answer": [
+        "小牛",
+        "说",
+        "要不要",
+        "瓜",
+        "小猫",
+        "说",
+        "不要",
+        "不要"
+      ]
+    },
+    "p04": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小猫",
+        "上山",
+        "小猫",
+        "下山"
+      ],
+      "answer": [
+        "小猫",
+        "上山",
+        "小猫",
+        "下山"
+      ]
+    },
+    "p05": {
+      "type": "sentence-builder",
+      "tiles": [
+        "山下",
+        "有",
+        "水",
+        "水下",
+        "有",
+        "什么"
+      ],
+      "answer": [
+        "山下",
+        "有",
+        "水",
+        "水下",
+        "有",
+        "什么"
+      ]
+    },
+    "p06": {
+      "type": "sentence-builder",
+      "tiles": [
+        "有",
+        "鱼",
+        "有",
+        "大鱼",
+        "也",
+        "有",
+        "小鱼"
+      ],
+      "answer": [
+        "有",
+        "鱼",
+        "有",
+        "大鱼",
+        "也",
+        "有",
+        "小鱼"
+      ]
+    },
+    "p07": {
+      "type": "sentence-builder",
+      "tiles": [
+        "小狗",
+        "要",
+        "鱼",
+        "小牛",
+        "要",
+        "什么",
+        "小牛",
+        "要",
+        "瓜"
+      ],
+      "answer": [
+        "小狗",
+        "要",
+        "鱼",
+        "小牛",
+        "要",
+        "什么",
+        "小牛",
+        "要",
+        "瓜"
+      ]
+    },
+    "p08": {
+      "type": "sentence-builder",
+      "tiles": [
+        "晚上",
+        "小猫",
+        "不",
+        "饿",
+        "了"
+      ],
+      "answer": [
+        "晚上",
+        "小猫",
+        "不",
+        "饿",
+        "了"
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "早上，小猫怎么了？",
+      "options": [
+        "不饿",
+        "饿了",
+        "飞了"
+      ],
+      "answer": "饿了",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q2",
+      "question": "小牛要什么？",
+      "options": [
+        "瓜",
+        "水",
+        "鱼"
+      ],
+      "answer": "瓜",
+      "skill": "reading_comprehension"
+    },
+    {
+      "id": "q3",
+      "question": "水下有什么？",
+      "options": [
+        "猫",
+        "瓜",
+        "鱼"
+      ],
+      "answer": "鱼",
+      "skill": "reading_comprehension"
+    }
+  ],
+  "audio": {
+    "engine": "Google Translate zh-CN voice (gTTS)",
+    "generated": "31 Dec 2026",
+    "licenseNote": "Not licensed for commercial release; replace with licensed recordings before any paid or public product.",
+    "clips": {
+      "早上，小猫饿了。": "audio/c000.mp3",
+      "早上": "audio/c001.mp3",
+      "小猫": "audio/c002.mp3",
+      "饿": "audio/c003.mp3",
+      "了": "audio/c004.mp3",
+      "小狗说：“要不要水？”小猫说：“不要，不要！”": "audio/c005.mp3",
+      "小狗": "audio/c006.mp3",
+      "说": "audio/c007.mp3",
+      "要不要": "audio/c008.mp3",
+      "水": "audio/c009.mp3",
+      "不要": "audio/c010.mp3",
+      "小牛说：“要不要瓜？”小猫说：“不要，不要！”": "audio/c011.mp3",
+      "小牛": "audio/c012.mp3",
+      "瓜": "audio/c013.mp3",
+      "小猫上山，小猫下山。": "audio/c014.mp3",
+      "上山": "audio/c015.mp3",
+      "下山": "audio/c016.mp3",
+      "山下有水。水下有什么？": "audio/c017.mp3",
+      "山下": "audio/c018.mp3",
+      "有": "audio/c019.mp3",
+      "水下": "audio/c020.mp3",
+      "什么": "audio/c021.mp3",
+      "山": "audio/c022.mp3",
+      "有鱼！有大鱼，也有小鱼！": "audio/c023.mp3",
+      "鱼": "audio/c024.mp3",
+      "大鱼": "audio/c025.mp3",
+      "也": "audio/c026.mp3",
+      "小鱼": "audio/c027.mp3",
+      "小狗要鱼，小牛要什么？小牛要瓜！": "audio/c028.mp3",
+      "要": "audio/c029.mp3",
+      "晚上，小猫不饿了。": "audio/c030.mp3",
+      "晚上": "audio/c031.mp3",
+      "不": "audio/c032.mp3",
+      "不饿": "audio/c033.mp3",
+      "早上，小猫怎么了？？": "audio/c034.mp3",
+      "早上，小猫怎么了？": "audio/c034.mp3",
+      "饿了": "audio/c035.mp3",
+      "飞了": "audio/c036.mp3",
+      "小牛要什么？？": "audio/c037.mp3",
+      "小牛要什么？": "audio/c037.mp3",
+      "水下有什么？？": "audio/c038.mp3",
+      "水下有什么？": "audio/c038.mp3",
+      "猫": "audio/c039.mp3"
+    }
+  }
+}
